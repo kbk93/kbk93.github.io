@@ -95,7 +95,7 @@
   });
 })();
 
-// Language switch (EN / FR / ES / AR): automatic translation by GTranslate's free widget.
+// Language switch (EN / FR / AR): automatic translation by GTranslate's free widget.
 // Nothing is stored in the repo: each page is translated in the visitor's browser.
 (function () {
   var header = document.querySelector('.header-inner');
@@ -135,16 +135,16 @@
 
   window.gtranslateSettings = {
     default_language: pageLang,
-    languages: ['en', 'fr', 'es', 'ar'],
+    languages: ['en', 'fr', 'ar'],
     native_language_names: true,
     wrapper_selector: '.lang-switch'
   };
   // Short labels so the three buttons fit next to the menu on a phone
-  var labels = { en: 'EN', fr: 'FR', es: 'ES', ar: 'عربي' };
+  var labels = { en: 'EN', fr: 'FR', ar: 'عربي' };
   function relabel() {
     box.querySelectorAll('a[data-gt-lang]').forEach(function (a) {
       var l = labels[a.getAttribute('data-gt-lang')];
-      if (l && a.textContent !== l) { a.textContent = l; a.title = { en: 'English', fr: 'Français', es: 'Español', ar: 'العربية' }[a.getAttribute('data-gt-lang')]; }
+      if (l && a.textContent !== l) { a.textContent = l; a.title = a.getAttribute('data-gt-lang') === 'ar' ? 'العربية' : (l === 'FR' ? 'Français' : 'English'); }
     });
   }
   new MutationObserver(relabel).observe(box, { childList: true, subtree: true });
