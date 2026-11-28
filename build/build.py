@@ -270,6 +270,12 @@ def main():
 <div class="card"><h3><a class="card-title" href="/web-design/">Websites</a></h3><p>Mehdi builds websites from scratch.</p>
 <div class="btns"><a class="btn" href="/web-design/">Web design</a></div></div>
 </div>
+<section class="news-feed" dir="rtl" lang="ar">
+<h2>آخر أخبار الميادين</h2>
+<p class="news-note" dir="ltr" lang="en">Latest headlines from <a href="https://www.almayadeen.net" target="_blank" rel="noopener">Al Mayadeen</a>, loaded live in your browser. Each link opens the full story on their site.</p>
+<ul class="news-list"><li class="news-wait">جارٍ تحميل الأخبار…</li></ul>
+</section>
+<script src="/assets/news.js" defer></script>
 </div>""", "home")
 
     # Arts (first item is the hero image)
