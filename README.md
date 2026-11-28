@@ -40,3 +40,5 @@ Les boutons EN, FR et عربي dans l'en-tête viennent du widget gratuit GTrans
 ajouté par `assets/site.js` sur toutes les pages. La traduction est automatique
 et se fait dans le navigateur du visiteur : rien n'est stocké dans le dépôt, et
 les nouveaux articles sont traduits sans rien faire.
+La langue d'origine de chaque page est devinée par `assets/site.js` : arabe si
+le texte principal est surtout en arabe (articles de و الحمد لله), sinon anglais.
