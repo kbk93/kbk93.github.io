@@ -108,8 +108,33 @@
   var brand = header.querySelector('.brand');
   if (brand) brand.classList.add('notranslate');
 
+  // Original language of this page: Arabic when most of the main text is Arabic
+  // (articles of و الحمد لله, or any future Arabic post), English otherwise.
+  var main = document.querySelector('main');
+  var txt = main ? main.textContent : '';
+  var ar = (txt.match(/[\u0600-\u06FF]/g) || []).length;
+  var lat = (txt.match(/[A-Za-z\u00C0-\u017F]/g) || []).length;
+  var pageLang = ar > lat ? 'ar' : 'en';
+  if (pageLang === 'ar') document.documentElement.lang = 'ar';
+
+  // The chosen language is kept in the "googtrans" cookie as /from/to.
+  // Fix the "from" part so moving between English and Arabic pages keeps working.
+  (function () {
+    var m = document.cookie.match(/(?:^|;\s*)googtrans=\/([^\/;]+)\/([^;]+)/);
+    if (!m || m[1] === pageLang) return;
+    var host = location.hostname, root = host.replace(/^www\./, '');
+    function setAll(v, exp) {
+      ['', '; domain=' + host, '; domain=.' + root].forEach(function (d) {
+        document.cookie = 'googtrans=' + v + '; path=/' + d + (exp ? '; expires=Thu, 01 Jan 1970 00:00:00 GMT' : '');
+      });
+    }
+    var to = decodeURIComponent(m[2]);
+    if (to === pageLang) setAll('', true);
+    else setAll('/' + pageLang + '/' + to, false);
+  })();
+
   window.gtranslateSettings = {
-    default_language: 'en',
+    default_language: pageLang,
     languages: ['en', 'fr', 'ar'],
     native_language_names: true,
     wrapper_selector: '.lang-switch'
