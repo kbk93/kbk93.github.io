@@ -42,3 +42,10 @@ et se fait dans le navigateur du visiteur : rien n'est stocké dans le dépôt, 
 les nouveaux articles sont traduits sans rien faire.
 La langue d'origine de chaque page est devinée par `assets/site.js` : arabe si
 le texte principal est surtout en arabe (articles de و الحمد لله), sinon anglais.
+
+## Actualités Al Mayadeen (page d'accueil)
+
+Le bloc « آخر أخبار الميادين » de l'accueil est rempli par `assets/news.js`, dans
+le navigateur du visiteur : flux Google News filtré sur almayadeen.net (jusqu'à
+100 titres), lu via un relais gratuit (allorigins, puis corsproxy, puis rss2json
+qui n'en donne que 10). Rien n'est stocké dans le dépôt, aucune GitHub Action.
