@@ -86,7 +86,7 @@ h1 a:hover, h2 a:hover, h3 a:hover, .card-title:hover { color: var(--green); }
 .lang-switch { display: flex; gap: 4px; margin-left: 10px; align-items: center; order: 3; flex-shrink: 0; }
 .brand span { white-space: nowrap; }
 .nav a { white-space: nowrap; }
-@media (min-width: 1101px) and (max-width: 1240px) { .nav a { padding: 8px 8px; font-size: .9rem; } }
+@media (min-width: 1101px) and (max-width: 1380px) { .nav a { padding: 8px 8px; font-size: .9rem; } }
 .lang-switch img { display: none; }
 .lang-switch a {
   display: inline-block; padding: 5px 9px; border: 1px solid var(--line); border-radius: 8px;
@@ -100,8 +100,17 @@ html.translated-ltr main [dir="rtl"], html.translated-ltr main [lang="ar"] { dir
 
 @media (max-width: 1100px) {
   .menu-toggle { display: block; }
+  .menu-toggle { flex-shrink: 0; }
   .lang-switch { order: 0; margin-left: auto; margin-right: 6px; gap: 3px; }
   .lang-switch a { padding: 5px 7px; }
+}
+@media (max-width: 420px) {
+  .brand { gap: 7px; }
+  .brand img { width: 36px; height: 36px; }
+  .brand span { font-size: .95rem; }
+  .lang-switch { gap: 2px; margin-right: 5px; padding-left: 6px; }
+  .lang-switch a { padding: 4px 5px; font-size: .75rem; }
+  .lang-switch a[data-gt-lang="ar"] { font-size: .82rem; }
   .brand span { font-size: 1.05rem; }
   .nav {
     display: none; position: absolute; top: 68px; left: 0; right: 0;
