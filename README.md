@@ -33,3 +33,10 @@ Les articles sont dans `build/data/posts.json` (champ `section` : `blog` ou
 `deen`), leur texte dans `build/data/posts/<slug>.html` (et `.md` pour ceux
 écrits depuis l'admin). `build/build.py` écrit aussi `build/data/shell.json`,
 le modèle de page que l'admin remplit pour créer un article sans lancer Python.
+
+## Traduction (EN / FR / AR)
+
+Les boutons EN, FR et عربي dans l'en-tête viennent du widget gratuit GTranslate,
+ajouté par `assets/site.js` sur toutes les pages. La traduction est automatique
+et se fait dans le navigateur du visiteur : rien n'est stocké dans le dépôt, et
+les nouveaux articles sont traduits sans rien faire.
