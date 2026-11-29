@@ -120,21 +120,40 @@
   var pageLang = ar > lat ? 'ar' : 'en';
   if (pageLang === 'ar') document.documentElement.lang = 'ar';
 
-  // The chosen language is kept in the "googtrans" cookie as /from/to.
-  // Fix the "from" part so moving between English and Arabic pages keeps working.
-  (function () {
+  // The language the visitor picked is remembered in the browser ("kbk-lang"),
+  // so it stays the same on every page until they pick another one.
+  // The translator itself reads the "googtrans" cookie (/from/to): it is rebuilt
+  // from that choice on each page, before the translator loads.
+  var LANGS = ['en', 'fr', 'ar'];
+  var host = location.hostname, root = host.replace(/^www\./, '');
+  function setCookie(v, exp) {
+    ['', '; domain=' + host, '; domain=.' + root].forEach(function (d) {
+      document.cookie = 'googtrans=' + v + '; path=/' + d + (exp ? '; expires=Thu, 01 Jan 1970 00:00:00 GMT' : '');
+    });
+  }
+  function getSaved() {
+    try { var v = localStorage.getItem('kbk-lang'); if (LANGS.indexOf(v) > -1) return v; } catch (e) {}
+    // Older visits: take the choice from the cookie
     var m = document.cookie.match(/(?:^|;\s*)googtrans=\/([^\/;]+)\/([^;]+)/);
-    if (!m || m[1] === pageLang) return;
-    var host = location.hostname, root = host.replace(/^www\./, '');
-    function setAll(v, exp) {
-      ['', '; domain=' + host, '; domain=.' + root].forEach(function (d) {
-        document.cookie = 'googtrans=' + v + '; path=/' + d + (exp ? '; expires=Thu, 01 Jan 1970 00:00:00 GMT' : '');
-      });
-    }
-    var to = decodeURIComponent(m[2]);
-    if (to === pageLang) setAll('', true);
-    else setAll('/' + pageLang + '/' + to, false);
-  })();
+    if (m) { var t = decodeURIComponent(m[2]); if (LANGS.indexOf(t) > -1) return t; }
+    return null;
+  }
+  function save(l) { try { localStorage.setItem('kbk-lang', l); } catch (e) {} }
+  var chosen = getSaved();
+  if (chosen) save(chosen);
+  if (!chosen || chosen === pageLang) setCookie('', true);
+  else setCookie('/' + pageLang + '/' + chosen, false);
+
+  // Remember each tap on EN / FR / عربي (taken before the translator handles it)
+  box.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('[data-gt-lang]') : null;
+    if (!a) return;
+    var l = a.getAttribute('data-gt-lang');
+    if (LANGS.indexOf(l) < 0) return;
+    save(l);
+    if (l === pageLang) setCookie('', true);
+    else setCookie('/' + pageLang + '/' + l, false);
+  }, true);
 
   window.gtranslateSettings = {
     default_language: pageLang,
