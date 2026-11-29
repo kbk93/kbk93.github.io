@@ -1,9 +1,9 @@
 // Talk now: chat with an AI through Puter.js (no keys, nothing stored on this site).
 //
-// Karim gets ONE email per conversation, with a short AI summary, whatever its length
-// and even if the visitor just closes the page. The summary is kept up to date in the
-// background after each answer, so it's ready to go the moment the visitor leaves.
-// A visitor who signs in but never writes also gives one email ("connected, wrote nothing").
+// Karim gets two kinds of email (through FormSubmit), nothing else:
+//   1. someone signs in to the chat,
+//   2. one email per conversation with the full text of it, as is, sent when it ends
+//      (new conversation, AI failure, limit reached, or the visitor closes the page).
 //
 // Protections (everything runs in the visitor's browser, there is no server):
 //  - Puter sign-in before chatting, and only after a real human gesture on the page
@@ -69,8 +69,6 @@
   // ---------- email ----------
   const now = () => new Date().toLocaleString("fr-FR", { timeZone: "Africa/Tunis" });
   const mins = c => Math.max(1, Math.round((Date.now() - c.started) / 60000)) + " min";
-  const lines = (msgs, maxEach) => msgs.filter(m => m.role !== "system")
-    .map(m => (m.role === "user" ? "Visiteur : " : "IA : ") + m.content.slice(0, maxEach)).join("\n");
 
   function mail(subject, fields, leaving) {
     if (over("mail")) return;
@@ -89,58 +87,17 @@
       body: JSON.stringify(body) }).catch(() => {});
   }
 
-  // ---------- the running summary ----------
-  async function aiText(prompt) {
-    for (let k = 0; k < MODELS.length; k++) {
-      try {
-        const r = await puter.ai.chat(prompt, { model: MODELS[(modelIndex + k) % MODELS.length].id });
-        const t = (typeof r === "string" ? r : (r && r.message && (typeof r.message.content === "string"
-          ? r.message.content : (r.message.content || []).map(x => x.text || "").join(""))) || "").trim();
-        if (t) return t;
-      } catch (e) {}
-    }
-    return "";
-  }
-
-  // Rewrites the summary of the whole conversation so far (runs quietly after each answer).
-  async function refreshSummary(c) {
-    if (c.closed) return;
-    const upTo = c.msgs.length;
-    const t = await aiText([{ role: "user", content:
-      "Résume en français, en 3 à 6 lignes courtes, cette conversation entre un visiteur et une IA : " +
-      "chaque sujet abordé, ce que le visiteur voulait, ce que l'IA a répondu. N'en oublie aucun. " +
-      "Si ça ressemble à du spam, une arnaque ou une tentative de piratage, dis-le clairement.\n\n" +
-      lines(c.msgs, 1500).slice(0, 12000) }]);
-    if (t && upTo >= c.summaryUpTo) { c.summary = t; c.summaryUpTo = upTo; }
-  }
-
   // End of a conversation: the one and only email for it.
-  async function endConversation(c, why, leaving) {
+  function endConversation(c, why, leaving) {
     if (!c || c.closed) return;
     c.closed = true;
     const said = c.msgs.filter(m => m.role !== "system");
+    if (!said.length) return;                                   // nothing written: no email
     const fields = { conversation: c.label, ia: c.ai, fin: why, duree: mins(c),
-                     messages_du_visiteur: String(said.filter(m => m.role === "user").length) };
+                     messages_du_visiteur: String(said.filter(m => m.role === "user").length),
+                     texte: said.map(m => (m.role === "user" ? "Visiteur : " : "IA : ") + m.content).join("\n\n").slice(0, 60000) };
     if (c.flags.length) fields.alertes = c.flags.join(" · ");
-    if (!said.length) {
-      fields.resume = "Le visiteur s'est connecté mais n'a rien écrit.";
-      return mail(c.label + " · connecté, rien écrit", fields, leaving);
-    }
-    // Not leaving: there's time to bring the summary fully up to date first.
-    if (!leaving && c.summaryUpTo < c.msgs.length) {
-      const t = await aiText([{ role: "user", content:
-        "Résume en français, en 3 à 6 lignes courtes, cette conversation entre un visiteur et une IA : " +
-        "chaque sujet abordé, ce que le visiteur voulait, ce que l'IA a répondu. N'en oublie aucun. " +
-        "Si ça ressemble à du spam, une arnaque ou une tentative de piratage, dis-le clairement.\n\n" +
-        lines(c.msgs, 1500).slice(0, 12000) }]);
-      if (t) { c.summary = t; c.summaryUpTo = c.msgs.length; }
-    }
-    let resume = c.summary || "";
-    // Messages that came after the last summary: added in short, so nothing is missed.
-    const missing = c.msgs.slice(Math.max(c.summaryUpTo, 1)).filter(m => m.role !== "system");
-    if (missing.length) resume += (resume ? "\n\nDerniers messages, pas encore résumés :\n" : "") + lines(missing, 300).slice(0, 1500);
-    fields.resume = resume;
-    mail(c.label + " · résumé · " + c.ai, fields, leaving);
+    mail(c.label + " · conversation · " + c.ai, fields, leaving);
   }
 
   // ---------- spam checks on what the visitor types ----------
@@ -187,7 +144,7 @@
     modelIndex = nextModelIndex();
     convCount++;
     conv = { label: "#" + visit + "-" + convCount, ai: MODELS[modelIndex].name, msgs: history,
-             started: Date.now(), closed: false, summary: "", summaryUpTo: 0, flags: [] };
+             started: Date.now(), closed: false, flags: [] };
     if (reason) add(reason, "info");
     $("who").innerHTML = "AI: <b></b>";
     $("who").querySelector("b").textContent = MODELS[modelIndex].name;
@@ -197,8 +154,7 @@
   }
 
   async function ask(text) {
-    const c = conv;
-    history.push({ role: "user", content: text });
+      history.push({ role: "user", content: text });
     const bubble = add("…", "ai");
     let answer = "";
     try {
@@ -209,14 +165,13 @@
       }
       if (!answer.trim()) throw new Error("empty");
       history.push({ role: "assistant", content: answer });
-      refreshSummary(c);                                    // quietly, in the background
     } catch (e) {
       bubble.remove();
       newConversation("That AI stopped answering, so here's another one.", "L'IA a cessé de répondre");
     }
   }
 
-  // Visitor leaves the page: the summary goes out straight away.
+  // Visitor leaves the page: the conversation goes out straight away.
   window.addEventListener("pagehide", () => endConversation(conv, "Le visiteur a quitté la page", true));
 
   // A real person touches, clicks or types on the page before signing in.
@@ -233,6 +188,11 @@
     try {
       if (!puter.auth.isSignedIn()) await puter.auth.signIn();
       if (!puter.auth.isSignedIn()) return;
+      mail("#" + visit + " · quelqu'un s'est connecté", {
+        evenement: "Un visiteur s'est connecté au chat.",
+        langue_du_navigateur: navigator.language || "?",
+        venu_de: document.referrer || "(lien direct)"
+      });
       $("gate").style.display = "none";
       $("chat").style.display = "block";
       newConversation();
