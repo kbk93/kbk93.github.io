@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shopping – Ben Khalifa&#x27;s</title>
+<meta name="description" content="Search Tunisian online shops (Jumia, Mytek, Tunisianet, SpaceNet, Wiki) at once: best platform first, with prices, pictures and links.">
+<meta property="og:title" content="Shopping – Ben Khalifa&#x27;s">
+<meta property="og:description" content="Search Tunisian online shops (Jumia, Mytek, Tunisianet, SpaceNet, Wiki) at once: best platform first, with prices, pictures and links.">
+<meta property="og:image" content="https://benkhalifas.wordpress.com/wp-content/uploads/2026/11/logo-ben-khalifas.jpg">
+<link rel="icon" href="https://benkhalifas.wordpress.com/wp-content/uploads/2026/11/logo-ben-khalifas.jpg?w=64">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600&family=Labrada:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css?v=dbf8d763">
+</head>
+<body>
+<header class="site-header">
+<div class="wrap header-inner">
+<a class="brand" href="/"><img src="https://benkhalifas.wordpress.com/wp-content/uploads/2026/11/logo-ben-khalifas.jpg?w=96" alt="" width="42" height="42"><span>Ben Khalifa's</span></a>
+<button class="menu-toggle" aria-label="Menu" aria-expanded="false"><span></span></button>
+<nav class="nav" aria-label="Main">
+<ul>
+<li><a href="/">Home</a></li>
+<li class="has-sub"><a href="/arts/">Arts</a><ul><li><a href="/arts/palestine/">Palestine 🇵🇸</a></li><li><a href="/arts/orient/">Orient &amp; miniatures</a></li><li><a href="/arts/patterns/">Patterns &amp; tiles</a></li><li><a href="/arts/mediterranean/">Mediterranean</a></li><li><a href="/arts/cubism/">Cubism</a></li><li><a href="/arts/dada/">Dada &amp; pop</a></li><li><a href="/arts/posters/">Retro posters</a></li><li><a href="/arts/classics/">Classics revisited</a></li><li><a href="/arts/abstract/">Abstract</a></li><li><a href="/arts/sketches/">Sketches</a></li></ul></li>
+<li class="has-sub"><a href="/caricatures/">Caricatures</a><ul><li><a href="/caricatures/architecture/">Architecture</a></li><li><a href="/caricatures/politics/">Politics</a></li><li><a href="/caricatures/funny/">Funny</a></li><li><a href="/caricatures/misc/">Misc</a></li><li><a href="/caricatures/social/">Social</a></li><li><a href="/caricatures/it/">IT</a></li><li><a href="/caricatures/work/">Work</a></li><li><a href="/caricatures/huh/">Huh!</a></li><li><a href="/caricatures/junk/">Junk</a></li></ul></li>
+<li><a href="/videos/">Videos</a></li>
+<li><a href="/articles/">Articles</a></li>
+<li><a href="/news/">News</a></li>
+<li><a href="/random/">Random</a></li>
+<li><a href="/play/">Play!</a></li>
+<li><a href="/talk-now/">Talk now</a></li>
+<li><a href="/shopping/" aria-current="page">Shopping</a></li>
+<li><a href="/alhamdulillah/" lang="ar">و الحمد لله</a></li>
+<li><a href="/web-design/">Web Design</a></li>
+<li><a href="/about/">About</a></li>
+<li><a href="/contact/">Contact</a></li>
+<li><a class="ext" href="https://kbkarchitecture.com" target="_blank" rel="noopener">KBK Architecture ↗</a></li>
+</ul>
+</nav>
+</div>
+</header>
+<main>
+<div class="wrap narrow">
+<p class="eyebrow">Shopping · Tunisia</p>
+<h1>Shopping</h1>
+<p class="lead">Search Jumia, Mytek, Tunisianet, SpaceNet and Wiki at once. The platform with the best results comes first, with names, prices, pictures and links.</p>
+<section id="gate" class="talk-box">
+<p>To keep bots and spam out, you sign in with a free <a href="https://puter.com" target="_blank" rel="noopener">Puter</a> account first. It opens in a small window and takes a few seconds.</p>
+<label class="talk-agree"><input type="checkbox" id="agree"> I have read the notice below.</label>
+<button class="main" id="signin" disabled>Sign in and start</button>
+<p class="talk-msg" id="gate-msg" role="alert"></p>
+</section>
+<form id="sh-form" class="talk-box sh-form" autocomplete="off" hidden>
+<input class="hp" type="text" id="website" tabindex="-1" aria-hidden="true">
+<label for="q">What are you looking for?</label>
+<input id="q" type="search" maxlength="80" required placeholder="e.g. iPhone 15, Samsung A55, laptop i5…" translate="no">
+<div class="sh-row">
+<div><label for="budget">Max budget (DT)</label><input id="budget" type="text" inputmode="decimal" maxlength="10" placeholder="Optional"></div>
+<div><label for="name">Your name</label><input id="name" type="text" maxlength="60" placeholder="Optional"></div>
+</div>
+<button class="main" id="go" type="submit">Search</button>
+<p class="talk-msg" id="form-msg" role="alert"></p>
+</form>
+<div id="sh-results" aria-live="polite"></div>
+<dialog id="sh-preview" class="sh-preview">
+<button type="button" id="pv-close" aria-label="Close">✕</button>
+<img id="pv-img" alt="" referrerpolicy="no-referrer">
+<p id="pv-shop" class="sh-shop"></p>
+<h3 id="pv-name" translate="no"></h3>
+<p id="pv-price" class="sh-price"></p>
+<a id="pv-link" class="btn" target="_blank" rel="noopener noreferrer nofollow"></a>
+<p id="pv-url" class="sh-url"></p>
+</dialog>
+<p class="talk-legal"><b>Notice.</b> Prices and stock come from the shops' own pages at the moment you search; always check them on the shop before buying.
+This site sells nothing and isn't linked to these shops. Nothing is stored on this site, but the site owner receives an email with each search
+and its results (and your name if you give it) through <a href="https://formsubmit.co" target="_blank" rel="noopener">FormSubmit</a>. Your Puter username is not sent.
+To prevent abuse, there are limits per search and per day. Shop pages are read through <a href="https://puter.com" target="_blank" rel="noopener">Puter</a>
+(<a href="https://puter.com/terms" target="_blank" rel="noopener">terms</a>, <a href="https://puter.com/privacy" target="_blank" rel="noopener">privacy</a>), from your own Puter account allowance.
+Content is in English; the EN / FR / عربي buttons at the top translate the page.</p>
+</div>
+<script src="https://js.puter.com/v2/"></script>
+<script src="/assets/shopping.js?v=6eb86c84" defer></script>
+</main>
+<footer class="site-footer">
+<div class="wrap">
+<span>© 2026 Karim &amp; Mehdi Ben Khalifa · All images on this site are generated by AI, from ideas by Karim Ben Khalifa.</span>
+<span><a href="https://kbkarchitecture.com" target="_blank" rel="noopener">KBK Architecture</a> · <a href="/contact/">Contact</a></span>
+</div>
+</footer>
+<script src="/assets/site.js" defer></script>
+</body>
+</html>

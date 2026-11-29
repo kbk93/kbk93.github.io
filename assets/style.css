@@ -425,3 +425,39 @@ article ol.sources li { margin-bottom: .7em; word-break: break-word; }
 .btn:disabled { opacity: .45; cursor: default; }
 .pl-about { margin-top: 48px; max-width: 760px; }
 .pl-about li { margin-bottom: 6px; }
+
+/* Shopping */
+.sh-form label { display: block; font-weight: 600; font-size: .92rem; margin: 0 0 6px; }
+.sh-form input[type=search], .sh-form input[type=text] { width: 100%; font: inherit; border: 1px solid var(--ink); border-radius: 10px; padding: 10px 12px; margin-bottom: 14px; background: #fff; }
+.sh-form input:focus { outline: 2px solid var(--green); outline-offset: 1px; }
+.sh-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.sh-form button.main { width: 100%; padding: 12px; font-size: 1rem; }
+#sh-results { margin-top: 22px; scroll-margin-top: 80px; }
+.sh-wait, .sh-empty { text-align: center; color: var(--muted); padding: 20px 0; }
+.sh-best { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; border: 2px solid var(--green); border-radius: var(--radius); padding: 12px 16px; margin-bottom: 14px; background: #f1f8f3; }
+.sh-best span { font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--green-dark); font-weight: 600; }
+.sh-best b { font-family: var(--serif); font-size: 1.35rem; }
+.sh-best small { color: var(--muted); }
+#sh-results h2 { font-size: 1.1rem; margin: 26px 0 12px; }
+.sh-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+.sh-item { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); overflow: hidden; }
+.sh-item.best { border: 2px solid var(--green); }
+.sh-pic { display: flex; align-items: center; justify-content: center; aspect-ratio: 4 / 3; background: #fff; border: 0; border-bottom: 1px solid var(--line); padding: 10px; cursor: zoom-in; }
+.sh-pic img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.sh-pic.none::after { content: "No picture"; color: var(--muted); font-size: .85rem; }
+.sh-body { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px 14px; flex: 1; }
+.sh-shop { font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: var(--green-dark); font-weight: 600; margin: 0; }
+.sh-body h3 { font-family: var(--sans); font-size: .95rem; font-weight: 500; line-height: 1.35; margin: 0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.sh-price { font-size: 1.15rem; font-weight: 700; color: var(--ink); margin: 2px 0 6px; }
+.sh-btns { display: flex; gap: 8px; margin-top: auto; flex-wrap: wrap; }
+.sh-btns button { font: inherit; font-size: .9rem; cursor: pointer; border: 1px solid var(--ink); background: #fff; border-radius: 10px; padding: 8px 12px; }
+.sh-btns .btn { flex: 1; text-align: center; font-size: .9rem; }
+.sh-status { margin-top: 18px; font-size: .82rem; color: var(--muted); }
+.sh-preview { border: 2px solid var(--ink); border-radius: var(--radius); padding: 18px; max-width: min(520px, 92vw); width: 100%; }
+.sh-preview::backdrop { background: rgba(0,0,0,.55); }
+.sh-preview img { display: block; width: 100%; max-height: 50vh; object-fit: contain; margin: 0 auto 12px; }
+.sh-preview h3 { font-family: var(--sans); font-size: 1.05rem; margin: 4px 0 6px; }
+.sh-preview .btn { display: block; text-align: center; }
+#pv-close { float: right; font: inherit; border: 1px solid var(--ink); background: #fff; border-radius: 50%; width: 34px; height: 34px; cursor: pointer; }
+.sh-url { font-size: .75rem; color: var(--muted); overflow-wrap: anywhere; margin: 10px 0 0; }
+@media (max-width: 520px) { .sh-row { grid-template-columns: 1fr; gap: 0; } }
