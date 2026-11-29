@@ -342,3 +342,27 @@ article ol.sources li { margin-bottom: .7em; word-break: break-word; }
 .rnd-thumb img { width: 100%; max-height: 220px; object-fit: cover; border-radius: 12px; display: block; background: #ece9e1; }
 .rnd-about { margin-top: 48px; max-width: 760px; }
 .rnd-about li { margin-bottom: 6px; }
+.rnd-card#rnd-play, .rnd-card#rnd-read { grid-column: 1 / -1; }
+.rnd-stage { position: relative; width: 100%; max-height: 80vh; border-radius: 12px; overflow: hidden; background: #111; }
+.rnd-stage iframe { width: 100%; height: 100%; border: 0; display: block; background: #fff; }
+.rnd-stage:fullscreen { max-height: none; border-radius: 0; }
+.rnd-start { position: absolute; inset: 0; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; border: 0; background: #1b1b1b; color: #fff; font: 600 1.05rem Inter, sans-serif; cursor: pointer; }
+.rnd-start-icon { width: 72px; height: 72px; border-radius: 50%; background: var(--green); position: relative; }
+.rnd-start-icon::after { content: ""; position: absolute; top: 50%; left: 54%; transform: translate(-50%, -50%); border-style: solid; border-width: 14px 0 14px 23px; border-color: transparent transparent transparent #fff; }
+.rnd-start:hover .rnd-start-icon { background: var(--green-dark); }
+.rnd-summary { margin-top: 10px !important; }
+.rnd-article { max-height: 640px; overflow-y: auto; margin-top: 14px; padding: 4px 18px 10px; border: 1px solid var(--line); border-radius: 12px; background: #fff; line-height: 1.65; overflow-wrap: anywhere; }
+.rnd-article h2 { font-size: 1.15rem; margin: 1.4em 0 .5em; border: 0; padding: 0; }
+.rnd-article h3 { font-size: 1rem; border: 0; padding: 0; }
+.rnd-article h4, .rnd-article h5 { font-size: .95rem; }
+.rnd-article p, .rnd-article li { color: var(--ink); }
+.rnd-article img { max-width: 100%; height: auto; border-radius: 6px; }
+.rnd-article figure { margin: 14px 0; }
+.rnd-article figcaption { font-size: .85rem; color: #8a867c; }
+.rnd-article table { display: block; overflow-x: auto; max-width: 100%; border-collapse: collapse; font-size: .9rem; margin: 12px 0; }
+.rnd-article td, .rnd-article th { border: 1px solid var(--line); padding: 4px 8px; vertical-align: top; }
+.rnd-article .infobox { float: none; width: 100%; }
+#rnd-ready { margin-left: auto; padding: 6px 14px; font-size: .88rem; }
+@media (max-width: 600px) { .rnd-article { max-height: 520px; padding: 2px 12px 8px; } }
+#rnd-ready[hidden] { display: none; }
+.rnd-article h2, .rnd-article h3 { display: block; border-radius: 0; }
