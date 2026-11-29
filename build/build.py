@@ -168,8 +168,8 @@ COVERS = {
 def cover_img(key, card=False):
     focus, what = COVERS[key]
     if card:  # decorative here: the card title right below says where it leads
-        return f'<img src="/assets/covers/{key}-card.webp" alt="" width="800" height="450" loading="lazy">'
-    return (f'<img src="/assets/covers/{key}.webp" alt="{e(AI_ALT + what)}" '
+        return f'<img src="/assets/covers/{key}-card.webp?v=bw" alt="" width="800" height="450" loading="lazy">'
+    return (f'<img src="/assets/covers/{key}.webp?v=bw" alt="{e(AI_ALT + what)}" '
             f'style="object-position:{focus}" fetchpriority="high">')
 
 
