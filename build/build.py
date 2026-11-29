@@ -30,17 +30,18 @@ LOGO = WP + "logo-ben-khalifas.jpg"
 CONTACT = {"karim": ("bWlyYWs=", "bnQuYWZpbGFoa25lYg=="),
            "mehdi": ("NjFhZmlsYWhrbmViaWRoZW0=", "bW9jLmxpYW1n")}
 
+# Each theme card on the Caricatures page shows the theme's latest caricature
+# (first item of its gallery); /admin/ swaps it on every new upload.
 THEMES = [
-    ("architecture", "Architecture", WP + "hello-weekend.jpg"),
-    ("politics", "Politics", WP + "protesting-the-french-exception.jpg"),
-    ("funny", "Funny", WP + "funny-caricature-01.jpg"),
-    ("misc", "Misc", WP + "bye-bye-chrome.jpg"),
-    # New themes: no cover yet, the hub shows the latest caricature once there is one
-    ("social", "Social", None),
-    ("it", "IT", None),
-    ("work", "Work", None),
-    ("huh", "Huh!", None),
-    ("junk", "Junk", None),
+    ("architecture", "Architecture"),
+    ("politics", "Politics"),
+    ("funny", "Funny"),
+    ("misc", "Misc"),
+    ("social", "Social"),
+    ("it", "IT"),
+    ("work", "Work"),
+    ("huh", "Huh!"),
+    ("junk", "Junk"),
 ]
 
 # Collections inside Arts: slug, name, CSS class of the empty cover.
@@ -294,7 +295,7 @@ def grid(items):
 
 def more_themes(skip):
     btns = "".join(
-        f'<a class="btn outline" href="/caricatures/{s}/">{n}</a>' for s, n, _ in THEMES if s != skip
+        f'<a class="btn outline" href="/caricatures/{s}/">{n}</a>' for s, n in THEMES if s != skip
     )
     return f'<div class="more"><p class="eyebrow">More caricatures</p><div class="btns">{btns}</div></div>'
 
@@ -435,9 +436,9 @@ def main():
 </div>""", "arts/" + s, f"{html.unescape(n)}: AI-generated art from ideas by Karim Ben Khalifa.")
 
     # Caricatures hub
-    def cover(s, n, img):
+    def cover(s, n):
         items = g[s]["items"]
-        src = img or (items[0]["src"] if items else None)
+        src = items[0]["src"] if items else None
         if not src:
             return f'<span class="cover-empty">{e(n)}</span>'
         return f'<img src="{e(thumb(src) if src.startswith("/uploads/") else src + "?w=800")}" alt="{e(n)} caricatures" loading="lazy">'
@@ -446,9 +447,9 @@ def main():
         return "Coming soon" if k == 0 else f'{k} caricature{"s" if k > 1 else ""}'
 
     cards = "".join(
-        f'<a class="theme" href="/caricatures/{s}/">{cover(s, n, img)}'
+        f'<a class="theme" href="/caricatures/{s}/">{cover(s, n)}'
         f'<h3>{n}</h3><small>{howmany(len(g[s]["items"]))}</small></a>'
-        for s, n, img in THEMES
+        for s, n in THEMES
     )
     page("caricatures", "Caricatures", f"""<div class="wrap">
 {page_head_open("caricatures")}<p class="eyebrow">Caricatures · {len(THEMES)} themes</p>
@@ -468,7 +469,7 @@ def main():
         "huh": "The ones that leave you puzzled. Tap any caricature to open it full screen, then swipe or use the arrows.",
         "junk": "Quick sketches, odd ideas and leftovers. Tap any caricature to open it full screen, then swipe or use the arrows.",
     }
-    for s, n, _ in THEMES:
+    for s, n in THEMES:
         items = g[s]["items"]
         count = f" · {len(items)} caricatures" if len(items) > 1 else ""
         page(f"caricatures/{s}", f"{n} caricatures", f"""<div class="wrap">
