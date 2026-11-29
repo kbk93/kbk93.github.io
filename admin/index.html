@@ -117,6 +117,10 @@
         <label><input type="radio" name="sec" value="blog" checked><span>Blog</span></label>
         <label><input type="radio" name="sec" value="deen"><span lang="ar">و الحمد لله</span></label>
       </div>
+      <div id="bcatBox">
+      <label style="margin-top:12px">Catégorie du blog</label>
+      <div class="cats" id="bcats"></div>
+      </div>
     </div>
     <div class="box">
       <label for="aTitle">Titre</label>
@@ -399,6 +403,15 @@
     blog: { path: 'blog', name: 'Blog', fallback: '' },
     deen: { path: 'alhamdulillah', name: 'و الحمد لله', fallback: '/uploads/deen/frame.jpg' }
   };
+  // blog categories (same list as BLOG_CATS in build/build.py)
+  var BCATS = [
+    { slug: 'social', name: 'Social' },
+    { slug: 'history', name: 'History' },
+    { slug: 'it', name: 'IT' },
+    { slug: 'politics', name: 'Politics' },
+    { slug: 'misc', name: 'Misc' }
+  ];
+  function bcatName(slug) { return BCATS.filter(function (c) { return c.slug === slug; })[0].name; }
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   function isoToday() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
   function fdate(iso) { var p = iso.split('-'); return MONTHS[+p[1] - 1] + ' ' + (+p[2]) + ', ' + p[0]; }
@@ -482,21 +495,39 @@
         return gh('/git/commits/' + head);
       }).then(function (c) {
         baseTree = c.tree.sha;
-        var sec = SECS[a.section];
-        return Promise.all([readText('build/data/posts.json', head), readText('build/data/shell.json', head), readText(sec.path + '/index.html', head)]);
+        var sec = SECS[a.section], blog = a.section === 'blog';
+        // blog: the article goes on its category page, and the category card on /blog/ is updated
+        var listPath = blog ? 'blog/' + a.category + '/index.html' : sec.path + '/index.html';
+        return Promise.all([readText('build/data/posts.json', head), readText('build/data/shell.json', head), readText(listPath, head),
+          blog ? readText('blog/index.html', head) : Promise.resolve(null)]).then(function (t) { t.push(listPath); return t; });
       }).then(function (t) {
-        var posts = JSON.parse(t[0]), shell = JSON.parse(t[1])[a.section], listPage = t[2];
+        var posts = JSON.parse(t[0]), shell = JSON.parse(t[1])[a.section], listPage = t[2], hub = t[3], listPath = t[4];
+        var blog = a.section === 'blog', cname = blog ? bcatName(a.category) : '';
         var sec = SECS[a.section];
         // a slug already taken (in either section) gets -2, -3…
         var slug = base, n = 2, taken = posts.map(function (p) { return p.slug; });
         while (taken.indexOf(slug) >= 0) slug = base + '-' + n++;
         var post = { slug: slug, title: a.title, date: isoToday(), image: imgPath, excerpt: a.excerpt, section: a.section };
+        if (blog) post.category = a.category;
         posts.unshift(post);
 
         var pageHtml = shell.split('@@TITLE@@').join(esc(a.title)).split('@@DESC@@').join(esc(a.excerpt || a.title))
+          .split('@@CATNAME@@').join(cname).split('@@CAT@@').join(blog ? a.category : '')
           .split('@@DATE@@').join(fdate(post.date)).split('@@BODY@@').join(body);
         var newList = listPage.replace('<div class="post-list">', '<div class="post-list">' + listItem(post));
         if (newList === listPage) throw new Error('Page ' + sec.name + ' non reconnue');
+        if (blog) {
+          var k = posts.filter(function (p) { return p.section === 'blog' && (p.category || 'misc') === a.category; }).length;
+          newList = newList.replace(/<p class="noposts">[^<]*<\/p>/, '')
+            .replace(new RegExp('(<p class="eyebrow"><a href="/blog/">Blog</a> · ' + cname + ')[^<]*</p>'),
+              '$1' + (k > 1 ? ' · ' + k + ' articles' : '') + '</p>');
+          hub = hub.replace(new RegExp('(<h3>' + cname + '</h3><p class="caption">[^<]*</p>)<small>[^<]*</small>'),
+            '$1<small>' + k + ' article' + (k > 1 ? 's' : '') + '</small>');
+          // the card shows the newest article's picture
+          var t2 = postThumb(post);
+          if (t2) hub = hub.replace(new RegExp('(<a class="theme" href="/blog/' + a.category + '/">)(<span class="cover-empty">[^<]*</span>|<img [^>]*>)'),
+            '$1<img src="' + esc(t2) + '" alt="' + cname + ' articles" loading="lazy">');
+        }
 
         var blobs = files.map(function (f) {
           return gh('/git/blobs', { method: 'POST', body: { content: f.b64, encoding: 'base64' } })
@@ -508,8 +539,8 @@
           mk('build/data/posts/' + slug + '.html', body + '\n'),
           mk('build/data/posts/' + slug + '.md', a.text + '\n'),
           mk(sec.path + '/' + slug + '/index.html', pageHtml),
-          mk(sec.path + '/index.html', newList)
-        ])).then(function (entries) { a.slug = slug; return entries; });
+          mk(listPath, newList)
+        ].concat(blog ? [mk('blog/index.html', hub)] : []))).then(function (entries) { a.slug = slug; return entries; });
       }).then(function (entries) {
         return gh('/git/trees', { method: 'POST', body: { base_tree: baseTree, tree: entries } });
       }).then(function (t) {
@@ -525,6 +556,12 @@
   }
 
   function curSec() { return document.querySelector('input[name=sec]:checked').value; }
+  function curBcat() { var r = document.querySelector('input[name=bcat]:checked'); return r ? r.value : 'misc'; }
+  $('bcats').innerHTML = BCATS.map(function (c, i) {
+    return '<label><input type="radio" name="bcat" value="' + c.slug + '"' + (i === 0 ? ' checked' : '') + '><span>' + c.name + '</span></label>';
+  }).join('');
+  try { var lastB = localStorage.getItem('kbk-admin-bcat'); if (lastB) { var rb = document.querySelector('input[name=bcat][value="' + lastB + '"]'); if (rb) rb.checked = true; } } catch (e) {}
+  function bcatShow() { $('bcatBox').classList.toggle('hidden', curSec() !== 'blog'); }
   function coverNote() {
     var deen = curSec() === 'deen';
     $('aCoverImg').src = cover ? cover.preview : (deen ? SECS.deen.fallback.replace('.jpg', '-thumb.jpg') : '');
@@ -542,7 +579,8 @@
   }
   $('tabImages').addEventListener('click', function () { setMode('images'); });
   $('tabArticle').addEventListener('click', function () { setMode('article'); });
-  Array.prototype.forEach.call(document.querySelectorAll('input[name=sec]'), function (r) { r.addEventListener('change', coverNote); });
+  Array.prototype.forEach.call(document.querySelectorAll('input[name=sec]'), function (r) { r.addEventListener('change', function () { coverNote(); bcatShow(); }); });
+  bcatShow();
   $('aCover').addEventListener('change', function (e) {
     var f = e.target.files[0]; e.target.value = '';
     if (!f) return;
@@ -561,17 +599,18 @@
     $(id).addEventListener('input', function () { try { localStorage.setItem('kbk-draft-' + id, $(id).value); } catch (e) {} });
   });
   $('artBtn').addEventListener('click', function () {
-    var a = { section: curSec(), title: $('aTitle').value.trim(), excerpt: $('aExcerpt').value.trim().replace(/\s+/g, ' '), text: $('aBody').value.trim(), cover: cover };
+    var a = { section: curSec(), category: curBcat(), title: $('aTitle').value.trim(), excerpt: $('aExcerpt').value.trim().replace(/\s+/g, ' '), text: $('aBody').value.trim(), cover: cover };
     if (!a.title) return msg('pubMsg', 'err', 'Il manque le titre.');
     if (!a.text) return msg('pubMsg', 'err', 'Il manque le texte.');
     var btn = $('artBtn'); btn.disabled = true;
+    try { localStorage.setItem('kbk-admin-bcat', a.category); } catch (e) {}
     publishArticle(a, function (t) { msg('pubMsg', 'info', t); }).then(function () {
       ['aTitle', 'aExcerpt', 'aBody'].forEach(function (id) { $(id).value = ''; try { localStorage.removeItem('kbk-draft-' + id); } catch (e) {} });
       if (cover) URL.revokeObjectURL(cover.preview); cover = null; coverNote();
       $('aPreview').classList.add('hidden'); $('aPrevBtn').textContent = 'Voir l’aperçu';
       btn.disabled = false;
       var url = '/' + SECS[a.section].path + '/' + a.slug + '/';
-      msg('pubMsg', 'ok', 'Article publié dans ' + SECS[a.section].name + '. En ligne d’ici 1 à 2 minutes : ' + location.origin + url);
+      msg('pubMsg', 'ok', 'Article publié dans ' + SECS[a.section].name + (a.section === 'blog' ? ' · ' + bcatName(a.category) : '') + '. En ligne d’ici 1 à 2 minutes : ' + location.origin + url);
     }).catch(function (e) {
       btn.disabled = false;
       msg('pubMsg', 'err', e.status === 401 ? 'La clé GitHub n’est plus valide (expirée ?). Déconnecte-toi et recommence avec une nouvelle clé.'
