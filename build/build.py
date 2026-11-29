@@ -8,7 +8,7 @@ or add entries at the TOP of the matching list in build/data/galleries.json
 (newest first; for "arts" just after the first item, which is the hero image),
 then rebuild.
 """
-import json, os, html, datetime, hashlib
+import json, os, re, html, datetime, hashlib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "build", "data")
@@ -128,6 +128,9 @@ NEWS = [
     ]),
 ]
 # Number of games listed in assets/random.js (shown in the Random page text)
+_RJS = open(os.path.join(ROOT, "assets", "random.js"), encoding="utf-8").read()
+# Number of Wikipedia articles listed in ARTICLES in assets/random.js
+ARTICLES_COUNT = len(re.findall(r"""(?:'[^']*'|"[^"]*")(?=\s*[,\]])""", _RJS.split("var ARTICLES = {")[1].split("};")[0]))
 GAMES_COUNT = open(os.path.join(ROOT, "assets", "random.js"), encoding="utf-8").read().count("', d: '")
 NEWS_WAIT = {"ar": "جارٍ تحميل الأخبار…", "en": "Loading headlines…"}
 BYLINE = {"blog": "Claude · Ideator: Karim Ben Khalifa", "deen": "Karim Ben Khalifa"}
@@ -336,7 +339,7 @@ def main():
 <div class="btns"><a class="btn" href="/articles/">Read the articles</a></div></div>
 <div class="card"><h3><a class="card-title" href="/news/">News</a></h3><p>Live headlines on politics, tech and more, from {sum(len(f) for *_, f in NEWS)} news sites.</p>
 <div class="btns"><a class="btn" href="/news/">Read the news</a></div></div>
-<div class="card"><h3><a class="card-title" href="/random/">Random</a></h3><p>A game, two videos, a headline and an article, picked at random and shown right here. New picks every 5 minutes.</p>
+<div class="card"><h3><a class="card-title" href="/random/">Random</a></h3><p>A game, videos on Palestine, Islam, AI and the news, a headline and an article, shown right here. New picks every 5 minutes.</p>
 <div class="btns"><a class="btn" href="/random/">Try your luck</a></div></div>
 <div class="card"><h3><a class="card-title" href="/talk-now/">Talk now</a></h3><p>Chat for free with an AI. Each new conversation, a different AI answers.</p>
 <div class="btns"><a class="btn" href="/talk-now/">Start talking</a></div></div>
@@ -560,7 +563,7 @@ def main():
     page("random", "Random", f"""<div class="wrap">
 <p class="eyebrow">Random · new picks every 5 minutes</p>
 <h1>Random</h1>
-<p class="lead">A game, a funny video, a video to learn something, a headline and a Wikipedia article, picked at random and shown right here on the page. Every 5 minutes, there's a new draw.</p>
+<p class="lead">A game, a video on Palestine or Islam, a video on AI or the news, a headline and an article to learn something, picked at random and shown right here on the page. Every 5 minutes, there's a new draw.</p>
 <div class="rnd-clock" id="random" data-feeds="{e(feeds)}">
 <span>Draw <b id="rnd-draw">…</b></span>
 <span>Next draw in <b id="rnd-left">…</b> <small>(at <span id="rnd-at">…</span>, your time)</small></span>
@@ -568,10 +571,10 @@ def main():
 </div>
 <div class="rnd-grid">
 {rnd_card("play", "Play", "A game")}
-{rnd_card("laugh", "Laugh", "A funny video")}
-{rnd_card("learn", "Learn", "Science, tech, ideas")}
+{rnd_card("pal", "Watch", "Palestine and Islam")}
+{rnd_card("ai", "Watch", "AI and the news")}
 {rnd_card("news", "Catch up", "A headline")}
-{rnd_card("read", "Read", "A Wikipedia article")}
+{rnd_card("read", "Read", "An article to learn something")}
 </div>
 <section class="rnd-about">
 <h2>How Random works</h2>
@@ -579,16 +582,16 @@ def main():
 <p>Nobody chooses what comes out, and nobody updates this page. Everything happens in your browser, straight from the web, and everything is shown here:</p>
 <ul>
 <li><b>The game</b> comes from a list of {{games}} free open-source browser games (the Chrome dinosaur, PAC-MAN, 2048, Tetris…). Tap "Play" and it runs in its frame, on this page. "Full screen" makes it fill your screen.</li>
-<li><b>The videos</b> are taken from the latest uploads of a few YouTube channels: comedy channels for the funny one, science and tech channels for the other, so they stay recent. Tap the picture and the video plays here.</li>
+<li><b>The videos</b> are taken from the latest uploads of a few YouTube channels, in Arabic, French and English, so they stay recent. One is about Palestine or Islam (Middle East Eye, Al Jazeera, Yaqeen Institute, OnePath Network), the other about artificial intelligence or the news (Two Minute Papers, Google DeepMind, France 24, Al Jazeera). Tap the picture and the video plays here.</li>
 <li><b>The headline</b> comes from one of the news sites on our <a href="/news/">News</a> page, with its summary. The full story stays on the news site, which owns it.</li>
-<li><b>The article</b> is Wikipedia's featured article of the day, or one of the most read articles of the day before. You can read all of it here, in its box.</li>
+<li><b>The article</b> comes from Wikipedia, out of a list of {{articles}} articles we chose on history, Islam, Palestine, culture and general knowledge. You can read all of it here, in its box.</li>
 </ul>
 <p>Each item also has a link to its original page. Nothing about you is stored on this site. Your browser only keeps the current picks until the next draw, so they don't change if you reload. Videos play through YouTube's privacy-enhanced player, and games run from their own sites, under their own rules. If a source doesn't answer, its card says so and offers a link instead.</p>
 <p>Content is in English; the EN / FR / عربي buttons at the top translate the page.</p>
 </section>
 </div>
-<script src="/assets/random.js" defer></script>""".replace("{games}", str(GAMES_COUNT)), "random",
-         "A game, a funny video, a video to learn something, a headline and a Wikipedia article, picked at random every 5 minutes and shown right on the page.")
+<script src="/assets/random.js" defer></script>""".replace("{games}", str(GAMES_COUNT)).replace("{articles}", str(ARTICLES_COUNT)), "random",
+         "A game, a video on Palestine, Islam, AI or the news, a headline and a Wikipedia article on history or culture, picked at random every 5 minutes.")
 
     # Talk now (chat with an AI through Puter.js: no keys, nothing stored here)
     page("talk-now", "Talk now", """<div class="wrap narrow">

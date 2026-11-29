@@ -67,8 +67,9 @@ changer un flux, modifier cette liste puis relancer le script.
 ## Random (tirage toutes les 5 minutes)
 
 La page `/random/` propose cinq choses tirées au hasard, affichées directement sur la
-page : un jeu en ligne, une vidéo drôle, une vidéo pour apprendre (science ou tech),
-un titre d'actualité et un article Wikipédia. Le tirage est fait par
+page : un jeu en ligne, une vidéo sur la Palestine ou l'islam, une vidéo sur l'IA ou
+l'actualité, un titre d'actualité et un article Wikipédia (histoire, islam, culture,
+culture générale). Rien de frivole. Le tirage est fait par
 `assets/random.js` dans le navigateur du visiteur : le temps est découpé en tranches
 de 5 minutes, et le numéro de la tranche sert de graine au tirage. Tout le monde voit
 la même chose pendant la tranche, puis ça change tout seul (si le visiteur est en
@@ -77,9 +78,9 @@ draw ready »). Rien n'est stocké dans le dépôt, aucune GitHub Action, Claude
 n'intervient pas.
 
 - Jeux : liste `GAMES` dans `assets/random.js`. Ils se jouent dans un cadre sur la page (bouton plein écran). Ils sont tous hébergés sur GitHub Pages, qui accepte d'être affiché dans un cadre : beaucoup d'autres sites de jeux le refusent, donc vérifier avant d'en ajouter un.
-- Vidéos : dernières vidéos des chaînes YouTube des listes `FUNNY` et `LEARN` (flux lus via les mêmes relais que News ; si une chaîne ne répond pas, la suivante est essayée). Lecture sur la page.
+- Vidéos : dernières vidéos des chaînes YouTube (arabe, français, anglais) des listes `PALESTINE_ISLAM` et `AI_NEWS` ; pour les chaînes d'info de la première liste, les vidéos dont le titre parle de Gaza, de la Palestine ou de Jérusalem passent en priorité (flux lus via les mêmes relais que News ; si une chaîne ne répond pas, la suivante est essayée). Lecture sur la page.
 - Actualité : un des flux de `NEWS` dans `build/build.py`, avec le titre et le résumé ; l'article complet reste sur le site d'info.
-- Article : article du jour ou un des plus lus de la veille sur Wikipédia anglais, affiché en entier dans un cadre défilant (HTML de l'API publique de Wikipédia, nettoyé : sans scripts, sans références).
+- Article : tiré de la liste `ARTICLES` de `assets/random.js` (Wikipédia anglais, par thème : islam, Palestine, histoire, culture, culture générale), affiché en entier dans un cadre défilant (HTML de l'API publique de Wikipédia, nettoyé : sans scripts, sans références).
 
 Chaque carte a aussi un lien vers la page d'origine. Le navigateur garde les choix de
 la tranche en cours (localStorage) pour qu'ils ne changent pas au rechargement.
