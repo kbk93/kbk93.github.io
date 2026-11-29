@@ -1,5 +1,6 @@
 // Talk now: chat with an AI through Puter.js (no keys, nothing stored on this site).
-// When a conversation ends, a short AI summary is emailed to Karim through FormSubmit.
+// While a conversation goes on, an AI summary of the new messages is emailed to Karim every 5 minutes
+// (through FormSubmit), plus a last one when it ends.
 (() => {
   // The AIs in rotation: a new conversation = the next one in the list.
   const MODELS = [
@@ -22,44 +23,70 @@
 
   const $ = id => document.getElementById(id);
   const log = $("log"), input = $("input"), send = $("send");
-  let history = [], turns = 0, lastSent = 0, busy = false, modelIndex = 0, started = 0, sent = true;
+  const EVERY_MS = 5 * 60 * 1000;   // a summary every 5 minutes while the chat is going on
+  let history = [], turns = 0, lastSent = 0, busy = false, modelIndex = 0;
+  let conv = null;                   // the conversation in progress
 
-  function exchanges() { return history.filter(m => m.role === "assistant").length; }
+  const mins = c => Math.max(1, Math.round((Date.now() - c.started) / 60000)) + " min";
+  const fresh = c => c.msgs.slice(c.upTo).filter(m => m.role !== "system");  // not yet summarized
 
-  function mail(fields, keepalive) {
+  function mail(c, fields, keepalive) {
     const body = Object.assign({
-      _subject: "Talk now · " + fields.ai + " · " + new Date().toLocaleString("fr-FR", { timeZone: "Africa/Tunis" }),
-      _cc: CC, _template: "box", _captcha: "false"
+      _subject: "Talk now #" + c.id + " · " + fields.etat + " · " + c.ai,
+      _cc: CC, _template: "box", _captcha: "false",
+      conversation: "#" + c.id, ia: c.ai,
+      debut: new Date(c.started).toLocaleString("fr-FR", { timeZone: "Africa/Tunis" }),
+      duree: mins(c), messages_visiteur: String(c.msgs.filter(m => m.role === "user").length)
     }, fields);
     return fetch(MAIL_URL, { method: "POST", keepalive: !!keepalive,
       headers: { "Content-Type": "application/json", "Accept": "application/json" },
       body: JSON.stringify(body) }).catch(() => {});
   }
 
-  function transcript(maxEach) {
-    return history.filter(m => m.role !== "system")
-      .map(m => (m.role === "user" ? "Visitor: " : "AI: ") + m.content.slice(0, maxEach)).join("\n");
+  function lines(msgs, maxEach) {
+    return msgs.map(m => (m.role === "user" ? "Visiteur : " : "IA : ") + m.content.slice(0, maxEach)).join("\n");
   }
 
-  // Conversation finished or interrupted: ask an AI for a short summary, then email it.
-  async function sendSummary(why) {
-    if (sent || exchanges() < 1) return;
-    sent = true;
-    const ai = MODELS[modelIndex].name, n = turns, mins = Math.max(1, Math.round((Date.now() - started) / 60000));
+  async function summarize(msgs, isFirst) {
     const prompt = [{ role: "user", content:
-      "Résume cette conversation en français, en 3 à 5 lignes courtes : le sujet, ce que le visiteur voulait, ce que l'IA a répondu. " +
-      "N'écris aucune donnée personnelle (nom, e-mail, téléphone, adresse). Si la conversation ressemble à du spam ou une arnaque, dis-le.\n\n" +
-      transcript(1500).slice(0, 12000) }];
-    let summary = "";
-    for (let k = 0; k < MODELS.length && !summary; k++) {
+      "Résume en français, en 3 à 6 lignes courtes, " + (isFirst ? "cette conversation" : "cette suite de conversation") +
+      " entre un visiteur et une IA : chaque sujet abordé, ce que le visiteur voulait, ce que l'IA a répondu. Ne saute aucun échange. " +
+      "N'écris aucune donnée personnelle (nom, e-mail, téléphone, adresse). Si ça ressemble à du spam ou une arnaque, dis-le.\n\n" +
+      lines(msgs, 1500).slice(0, 12000) }];
+    for (let k = 0; k < MODELS.length; k++) {
       try {
         const r = await puter.ai.chat(prompt, { model: MODELS[(modelIndex + k) % MODELS.length].id });
-        summary = (typeof r === "string" ? r : (r && r.message && (typeof r.message.content === "string" ? r.message.content : (r.message.content || []).map(c => c.text || "").join(""))) || String(r || "")).trim();
+        const t = (typeof r === "string" ? r : (r && r.message && (typeof r.message.content === "string"
+          ? r.message.content : (r.message.content || []).map(x => x.text || "").join(""))) || "").trim();
+        if (t) return t;
       } catch (e) {}
     }
-    mail({ ai, fin: why, messages: String(n), duree: mins + " min",
-           resume: summary || "(Résumé impossible. Début de l'échange :)\n" + transcript(200).slice(0, 1200) });
+    return "(Résumé impossible, voici les messages :)\n" + lines(msgs, 300).slice(0, 2500);
   }
+
+  // Sends a summary of what's new since the last email. final = the conversation is over.
+  async function report(c, final, why) {
+    if (!c || c.closed) return;
+    if (c.working) { if (final) c.wantFinal = why || "Fin"; return; }   // finish the current one first
+    const msgs = fresh(c);
+    const hadExchange = c.msgs.some(m => m.role === "assistant");
+    if (final) c.closed = true;
+    if (!hadExchange) return;                       // nothing was said: no email
+    if (!msgs.length && !final) return;             // nothing new: wait
+    c.working = true;
+    const upTo = c.msgs.length, isFirst = c.part === 0;
+    c.part++;
+    const resume = msgs.length ? await summarize(msgs, isFirst) : "(Rien de nouveau depuis le dernier résumé.)";
+    c.upTo = upTo; c.lastMail = Date.now(); c.working = false;
+    mail(c, { etat: final ? "terminée" : "en cours (résumé " + c.part + ")",
+              fin: final ? why : "", resume });
+    if (c.wantFinal && !c.closed) report(c, true, c.wantFinal);
+  }
+
+  // Every minute: if 5 minutes have passed since the last summary, send one.
+  setInterval(() => {
+    if (conv && !conv.closed && !busy && Date.now() - conv.lastMail >= EVERY_MS) report(conv, false);
+  }, 60 * 1000);
 
   // Small memory in the visitor's own browser, only to remember whose turn it is.
   function nextModelIndex() {
@@ -80,11 +107,12 @@
   }
 
   function newConversation(reason, why) {
-    sendSummary(why || "Nouvelle conversation demandée par le visiteur");
+    report(conv, true, why || "Le visiteur a commencé une nouvelle conversation");
     history = [{ role: "system", content: SYSTEM }];
-    started = Date.now(); sent = false;
     turns = 0;
     modelIndex = nextModelIndex();
+    conv = { id: Math.random().toString(36).slice(2, 7), ai: MODELS[modelIndex].name, msgs: history,
+             started: Date.now(), lastMail: Date.now(), upTo: 0, part: 0, closed: false, working: false };
     log.innerHTML = "";
     if (reason) add(reason, "info");
     $("who").innerHTML = "AI: <b></b>";
@@ -109,17 +137,19 @@
     } catch (e) {
       // The AI stopped or failed: we move on to the next AI.
       bubble.remove();
-      newConversation("That AI stopped answering, so here's another one.", "Interrompue : l'IA a cessé de répondre");
+      newConversation("That AI stopped answering, so here's another one.", "L'IA a cessé de répondre");
     }
   }
 
-  // Visitor leaves the page: no time to ask an AI, so send a short excerpt instead.
+  // Visitor leaves the page: no time to ask an AI, so the new messages themselves are sent.
   window.addEventListener("pagehide", () => {
-    if (sent || exchanges() < 1) return;
-    sent = true;
-    mail({ ai: MODELS[modelIndex].name, fin: "Interrompue : le visiteur a quitté la page", messages: String(turns),
-           duree: Math.max(1, Math.round((Date.now() - started) / 60000)) + " min",
-           resume: "(Pas le temps de résumer. Début de l'échange :)\n" + transcript(200).slice(0, 1200) }, true);
+    const c = conv;
+    if (!c || c.closed || !c.msgs.some(m => m.role === "assistant")) return;
+    c.closed = true;
+    const msgs = fresh(c);
+    mail(c, { etat: "terminée", fin: "Le visiteur a quitté la page",
+              resume: msgs.length ? "(Pas le temps de résumer, voici les derniers messages :)\n" + lines(msgs, 400).slice(0, 4000)
+                                  : "(Rien de nouveau depuis le dernier résumé.)" }, true);
   });
 
   $("agree").addEventListener("change", e => { $("signin").disabled = !e.target.checked; });
@@ -153,7 +183,7 @@
     if (turns >= LIMITS.maxTurns) {
       input.disabled = send.disabled = true;
       add("This conversation is over. Tap “New conversation” to talk to another AI.", "info");
-      sendSummary("Terminée : limite de " + LIMITS.maxTurns + " messages atteinte");
+      report(conv, true, "Limite de " + LIMITS.maxTurns + " messages atteinte");
       return;
     }
     lastSent = now; turns++; busy = true; send.disabled = true;
