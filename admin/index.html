@@ -14,7 +14,7 @@
   .admin .sub { color: var(--muted); margin: 0 0 22px; }
   .box { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; margin-bottom: 16px; }
   .admin label { display: block; font-weight: 500; margin: 0 0 6px; }
-  .admin input[type=text], .admin input[type=password], .admin textarea, .admin select {
+  .admin input[type=text], .admin input[type=url], .admin input[type=password], .admin textarea, .admin select {
     width: 100%; box-sizing: border-box; font: inherit; padding: 11px 12px; border: 1px solid var(--line);
     border-radius: 10px; background: #fff; margin-bottom: 14px; }
   .admin textarea { min-height: 64px; resize: vertical; }
@@ -92,6 +92,7 @@
     <div class="tabs" role="tablist">
       <button type="button" id="tabImages" class="on">Images</button>
       <button type="button" id="tabArticle">Article</button>
+      <button type="button" id="tabVideo">Vidéo</button>
     </div>
     <div id="pubMsg"></div>
     <div id="modeImages">
@@ -148,6 +149,20 @@
       <div id="aPreview" class="preview hidden"></div>
     </div>
     <button class="btn" id="artBtn">Publier l’article</button>
+    </div>
+    <!-- Videos: a YouTube link -->
+    <div id="modeVideo" class="hidden">
+    <p class="sub">Colle le lien YouTube, vérifie le titre, publie.</p>
+    <div class="box">
+      <label for="vUrl">Lien YouTube</label>
+      <input type="url" id="vUrl" placeholder="https://youtube.com/shorts/…" inputmode="url">
+      <img id="vThumb" alt="" class="hidden" style="width:120px;border-radius:8px;margin:10px 0 0">
+      <label for="vTitle">Titre</label>
+      <input type="text" id="vTitle" dir="auto">
+      <p class="small" id="vNote" style="margin:4px 0 0">Le titre de YouTube se remplit tout seul quand c’est possible. Tu peux le changer.</p>
+      <label style="margin-top:12px"><input type="checkbox" id="vShort"> Vidéo verticale (Short)</label>
+    </div>
+    <button class="btn" id="vidBtn">Publier la vidéo</button>
     </div>
     <p class="small" style="margin-top:14px">Le site se met à jour en 1 à 2 minutes après la publication.</p>
     <p><button class="link" id="logoutBtn">Se déconnecter</button></p>
@@ -555,6 +570,86 @@
     return prep.then(function () { return attempt(2); });
   }
 
+  // ---------- videos ----------
+  function ytId(u) {
+    var m = String(u).trim().match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:shorts\/|embed\/|live\/|v\/|watch\?(?:.*&)?v=))([A-Za-z0-9_-]{11})/);
+    return m ? m[1] : null;
+  }
+  function videoCard(v) {
+    // same markup as video_card() in build/build.py
+    var url = v.short ? 'https://www.youtube.com/shorts/' + v.id : 'https://www.youtube.com/watch?v=' + v.id;
+    return '<div class="video' + (v.short ? ' short' : '') + '">' +
+      '<button type="button" class="vplay" data-id="' + v.id + '" aria-label="Play: ' + esc(v.title) + '">' +
+      '<img src="https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg" alt="" loading="lazy"><span class="play" aria-hidden="true"></span></button>' +
+      '<h3 dir="auto"><a class="card-title" href="' + url + '" target="_blank" rel="noopener">' + esc(v.title) + '</a></h3>' +
+      '<small>' + (v.short ? 'Short' : 'Video') + ' · ' + fdate(v.date) + '</small></div>';
+  }
+  function publishVideo(v, status) {
+    function attempt(tries) {
+      var head, baseTree;
+      status('Envoi vers le site…');
+      return gh('/git/ref/heads/' + BRANCH).then(function (ref) {
+        head = ref.object.sha;
+        return gh('/git/commits/' + head);
+      }).then(function (c) {
+        baseTree = c.tree.sha;
+        return Promise.all([readText('build/data/videos.json', head), readText('videos/index.html', head)]);
+      }).then(function (t) {
+        var list = JSON.parse(t[0]);
+        if (list.some(function (x) { return x.id === v.id; })) { var d = new Error('Cette vidéo est déjà sur le site.'); d.dup = true; throw d; }
+        list.unshift({ id: v.id, title: v.title, short: v.short, date: v.date });
+        var n = list.length;
+        var pg = t[1].replace('<div class="videos">', '<div class="videos">' + videoCard(v))
+          .replace(/<p class="eyebrow">Videos[^<]*<\/p>/, '<p class="eyebrow">Videos' + (n > 1 ? ' · ' + n + ' videos' : '') + '</p>');
+        if (pg === t[1]) throw new Error('Page Videos non reconnue');
+        return gh('/git/trees', { method: 'POST', body: { base_tree: baseTree, tree: [
+          { path: 'build/data/videos.json', mode: '100644', type: 'blob', content: JSON.stringify(list, null, 1) + '\n' },
+          { path: 'videos/index.html', mode: '100644', type: 'blob', content: pg }
+        ] } });
+      }).then(function (tr) {
+        return gh('/git/commits', { method: 'POST', body: { message: 'Admin: video – ' + v.title, tree: tr.sha, parents: [head] } });
+      }).then(function (c) {
+        return gh('/git/refs/heads/' + BRANCH, { method: 'PATCH', body: { sha: c.sha, force: false } });
+      }).catch(function (e) {
+        if (e.status === 422 && tries > 0) return attempt(tries - 1);
+        throw e;
+      });
+    }
+    return attempt(2);
+  }
+  var lastVid = null;
+  function vidCheck() {
+    var u = $('vUrl').value, id = ytId(u);
+    $('vThumb').classList.toggle('hidden', !id);
+    if (!id || id === lastVid) return;
+    lastVid = id;
+    $('vThumb').src = 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg';
+    if (/\/shorts\//.test(u)) $('vShort').checked = true;
+    // the YouTube title, through noembed (YouTube itself blocks this from other sites)
+    fetch('https://noembed.com/embed?url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + id))
+      .then(function (r) { return r.json(); })
+      .then(function (d) { if (d && d.title && id === lastVid && !$('vTitle').value.trim()) $('vTitle').value = d.title; })
+      .catch(function () {});
+  }
+  $('vUrl').addEventListener('input', vidCheck);
+  $('vUrl').addEventListener('change', vidCheck);
+  $('vidBtn').addEventListener('click', function () {
+    var id = ytId($('vUrl').value);
+    if (!id) return msg('pubMsg', 'err', 'Ce lien YouTube n’est pas reconnu.');
+    var v = { id: id, title: $('vTitle').value.trim().replace(/\s+/g, ' '), short: $('vShort').checked, date: isoToday() };
+    if (!v.title) return msg('pubMsg', 'err', 'Il manque le titre.');
+    var btn = $('vidBtn'); btn.disabled = true;
+    publishVideo(v, function (t) { msg('pubMsg', 'info', t); }).then(function () {
+      $('vUrl').value = $('vTitle').value = ''; $('vShort').checked = false; $('vThumb').classList.add('hidden'); lastVid = null;
+      btn.disabled = false;
+      msg('pubMsg', 'ok', 'Vidéo publiée. En ligne d’ici 1 à 2 minutes : ' + location.origin + '/videos/');
+    }).catch(function (e) {
+      btn.disabled = false;
+      msg('pubMsg', 'err', e.dup ? e.message : e.status === 401 ? 'La clé GitHub n’est plus valide (expirée ?). Déconnecte-toi et recommence avec une nouvelle clé.'
+        : 'La publication a échoué, rien n’a été modifié. Réessaie. (' + e.message + ')');
+    });
+  });
+
   function curSec() { return document.querySelector('input[name=sec]:checked').value; }
   function curBcat() { var r = document.querySelector('input[name=bcat]:checked'); return r ? r.value : 'misc'; }
   $('bcats').innerHTML = BCATS.map(function (c, i) {
@@ -572,6 +667,8 @@
   function setMode(m) {
     $('tabImages').classList.toggle('on', m === 'images');
     $('tabArticle').classList.toggle('on', m === 'article');
+    $('tabVideo').classList.toggle('on', m === 'video');
+    $('modeVideo').classList.toggle('hidden', m !== 'video');
     $('modeImages').classList.toggle('hidden', m !== 'images');
     $('modeArticle').classList.toggle('hidden', m !== 'article');
     msg('pubMsg');
@@ -579,6 +676,7 @@
   }
   $('tabImages').addEventListener('click', function () { setMode('images'); });
   $('tabArticle').addEventListener('click', function () { setMode('article'); });
+  $('tabVideo').addEventListener('click', function () { setMode('video'); });
   Array.prototype.forEach.call(document.querySelectorAll('input[name=sec]'), function (r) { r.addEventListener('change', function () { coverNote(); bcatShow(); }); });
   bcatShow();
   $('aCover').addEventListener('change', function (e) {

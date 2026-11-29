@@ -55,3 +55,15 @@ Le bloc « آخر أخبار الميادين » de l'accueil est rempli par `as
 le navigateur du visiteur : flux Google News filtré sur almayadeen.net (jusqu'à
 100 titres), lu via un relais gratuit (allorigins, puis corsproxy, puis rss2json
 qui n'en donne que 10). Rien n'est stocké dans le dépôt, aucune GitHub Action.
+
+## Vidéos (YouTube)
+
+La page `/videos/` montre une carte par vidéo YouTube (miniature, titre lien vers
+YouTube, date), de la plus récente à la plus ancienne. Toucher la miniature lance
+la vidéo sur place (lecteur youtube-nocookie, ajouté par `assets/site.js`). Les
+Shorts s'affichent en vertical.
+
+Les vidéos sont dans `build/data/videos.json` (`id`, `title`, `short`, `date`).
+Dans `/admin/`, l'onglet « Vidéo » : coller le lien, le titre YouTube se remplit
+tout seul (via noembed.com) quand c'est possible, puis publier. L'admin ajoute la
+vidéo en tête de `videos.json` et sa carte en haut de `videos/index.html`.

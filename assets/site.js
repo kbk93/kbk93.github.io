@@ -157,3 +157,27 @@
   s.defer = true;
   document.body.appendChild(s);
 })();
+
+// Videos: tap the thumbnail to play the YouTube video right on the page
+(function () {
+  var btns = document.querySelectorAll('.vplay');
+  if (!btns.length) return;
+  var playing = null;
+  function stop() {
+    if (!playing) return;
+    playing.frame.replaceWith(playing.btn);
+    playing = null;
+  }
+  Array.prototype.forEach.call(btns, function (btn) {
+    btn.addEventListener('click', function () {
+      stop();
+      var f = document.createElement('iframe');
+      f.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(btn.getAttribute('data-id')) + '?autoplay=1&playsinline=1&rel=0';
+      f.title = btn.getAttribute('aria-label');
+      f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      f.setAttribute('allowfullscreen', '');
+      btn.replaceWith(f);
+      playing = { btn: btn, frame: f };
+    });
+  });
+})();
