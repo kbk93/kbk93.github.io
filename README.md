@@ -35,7 +35,7 @@ Les articles sont dans `build/data/posts.json` (champ `section` : `blog` ou
 le modèle de page que l'admin remplit pour créer un article sans lancer Python.
 
 Le Blog est rangé en catégories (Social, History, IT, Politics, Misc), listées
-dans `BLOG_CATS` de `build/build.py`, chacune avec sa page `/blog/<slug>/`. La
+dans `BLOG_CATS` de `build/build.py`, chacune avec sa page `/articles/<slug>/`. La
 page Blog ne montre que les cartes des catégories, avec une courte légende. Chaque
 article de blog a un champ `category` dans `posts.json`, et l'admin demande la
 catégorie. En haut des articles de blog : « Claude · Ideator: Karim Ben Khalifa ».
