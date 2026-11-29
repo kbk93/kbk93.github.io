@@ -24,25 +24,48 @@
     { n: 'Astray', d: 'A 3D maze: roll the ball to the exit, level after level.', c: 'Arrow keys (best on a computer).', u: 'https://wwwtyro.github.io/Astray/', h: 520 }
   ];
 
-  // YouTube channels (id = channel id). If a channel can't be read, the next one is tried.
-  var FUNNY = [
-    { n: 'Mr Bean', id: 'UCkAGrHCLFmlK3H2kd6isipg' },
-    { n: 'Dude Perfect', id: 'UCRijo3ddMTht_IHyNSNXpNQ' },
-    { n: 'Smosh', id: 'UCY30JRSgfhYXA6i6xX1erWg' }
+  // YouTube channels (id = channel id), by topic, in Arabic, French and English.
+  // kw: news channels: prefer their videos whose title matches these words.
+  // If a channel can't be read, the next one is tried.
+  var PAL = /gaza|palestin|west bank|jerusalem|al-?aqsa|nakba|cisjordanie|غزة|غزه|فلسطين|الضفة|القدس|الأقصى/i;
+  var PALESTINE_ISLAM = [
+    { n: 'Middle East Eye', id: 'UCR0fZh5SBxxMNYdg0VzRFkg', kw: PAL },
+    { n: 'Al Jazeera Arabic', id: 'UCfiwzLy-8yKzIbsmZTzxDgw', kw: PAL },
+    { n: 'Al Jazeera English', id: 'UCNye-wNBqNL5ZzHSJj3l8Bg', kw: PAL },
+    { n: 'Yaqeen Institute', id: 'UC3vHW2h22WE-pNi5WJtRIjg' },
+    { n: 'OnePath Network', id: 'UCQHRLH8RQIrdGWMhf5heWiA' }
   ];
-  var LEARN = [
-    { n: 'Kurzgesagt', id: 'UCsXVk37bltHxD1rDPwtNM8Q' },
-    { n: 'Veritasium', id: 'UCHnyfMqiRRG1u-2MsSQLbXA' },
-    { n: 'TED-Ed', id: 'UCsooa4yRKGN_zEE8iknghZA' },
-    { n: 'Vsauce', id: 'UC6nSFpj9HTCZ5t-N3Rm3-HA' },
-    { n: '3Blue1Brown', id: 'UCYO_jab_esuFRV4b17AJtAw' },
-    { n: 'Mark Rober', id: 'UCY1kMZp36IQSyNx_9h4mpCg' },
-    { n: 'SmarterEveryDay', id: 'UC6107grRI4m0o2-emgoDnAA' },
-    { n: 'Marques Brownlee (tech)', id: 'UCBJycsmduvYEL83R_U4JriQ' },
-    { n: 'Linus Tech Tips (tech)', id: 'UCXuqSBlHAE6Xw-yeJA0Tunw' },
-    { n: 'Fireship (tech)', id: 'UCsBjURrPoezykLs9EqgamOA' },
-    { n: 'Computerphile (tech)', id: 'UC9-y-6csu5WGm29I7JiwpnA' }
+  var AI_NEWS = [
+    { n: 'Two Minute Papers', id: 'UCbfYPyITQ-7l4upoX8nvctg' },
+    { n: 'Google DeepMind', id: 'UCP7jMXSY2xbc3KCAE0MHQ-A' },
+    { n: 'France 24', id: 'UCCCPCZNChQdGa9EkATeye4g' },
+    { n: 'France 24 English', id: 'UCQfwfsi5VrQ8yKZ-UWmAEFg' },
+    { n: 'France 24 Arabic', id: 'UCdTyuXgmJkG_O8_75eqej-w' },
+    { n: 'Al Jazeera English', id: 'UCNye-wNBqNL5ZzHSJj3l8Bg' }
   ];
+
+  // Wikipedia articles (English titles): only history, Islam, culture and general knowledge.
+  // To add one, copy its title from the Wikipedia address (after /wiki/).
+  var ARTICLES = {
+    'Islam and Islamic history': ['Islamic Golden Age', 'House of Wisdom', 'Al-Khwarizmi', 'Ibn Sina', 'Ibn Khaldun', 'Ibn Battuta',
+      'Ibn al-Haytham', 'Al-Biruni', 'Averroes', 'Muhammad al-Idrisi', 'Fatima al-Fihri', 'University of al-Qarawiyyin',
+      'Great Mosque of Kairouan', 'Kaaba', 'Masjid al-Haram', "Al-Masjid an-Nabawi", 'Hajj', 'Ramadan', 'Quran', 'Hadith',
+      'Five Pillars of Islam', 'Zakat', 'Islamic calendar', 'Rashidun Caliphate', 'Umayyad Caliphate', 'Abbasid Caliphate',
+      'Al-Andalus', 'Alhambra', 'Mosque–Cathedral of Córdoba', 'Saladin', 'Ottoman Empire', 'Mansa Musa', 'Islamic architecture',
+      'Arabic calligraphy', 'Islamic geometric patterns', 'Astrolabe', 'Aghlabid dynasty', 'Hafsid dynasty', 'Timbuktu'],
+    'Palestine and its history': ['History of Palestine', 'Jerusalem', 'Al-Aqsa Mosque', 'Dome of the Rock', 'Nakba', 'Gaza City',
+      'Hebron', 'Jaffa', 'Nablus', 'Palestinian cuisine', 'Palestinian costumes'],
+    'History': ['Carthage', 'Hannibal', 'Punic Wars', 'History of Tunisia', 'Kairouan', 'Bizerte', 'Dougga', 'Amphitheatre of El Jem',
+      'Berbers', 'Phoenicia', 'Roman Empire', 'Byzantine Empire', 'Ancient Egypt', 'Great Pyramid of Giza', 'Library of Alexandria',
+      'Mesopotamia', 'Code of Hammurabi', 'Silk Road', 'Mongol Empire', 'Petra', 'Great Wall of China', 'Renaissance', 'Black Death',
+      'Printing press', 'Industrial Revolution', 'French Revolution', 'Algerian War'],
+    'Culture': ['Arabic', 'Arabic literature', 'One Thousand and One Nights', "Mu'allaqat", 'Al-Mutanabbi', 'Rumi', 'Arabic music',
+      'Oud', 'Islamic art', 'Persian carpet', 'Mashrabiya', 'Windcatcher', 'Hassan Fathy', 'Zaha Hadid', 'Gothic architecture'],
+    'General knowledge': ['Photosynthesis', 'Black hole', 'DNA', 'Theory of relativity', 'Plate tectonics', 'Water cycle',
+      'Solar System', 'Human brain', 'Vaccine', 'Algebra', '0', 'Artificial intelligence', 'Large language model', 'Internet',
+      'Alan Turing', 'Marie Curie', 'Penicillin', 'Moon', 'Big Bang', 'Periodic table', 'Climate change', 'Coral reef', 'Sahara']
+  };
+
   // News feeds: same list as the News pages (written into the page by build.py)
   var FEEDS = [];
   try { FEEDS = JSON.parse(root.getAttribute('data-feeds') || '[]'); } catch (e) {}
@@ -241,9 +264,13 @@
       getFeed('https://www.youtube.com/feeds/videos.xml?channel_id=' + ch.id)
         .then(function (res) {
           var vids = videoIds(res);
+          if (ch.kw) {
+            var on = vids.filter(function (x) { return ch.kw.test(x.title); });
+            if (on.length) vids = on;
+          }
           if (!vids.length) throw 0;
           var v = vids[Math.floor(k * vids.length)];
-          v.channel = ch.n.replace(/ \(tech\)$/, '');
+          v.channel = ch.n;
           keep(id, v);
           showVideo(id, v);
         })
@@ -358,66 +385,47 @@
     return root.innerHTML;
   }
 
-  function showWiki(w) {
+  function showWiki(w, html) {
     var b = body('rnd-read');
-    var h = el('h3', null, w.title);
-    b.appendChild(h);
+    b.appendChild(el('h3', null, w.title));
     b.appendChild(el('small', 'rnd-meta', w.why));
     var art = el('div', 'rnd-article');
     art.lang = 'en';
-    art.appendChild(el('p', 'rnd-wait', 'Loading the article…'));
+    art.innerHTML = html;
     b.appendChild(art);
     var btns = el('div', 'btns');
     btns.appendChild(link(w.url, 'Original page on Wikipedia ↗', 'btn outline'));
     b.appendChild(btns);
-    fetch(WIKI + '/api/rest_v1/page/html/' + encodeURIComponent(w.key))
-      .then(function (r) { if (!r.ok) throw 0; return r.text(); })
-      .then(function (html) { art.innerHTML = cleanArticle(html); })
-      .catch(function () {
-        art.innerHTML = '';
-        if (w.img) { var im = el('img'); im.src = w.img; im.alt = ''; art.appendChild(im); }
-        art.appendChild(el('p', null, w.text || 'The full article didn\'t load. Open it on Wikipedia.'));
-      });
   }
 
   function wikiFail() {
     var b = body('rnd-read');
-    b.appendChild(el('p', null, 'Wikipedia didn\'t answer this time. You can still open a random article there.'));
+    b.appendChild(el('p', null, 'Wikipedia didn\'t answer this time.'));
     var btns = el('div', 'btns');
-    btns.appendChild(link('https://en.wikipedia.org/wiki/Special:Random', 'Random article ↗', 'btn outline'));
+    btns.appendChild(link(WIKI + '/wiki/Islamic_Golden_Age', 'Read about the Islamic Golden Age ↗', 'btn outline'));
     b.appendChild(btns);
   }
 
   function wiki() {
-    if (saved.read && saved.read.key) return showWiki(saved.read);
-    // Yesterday (UTC) as seen from the start of the slot: its "most read" list is always complete
-    var d = new Date(slot * SLOT - 86400000);
-    var ymd = d.getUTCFullYear() + '/' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '/' + ('0' + d.getUTCDate()).slice(-2);
-    fetch('https://en.wikipedia.org/api/rest_v1/feed/featured/' + ymd)
-      .then(function (r) { if (!r.ok) throw 0; return r.json(); })
-      .then(function (data) {
-        var pool = [];
-        if (data.tfa) pool.push({ p: data.tfa, why: 'Featured article of the day on Wikipedia' });
-        ((data.mostread && data.mostread.articles) || []).forEach(function (p) {
-          if (p.extract && p.namespace && p.namespace.id === 0 && !/^Main_Page$/.test(p.title))
-            pool.push({ p: p, why: 'One of the most read Wikipedia articles of ' + d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' }) });
-        });
-        if (!pool.length) throw 0;
-        var c = pick(pool, rng(5));
-        var p = c.p;
-        var text = p.extract || '';
-        if (text.length > 420) text = text.slice(0, 400).replace(/\s+\S*$/, '') + '…';
-        var w = {
-          key: (p.titles && p.titles.canonical) || p.title,
-          title: (p.titles && p.titles.normalized) || p.normalizedtitle || p.title.replace(/_/g, ' '),
-          url: (p.content_urls && p.content_urls.desktop && p.content_urls.desktop.page) || 'https://en.wikipedia.org/wiki/' + encodeURIComponent(p.title),
-          img: p.thumbnail ? p.thumbnail.source : '',
-          text: text, why: c.why
-        };
-        keep('read', w);
-        showWiki(w);
-      })
-      .catch(wikiFail);
+    var all = [];
+    Object.keys(ARTICLES).forEach(function (cat) {
+      ARTICLES[cat].forEach(function (t) { all.push({ t: t, cat: cat }); });
+    });
+    var list = order(all, rng(5));
+    if (saved.read && saved.read.key) list.unshift({ t: saved.read.key, cat: saved.read.cat });
+    (function next(i) {
+      if (i >= Math.min(list.length, 6)) return wikiFail();
+      var it = list[i];
+      var key = it.t.replace(/ /g, '_');
+      fetch(WIKI + '/api/rest_v1/page/html/' + encodeURIComponent(key) + '?redirect=true')
+        .then(function (r) { if (!r.ok) throw 0; return r.text(); })
+        .then(function (html) {
+          var w = { key: key, cat: it.cat, title: it.t, url: WIKI + '/wiki/' + encodeURIComponent(key), why: it.cat + ' · from Wikipedia' };
+          keep('read', w);
+          showWiki(w, cleanArticle(html));
+        })
+        .catch(function () { next(i + 1); });
+    })(0);
   }
 
   // ---------- Countdown ----------
@@ -444,8 +452,8 @@
   setInterval(tick, 1000);
 
   play();
-  video('rnd-laugh', FUNNY, 2, 'funny videos');
-  video('rnd-learn', LEARN, 3, 'science explained');
+  video('rnd-pal', PALESTINE_ISLAM, 2, 'Palestine');
+  video('rnd-ai', AI_NEWS, 3, 'artificial intelligence');
   news();
   wiki();
 })();
