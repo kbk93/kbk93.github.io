@@ -49,12 +49,20 @@ les nouveaux articles sont traduits sans rien faire.
 La langue d'origine de chaque page est devinée par `assets/site.js` : arabe si
 le texte principal est surtout en arabe (articles de و الحمد لله), sinon anglais.
 
-## Actualités Al Mayadeen (page d'accueil)
+## News (actualités en direct)
 
-Le bloc « آخر أخبار الميادين » de l'accueil est rempli par `assets/news.js`, dans
-le navigateur du visiteur : flux Google News filtré sur almayadeen.net (jusqu'à
-100 titres), lu via un relais gratuit (allorigins, puis corsproxy, puis rss2json
-qui n'en donne que 10). Rien n'est stocké dans le dépôt, aucune GitHub Action.
+La page `/news/` montre une carte par domaine (Politics, Tech, Misc), chacune avec
+sa page `/news/<domaine>/`. Chaque page affiche un bloc de titres par site
+d'information, rempli par `assets/news.js` dans le navigateur du visiteur (flux RSS
+ou Atom lu via un relais gratuit : allorigins, puis corsproxy, puis rss2json qui
+n'en donne que 10). Rien n'est stocké dans le dépôt, aucune GitHub Action.
+
+- Politics : Al Mayadeen (arabe, via Google News), Al Jazeera, BBC News
+- Tech : TechCrunch, The Verge, Ars Technica
+- Misc : NASA, Smithsonian Magazine, Atlas Obscura
+
+Les domaines et leurs flux sont dans `NEWS` de `build/build.py` : pour ajouter ou
+changer un flux, modifier cette liste puis relancer le script.
 
 ## Vidéos (YouTube)
 

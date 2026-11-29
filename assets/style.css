@@ -88,7 +88,10 @@ h1 a:hover, h2 a:hover, h3 a:hover, .card-title:hover { color: var(--green); }
 .lang-switch { display: flex; gap: 4px; margin-left: 10px; align-items: center; order: 3; flex-shrink: 0; }
 .brand span { white-space: nowrap; }
 .nav a { white-space: nowrap; }
-@media (min-width: 1101px) and (max-width: 1240px) { .nav a { padding: 8px 8px; font-size: .9rem; } }
+/* Desktop menu: tight spacing so every item and the language buttons fit on one line;
+   a wider header on large screens; the burger menu below 1200px */
+@media (min-width: 1200px) { .nav > ul { gap: 0; } .nav a { padding: 8px 6px; font-size: .88rem; } .lang-switch { margin-left: 6px; } }
+@media (min-width: 1360px) { .site-header .wrap { max-width: 1320px; } .nav a { padding: 8px 10px; font-size: .93rem; } }
 .lang-switch img { display: none; }
 .lang-switch a {
   display: inline-block; padding: 5px 9px; border: 1px solid var(--line); border-radius: 8px;
@@ -100,7 +103,7 @@ h1 a:hover, h2 a:hover, h3 a:hover, .card-title:hover { color: var(--green); }
 html.translated-rtl main { direction: rtl; text-align: right; }
 html.translated-ltr main [dir="rtl"], html.translated-ltr main [lang="ar"] { direction: ltr; text-align: left; }
 
-@media (max-width: 1100px) {
+@media (max-width: 1199px) {
   .menu-toggle { display: block; }
   .lang-switch { order: 0; margin-left: auto; margin-right: 6px; gap: 3px; }
   .lang-switch a { padding: 5px 7px; }
@@ -276,17 +279,18 @@ article ol.sources li { margin-bottom: .7em; word-break: break-word; }
 .mail-shown { margin: 0 0 8px; font-size: .95rem; color: var(--green); user-select: all; word-break: break-all; }
 .small { font-size: .9rem; opacity: .75; margin-top: 28px; }
 
-/* Al Mayadeen headlines (home page) */
-.news-feed { margin: 56px 0 24px; }
-.news-feed h2 { font-family: 'Amiri', var(--serif); }
-.news-note { font-size: .88rem; color: #6f6b62; margin: 0 0 12px; text-align: left; }
-.news-list { list-style: none; margin: 0; padding: 0 14px; max-height: 560px; overflow-y: auto; border: 1px solid var(--line); border-radius: 12px; background: #fff; font-family: 'Amiri', serif; font-size: 1.12rem; }
-.news-list li { padding: 12px 0; border-bottom: 1px solid var(--line); }
+/* News: live headlines, one block per news site (/news/<domain>/) */
+.news-feeds { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 28px 24px; margin-top: 28px; align-items: start; }
+.news-feed h2 { margin: 0 0 12px; font-size: 1.35rem; }
+.news-list { list-style: none; margin: 0; padding: 0 14px; max-height: 520px; overflow-y: auto; border: 1px solid var(--line); border-radius: 12px; background: #fff; font-size: .98rem; }
+.news-list[lang="ar"] { font-family: 'Amiri', serif; font-size: 1.12rem; }
+.news-list li { padding: 11px 0; border-bottom: 1px solid var(--line); }
 .news-list li:last-child { border-bottom: 0; }
-.news-list a { color: var(--ink); text-decoration: none; line-height: 1.6; }
+.news-list a { color: var(--ink); text-decoration: none; line-height: 1.5; }
 .news-list a:hover { color: var(--green); }
 .news-list time { display: block; font-family: 'Inter', sans-serif; font-size: .78rem; color: #8a867c; margin-top: 2px; }
 .news-list .news-wait, .news-list .news-count { color: #8a867c; font-size: .9rem; text-align: center; }
+@media (max-width: 600px) { .news-list { max-height: 420px; } }
 
 /* Videos: one card per YouTube video, plays in place */
 .videos { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 28px 20px; margin-top: 28px; align-items: start; }
