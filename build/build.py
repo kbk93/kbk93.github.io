@@ -13,6 +13,7 @@ import json, os, re, html, datetime, hashlib
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "build", "data")
 # Version tag on the stylesheet link: when style.css changes, phones load the new one
+PLAY_V = hashlib.md5(open(os.path.join(ROOT, "assets", "play.js"), "rb").read()).hexdigest()[:8]
 CSS_V = hashlib.md5(open(os.path.join(ROOT, "assets", "style.css"), "rb").read()).hexdigest()[:8]
 WP = "https://benkhalifas.wordpress.com/wp-content/uploads/2026/11/"
 
@@ -158,6 +159,7 @@ def nav(active):
 <li><a href="/articles/"{cur(active, "blog")}>Articles</a></li>
 <li><a href="/news/"{cur(active, "news")}>News</a></li>
 <li><a href="/random/"{cur(active, "random")}>Random</a></li>
+<li><a href="/play/"{cur(active, "play")}>Play!</a></li>
 <li><a href="/talk-now/"{cur(active, "talk-now")}>Talk now</a></li>
 <li><a href="/alhamdulillah/"{cur(active, "deen")} lang="ar">{DEEN_NAME}</a></li>
 <li><a href="/web-design/"{cur(active, "web-design")}>Web Design</a></li>
@@ -341,6 +343,8 @@ def main():
 <div class="btns"><a class="btn" href="/news/">Read the news</a></div></div>
 <div class="card"><h3><a class="card-title" href="/random/">Random</a></h3><p>A game, videos on Palestine, Islam, AI and the news, a headline and an article, shown right here. New picks every 5 minutes.</p>
 <div class="btns"><a class="btn" href="/random/">Try your luck</a></div></div>
+<div class="card"><h3><a class="card-title" href="/play/">Play!</a></h3><p>Chess, tic-tac-toe, pool or penalties, against the computer or a friend, right here on the page.</p>
+<div class="btns"><a class="btn" href="/play/">Pick a game</a></div></div>
 <div class="card"><h3><a class="card-title" href="/talk-now/">Talk now</a></h3><p>Chat for free with an AI. Each new conversation, a different AI answers.</p>
 <div class="btns"><a class="btn" href="/talk-now/">Start talking</a></div></div>
 <div class="card"><h3 lang="ar"><a class="card-title" href="/alhamdulillah/">{DEEN_NAME}</a></h3><p>Writing about our deen, as a thank-you to Allah for His mercy.</p>
@@ -592,6 +596,38 @@ def main():
 </div>
 <script src="/assets/random.js" defer></script>""".replace("{games}", str(GAMES_COUNT)).replace("{articles}", str(ARTICLES_COUNT)), "random",
          "A game, a video on Palestine, Islam, AI or the news, a headline and a Wikipedia article on history or culture, picked at random every 5 minutes.")
+
+    # Play!: four games written for this site (assets/play.js). They run in the
+    # visitor's browser: no server, no account, nothing stored, nothing to update.
+    def pick(key, icon, name, sub):
+        return (f'<button type="button" class="pl-pick" data-game="{key}" aria-pressed="false">'
+                f'<span aria-hidden="true">{icon}</span>{name}<small>{sub}</small></button>')
+
+    page("play", "Play!", f"""<div class="wrap" id="play">
+<p class="eyebrow">Play · free, right here</p>
+<h1>Play!</h1>
+<p class="lead">Pick a game and it opens below, on this page. Play against the computer, or with a friend on the same phone.</p>
+<div class="pl-picks">
+{pick("chess", "♞", "Chess", "3 levels")}
+{pick("tictactoe", "✕○", "Tic-tac-toe", "Easy or unbeatable")}
+{pick("pool", "🎱", "Pool", "Eight-ball")}
+{pick("penalties", "⚽", "Penalties", "Shoot-out")}
+</div>
+<div id="play-stage" hidden></div>
+<section class="pl-about">
+<h2>About these games</h2>
+<ul>
+<li><b>Chess</b>: all the rules, castling and en passant included. Pawns that reach the end become queens. "Undo" takes back your last move.</li>
+<li><b>Tic-tac-toe</b>: on "Unbeatable", the best you can get is a draw.</li>
+<li><b>Pool</b>: simplified eight-ball. The first ball you pot sets your group, solids or stripes. Pot one of yours and you play again. Pot the 8 before clearing your group and you lose.</li>
+<li><b>Penalties</b>: five kicks each, then sudden death. With two players, the shooter picks a spot, then passes the phone to the keeper.</li>
+</ul>
+<p>The games were made for this site and run in your browser. No sign-up, no ads, nothing saved: scores disappear when you close the page.</p>
+<p>Content is in English; the EN / FR / عربي buttons at the top translate the page.</p>
+</section>
+</div>
+<script src="/assets/play.js?v={PLAY_V}" defer></script>""", "play",
+         "Free games right on the page: chess, tic-tac-toe, pool and a penalty shoot-out, against the computer or a friend.")
 
     # Talk now (chat with an AI through Puter.js: no keys, nothing stored here)
     page("talk-now", "Talk now", """<div class="wrap narrow">
