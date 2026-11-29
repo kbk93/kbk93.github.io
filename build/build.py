@@ -564,7 +564,8 @@ def main():
 <div id="count">0 / 800</div>
 </section>
 <p class="talk-legal"><b>Notice.</b> Answers are written by AI and can be wrong; don't rely on them for medical, legal or money decisions.
-This site stores nothing: no conversation is saved here. Messages go through <a href="https://puter.com" target="_blank" rel="noopener">Puter</a>
+Nothing is stored on this site. When a conversation ends, a short AI-written summary of it (with no personal details) is emailed to the site owner,
+through <a href="https://formsubmit.co" target="_blank" rel="noopener">FormSubmit</a>; full conversations are not kept. Messages go through <a href="https://puter.com" target="_blank" rel="noopener">Puter</a>
 and the AI company that answers (OpenAI, Anthropic, Google or Meta, depending on the conversation), under their own rules
 (<a href="https://puter.com/terms" target="_blank" rel="noopener">Puter terms</a>, <a href="https://puter.com/privacy" target="_blank" rel="noopener">Puter privacy</a>).
 Please don't share personal details (ID numbers, bank details, passwords, addresses). Any usage comes from your own Puter account allowance.</p>

@@ -1,4 +1,5 @@
 // Talk now: chat with an AI through Puter.js (no keys, nothing stored on this site).
+// When a conversation ends, a short AI summary is emailed to Karim through FormSubmit.
 (() => {
   // The AIs in rotation: a new conversation = the next one in the list.
   const MODELS = [
@@ -12,11 +13,53 @@
     "Answer in the visitor's language, briefly and clearly. Never ask for personal data, passwords or payment details. " +
     "Refuse to help with scams, spam, fraud, harassment or anything illegal. Don't pretend to be Karim, Mehdi or a human.";
 
+  // Where summaries go (split so address-harvesting bots don't read it).
+  const TO = ["karim", "benkhalifa.tn"].join("@");
+  const CC = ["karimbenkhalifa", "gmail.com"].join("@");
+  const MAIL_URL = "https://formsubmit.co/ajax/" + TO;
+
   const LIMITS = { maxChars: 800, maxTurns: 30, minGapMs: 3000 };
 
   const $ = id => document.getElementById(id);
   const log = $("log"), input = $("input"), send = $("send");
-  let history = [], turns = 0, lastSent = 0, busy = false, modelIndex = 0;
+  let history = [], turns = 0, lastSent = 0, busy = false, modelIndex = 0, started = 0, sent = true;
+
+  function exchanges() { return history.filter(m => m.role === "assistant").length; }
+
+  function mail(fields, keepalive) {
+    const body = Object.assign({
+      _subject: "Talk now · " + fields.ai + " · " + new Date().toLocaleString("fr-FR", { timeZone: "Africa/Tunis" }),
+      _cc: CC, _template: "box", _captcha: "false"
+    }, fields);
+    return fetch(MAIL_URL, { method: "POST", keepalive: !!keepalive,
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify(body) }).catch(() => {});
+  }
+
+  function transcript(maxEach) {
+    return history.filter(m => m.role !== "system")
+      .map(m => (m.role === "user" ? "Visitor: " : "AI: ") + m.content.slice(0, maxEach)).join("\n");
+  }
+
+  // Conversation finished or interrupted: ask an AI for a short summary, then email it.
+  async function sendSummary(why) {
+    if (sent || exchanges() < 1) return;
+    sent = true;
+    const ai = MODELS[modelIndex].name, n = turns, mins = Math.max(1, Math.round((Date.now() - started) / 60000));
+    const prompt = [{ role: "user", content:
+      "Résume cette conversation en français, en 3 à 5 lignes courtes : le sujet, ce que le visiteur voulait, ce que l'IA a répondu. " +
+      "N'écris aucune donnée personnelle (nom, e-mail, téléphone, adresse). Si la conversation ressemble à du spam ou une arnaque, dis-le.\n\n" +
+      transcript(1500).slice(0, 12000) }];
+    let summary = "";
+    for (let k = 0; k < MODELS.length && !summary; k++) {
+      try {
+        const r = await puter.ai.chat(prompt, { model: MODELS[(modelIndex + k) % MODELS.length].id });
+        summary = (typeof r === "string" ? r : (r && r.message && (typeof r.message.content === "string" ? r.message.content : (r.message.content || []).map(c => c.text || "").join(""))) || String(r || "")).trim();
+      } catch (e) {}
+    }
+    mail({ ai, fin: why, messages: String(n), duree: mins + " min",
+           resume: summary || "(Résumé impossible. Début de l'échange :)\n" + transcript(200).slice(0, 1200) });
+  }
 
   // Small memory in the visitor's own browser, only to remember whose turn it is.
   function nextModelIndex() {
@@ -36,8 +79,10 @@
     return d;
   }
 
-  function newConversation(reason) {
+  function newConversation(reason, why) {
+    sendSummary(why || "Nouvelle conversation demandée par le visiteur");
     history = [{ role: "system", content: SYSTEM }];
+    started = Date.now(); sent = false;
     turns = 0;
     modelIndex = nextModelIndex();
     log.innerHTML = "";
@@ -64,9 +109,18 @@
     } catch (e) {
       // The AI stopped or failed: we move on to the next AI.
       bubble.remove();
-      newConversation("That AI stopped answering, so here's another one.");
+      newConversation("That AI stopped answering, so here's another one.", "Interrompue : l'IA a cessé de répondre");
     }
   }
+
+  // Visitor leaves the page: no time to ask an AI, so send a short excerpt instead.
+  window.addEventListener("pagehide", () => {
+    if (sent || exchanges() < 1) return;
+    sent = true;
+    mail({ ai: MODELS[modelIndex].name, fin: "Interrompue : le visiteur a quitté la page", messages: String(turns),
+           duree: Math.max(1, Math.round((Date.now() - started) / 60000)) + " min",
+           resume: "(Pas le temps de résumer. Début de l'échange :)\n" + transcript(200).slice(0, 1200) }, true);
+  });
 
   $("agree").addEventListener("change", e => { $("signin").disabled = !e.target.checked; });
 
@@ -99,6 +153,7 @@
     if (turns >= LIMITS.maxTurns) {
       input.disabled = send.disabled = true;
       add("This conversation is over. Tap “New conversation” to talk to another AI.", "info");
+      sendSummary("Terminée : limite de " + LIMITS.maxTurns + " messages atteinte");
       return;
     }
     lastSent = now; turns++; busy = true; send.disabled = true;
