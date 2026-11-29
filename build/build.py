@@ -143,19 +143,16 @@ e = html.escape
 
 
 def nav(active):
-    sub = "".join(
-        f'<li><a href="/caricatures/{slug}/"{cur(active, "caricatures/" + slug)}>{name}</a></li>'
-        for slug, name, _ in THEMES
-    )
-    arts_sub = "".join(
-        f'<li><a href="/arts/{slug}/"{cur(active, "arts/" + slug)}>{name}</a></li>'
-        for slug, name, _ in ARTS_COLLECTIONS
-    )
+    # Menu: main pages only, no sub-pages. A sub-page highlights its parent.
+    if active.startswith("arts/"):
+        active = "arts"
+    elif active.startswith("caricatures/"):
+        active = "caricatures"
     return f"""<nav class="nav" aria-label="Main">
 <ul>
 <li><a href="/"{cur(active, "home")}>Home</a></li>
-<li class="has-sub"><a href="/arts/"{cur(active, "arts")}>Arts</a><ul>{arts_sub}</ul></li>
-<li class="has-sub"><a href="/caricatures/"{cur(active, "caricatures")}>Caricatures</a><ul>{sub}</ul></li>
+<li><a href="/arts/"{cur(active, "arts")}>Arts</a></li>
+<li><a href="/caricatures/"{cur(active, "caricatures")}>Caricatures</a></li>
 <li><a href="/videos/"{cur(active, "videos")}>Videos</a></li>
 <li><a href="/articles/"{cur(active, "blog")}>Articles</a></li>
 <li><a href="/news/"{cur(active, "news")}>News</a></li>
