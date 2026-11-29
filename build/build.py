@@ -141,6 +141,49 @@ MONTHS = ["January", "February", "March", "April", "May", "June", "July",
 
 e = html.escape
 
+# One picture per main page of the menu. The same picture opens the page
+# (page_head) and illustrates its card on the home page (card_cover).
+# Files: assets/covers/<key>.webp (page) and <key>-card.webp (16:9 card crop).
+# key: (focus point for cropping, what the picture shows)
+AI_ALT = "AI-generated image from an idea by Karim Ben Khalifa: "
+COVERS = {
+    "home": ("50% 15%", "a red and turquoise Moorish arch, like an open doorway, between watercolour panels"),
+    "arts": ("50% 42%", "a painted panel on a white wall, made of green, teal and mustard geometric shapes"),
+    "caricatures": ("50% 50%", "playful black outlines of faces and eyes over red, orange and yellow shapes"),
+    "videos": ("50% 50%", "red and mint green waves crossed by thin white lines, like movement"),
+    "articles": ("50% 42%", "a grid of yellow, grey and blue watercolour squares, like pages laid side by side"),
+    "news": ("50% 40%", "a dense layout of green, cream and ochre rectangles, like a newspaper page"),
+    "random": ("50% 50%", "hand-cut stripes of orange, green, red, yellow and blue, side by side"),
+    "play": ("50% 50%", "a yellow and black Art Deco pattern of circles and grids, like a game board"),
+    "talk-now": ("50% 30%", "a cubist portrait of a woman resting her chin on her hands, listening, in green and pale yellow"),
+    "shopping": ("50% 72%", "pink, red, mustard and green blocks with a dark green circle, like shop shelves"),
+    "deen": ("50% 50%", "an Andalusian courtyard with horseshoe arches, slender columns and flowering gardens"),
+    "web-design": ("50% 50%", "green, cream and orange bars and planes assembled like a building under construction"),
+    "about": ("50% 55%", "a hand-drawn portrait in brown and grey lines on a yellow background"),
+    "contact": ("50% 50%", "two navy blue curved shapes reaching for each other on a coral background"),
+}
+
+
+def cover_img(key, card=False):
+    focus, what = COVERS[key]
+    if card:  # decorative here: the card title right below says where it leads
+        return f'<img src="/assets/covers/{key}-card.webp" alt="" width="800" height="450" loading="lazy">'
+    return (f'<img src="/assets/covers/{key}.webp" alt="{e(AI_ALT + what)}" '
+            f'style="object-position:{focus}" fetchpriority="high">')
+
+
+def page_head(key, inner):
+    # Picture beside the title on wide screens, above it on phones.
+    return f'<header class="page-head"><figure class="page-cover">{cover_img(key)}</figure><div>{inner}</div></header>'
+
+
+def page_head_open(key):
+    return f'<header class="page-head"><figure class="page-cover">{cover_img(key)}</figure><div>'
+
+
+def card_cover(key, href):
+    return f'<a class="card-cover" href="{href}" tabindex="-1" aria-hidden="true">{cover_img(key, True)}</a>'
+
 
 def nav(active):
     # Menu: main pages only, no sub-pages. A sub-page highlights its parent.
@@ -321,36 +364,32 @@ def main():
 
     # Home
     page("", "", f"""<div class="wrap">
-<section class="hero">
-<img src="{WP}kbk-hero.jpg?w=600" alt="Ben Khalifa's logo: purple and pale yellow shapes inside a speech bubble on a mustard background" width="240" height="240">
-<div>
-<p class="eyebrow">Arts · Caricatures · Writing · Websites</p>
+{page_head("home", """<p class="eyebrow">Arts · Caricatures · Writing · Websites</p>
 <h1>K&amp;M</h1>
 <p class="lead">We're Karim and Mehdi Ben Khalifa. This site holds Karim's arts, caricatures and articles, and the websites Mehdi builds.</p>
-</div>
-</section>
+""")}
 <div class="cards">
-<div class="card"><h3><a class="card-title" href="/arts/">Arts</a></h3><p>AI-generated pieces from Karim's ideas, sorted into collections.</p>
+<div class="card">{card_cover("arts", "/arts/")}<h3><a class="card-title" href="/arts/">Arts</a></h3><p>AI-generated pieces from Karim's ideas, sorted into collections.</p>
 <div class="btns"><a class="btn" href="/arts/">See the arts</a></div></div>
-<div class="card"><h3><a class="card-title" href="/caricatures/">Caricatures</a></h3><p>Caricatures from Karim's ideas, sorted by theme, newest first.</p>
+<div class="card">{card_cover("caricatures", "/caricatures/")}<h3><a class="card-title" href="/caricatures/">Caricatures</a></h3><p>Caricatures from Karim's ideas, sorted by theme, newest first.</p>
 <div class="btns"><a class="btn" href="/caricatures/">See the caricatures</a></div></div>
-<div class="card"><h3><a class="card-title" href="/videos/">Videos</a></h3><p>Karim's YouTube videos, made with AI. Watch them right here.</p>
+<div class="card">{card_cover("videos", "/videos/")}<h3><a class="card-title" href="/videos/">Videos</a></h3><p>Karim's YouTube videos, made with AI. Watch them right here.</p>
 <div class="btns"><a class="btn" href="/videos/">Watch the videos</a></div></div>
-<div class="card"><h3><a class="card-title" href="/articles/">Articles</a></h3><p>Articles on society, history, IT and politics, written by AI from Karim's ideas.</p>
+<div class="card">{card_cover("articles", "/articles/")}<h3><a class="card-title" href="/articles/">Articles</a></h3><p>Articles on society, history, IT and politics, written by AI from Karim's ideas.</p>
 <div class="btns"><a class="btn" href="/articles/">Read the articles</a></div></div>
-<div class="card"><h3><a class="card-title" href="/news/">News</a></h3><p>Live headlines on politics, tech and more, from {sum(len(f) for *_, f in NEWS)} news sites.</p>
+<div class="card">{card_cover("news", "/news/")}<h3><a class="card-title" href="/news/">News</a></h3><p>Live headlines on politics, tech and more, from {sum(len(f) for *_, f in NEWS)} news sites.</p>
 <div class="btns"><a class="btn" href="/news/">Read the news</a></div></div>
-<div class="card"><h3><a class="card-title" href="/random/">Random</a></h3><p>A game, videos on Palestine, Islam, AI and the news, a headline and an article, shown right here. New picks every 5 minutes.</p>
+<div class="card">{card_cover("random", "/random/")}<h3><a class="card-title" href="/random/">Random</a></h3><p>A game, videos on Palestine, Islam, AI and the news, a headline and an article, shown right here. New picks every 5 minutes.</p>
 <div class="btns"><a class="btn" href="/random/">Try your luck</a></div></div>
-<div class="card"><h3><a class="card-title" href="/play/">Play!</a></h3><p>Chess, tic-tac-toe, pool or penalties, against the computer or a friend, right here on the page.</p>
+<div class="card">{card_cover("play", "/play/")}<h3><a class="card-title" href="/play/">Play!</a></h3><p>Chess, tic-tac-toe, pool or penalties, against the computer or a friend, right here on the page.</p>
 <div class="btns"><a class="btn" href="/play/">Pick a game</a></div></div>
-<div class="card"><h3><a class="card-title" href="/talk-now/">Talk now</a></h3><p>Chat for free with an AI. Each new conversation, a different AI answers.</p>
+<div class="card">{card_cover("talk-now", "/talk-now/")}<h3><a class="card-title" href="/talk-now/">Talk now</a></h3><p>Chat for free with an AI. Each new conversation, a different AI answers.</p>
 <div class="btns"><a class="btn" href="/talk-now/">Start talking</a></div></div>
-<div class="card"><h3><a class="card-title" href="/shopping/">Shopping</a></h3><p>Search Tunisian online shops at once and see the best platform, with prices and links.</p>
+<div class="card">{card_cover("shopping", "/shopping/")}<h3><a class="card-title" href="/shopping/">Shopping</a></h3><p>Search Tunisian online shops at once and see the best platform, with prices and links.</p>
 <div class="btns"><a class="btn" href="/shopping/">Find a product</a></div></div>
-<div class="card"><h3 lang="ar"><a class="card-title" href="/alhamdulillah/">{DEEN_NAME}</a></h3><p>Writing about our deen, as a thank-you to Allah for His mercy.</p>
+<div class="card">{card_cover("deen", "/alhamdulillah/")}<h3 lang="ar"><a class="card-title" href="/alhamdulillah/">{DEEN_NAME}</a></h3><p>Writing about our deen, as a thank-you to Allah for His mercy.</p>
 <div class="btns"><a class="btn" href="/alhamdulillah/">Read</a></div></div>
-<div class="card"><h3><a class="card-title" href="/web-design/">Websites</a></h3><p>Mehdi builds websites from scratch.</p>
+<div class="card">{card_cover("web-design", "/web-design/")}<h3><a class="card-title" href="/web-design/">Websites</a></h3><p>Mehdi builds websites from scratch.</p>
 <div class="btns"><a class="btn" href="/web-design/">Web design</a></div></div>
 </div>
 </div>""", "home")
@@ -377,13 +416,9 @@ def main():
     arts = g["arts"]["items"]
     hero = arts[0]  # the rest of g["arts"] is the old flat list, kept as an archive
     page("arts", "Arts", f"""<div class="wrap">
-<section class="hero">
-<a class="lightbox" href="{e(big(hero['src']))}" data-caption="{e(hero['title'])}"><img src="{e(hero['src'])}?w=600" alt="{e(hero['alt'])}" width="240" height="240"></a>
-<div>
-<p class="eyebrow">Arts · {len(ARTS_COLLECTIONS)} collections</p>
-<p class="lead">AI-generated pieces from Karim's ideas, sorted into collections. Pick one to browse.</p>
-</div>
-</section>
+{page_head("arts", f"""<p class="eyebrow">Arts · {len(ARTS_COLLECTIONS)} collections</p>
+<h1>Arts</h1>
+<p class="lead">AI-generated pieces from Karim's ideas, sorted into collections. Pick one to browse.</p>""")}
 <div class="collections"><p class="eyebrow">Collections</p><div class="themes">{collections}</div></div>
 </div>""", "arts", "AI-generated art from ideas by Karim Ben Khalifa.")
 
@@ -416,9 +451,9 @@ def main():
         for s, n, img in THEMES
     )
     page("caricatures", "Caricatures", f"""<div class="wrap">
-<p class="eyebrow">Caricatures · {len(THEMES)} themes</p>
+{page_head_open("caricatures")}<p class="eyebrow">Caricatures · {len(THEMES)} themes</p>
 <h1>Caricatures</h1>
-<p class="lead">Caricatures generated by AI from Karim Ben Khalifa's ideas, sorted by theme. Pick one to browse.</p>
+<p class="lead">Caricatures generated by AI from Karim Ben Khalifa's ideas, sorted by theme. Pick one to browse.</p></div></header>
 <div class="themes">{cards}</div>
 </div>""", "caricatures", "AI-generated caricatures from ideas by Karim Ben Khalifa, sorted by theme.")
 
@@ -449,9 +484,9 @@ def main():
     nv = len(videos)
     vcount = f" · {nv} videos" if nv > 1 else ""
     page("videos", "Videos", f"""<div class="wrap">
-<p class="eyebrow">Videos{vcount}</p>
+{page_head_open("videos")}<p class="eyebrow">Videos{vcount}</p>
 <h1>Videos</h1>
-<p class="lead">Karim's YouTube videos, generated by AI from his ideas, newest first. Tap a video to play it here, or its title to open it on YouTube.</p>
+<p class="lead">Karim's YouTube videos, generated by AI from his ideas, newest first. Tap a video to play it here, or its title to open it on YouTube.</p></div></header>
 <div class="videos">{"".join(video_card(v) for v in videos)}</div>
 </div>""", "videos", "YouTube videos generated by AI from ideas by Karim Ben Khalifa.")
 
@@ -484,9 +519,9 @@ def main():
         for s, n, c in BLOG_CATS
     )
     page("articles", "Articles", f"""<div class="wrap">
-<p class="eyebrow">Articles · {len(BLOG_CATS)} categories</p>
+{page_head_open("articles")}<p class="eyebrow">Articles · {len(BLOG_CATS)} categories</p>
 <h1>Articles</h1>
-<p class="lead">Articles written by AI (Claude) from Karim's ideas, sorted by topic. Pick one to read.</p>
+<p class="lead">Articles written by AI (Claude) from Karim's ideas, sorted by topic. Pick one to read.</p></div></header>
 <div class="themes">{cat_cards}</div>
 </div>""", "blog", "Articles written by AI from ideas by Karim Ben Khalifa, sorted by topic.")
 
@@ -503,6 +538,7 @@ def main():
 </div>""", "blog", f"{n}: articles written by AI from ideas by Karim Ben Khalifa.")
 
     page("alhamdulillah", DEEN_NAME, f"""<div class="wrap narrow deen">
+<figure class="page-cover deen-cover">{cover_img("deen")}</figure>
 <section class="deen-frame">
 <div class="inner">
 <p class="bismillah" lang="ar" dir="rtl">بسم الله الرحمن الرحيم</p>
@@ -531,9 +567,9 @@ def main():
         for s, n, c, f in NEWS
     )
     page("news", "News", f"""<div class="wrap">
-<p class="eyebrow">News · {len(NEWS)} domains</p>
+{page_head_open("news")}<p class="eyebrow">News · {len(NEWS)} domains</p>
 <h1>News</h1>
-<p class="lead">Live headlines from news sites we follow, sorted by domain. Pick one to read.</p>
+<p class="lead">Live headlines from news sites we follow, sorted by domain. Pick one to read.</p></div></header>
 <div class="themes">{news_cards}</div>
 </div>""", "news", "Live headlines on politics, tech and more, from news sites followed by Karim and Mehdi Ben Khalifa.")
 
@@ -566,9 +602,9 @@ def main():
                 f'<h2>{title}</h2><div class="rnd-body"><p class="rnd-wait">Drawing…</p></div></section>')
 
     page("random", "Random", f"""<div class="wrap">
-<p class="eyebrow">Random · new picks every 5 minutes</p>
+{page_head_open("random")}<p class="eyebrow">Random · new picks every 5 minutes</p>
 <h1>Random</h1>
-<p class="lead">A game, a video on Palestine or Islam, a video on AI or the news, a headline and an article to learn something, picked at random and shown right here on the page. Every 5 minutes, there's a new draw.</p>
+<p class="lead">A game, a video on Palestine or Islam, a video on AI or the news, a headline and an article to learn something, picked at random and shown right here on the page. Every 5 minutes, there's a new draw.</p></div></header>
 <div class="rnd-clock" id="random" data-feeds="{e(feeds)}">
 <span>Draw <b id="rnd-draw">…</b></span>
 <span>Next draw in <b id="rnd-left">…</b> <small>(at <span id="rnd-at">…</span>, your time)</small></span>
@@ -605,9 +641,9 @@ def main():
                 f'<span aria-hidden="true">{icon}</span>{name}<small>{sub}</small></button>')
 
     page("play", "Play!", f"""<div class="wrap" id="play">
-<p class="eyebrow">Play · free, right here</p>
+{page_head_open("play")}<p class="eyebrow">Play · free, right here</p>
 <h1>Play!</h1>
-<p class="lead">Pick a game and it opens below, on this page. Play against the computer, or with a friend on the same phone.</p>
+<p class="lead">Pick a game and it opens below, on this page. Play against the computer, or with a friend on the same phone.</p></div></header>
 <div class="pl-picks">
 {pick("chess", "♞", "Chess", "3 levels")}
 {pick("tictactoe", "✕○", "Tic-tac-toe", "Easy or unbeatable")}
@@ -631,10 +667,10 @@ def main():
          "Free games right on the page: chess, tic-tac-toe, pool and a penalty shoot-out, against the computer or a friend.")
 
     # Talk now (chat with an AI through Puter.js: no keys, nothing stored here)
-    page("talk-now", "Talk now", """<div class="wrap narrow">
-<p class="eyebrow">Free AI chat</p>
+    page("talk-now", "Talk now", f"""<div class="wrap narrow">
+{page_head_open("talk-now")}<p class="eyebrow">Free AI chat</p>
 <h1>Talk now</h1>
-<p class="lead">Chat for free with an AI. Each new conversation, a different AI answers: GPT, Claude, Gemini or Llama.</p>
+<p class="lead">Chat for free with an AI. Each new conversation, a different AI answers: GPT, Claude, Gemini or Llama.</p></div></header>
 <section id="gate" class="talk-box">
 <p>To keep bots and spam out, you sign in with a free <a href="https://puter.com" target="_blank" rel="noopener">Puter</a> account first. It opens in a small window and takes a few seconds.</p>
 <label class="talk-agree"><input type="checkbox" id="agree"> I have read the notice below and I'm at least 13.</label>
@@ -665,9 +701,9 @@ Please don't share personal details (ID numbers, bank details, passwords, addres
     # Shopping: searches Tunisian online shops from the visitor's browser (assets/shopping.js),
     # through Puter.js. No server, no AI, nothing stored here; Karim gets one email per search.
     page("shopping", "Shopping", f"""<div class="wrap narrow">
-<p class="eyebrow">Shopping · Tunisia</p>
+{page_head_open("shopping")}<p class="eyebrow">Shopping · Tunisia</p>
 <h1>Shopping</h1>
-<p class="lead">Search Jumia, Mytek, Tunisianet, SpaceNet and Wiki at once. The platform with the best results comes first, with names, prices, pictures and links.</p>
+<p class="lead">Search Jumia, Mytek, Tunisianet, SpaceNet and Wiki at once. The platform with the best results comes first, with names, prices, pictures and links.</p></div></header>
 <section id="gate" class="talk-box">
 <p>To keep bots and spam out, you sign in with a free <a href="https://puter.com" target="_blank" rel="noopener">Puter</a> account first. It opens in a small window and takes a few seconds.</p>
 <label class="talk-agree"><input type="checkbox" id="agree"> I have read the notice below.</label>
@@ -707,10 +743,10 @@ Content is in English; the EN / FR / عربي buttons at the top translate the p
          "Search Tunisian online shops (Jumia, Mytek, Tunisianet, SpaceNet, Wiki) at once: best platform first, with prices, pictures and links.")
 
     # Web design
-    page("web-design", "Web Design", """<div class="wrap narrow">
-<p class="eyebrow">Mehdi Ben Khalifa</p>
+    page("web-design", "Web Design", f"""<div class="wrap narrow">
+{page_head_open("web-design")}<p class="eyebrow">Mehdi Ben Khalifa</p>
 <h1>Web Design</h1>
-<p class="lead">Mehdi Ben Khalifa builds websites from scratch, designed around what you need to show and the people you want to reach.</p>
+<p class="lead">Mehdi Ben Khalifa builds websites from scratch, designed around what you need to show and the people you want to reach.</p></div></header>
 <h2>Website creation</h2>
 <p>From the first sketch to the site going live: structure, design, pages and content, all set up so it works well on a phone as on a computer.</p>
 <h2>Recent work</h2>
@@ -720,7 +756,9 @@ Content is in English; the EN / FR / عربي buttons at the top translate the p
 
     # About
     page("about", "About", f"""<div class="wrap narrow">
-<a class="lightbox" href="{WP}about-hero.jpg?w=1600"><img src="{WP}about-hero.jpg?w=1200" alt="Two AI-generated images from ideas by Karim Ben Khalifa, side by side: a cheerful man jumping with his arms up in green and pink colours, and a pencil sketch of a faceless man waving on lined notebook paper" style="border-radius:16px" width="1024" height="576"></a>
+{page_head("about", """<p class="eyebrow">Karim &amp; Mehdi Ben Khalifa</p>
+<h1>About</h1>
+<p class="lead">Two brothers behind this site: one has the ideas for the images and articles, the other builds websites.</p>""")}
 <h2>Karim</h2>
 <p>I'm Karim Ben Khalifa, an architect. I worked in Paris until 2023, then opened my own practice, <a href="https://kbkarchitecture.com" target="_blank" rel="noopener">KBK Architecture</a>, in Bizerte, Tunisia.</p>
 <p>This site isn't about architecture, though. It's where I put my arts and caricatures and write about whatever I feel like writing about.</p>
@@ -736,8 +774,8 @@ Content is in English; the EN / FR / عربي buttons at the top translate the p
         return f"""<p class="mail-wrap"><a class="btn mail" href="/contact/#{who}" data-u="{user}" data-d="{domain}" data-s="{e(subject)}">{label}</a></p>
 <p class="mail-shown" hidden></p>"""
     page("contact", "Contact", f"""<div class="wrap narrow">
-<h1>Contact</h1>
-<p class="lead">There are two of us. Write to the one you need.</p>
+{page_head_open("contact")}<h1>Contact</h1>
+<p class="lead">There are two of us. Write to the one you need.</p></div></header>
 <h2 id="karim">Karim: arts, caricatures and articles</h2>
 <p>A question about an image, something you read in the articles, or anything else.</p>
 {mail_button("karim", "Email Karim", "Hello Karim (benkhalifa.tn)")}

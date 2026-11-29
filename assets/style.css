@@ -461,3 +461,24 @@ article ol.sources li { margin-bottom: .7em; word-break: break-word; }
 #pv-close { float: right; font: inherit; border: 1px solid var(--ink); background: #fff; border-radius: 50%; width: 34px; height: 34px; cursor: pointer; }
 .sh-url { font-size: .75rem; color: var(--muted); overflow-wrap: anywhere; margin: 10px 0 0; }
 @media (max-width: 520px) { .sh-row { grid-template-columns: 1fr; gap: 0; } }
+
+/* Page pictures: one per main page, the same one as its card on the home page */
+.page-head { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 40px; align-items: center; margin: 0 0 40px; }
+.page-head > div > :first-child { margin-top: 0; }
+.page-head > div > :last-child { margin-bottom: 0; }
+.page-head .lead { max-width: 36em; }
+.page-cover { margin: 0; border-radius: 14px; overflow: hidden; background: #ece9e1; aspect-ratio: 4/3; box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 8px 24px -16px rgba(0,0,0,.3); }
+.page-cover img { width: 100%; height: 100%; object-fit: cover; }
+.deen-cover { margin-bottom: 20px; aspect-ratio: 3/1; }
+@media (max-width: 860px) { .page-head { grid-template-columns: 260px minmax(0, 1fr); gap: 28px; } }
+@media (max-width: 640px) {
+  .page-head { grid-template-columns: 1fr; gap: 20px; margin-bottom: 28px; }
+  .page-cover, .deen-cover { aspect-ratio: 2/1; border-radius: 12px; }
+}
+.card { overflow: hidden; display: flex; flex-direction: column; }
+.card-cover { display: block; margin: -26px -26px 20px; aspect-ratio: 16/9; overflow: hidden; background: #ece9e1; }
+.card-cover img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s ease; }
+.card:hover .card-cover img { transform: scale(1.03); }
+.card h3 { margin-top: 0; align-self: flex-start; }
+.card p { margin: 0; }
+.card .btns { margin-top: auto; padding-top: 20px; }
