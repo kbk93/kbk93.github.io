@@ -166,6 +166,8 @@ main { padding: 48px 0 72px; }
 .grid:empty { display: block; }
 .grid:empty::before { content: "First images coming soon."; display: block; padding: 48px 16px; text-align: center; color: #9a968c; background: #f4f2ec; border-radius: 12px; }
 .theme small { color: var(--green); }
+.theme .caption { margin: 4px 0 6px; color: #5f5b52; font-size: .92rem; line-height: 1.45; }
+.noposts { color: #9a968c; }
 
 .more { margin-top: 56px; }
 

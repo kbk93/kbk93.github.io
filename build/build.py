@@ -87,6 +87,17 @@ SECTIONS = {
     "blog": {"path": "blog", "label": "Blog", "default_image": ""},
     "deen": {"path": "alhamdulillah", "label": f'<span lang="ar">{DEEN_NAME}</span>', "default_image": DEEN_FRAME},
 }
+# Blog categories: slug, name, short caption shown on the card and the category page.
+# Each blog post has a "category" in posts.json (misc if missing).
+BLOG_CATS = [
+    ("social", "Social", "How we live together: social networks, home, the people around us."),
+    ("history", "History", "Old stories, myths and clichés, checked against what really happened."),
+    ("it", "IT", "Computers and the web, and how they changed our habits."),
+    ("politics", "Politics", "Elections, power and current events."),
+    ("misc", "Misc", "Everything else, on whatever comes to mind."),
+]
+BLOG_CAT = {s: (n, c) for s, n, c in BLOG_CATS}
+BYLINE = {"blog": "Claude · Ideator: Karim Ben Khalifa", "deen": "Karim Ben Khalifa"}
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
           "August", "September", "October", "November", "December"]
 
@@ -227,19 +238,26 @@ def list_item(p):
             f'<span class="date">{fdate(p["date"])}</span>{exc}</div></div>')
 
 
-def article(section, title, date, body, desc):
+def article(section, title, date, body, desc, cat="misc", catname=None):
     """Full page of one article. Called with @@…@@ placeholders, it also gives
     /admin/ its template (build/data/shell.json)."""
     sec = SECTIONS[section]
     band = '<div class="deen-band" aria-hidden="true"></div>\n' if section == "deen" else ""
+    if section == "blog":
+        catname = catname or BLOG_CAT[cat][0]
+        eyebrow = f'<a href="/blog/">Blog</a> · <a href="/blog/{cat}/">{catname}</a>'
+        back = f'<a class="btn outline" href="/blog/{cat}/">← More {catname}</a> <a class="btn outline" href="/blog/">All categories</a>'
+    else:
+        eyebrow = f'<a href="/{sec["path"]}/">{sec["label"]}</a>'
+        back = f'<a class="btn outline" href="/{sec["path"]}/">← All articles</a>'
     return render(title, f"""<div class="wrap narrow{" deen" if section == "deen" else ""}">
 {band}<article>
-<p class="eyebrow"><a href="/{sec["path"]}/">{sec["label"]}</a></p>
+<p class="eyebrow">{eyebrow}</p>
 <h1 dir="auto">{e(title)}</h1>
-<span class="date">{date} · Karim Ben Khalifa</span>
+<span class="date">{date} · {BYLINE[section]}</span>
 {body}
 </article>
-<div class="more"><a class="btn outline" href="/{sec["path"]}/">← All articles</a></div>
+<div class="more">{back}</div>
 </div>""", section, desc)
 
 
@@ -263,7 +281,7 @@ def main():
 <div class="btns"><a class="btn" href="/arts/">See the arts</a></div></div>
 <div class="card"><h3><a class="card-title" href="/caricatures/">Caricatures</a></h3><p>Caricatures from Karim's ideas, sorted by theme, newest first.</p>
 <div class="btns"><a class="btn" href="/caricatures/">See the caricatures</a></div></div>
-<div class="card"><h3><a class="card-title" href="/blog/">Blog</a></h3><p>Karim writes about whatever is on his mind. No single topic.</p>
+<div class="card"><h3><a class="card-title" href="/blog/">Blog</a></h3><p>Articles on society, history, IT and politics, written by AI from Karim's ideas.</p>
 <div class="btns"><a class="btn" href="/blog/">Read the blog</a></div></div>
 <div class="card"><h3 lang="ar"><a class="card-title" href="/alhamdulillah/">{DEEN_NAME}</a></h3><p>Writing about our deen, as a thank-you to Allah for His mercy.</p>
 <div class="btns"><a class="btn" href="/alhamdulillah/">Read</a></div></div>
@@ -376,13 +394,43 @@ def main():
         out = os.path.join(ROOT, SECTIONS[sec]["path"], p["slug"], "index.html")
         os.makedirs(os.path.dirname(out), exist_ok=True)
         with open(out, "w", encoding="utf-8") as f:
-            f.write(article(sec, p["title"], fdate(p["date"]), body, p.get("excerpt") or p["title"]))
-    page("blog", "Blog", f"""<div class="wrap narrow">
-<p class="eyebrow">Blog</p>
+            f.write(article(sec, p["title"], fdate(p["date"]), body, p.get("excerpt") or p["title"], p.get("category", "misc")))
+
+    # Blog: one card per category, each opening its own page
+    by_cat = {s: [p for p in posts if p["section"] == "blog" and p.get("category", "misc") == s] for s, _, _ in BLOG_CATS}
+
+    def articles_count(k):
+        return "Coming soon" if k == 0 else f'{k} article{"s" if k > 1 else ""}'
+
+    def cat_cover(s, n):
+        imgs = [post_thumb(p) for p in by_cat[s] if post_thumb(p)]
+        if not imgs:
+            return f'<span class="cover-empty">{n}</span>'
+        return f'<img src="{e(imgs[0])}" alt="{n} articles" loading="lazy">'
+
+    cat_cards = "".join(
+        f'<a class="theme" href="/blog/{s}/">{cat_cover(s, n)}'
+        f'<h3>{n}</h3><p class="caption">{c}</p><small>{articles_count(len(by_cat[s]))}</small></a>'
+        for s, n, c in BLOG_CATS
+    )
+    page("blog", "Blog", f"""<div class="wrap">
+<p class="eyebrow">Blog · {len(BLOG_CATS)} categories</p>
 <h1>Blog</h1>
-<p class="lead">Karim writes about whatever is on his mind. No single topic.</p>
-<div class="post-list">{"".join(lists["blog"])}</div>
-</div>""", "blog")
+<p class="lead">Articles written by AI (Claude) from Karim's ideas, sorted by topic. Pick one to read.</p>
+<div class="themes">{cat_cards}</div>
+</div>""", "blog", "Articles written by AI from ideas by Karim Ben Khalifa, sorted by topic.")
+
+    for s, n, c in BLOG_CATS:
+        k = len(by_cat[s])
+        count = f" · {k} articles" if k > 1 else ""
+        empty = "" if k else '<p class="noposts">No articles here yet.</p>'
+        page(f"blog/{s}", f"{n} – Blog", f"""<div class="wrap narrow">
+<p class="eyebrow"><a href="/blog/">Blog</a> · {n}{count}</p>
+<h1>{n}</h1>
+<p class="lead">{c}</p>
+{empty}<div class="post-list">{"".join(list_item(p) for p in by_cat[s])}</div>
+<div class="more"><a class="btn outline" href="/blog/">← All categories</a></div>
+</div>""", "blog", f"{n}: articles written by AI from ideas by Karim Ben Khalifa.")
 
     page("alhamdulillah", DEEN_NAME, f"""<div class="wrap narrow deen">
 <section class="deen-frame">
@@ -398,7 +446,8 @@ def main():
 
     # Templates for /admin/, which writes new articles without running this script
     P = "@@"
-    shell = {k: article(k, P + "TITLE" + P, P + "DATE" + P, P + "BODY" + P, P + "DESC" + P) for k in SECTIONS}
+    shell = {k: article(k, P + "TITLE" + P, P + "DATE" + P, P + "BODY" + P, P + "DESC" + P,
+                        P + "CAT" + P, P + "CATNAME" + P) for k in SECTIONS}
     with open(os.path.join(DATA, "shell.json"), "w", encoding="utf-8") as f:
         json.dump(shell, f, ensure_ascii=False, indent=1)
 
