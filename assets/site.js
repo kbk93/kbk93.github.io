@@ -111,7 +111,7 @@
   // Original language of this page: Arabic when most of the main text is Arabic
   // (articles of و الحمد لله, or any future Arabic post), English otherwise.
   var main = document.querySelector('main');
-  // The Al Mayadeen headlines on the home page are left out: they are Arabic news, not the page's own text.
+  // The live headlines on the News pages are left out: they are news, not the page's own text.
   var copy = main ? main.cloneNode(true) : null;
   if (copy) copy.querySelectorAll('.news-feed').forEach(function (n) { n.remove(); });
   var txt = copy ? copy.textContent : '';

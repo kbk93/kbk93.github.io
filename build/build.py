@@ -97,6 +97,37 @@ BLOG_CATS = [
     ("misc", "Misc", "Everything else, on whatever comes to mind."),
 ]
 BLOG_CAT = {s: (n, c) for s, n, c in BLOG_CATS}
+# News: one card per domain, each opening its own page with live headlines.
+# Feeds are read by assets/news.js in the visitor's browser (nothing stored here).
+# Per feed: name, home page, feed URL, language of the headlines, and "gn" for
+# Google News feeds (their titles end with " - Source", which news.js removes).
+NEWS = [
+    ("politics", "Politics", "World news and politics, from three newsrooms.", [
+        {"name": "Al Mayadeen", "site": "https://www.almayadeen.net", "lang": "ar", "gn": True,
+         "url": "https://news.google.com/rss/search?q=site:almayadeen.net&hl=ar&gl=LB&ceid=LB:ar"},
+        {"name": "Al Jazeera", "site": "https://www.aljazeera.com", "lang": "en",
+         "url": "https://www.aljazeera.com/xml/rss/all.xml"},
+        {"name": "BBC News", "site": "https://www.bbc.com/news/world", "lang": "en",
+         "url": "https://feeds.bbci.co.uk/news/world/rss.xml"},
+    ]),
+    ("tech", "Tech", "Computers, phones, AI, start-ups and the web.", [
+        {"name": "TechCrunch", "site": "https://techcrunch.com", "lang": "en",
+         "url": "https://techcrunch.com/feed/"},
+        {"name": "The Verge", "site": "https://www.theverge.com", "lang": "en",
+         "url": "https://www.theverge.com/rss/index.xml"},
+        {"name": "Ars Technica", "site": "https://arstechnica.com", "lang": "en",
+         "url": "https://feeds.arstechnica.com/arstechnica/index"},
+    ]),
+    ("misc", "Misc", "Space, history and odd places around the world.", [
+        {"name": "NASA", "site": "https://www.nasa.gov/news/", "lang": "en",
+         "url": "https://www.nasa.gov/news-release/feed/"},
+        {"name": "Smithsonian Magazine", "site": "https://www.smithsonianmag.com", "lang": "en",
+         "url": "https://www.smithsonianmag.com/rss/latest_articles/"},
+        {"name": "Atlas Obscura", "site": "https://www.atlasobscura.com", "lang": "en",
+         "url": "https://www.atlasobscura.com/feeds/latest"},
+    ]),
+]
+NEWS_WAIT = {"ar": "جارٍ تحميل الأخبار…", "en": "Loading headlines…"}
 BYLINE = {"blog": "Claude · Ideator: Karim Ben Khalifa", "deen": "Karim Ben Khalifa"}
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
           "August", "September", "October", "November", "December"]
@@ -120,6 +151,7 @@ def nav(active):
 <li class="has-sub"><a href="/caricatures/"{cur(active, "caricatures")}>Caricatures</a><ul>{sub}</ul></li>
 <li><a href="/videos/"{cur(active, "videos")}>Videos</a></li>
 <li><a href="/articles/"{cur(active, "blog")}>Articles</a></li>
+<li><a href="/news/"{cur(active, "news")}>News</a></li>
 <li><a href="/alhamdulillah/"{cur(active, "deen")} lang="ar">{DEEN_NAME}</a></li>
 <li><a href="/web-design/"{cur(active, "web-design")}>Web Design</a></li>
 <li><a href="/about/"{cur(active, "about")}>About</a></li>
@@ -298,17 +330,13 @@ def main():
 <div class="btns"><a class="btn" href="/videos/">Watch the videos</a></div></div>
 <div class="card"><h3><a class="card-title" href="/articles/">Articles</a></h3><p>Articles on society, history, IT and politics, written by AI from Karim's ideas.</p>
 <div class="btns"><a class="btn" href="/articles/">Read the articles</a></div></div>
+<div class="card"><h3><a class="card-title" href="/news/">News</a></h3><p>Live headlines on politics, tech and more, from {sum(len(f) for *_, f in NEWS)} news sites.</p>
+<div class="btns"><a class="btn" href="/news/">Read the news</a></div></div>
 <div class="card"><h3 lang="ar"><a class="card-title" href="/alhamdulillah/">{DEEN_NAME}</a></h3><p>Writing about our deen, as a thank-you to Allah for His mercy.</p>
 <div class="btns"><a class="btn" href="/alhamdulillah/">Read</a></div></div>
 <div class="card"><h3><a class="card-title" href="/web-design/">Websites</a></h3><p>Mehdi builds websites from scratch.</p>
 <div class="btns"><a class="btn" href="/web-design/">Web design</a></div></div>
 </div>
-<section class="news-feed" dir="rtl" lang="ar">
-<h2>آخر أخبار الميادين</h2>
-<p class="news-note" dir="ltr" lang="en">Latest headlines from <a href="https://www.almayadeen.net" target="_blank" rel="noopener">Al Mayadeen</a>, loaded live in your browser. Each link opens the full story on their site.</p>
-<ul class="news-list"><li class="news-wait">جارٍ تحميل الأخبار…</li></ul>
-</section>
-<script src="/assets/news.js" defer></script>
 </div>""", "home")
 
     # Arts (first item is the hero image)
@@ -476,6 +504,40 @@ def main():
                         P + "CAT" + P, P + "CATNAME" + P) for k in SECTIONS}
     with open(os.path.join(DATA, "shell.json"), "w", encoding="utf-8") as f:
         json.dump(shell, f, ensure_ascii=False, indent=1)
+
+    # News: hub with one card per domain, then one page per domain
+    def sources(feeds):
+        return " · ".join(f["name"] for f in feeds)
+
+    news_cards = "".join(
+        f'<a class="theme" href="/news/{s}/"><span class="cover-empty news-{s}">{n}</span>'
+        f'<h3>{n}</h3><p class="caption">{c}</p><small>{sources(f)}</small></a>'
+        for s, n, c, f in NEWS
+    )
+    page("news", "News", f"""<div class="wrap">
+<p class="eyebrow">News · {len(NEWS)} domains</p>
+<h1>News</h1>
+<p class="lead">Live headlines from news sites we follow, sorted by domain. Pick one to read.</p>
+<div class="themes">{news_cards}</div>
+</div>""", "news", "Live headlines on politics, tech and more, from news sites followed by Karim and Mehdi Ben Khalifa.")
+
+    def feed_block(f):
+        lang = f["lang"]
+        gn = ' data-gn="1"' if f.get("gn") else ""
+        return (f'<section class="news-feed" data-feed="{e(f["url"])}" data-lang="{lang}" data-home="{e(f["site"])}" data-name="{e(f["name"])}"{gn}>'
+                f'<h2><a href="{e(f["site"])}" target="_blank" rel="noopener">{e(f["name"])}</a></h2>'
+                f'<ul class="news-list" lang="{lang}" dir="{"rtl" if lang == "ar" else "ltr"}"><li class="news-wait">{NEWS_WAIT[lang]}</li></ul></section>')
+
+    for s, n, c, feeds in NEWS:
+        others = "".join(f'<a class="btn outline" href="/news/{s2}/">{n2}</a>' for s2, n2, _, _ in NEWS if s2 != s)
+        page(f"news/{s}", f"{n} – News", f"""<div class="wrap">
+<p class="eyebrow"><a href="/news/">News</a> · {n}</p>
+<h1>{n}</h1>
+<p class="lead">{c} Headlines from {sources(feeds).replace(" · ", ", ")}, loaded live in your browser. Each headline opens the full story on the source's site.</p>
+<div class="news-feeds">{"".join(feed_block(f) for f in feeds)}</div>
+<script src="/assets/news.js" defer></script>
+<div class="more"><p class="eyebrow">More news</p><div class="btns">{others}<a class="btn outline" href="/news/">All domains</a></div></div>
+</div>""", "news", f"{n}: live headlines from {sources(feeds).replace(' · ', ', ')}.")
 
     # Web design
     page("web-design", "Web Design", """<div class="wrap narrow">
