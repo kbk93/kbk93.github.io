@@ -152,6 +152,7 @@ def nav(active):
 <li><a href="/videos/"{cur(active, "videos")}>Videos</a></li>
 <li><a href="/articles/"{cur(active, "blog")}>Articles</a></li>
 <li><a href="/news/"{cur(active, "news")}>News</a></li>
+<li><a href="/talk-now/"{cur(active, "talk-now")}>Talk now</a></li>
 <li><a href="/alhamdulillah/"{cur(active, "deen")} lang="ar">{DEEN_NAME}</a></li>
 <li><a href="/web-design/"{cur(active, "web-design")}>Web Design</a></li>
 <li><a href="/about/"{cur(active, "about")}>About</a></li>
@@ -332,6 +333,8 @@ def main():
 <div class="btns"><a class="btn" href="/articles/">Read the articles</a></div></div>
 <div class="card"><h3><a class="card-title" href="/news/">News</a></h3><p>Live headlines on politics, tech and more, from {sum(len(f) for *_, f in NEWS)} news sites.</p>
 <div class="btns"><a class="btn" href="/news/">Read the news</a></div></div>
+<div class="card"><h3><a class="card-title" href="/talk-now/">Talk now</a></h3><p>Chat for free with an AI. Each new conversation, a different AI answers.</p>
+<div class="btns"><a class="btn" href="/talk-now/">Start talking</a></div></div>
 <div class="card"><h3 lang="ar"><a class="card-title" href="/alhamdulillah/">{DEEN_NAME}</a></h3><p>Writing about our deen, as a thank-you to Allah for His mercy.</p>
 <div class="btns"><a class="btn" href="/alhamdulillah/">Read</a></div></div>
 <div class="card"><h3><a class="card-title" href="/web-design/">Websites</a></h3><p>Mehdi builds websites from scratch.</p>
@@ -538,6 +541,36 @@ def main():
 <script src="/assets/news.js" defer></script>
 <div class="more"><p class="eyebrow">More news</p><div class="btns">{others}<a class="btn outline" href="/news/">All domains</a></div></div>
 </div>""", "news", f"{n}: live headlines from {sources(feeds).replace(' · ', ', ')}.")
+
+    # Talk now (chat with an AI through Puter.js: no keys, nothing stored here)
+    page("talk-now", "Talk now", """<div class="wrap narrow">
+<p class="eyebrow">Free AI chat</p>
+<h1>Talk now</h1>
+<p class="lead">Chat for free with an AI. Each new conversation, a different AI answers: GPT, Claude, Gemini or Llama.</p>
+<section id="gate" class="talk-box">
+<p>To keep bots and spam out, you sign in with a free <a href="https://puter.com" target="_blank" rel="noopener">Puter</a> account first. It opens in a small window and takes a few seconds.</p>
+<label class="talk-agree"><input type="checkbox" id="agree"> I have read the notice below and I'm at least 13.</label>
+<button class="main" id="signin" disabled>Sign in and start</button>
+<p class="talk-msg" id="gate-msg" role="alert"></p>
+</section>
+<section id="chat" class="talk-box">
+<div class="talk-bar"><span id="who">AI: <b>…</b></span><button id="newchat" type="button">New conversation</button></div>
+<div id="log" aria-live="polite" translate="no"></div>
+<form id="form" class="talk-form" autocomplete="off">
+<input class="hp" type="text" id="website" tabindex="-1" aria-hidden="true">
+<textarea id="input" maxlength="800" placeholder="Write your message…" aria-label="Message" translate="no"></textarea>
+<button class="main" id="send" type="submit">Send</button>
+</form>
+<div id="count">0 / 800</div>
+</section>
+<p class="talk-legal"><b>Notice.</b> Answers are written by AI and can be wrong; don't rely on them for medical, legal or money decisions.
+This site stores nothing: no conversation is saved here. Messages go through <a href="https://puter.com" target="_blank" rel="noopener">Puter</a>
+and the AI company that answers (OpenAI, Anthropic, Google or Meta, depending on the conversation), under their own rules
+(<a href="https://puter.com/terms" target="_blank" rel="noopener">Puter terms</a>, <a href="https://puter.com/privacy" target="_blank" rel="noopener">Puter privacy</a>).
+Please don't share personal details (ID numbers, bank details, passwords, addresses). Any usage comes from your own Puter account allowance.</p>
+</div>
+<script src="https://js.puter.com/v2/"></script>
+<script src="/assets/talk.js" defer></script>""", "talk-now", "Chat for free with an AI on Karim and Mehdi Ben Khalifa's site. A different AI answers each new conversation.")
 
     # Web design
     page("web-design", "Web Design", """<div class="wrap narrow">

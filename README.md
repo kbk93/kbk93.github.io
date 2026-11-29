@@ -75,3 +75,7 @@ Les vidéos sont dans `build/data/videos.json` (`id`, `title`, `short`, `date`).
 Dans `/admin/`, l'onglet « Vidéo » : coller le lien, le titre YouTube se remplit
 tout seul (via noembed.com) quand c'est possible, puis publier. L'admin ajoute la
 vidéo en tête de `videos.json` et sa carte en haut de `videos/index.html`.
+
+## Talk now (chat avec une IA)
+
+La page `/talk-now/` permet de discuter gratuitement avec une IA via Puter.js (pas de clé, pas de serveur, rien n'est stocké sur le site). Chaque nouvelle conversation passe à l'IA suivante de la liste `MODELS` dans `assets/talk.js` (GPT, Claude, Gemini, Llama) ; si une IA plante, la page change d'IA toute seule. Le visiteur se connecte à Puter avant de discuter (anti-robots), avec en plus des limites (800 caractères, 3 s entre deux messages, 30 messages par conversation) et un champ piège. La page est générée par `build/build.py` ; `talk-now.html` à la racine redirige vers `/talk-now/`.
