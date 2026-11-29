@@ -1,5 +1,5 @@
-// Random page (/random/): a new draw every 5 hours, in the visitor's browser.
-// The draw number comes from the clock (one number per 5-hour slot), so every
+// Random page (/random/): a new draw every 5 minutes, in the visitor's browser.
+// The draw number comes from the clock (one number per 5-minute slot), so every
 // visitor gets the same picks during a slot, and nobody has to update anything:
 // nothing is stored in the repo, nothing runs on GitHub, Claude is not involved.
 // Live parts: YouTube channel feeds and news feeds (read through free relays,
@@ -9,28 +9,19 @@
   var root = document.getElementById('random');
   if (!root) return;
 
-  var SLOT = 5 * 3600 * 1000;
+  var SLOT = 5 * 60 * 1000;
 
-  // Games: each opens on its own site, in a new tab
+  // Games: all hosted on GitHub Pages, which lets other sites show them in a frame,
+  // so they play right on this page. c = how to play.
   var GAMES = [
-    { n: 'T-Rex Runner', d: 'The little dinosaur from Chrome\'s "no internet" page. Jump over the cacti, duck under the birds.', u: 'https://chromedino.com/' },
-    { n: 'PAC-MAN', d: 'Google\'s playable doodle from 2010, made for PAC-MAN\'s 30th birthday.', u: 'https://www.google.com/logos/2010/pacman10-i.html' },
-    { n: 'Snake', d: 'Google\'s version of the old phone game. Eat the apples, don\'t bite your tail.', u: 'https://www.google.com/fbx?fbx=snake_arcade' },
-    { n: '2048', d: 'Slide the tiles, merge equal numbers, try to reach 2048.', u: 'https://play2048.co/' },
-    { n: 'Hextris', d: 'Tetris on a spinning hexagon. Harder than it looks.', u: 'https://hextris.io/' },
-    { n: 'Tetris', d: 'The official free version of the classic falling blocks.', u: 'https://tetris.com/play-tetris' },
-    { n: 'Quick, Draw!', d: 'You draw, Google\'s AI guesses. You have 20 seconds per drawing.', u: 'https://quickdraw.withgoogle.com/' },
-    { n: 'Infinite Craft', d: 'Start with water, fire, wind and earth, combine them, and see how far you get.', u: 'https://neal.fun/infinite-craft/' },
-    { n: 'The Password Game', d: 'Choose a password. The rules get more absurd at every step.', u: 'https://neal.fun/password-game/' },
-    { n: 'Spend Bill Gates\' Money', d: 'A fortune to spend, item by item. It takes longer than you\'d think.', u: 'https://neal.fun/spend/' },
-    { n: 'Little Alchemy 2', d: 'Mix elements to discover new ones, from mud to the internet.', u: 'https://littlealchemy2.com/' },
-    { n: 'Lichess', d: 'Free chess, no account needed. Play the computer or someone online.', u: 'https://lichess.org/' },
-    { n: 'Minesweeper', d: 'The Windows classic. Find the mines without stepping on one.', u: 'https://minesweeper.online/' },
-    { n: 'Sudoku', d: 'One grid, nine digits, levels from easy to evil.', u: 'https://sudoku.com/' },
-    { n: 'Wordle', d: 'Guess the five-letter word in six tries. One word a day.', u: 'https://www.nytimes.com/games/wordle/index.html' },
-    { n: 'Line Rider', d: 'Draw a track and watch the little rider go down it.', u: 'https://www.linerider.com/' },
-    { n: 'Slither.io', d: 'Grow your worm online against other players.', u: 'https://slither.io/' },
-    { n: 'Paper.io 2', d: 'Take as much ground as you can without getting cut off.', u: 'https://paper-io.com/' }
+    { n: 'T-Rex Runner', d: 'The little dinosaur from Chrome\'s "no internet" page. Jump over the cacti, duck under the birds.', c: 'Tap the game or press Space to jump.', u: 'https://wayou.github.io/t-rex-runner/', h: 300 },
+    { n: 'PAC-MAN', d: 'A faithful remake of the 1980 arcade game, ghosts and all.', c: 'Arrow keys, or swipe on a phone.', u: 'https://masonicgit.github.io/pacman/', h: 620 },
+    { n: '2048', d: 'Slide the tiles, merge equal numbers, try to reach 2048.', c: 'Arrow keys, or swipe on the board.', u: 'https://gabrielecirulli.github.io/2048/', h: 640 },
+    { n: 'Tetris', d: 'The falling blocks, on a little retro console.', c: 'Arrow keys, or the buttons under the screen.', u: 'https://chvin.github.io/react-tetris/', h: 620 },
+    { n: 'Hextris', d: 'Tetris on a spinning hexagon. Harder than it looks.', c: 'Left and right arrows, or tap the sides of the screen.', u: 'https://hextris.io/', h: 600 },
+    { n: 'Clumsy Bird', d: 'A Flappy Bird clone. Fly between the pipes without touching them.', c: 'Tap, click or press Space to flap.', u: 'https://ellisonleao.github.io/clumsy-bird/', h: 560 },
+    { n: 'A Dark Room', d: 'A text adventure that starts with a cold room and a fire to light, and slowly turns into something much bigger.', c: 'Tap the buttons. Your game is saved in your browser.', u: 'https://doublespeakgames.github.io/adarkroom/', h: 620 },
+    { n: 'Astray', d: 'A 3D maze: roll the ball to the exit, level after level.', c: 'Arrow keys (best on a computer).', u: 'https://wwwtyro.github.io/Astray/', h: 520 }
   ];
 
   // YouTube channels (id = channel id). If a channel can't be read, the next one is tried.
@@ -133,18 +124,50 @@
     });
   }
 
-  // ---------- 1. Play ----------
+  // ---------- 1. Play (in a frame, on this page) ----------
+  var busy = false; // true once a game or a video is running: the page then won't redraw on its own
   function play() {
     var g = pick(GAMES, rng(1));
     var b = body('rnd-play');
-    var h = el('h3', null);
-    h.appendChild(link(g.u, g.n, 'card-title'));
+    var h = el('h3', null, g.n);
     b.appendChild(h);
     b.appendChild(el('p', null, g.d));
+    var stage = el('div', 'rnd-stage');
+    stage.style.height = Math.min(g.h, 680) + 'px';
+    var start = el('button', 'rnd-start');
+    start.type = 'button';
+    start.appendChild(el('span', 'rnd-start-icon'));
+    start.appendChild(el('span', null, 'Play ' + g.n + ' here'));
+    stage.appendChild(start);
+    b.appendChild(stage);
+    b.appendChild(el('p', 'rnd-note', g.c));
     var btns = el('div', 'btns');
-    btns.appendChild(link(g.u, 'Play ↗', 'btn'));
+    var full = el('button', 'btn outline', 'Full screen');
+    full.type = 'button';
+    btns.appendChild(full);
+    btns.appendChild(link(g.u, 'Original site ↗', 'btn outline'));
     b.appendChild(btns);
-    b.appendChild(el('p', 'rnd-note', 'Opens the game on its own site, in a new tab.'));
+    var frame = null;
+    function load() {
+      if (frame) return frame;
+      frame = document.createElement('iframe');
+      frame.src = g.u;
+      frame.title = g.n;
+      frame.allow = 'fullscreen; autoplay; gamepad';
+      frame.setAttribute('allowfullscreen', '');
+      stage.innerHTML = '';
+      stage.appendChild(frame);
+      busy = true;
+      setTimeout(function () { try { frame.focus(); } catch (e) {} }, 300);
+      return frame;
+    }
+    start.addEventListener('click', load);
+    full.addEventListener('click', function () {
+      var f = load();
+      var req = stage.requestFullscreen || stage.webkitRequestFullscreen;
+      if (req) req.call(stage);
+      f.focus();
+    });
   }
 
   // ---------- 2 & 3. Videos ----------
@@ -189,6 +212,7 @@
       f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
       f.setAttribute('allowfullscreen', '');
       btn.replaceWith(f);
+      busy = true;
     });
     box.appendChild(btn);
     var h = el('h3'); h.dir = 'auto';
@@ -238,8 +262,9 @@
     var d = new Date(n.date);
     if (!isNaN(d)) meta += ' · ' + d.toLocaleString('en-GB', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
     b.appendChild(el('small', 'rnd-meta', meta));
+    if (n.text) { var t = el('p', 'rnd-summary', n.text); t.dir = 'auto'; b.appendChild(t); }
     var btns = el('div', 'btns');
-    btns.appendChild(link(n.link, 'Read the story ↗', 'btn'));
+    btns.appendChild(link(n.link, 'Full story on ' + n.source + ' ↗', 'btn outline'));
     var more = el('a', 'btn outline', 'More news'); more.href = '/news/';
     btns.appendChild(more);
     b.appendChild(btns);
@@ -273,10 +298,10 @@
               var rel = links[j].getAttribute('rel');
               if (!rel || rel === 'alternate') { href = links[j].getAttribute('href') || links[j].textContent; break; }
             }
-            items.push({ title: strip(g('title')), link: (href || '').trim(), date: g('pubDate') || g('published') || g('updated') });
+            items.push({ title: strip(g('title')), link: (href || '').trim(), date: g('pubDate') || g('published') || g('updated'), text: strip(g('description') || g('summary') || g('content')) });
           });
         } else {
-          items = res.items.map(function (it) { return { title: strip(it.title), link: it.link, date: (it.pubDate || '').replace(' ', 'T') + 'Z' }; });
+          items = res.items.map(function (it) { return { title: strip(it.title), link: it.link, date: (it.pubDate || '').replace(' ', 'T') + 'Z', text: strip(it.description) }; });
         }
         items = items.filter(function (it) { return it.title && it.link; });
         if (!items.length) throw 0;
@@ -285,30 +310,74 @@
         items = items.slice(0, 10);
         var it = items[Math.floor(k * items.length)];
         if (f.gn) it.title = it.title.replace(/\s+-\s+[^-]+$/, '').trim();
-        var n = { title: it.title, link: it.link, date: it.date, source: f.name, lang: f.lang };
+        var text = f.gn ? '' : (it.text || '');
+        if (text.length > 360) text = text.slice(0, 340).replace(/\s+\S*$/, '') + '…';
+        var n = { title: it.title, link: it.link, date: it.date, source: f.name, lang: f.lang, text: text };
         keep('news', n);
         showNews(n);
       }).catch(function () { next(i + 1); });
     })(0);
   }
 
-  // ---------- 5. Read (Wikipedia) ----------
+  // ---------- 5. Read (Wikipedia, the whole article on this page) ----------
+  var WIKI = 'https://en.wikipedia.org';
+  var DROP_SECTIONS = /^(references|notes|citations|sources|external links|further reading|see also|bibliography|footnotes|works cited)$/i;
+
+  // Wikipedia's article HTML, cleaned: no scripts, no styles, links open on Wikipedia
+  function cleanArticle(html) {
+    var doc = new DOMParser().parseFromString(html, 'text/html');
+    var root = doc.body;
+    root.querySelectorAll('script, style, link, meta, iframe, object, embed, form, input, button, noscript, ' +
+      '.mw-editsection, sup.reference, .reference, .reflist, .references, .mw-references-wrap, .navbox, .navbox-styles, ' +
+      '.metadata, .ambox, .mbox-small, .sistersitebox, .portalbox, .noprint, .mw-empty-elt, .shortdescription')
+      .forEach(function (x) { x.remove(); });
+    root.querySelectorAll('section').forEach(function (sec) {
+      var hd = sec.querySelector('h2');
+      if (hd && DROP_SECTIONS.test(hd.textContent.trim())) sec.remove();
+    });
+    root.querySelectorAll('*').forEach(function (x) {
+      Array.prototype.slice.call(x.attributes).forEach(function (a) {
+        var n = a.name.toLowerCase();
+        if (n.indexOf('on') === 0 || n === 'style' || n === 'srcset' || n === 'id' || n === 'about' || n === 'typeof' || n.indexOf('data-') === 0) x.removeAttribute(a.name);
+      });
+    });
+    root.querySelectorAll('a').forEach(function (a) {
+      var h = a.getAttribute('href') || '';
+      if (/^\.\//.test(h)) h = WIKI + '/wiki/' + h.slice(2);
+      else if (/^\/\//.test(h)) h = 'https:' + h;
+      else if (/^\//.test(h)) h = WIKI + h;
+      if (!/^https?:/i.test(h)) { a.replaceWith(doc.createTextNode(a.textContent)); return; }
+      a.setAttribute('href', h); a.setAttribute('target', '_blank'); a.setAttribute('rel', 'noopener');
+    });
+    root.querySelectorAll('img').forEach(function (im) {
+      var src = im.getAttribute('src') || '';
+      if (/^\/\//.test(src)) src = 'https:' + src;
+      if (!/^https:/i.test(src)) { im.remove(); return; }
+      im.setAttribute('src', src); im.setAttribute('loading', 'lazy'); im.setAttribute('alt', im.getAttribute('alt') || '');
+    });
+    return root.innerHTML;
+  }
+
   function showWiki(w) {
     var b = body('rnd-read');
-    if (w.img) {
-      var a = link(w.url, '', 'rnd-thumb');
-      var img = el('img'); img.src = w.img; img.alt = ''; img.loading = 'lazy';
-      a.appendChild(img);
-      b.appendChild(a);
-    }
-    var h = el('h3');
-    h.appendChild(link(w.url, w.title, 'card-title'));
+    var h = el('h3', null, w.title);
     b.appendChild(h);
-    if (w.text) b.appendChild(el('p', null, w.text));
     b.appendChild(el('small', 'rnd-meta', w.why));
+    var art = el('div', 'rnd-article');
+    art.lang = 'en';
+    art.appendChild(el('p', 'rnd-wait', 'Loading the article…'));
+    b.appendChild(art);
     var btns = el('div', 'btns');
-    btns.appendChild(link(w.url, 'Read on Wikipedia ↗', 'btn'));
+    btns.appendChild(link(w.url, 'Original page on Wikipedia ↗', 'btn outline'));
     b.appendChild(btns);
+    fetch(WIKI + '/api/rest_v1/page/html/' + encodeURIComponent(w.key))
+      .then(function (r) { if (!r.ok) throw 0; return r.text(); })
+      .then(function (html) { art.innerHTML = cleanArticle(html); })
+      .catch(function () {
+        art.innerHTML = '';
+        if (w.img) { var im = el('img'); im.src = w.img; im.alt = ''; art.appendChild(im); }
+        art.appendChild(el('p', null, w.text || 'The full article didn\'t load. Open it on Wikipedia.'));
+      });
   }
 
   function wikiFail() {
@@ -320,7 +389,7 @@
   }
 
   function wiki() {
-    if (saved.read) return showWiki(saved.read);
+    if (saved.read && saved.read.key) return showWiki(saved.read);
     // Yesterday (UTC) as seen from the start of the slot: its "most read" list is always complete
     var d = new Date(slot * SLOT - 86400000);
     var ymd = d.getUTCFullYear() + '/' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '/' + ('0' + d.getUTCDate()).slice(-2);
@@ -339,6 +408,7 @@
         var text = p.extract || '';
         if (text.length > 420) text = text.slice(0, 400).replace(/\s+\S*$/, '') + '…';
         var w = {
+          key: (p.titles && p.titles.canonical) || p.title,
           title: (p.titles && p.titles.normalized) || p.normalizedtitle || p.title.replace(/_/g, ' '),
           url: (p.content_urls && p.content_urls.desktop && p.content_urls.desktop.page) || 'https://en.wikipedia.org/wiki/' + encodeURIComponent(p.title),
           img: p.thumbnail ? p.thumbnail.source : '',
@@ -354,14 +424,21 @@
   var drawEl = document.getElementById('rnd-draw');
   var leftEl = document.getElementById('rnd-left');
   var atEl = document.getElementById('rnd-at');
+  var readyEl = document.getElementById('rnd-ready');
+  if (readyEl) readyEl.addEventListener('click', function () { location.reload(); });
   var nextAt = (slot + 1) * SLOT;
   if (drawEl) drawEl.textContent = '#' + slot;
   if (atEl) atEl.textContent = new Date(nextAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
   function tick() {
     var s = Math.max(0, Math.round((nextAt - Date.now()) / 1000));
-    if (s === 0) { location.reload(); return; }
+    if (s === 0) {
+      if (!busy) { location.reload(); return; }
+      if (readyEl) readyEl.hidden = false;
+      if (leftEl) leftEl.textContent = 'now';
+      return;
+    }
     var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
-    if (leftEl) leftEl.textContent = h + ' h ' + ('0' + m).slice(-2) + ' min ' + ('0' + sec).slice(-2) + ' s';
+    if (leftEl) leftEl.textContent = (h ? h + ' h ' : '') + m + ' min ' + ('0' + sec).slice(-2) + ' s';
   }
   tick();
   setInterval(tick, 1000);
