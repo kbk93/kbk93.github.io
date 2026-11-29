@@ -324,3 +324,21 @@ article ol.sources li { margin-bottom: .7em; word-break: break-word; }
 #count { font-size: .75rem; color: var(--muted); text-align: right; margin-top: 4px; }
 .talk-legal { margin-top: 20px; font-size: .85rem; color: var(--muted); line-height: 1.55; }
 .hp { position: absolute; left: -9999px; }
+
+/* Random: five picks, new draw every 5 hours */
+.rnd-clock { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: baseline; margin: 8px 0 28px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); font-size: .95rem; color: var(--muted); }
+.rnd-clock b { color: var(--green); font-variant-numeric: tabular-nums; }
+.rnd-clock small { color: #8a867c; }
+.rnd-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; align-items: start; }
+.rnd-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
+.rnd-card > h2 { font-size: 1.2rem; margin: 0 0 14px; }
+.rnd-card h3 { font-size: 1.1rem; margin: 10px 0 6px; line-height: 1.35; }
+.rnd-card p { color: var(--muted); margin: 0 0 8px; }
+.rnd-card .video.short .vplay, .rnd-card .video.short iframe { max-width: 220px; }
+.rnd-wait { color: #8a867c; font-size: .9rem; }
+.rnd-note, .rnd-meta { display: block; color: #8a867c; font-size: .82rem; margin-top: 10px; }
+.rnd-card small { color: var(--green); }
+.rnd-card .rnd-meta { color: #8a867c; }
+.rnd-thumb img { width: 100%; max-height: 220px; object-fit: cover; border-radius: 12px; display: block; background: #ece9e1; }
+.rnd-about { margin-top: 48px; max-width: 760px; }
+.rnd-about li { margin-bottom: 6px; }

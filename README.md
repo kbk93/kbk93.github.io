@@ -64,6 +64,24 @@ n'en donne que 10). Rien n'est stocké dans le dépôt, aucune GitHub Action.
 Les domaines et leurs flux sont dans `NEWS` de `build/build.py` : pour ajouter ou
 changer un flux, modifier cette liste puis relancer le script.
 
+## Random (tirage toutes les 5 heures)
+
+La page `/random/` propose cinq choses tirées au hasard : un jeu en ligne, une vidéo
+drôle, une vidéo pour apprendre (science ou tech), un titre d'actualité et un article
+Wikipédia. Le tirage est fait par `assets/random.js` dans le navigateur du visiteur :
+le temps est découpé en tranches de 5 heures, et le numéro de la tranche sert de
+graine au tirage. Tout le monde voit donc la même chose pendant 5 heures, puis ça
+change tout seul. Rien n'est stocké dans le dépôt, aucune GitHub Action, Claude
+n'intervient pas.
+
+- Jeux : liste `GAMES` dans `assets/random.js` (ils s'ouvrent sur leur site, dans un nouvel onglet)
+- Vidéos : dernières vidéos des chaînes YouTube des listes `FUNNY` et `LEARN` (flux lus via les mêmes relais que News ; si une chaîne ne répond pas, la suivante est essayée)
+- Actualité : un des flux de `NEWS` dans `build/build.py`
+- Article : article du jour ou un des plus lus de la veille sur Wikipédia anglais (API publique)
+
+Le navigateur garde les choix de la tranche en cours (localStorage) pour qu'ils ne
+changent pas au rechargement. Si une source ne répond pas, la carte propose un lien.
+
 ## Vidéos (YouTube)
 
 La page `/videos/` montre une carte par vidéo YouTube (miniature, titre lien vers

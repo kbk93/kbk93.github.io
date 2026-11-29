@@ -127,6 +127,8 @@ NEWS = [
          "url": "https://www.atlasobscura.com/feeds/latest"},
     ]),
 ]
+# Number of games listed in assets/random.js (shown in the Random page text)
+GAMES_COUNT = open(os.path.join(ROOT, "assets", "random.js"), encoding="utf-8").read().count("', d: '")
 NEWS_WAIT = {"ar": "جارٍ تحميل الأخبار…", "en": "Loading headlines…"}
 BYLINE = {"blog": "Claude · Ideator: Karim Ben Khalifa", "deen": "Karim Ben Khalifa"}
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
@@ -152,6 +154,7 @@ def nav(active):
 <li><a href="/videos/"{cur(active, "videos")}>Videos</a></li>
 <li><a href="/articles/"{cur(active, "blog")}>Articles</a></li>
 <li><a href="/news/"{cur(active, "news")}>News</a></li>
+<li><a href="/random/"{cur(active, "random")}>Random</a></li>
 <li><a href="/talk-now/"{cur(active, "talk-now")}>Talk now</a></li>
 <li><a href="/alhamdulillah/"{cur(active, "deen")} lang="ar">{DEEN_NAME}</a></li>
 <li><a href="/web-design/"{cur(active, "web-design")}>Web Design</a></li>
@@ -333,6 +336,8 @@ def main():
 <div class="btns"><a class="btn" href="/articles/">Read the articles</a></div></div>
 <div class="card"><h3><a class="card-title" href="/news/">News</a></h3><p>Live headlines on politics, tech and more, from {sum(len(f) for *_, f in NEWS)} news sites.</p>
 <div class="btns"><a class="btn" href="/news/">Read the news</a></div></div>
+<div class="card"><h3><a class="card-title" href="/random/">Random</a></h3><p>A game, two videos, a headline and an article, picked at random. New picks every 5 hours.</p>
+<div class="btns"><a class="btn" href="/random/">Try your luck</a></div></div>
 <div class="card"><h3><a class="card-title" href="/talk-now/">Talk now</a></h3><p>Chat for free with an AI. Each new conversation, a different AI answers.</p>
 <div class="btns"><a class="btn" href="/talk-now/">Start talking</a></div></div>
 <div class="card"><h3 lang="ar"><a class="card-title" href="/alhamdulillah/">{DEEN_NAME}</a></h3><p>Writing about our deen, as a thank-you to Allah for His mercy.</p>
@@ -541,6 +546,48 @@ def main():
 <script src="/assets/news.js" defer></script>
 <div class="more"><p class="eyebrow">More news</p><div class="btns">{others}<a class="btn outline" href="/news/">All domains</a></div></div>
 </div>""", "news", f"{n}: live headlines from {sources(feeds).replace(' · ', ', ')}.")
+
+    # Random: a new draw every 5 hours, made by assets/random.js in the visitor's
+    # browser (games and YouTube channels are listed in that file; the news feeds
+    # are the NEWS list above). Nothing stored here, nothing to update.
+    feeds = json.dumps([{"name": f["name"], "url": f["url"], "lang": f["lang"], "gn": bool(f.get("gn"))}
+                        for *_, fl in NEWS for f in fl], ensure_ascii=False)
+
+    def rnd_card(key, label, title):
+        return (f'<section class="rnd-card" id="rnd-{key}"><p class="eyebrow">{label}</p>'
+                f'<h2>{title}</h2><div class="rnd-body"><p class="rnd-wait">Drawing…</p></div></section>')
+
+    page("random", "Random", f"""<div class="wrap">
+<p class="eyebrow">Random · new picks every 5 hours</p>
+<h1>Random</h1>
+<p class="lead">Five minutes to kill? Here's a game, a funny video, a video to learn something, a headline and an article, all picked at random. Every 5 hours, the page draws again.</p>
+<div class="rnd-clock" id="random" data-feeds="{e(feeds)}">
+<span>Draw <b id="rnd-draw">…</b></span>
+<span>Next draw in <b id="rnd-left">…</b> <small>(at <span id="rnd-at">…</span>, your time)</small></span>
+</div>
+<div class="rnd-grid">
+{rnd_card("play", "Play", "A game")}
+{rnd_card("laugh", "Laugh", "A funny video")}
+{rnd_card("learn", "Learn", "Science, tech, ideas")}
+{rnd_card("news", "Catch up", "A headline")}
+{rnd_card("read", "Read", "A Wikipedia article")}
+</div>
+<section class="rnd-about">
+<h2>How Random works</h2>
+<p>Time is cut into 5-hour slots, and each slot has a number: that's the draw number above. The page uses it to pick its five items, so everyone who opens Random during the same slot gets the same picks. When the countdown reaches zero, a new slot starts and the page draws again by itself.</p>
+<p>Nobody chooses what comes out, and nobody updates this page. Everything happens in your browser, straight from the web:</p>
+<ul>
+<li><b>The game</b> comes from a list of {{games}} free browser games (the Chrome dinosaur, PAC-MAN, Snake, 2048, Tetris…). It opens on its own site, in a new tab.</li>
+<li><b>The videos</b> are taken from the latest uploads of a few YouTube channels: comedy channels for the funny one, science and tech channels for the other. So they stay recent. Tap the picture to watch here.</li>
+<li><b>The headline</b> comes from one of the news sites on our <a href="/news/">News</a> page.</li>
+<li><b>The article</b> is Wikipedia's featured article of the day, or one of the most read articles of the day before.</li>
+</ul>
+<p>Nothing about you is stored on this site. Your browser only keeps the current picks for a few hours, so they don't change if you reload. Videos play through YouTube's privacy-enhanced player, and links take you to the sites themselves, under their own rules. If one of them doesn't answer, the card says so and offers a link instead.</p>
+<p>Content is in English; the EN / FR / عربي buttons at the top translate the page.</p>
+</section>
+</div>
+<script src="/assets/random.js" defer></script>""".replace("{games}", str(GAMES_COUNT)), "random",
+         "A game, a funny video, a video to learn something, a headline and a Wikipedia article, picked at random every 5 hours.")
 
     # Talk now (chat with an AI through Puter.js: no keys, nothing stored here)
     page("talk-now", "Talk now", """<div class="wrap narrow">
