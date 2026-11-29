@@ -147,7 +147,7 @@ e = html.escape
 # key: (focus point for cropping, what the picture shows)
 AI_ALT = "AI-generated image from an idea by Karim Ben Khalifa: "
 COVERS = {
-    "home": ("50% 15%", "a red and turquoise Moorish arch, like an open doorway, between watercolour panels"),
+    "home": ("50% 45%", "a framed print on a white wall, green and sand curves like hills, beside the leaves of a plant"),
     "arts": ("50% 42%", "a painted panel on a white wall, made of green, teal and mustard geometric shapes"),
     "caricatures": ("50% 50%", "playful black outlines of faces and eyes over red, orange and yellow shapes"),
     "videos": ("50% 50%", "red and mint green waves crossed by thin white lines, like movement"),
