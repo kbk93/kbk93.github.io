@@ -84,7 +84,7 @@ POLITICS = {
 DEEN_NAME = "و الحمد لله"
 DEEN_FRAME = "/uploads/deen/frame.jpg"
 SECTIONS = {
-    "blog": {"path": "blog", "label": "Blog", "default_image": ""},
+    "blog": {"path": "blog", "label": "Articles", "default_image": ""},
     "deen": {"path": "alhamdulillah", "label": f'<span lang="ar">{DEEN_NAME}</span>', "default_image": DEEN_FRAME},
 }
 # Blog categories: slug, name, short caption shown on the card and the category page.
@@ -118,7 +118,7 @@ def nav(active):
 <li><a href="/"{cur(active, "home")}>Home</a></li>
 <li class="has-sub"><a href="/arts/"{cur(active, "arts")}>Arts</a><ul>{arts_sub}</ul></li>
 <li class="has-sub"><a href="/caricatures/"{cur(active, "caricatures")}>Caricatures</a><ul>{sub}</ul></li>
-<li><a href="/blog/"{cur(active, "blog")}>Blog</a></li>
+<li><a href="/blog/"{cur(active, "blog")}>Articles</a></li>
 <li><a href="/alhamdulillah/"{cur(active, "deen")} lang="ar">{DEEN_NAME}</a></li>
 <li><a href="/web-design/"{cur(active, "web-design")}>Web Design</a></li>
 <li><a href="/about/"{cur(active, "about")}>About</a></li>
@@ -141,7 +141,7 @@ def page(path, title, body, active="", description=""):
 
 def render(title, body, active="", description=""):
     full_title = f"{title} – {SITE}" if title else f"{SITE} – {TAGLINE}"
-    desc = description or "Karim Ben Khalifa's arts, caricatures and blog, and the websites Mehdi Ben Khalifa builds."
+    desc = description or "Karim Ben Khalifa's arts, caricatures and articles, and the websites Mehdi Ben Khalifa builds."
     year = datetime.date.today().year
     doc = f"""<!DOCTYPE html>
 <html lang="en">
@@ -245,7 +245,7 @@ def article(section, title, date, body, desc, cat="misc", catname=None):
     band = '<div class="deen-band" aria-hidden="true"></div>\n' if section == "deen" else ""
     if section == "blog":
         catname = catname or BLOG_CAT[cat][0]
-        eyebrow = f'<a href="/blog/">Blog</a> · <a href="/blog/{cat}/">{catname}</a>'
+        eyebrow = f'<a href="/blog/">Articles</a> · <a href="/blog/{cat}/">{catname}</a>'
         back = f'<a class="btn outline" href="/blog/{cat}/">← More {catname}</a> <a class="btn outline" href="/blog/">All categories</a>'
     else:
         eyebrow = f'<a href="/{sec["path"]}/">{sec["label"]}</a>'
@@ -273,7 +273,7 @@ def main():
 <div>
 <p class="eyebrow">Arts · Caricatures · Writing · Websites</p>
 <h1>K&amp;M</h1>
-<p class="lead">We're Karim and Mehdi Ben Khalifa. This site holds Karim's arts, caricatures and blog, and the websites Mehdi builds.</p>
+<p class="lead">We're Karim and Mehdi Ben Khalifa. This site holds Karim's arts, caricatures and articles, and the websites Mehdi builds.</p>
 </div>
 </section>
 <div class="cards">
@@ -281,8 +281,8 @@ def main():
 <div class="btns"><a class="btn" href="/arts/">See the arts</a></div></div>
 <div class="card"><h3><a class="card-title" href="/caricatures/">Caricatures</a></h3><p>Caricatures from Karim's ideas, sorted by theme, newest first.</p>
 <div class="btns"><a class="btn" href="/caricatures/">See the caricatures</a></div></div>
-<div class="card"><h3><a class="card-title" href="/blog/">Blog</a></h3><p>Articles on society, history, IT and politics, written by AI from Karim's ideas.</p>
-<div class="btns"><a class="btn" href="/blog/">Read the blog</a></div></div>
+<div class="card"><h3><a class="card-title" href="/blog/">Articles</a></h3><p>Articles on society, history, IT and politics, written by AI from Karim's ideas.</p>
+<div class="btns"><a class="btn" href="/blog/">Read the articles</a></div></div>
 <div class="card"><h3 lang="ar"><a class="card-title" href="/alhamdulillah/">{DEEN_NAME}</a></h3><p>Writing about our deen, as a thank-you to Allah for His mercy.</p>
 <div class="btns"><a class="btn" href="/alhamdulillah/">Read</a></div></div>
 <div class="card"><h3><a class="card-title" href="/web-design/">Websites</a></h3><p>Mehdi builds websites from scratch.</p>
@@ -413,9 +413,9 @@ def main():
         f'<h3>{n}</h3><p class="caption">{c}</p><small>{articles_count(len(by_cat[s]))}</small></a>'
         for s, n, c in BLOG_CATS
     )
-    page("blog", "Blog", f"""<div class="wrap">
-<p class="eyebrow">Blog · {len(BLOG_CATS)} categories</p>
-<h1>Blog</h1>
+    page("blog", "Articles", f"""<div class="wrap">
+<p class="eyebrow">Articles · {len(BLOG_CATS)} categories</p>
+<h1>Articles</h1>
 <p class="lead">Articles written by AI (Claude) from Karim's ideas, sorted by topic. Pick one to read.</p>
 <div class="themes">{cat_cards}</div>
 </div>""", "blog", "Articles written by AI from ideas by Karim Ben Khalifa, sorted by topic.")
@@ -424,8 +424,8 @@ def main():
         k = len(by_cat[s])
         count = f" · {k} articles" if k > 1 else ""
         empty = "" if k else '<p class="noposts">No articles here yet.</p>'
-        page(f"blog/{s}", f"{n} – Blog", f"""<div class="wrap narrow">
-<p class="eyebrow"><a href="/blog/">Blog</a> · {n}{count}</p>
+        page(f"blog/{s}", f"{n} – Articles", f"""<div class="wrap narrow">
+<p class="eyebrow"><a href="/blog/">Articles</a> · {n}{count}</p>
 <h1>{n}</h1>
 <p class="lead">{c}</p>
 {empty}<div class="post-list">{"".join(list_item(p) for p in by_cat[s])}</div>
@@ -483,8 +483,8 @@ def main():
     page("contact", "Contact", f"""<div class="wrap narrow">
 <h1>Contact</h1>
 <p class="lead">There are two of us. Write to the one you need.</p>
-<h2 id="karim">Karim: arts, caricatures and blog</h2>
-<p>A question about an image, something you read on the blog, or anything else.</p>
+<h2 id="karim">Karim: arts, caricatures and articles</h2>
+<p>A question about an image, something you read in the articles, or anything else.</p>
 {mail_button("karim", "Email Karim", "Hello Karim (benkhalifa.tn)")}
 <h2 id="mehdi">Mehdi: websites</h2>
 <p>Need a new website? Tell Mehdi a bit about your project.</p>

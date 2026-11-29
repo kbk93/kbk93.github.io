@@ -114,11 +114,11 @@
     <div class="box">
       <label>Où ?</label>
       <div class="cats" id="secs">
-        <label><input type="radio" name="sec" value="blog" checked><span>Blog</span></label>
+        <label><input type="radio" name="sec" value="blog" checked><span>Articles</span></label>
         <label><input type="radio" name="sec" value="deen"><span lang="ar">و الحمد لله</span></label>
       </div>
       <div id="bcatBox">
-      <label style="margin-top:12px">Catégorie du blog</label>
+      <label style="margin-top:12px">Catégorie des articles</label>
       <div class="cats" id="bcats"></div>
       </div>
     </div>
@@ -400,7 +400,7 @@
 
   // ---------- articles (same markup as build/build.py) ----------
   var SECS = {
-    blog: { path: 'blog', name: 'Blog', fallback: '' },
+    blog: { path: 'blog', name: 'Articles', fallback: '' },
     deen: { path: 'alhamdulillah', name: 'و الحمد لله', fallback: '/uploads/deen/frame.jpg' }
   };
   // blog categories (same list as BLOG_CATS in build/build.py)
@@ -519,7 +519,7 @@
         if (blog) {
           var k = posts.filter(function (p) { return p.section === 'blog' && (p.category || 'misc') === a.category; }).length;
           newList = newList.replace(/<p class="noposts">[^<]*<\/p>/, '')
-            .replace(new RegExp('(<p class="eyebrow"><a href="/blog/">Blog</a> · ' + cname + ')[^<]*</p>'),
+            .replace(new RegExp('(<p class="eyebrow"><a href="/blog/">Articles</a> · ' + cname + ')[^<]*</p>'),
               '$1' + (k > 1 ? ' · ' + k + ' articles' : '') + '</p>');
           hub = hub.replace(new RegExp('(<h3>' + cname + '</h3><p class="caption">[^<]*</p>)<small>[^<]*</small>'),
             '$1<small>' + k + ' article' + (k > 1 ? 's' : '') + '</small>');
