@@ -13,6 +13,7 @@ import json, os, re, html, datetime, hashlib
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "build", "data")
 # Version tag on the stylesheet link: when style.css changes, phones load the new one
+SHOP_V = hashlib.md5(open(os.path.join(ROOT, "assets", "shopping.js"), "rb").read()).hexdigest()[:8]
 PLAY_V = hashlib.md5(open(os.path.join(ROOT, "assets", "play.js"), "rb").read()).hexdigest()[:8]
 CSS_V = hashlib.md5(open(os.path.join(ROOT, "assets", "style.css"), "rb").read()).hexdigest()[:8]
 WP = "https://benkhalifas.wordpress.com/wp-content/uploads/2026/11/"
@@ -161,6 +162,7 @@ def nav(active):
 <li><a href="/random/"{cur(active, "random")}>Random</a></li>
 <li><a href="/play/"{cur(active, "play")}>Play!</a></li>
 <li><a href="/talk-now/"{cur(active, "talk-now")}>Talk now</a></li>
+<li><a href="/shopping/"{cur(active, "shopping")}>Shopping</a></li>
 <li><a href="/alhamdulillah/"{cur(active, "deen")} lang="ar">{DEEN_NAME}</a></li>
 <li><a href="/web-design/"{cur(active, "web-design")}>Web Design</a></li>
 <li><a href="/about/"{cur(active, "about")}>About</a></li>
@@ -347,6 +349,8 @@ def main():
 <div class="btns"><a class="btn" href="/play/">Pick a game</a></div></div>
 <div class="card"><h3><a class="card-title" href="/talk-now/">Talk now</a></h3><p>Chat for free with an AI. Each new conversation, a different AI answers.</p>
 <div class="btns"><a class="btn" href="/talk-now/">Start talking</a></div></div>
+<div class="card"><h3><a class="card-title" href="/shopping/">Shopping</a></h3><p>Search Tunisian online shops at once and see the best platform, with prices and links.</p>
+<div class="btns"><a class="btn" href="/shopping/">Find a product</a></div></div>
 <div class="card"><h3 lang="ar"><a class="card-title" href="/alhamdulillah/">{DEEN_NAME}</a></h3><p>Writing about our deen, as a thank-you to Allah for His mercy.</p>
 <div class="btns"><a class="btn" href="/alhamdulillah/">Read</a></div></div>
 <div class="card"><h3><a class="card-title" href="/web-design/">Websites</a></h3><p>Mehdi builds websites from scratch.</p>
@@ -660,6 +664,50 @@ Please don't share personal details (ID numbers, bank details, passwords, addres
 </div>
 <script src="https://js.puter.com/v2/"></script>
 <script src="/assets/talk.js" defer></script>""", "talk-now", "Chat for free with an AI on Karim and Mehdi Ben Khalifa's site. A different AI answers each new conversation.")
+
+    # Shopping: searches Tunisian online shops from the visitor's browser (assets/shopping.js),
+    # through Puter.js. No server, no AI, nothing stored here; Karim gets one email per search.
+    page("shopping", "Shopping", f"""<div class="wrap narrow">
+<p class="eyebrow">Shopping · Tunisia</p>
+<h1>Shopping</h1>
+<p class="lead">Search Jumia, Mytek, Tunisianet, SpaceNet and Wiki at once. The platform with the best results comes first, with names, prices, pictures and links.</p>
+<section id="gate" class="talk-box">
+<p>To keep bots and spam out, you sign in with a free <a href="https://puter.com" target="_blank" rel="noopener">Puter</a> account first. It opens in a small window and takes a few seconds.</p>
+<label class="talk-agree"><input type="checkbox" id="agree"> I have read the notice below.</label>
+<button class="main" id="signin" disabled>Sign in and start</button>
+<p class="talk-msg" id="gate-msg" role="alert"></p>
+</section>
+<form id="sh-form" class="talk-box sh-form" autocomplete="off" hidden>
+<input class="hp" type="text" id="website" tabindex="-1" aria-hidden="true">
+<label for="q">What are you looking for?</label>
+<input id="q" type="search" maxlength="80" required placeholder="e.g. iPhone 15, Samsung A55, laptop i5…" translate="no">
+<div class="sh-row">
+<div><label for="budget">Max budget (DT)</label><input id="budget" type="text" inputmode="decimal" maxlength="10" placeholder="Optional"></div>
+<div><label for="name">Your name</label><input id="name" type="text" maxlength="60" placeholder="Optional"></div>
+</div>
+<button class="main" id="go" type="submit">Search</button>
+<p class="talk-msg" id="form-msg" role="alert"></p>
+</form>
+<div id="sh-results" aria-live="polite"></div>
+<dialog id="sh-preview" class="sh-preview">
+<button type="button" id="pv-close" aria-label="Close">✕</button>
+<img id="pv-img" alt="" referrerpolicy="no-referrer">
+<p id="pv-shop" class="sh-shop"></p>
+<h3 id="pv-name" translate="no"></h3>
+<p id="pv-price" class="sh-price"></p>
+<a id="pv-link" class="btn" target="_blank" rel="noopener noreferrer nofollow"></a>
+<p id="pv-url" class="sh-url"></p>
+</dialog>
+<p class="talk-legal"><b>Notice.</b> Prices and stock come from the shops' own pages at the moment you search; always check them on the shop before buying.
+This site sells nothing and isn't linked to these shops. Nothing is stored on this site, but the site owner receives an email with each search
+and its results (and your name if you give it) through <a href="https://formsubmit.co" target="_blank" rel="noopener">FormSubmit</a>. Your Puter username is not sent.
+To prevent abuse, there are limits per search and per day. Shop pages are read through <a href="https://puter.com" target="_blank" rel="noopener">Puter</a>
+(<a href="https://puter.com/terms" target="_blank" rel="noopener">terms</a>, <a href="https://puter.com/privacy" target="_blank" rel="noopener">privacy</a>), from your own Puter account allowance.
+Content is in English; the EN / FR / عربي buttons at the top translate the page.</p>
+</div>
+<script src="https://js.puter.com/v2/"></script>
+<script src="/assets/shopping.js?v={SHOP_V}" defer></script>""", "shopping",
+         "Search Tunisian online shops (Jumia, Mytek, Tunisianet, SpaceNet, Wiki) at once: best platform first, with prices, pictures and links.")
 
     # Web design
     page("web-design", "Web Design", """<div class="wrap narrow">
