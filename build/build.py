@@ -173,16 +173,21 @@ def cover_img(key, card=False):
             f'style="object-position:{focus}" fetchpriority="high">')
 
 
+# Only Home keeps its picture; the other main pages and their home cards have none.
 def page_head(key, inner):
-    # Picture beside the title on wide screens, above it on phones.
-    return f'<header class="page-head"><figure class="page-cover">{cover_img(key)}</figure><div>{inner}</div></header>'
+    return page_head_open(key) + f'{inner}</div></header>'
 
 
 def page_head_open(key):
+    if key != "home":
+        return '<header class="page-head no-cover"><div>'
+    # Picture beside the title on wide screens, above it on phones.
     return f'<header class="page-head"><figure class="page-cover">{cover_img(key)}</figure><div>'
 
 
 def card_cover(key, href):
+    if key != "home":
+        return ""
     return f'<a class="card-cover" href="{href}" tabindex="-1" aria-hidden="true">{cover_img(key, True)}</a>'
 
 
@@ -539,7 +544,6 @@ def main():
 </div>""", "blog", f"{n}: articles written by AI from ideas by Karim Ben Khalifa.")
 
     page("alhamdulillah", DEEN_NAME, f"""<div class="wrap narrow deen">
-<figure class="page-cover deen-cover">{cover_img("deen")}</figure>
 <section class="deen-frame">
 <div class="inner">
 <p class="bismillah" lang="ar" dir="rtl">بسم الله الرحمن الرحيم</p>
