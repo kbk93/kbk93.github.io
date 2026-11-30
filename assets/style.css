@@ -490,10 +490,16 @@ article ol.sources li { margin-bottom: .7em; word-break: break-word; }
 .rnd-banner .eyebrow { color: #d6ecde; }
 .rnd-banner h1 { color: #fff; border-color: rgba(255, 255, 255, .9); font-size: clamp(2.2rem, 7vw, 3.8rem); }
 .rnd-banner .lead { color: #eaf4ee; max-width: 760px; }
-.clocks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(8px, 3vw, 36px); margin-top: clamp(22px, 4vw, 38px); }
-.clock { --face: #fbfaf7; --hand: #1d1d1b; --tick: #1d1d1b; text-align: center; }
+.clocks { display: grid; gap: clamp(14px, 3vw, 24px); margin-top: clamp(22px, 4vw, 36px); }
+.clocks-row { display: flex; justify-content: center; gap: clamp(10px, 3vw, 28px); }
+.clocks-row > .clock { flex: 1 1 0; max-width: 340px; }
+.clocks-row.main > .clock { flex: 0 1 auto; max-width: none; }
+.clocks-note { margin: 4px 0 -4px; text-align: center; color: #d6ecde; font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; }
+.clock { --face: #fbfaf7; --hand: #1d1d1b; --tick: #1d1d1b; display: flex; align-items: center; justify-content: center; gap: clamp(10px, 2.5vw, 20px);
+  padding: clamp(10px, 2vw, 16px) clamp(12px, 3vw, 24px); border-radius: 16px; background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .28); }
 .clock.night { --face: #232a26; --hand: #f3f1ea; --tick: #f3f1ea; }
-.clock svg { display: block; width: 100%; max-width: 210px; height: auto; margin: 0 auto 10px; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .22)); }
+.clock svg { flex: none; width: clamp(64px, 16vw, 104px); height: auto; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .22)); }
+.clock.big svg { width: clamp(96px, 24vw, 150px); }
 .clock .face { fill: var(--face); stroke: #fff; stroke-width: 4; }
 .clock .tick { stroke: var(--tick); stroke-width: 3; stroke-linecap: round; }
 .clock .hand { stroke: var(--hand); stroke-linecap: round; }
@@ -501,6 +507,20 @@ article ol.sources li { margin-bottom: .7em; word-break: break-word; }
 .clock .m { stroke-width: 5; }
 .clock .s { stroke: var(--mustard); stroke-width: 2.5; }
 .clock .pin { fill: var(--mustard); }
-.clock-city { font-family: var(--serif); font-weight: 600; font-size: clamp(1.05rem, 3.6vw, 1.6rem); line-height: 1.2; }
-.clock-time { font-weight: 600; font-variant-numeric: tabular-nums; font-size: clamp(.95rem, 3.8vw, 1.7rem); letter-spacing: .02em; }
-.clock-date { font-size: clamp(.72rem, 2.4vw, .9rem); color: #d6ecde; }
+.clock-info { text-align: left; min-width: 0; }
+.clock-city { font-family: var(--serif); font-weight: 600; font-size: clamp(1rem, 3.6vw, 1.35rem); line-height: 1.2; }
+.clock-time { font-weight: 600; font-variant-numeric: tabular-nums; font-size: clamp(1.05rem, 4.2vw, 1.6rem); letter-spacing: .02em; line-height: 1.25; }
+.clock-date { font-size: clamp(.76rem, 2.6vw, .92rem); color: #d6ecde; }
+.clock.big .clock-city { font-size: clamp(1.3rem, 5vw, 1.9rem); }
+.clock.big .clock-time { font-size: clamp(1.5rem, 6.5vw, 2.4rem); }
+.clock.big .clock-date { font-size: clamp(.85rem, 3vw, 1.05rem); }
+.clocks-row > .clock { min-width: 0; }
+@media (max-width: 480px) {
+  .clocks-row { gap: 8px; }
+  .clock { gap: 8px; padding: 8px 8px; }
+  .clocks-row:not(.main) .clock svg { width: 54px; }
+  .clocks-row:not(.main) .clock-city { font-size: .95rem; }
+  .clocks-row:not(.main) .clock-time { font-size: 1.02rem; letter-spacing: 0; }
+  .clocks-row:not(.main) .clock-date { font-size: .72rem; }
+  .clocks-note { font-size: .7rem; letter-spacing: .06em; }
+}

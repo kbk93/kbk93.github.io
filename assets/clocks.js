@@ -1,28 +1,59 @@
-// Clocks of the Random banner: each one shows the time of its own time zone
+// Clocks of the Random banner. Each one shows the time of its own time zone
 // (data-tz), read from the visitor's device clock. Nothing is stored or sent.
+// The two clocks in #clocks-random show other cities drawn from POOL: the draw
+// changes every 2 minutes and is the same for every visitor.
 (function () {
-  var clocks = Array.prototype.slice.call(document.querySelectorAll('.clock[data-tz]'));
-  if (!clocks.length || !window.Intl || !Intl.DateTimeFormat) return;
+  if (!window.Intl || !Intl.DateTimeFormat) return;
 
-  var items = clocks.map(function (el) {
-    var tz = el.getAttribute('data-tz');
-    var fmt;
-    try {
-      fmt = new Intl.DateTimeFormat('en-GB', {
-        timeZone: tz, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false,
-        weekday: 'short', day: 'numeric', month: 'short'
-      });
-    } catch (e) { return null; }
-    return {
-      el: el, fmt: fmt,
-      h: el.querySelector('.h'), m: el.querySelector('.m'), s: el.querySelector('.s'),
-      time: el.querySelector('.clock-time'), date: el.querySelector('.clock-date')
-    };
-  }).filter(Boolean);
+  var POOL = [['Tokyo', 'Asia/Tokyo'], ['Dubai', 'Asia/Dubai'], ['Istanbul', 'Europe/Istanbul'], ['Cairo', 'Africa/Cairo'],
+    ['London', 'Europe/London'], ['Moscow', 'Europe/Moscow'], ['Beijing', 'Asia/Shanghai'], ['Sydney', 'Australia/Sydney'],
+    ['Los Angeles', 'America/Los_Angeles'], ['Toronto', 'America/Toronto'], ['São Paulo', 'America/Sao_Paulo'], ['Riyadh', 'Asia/Riyadh'],
+    ['Casablanca', 'Africa/Casablanca'], ['Algiers', 'Africa/Algiers'], ['New Delhi', 'Asia/Kolkata'], ['Singapore', 'Asia/Singapore'],
+    ['Mexico City', 'America/Mexico_City'], ['Johannesburg', 'Africa/Johannesburg']];
+  var randomBox = document.getElementById('clocks-random');
+  var items = [];
+  var lastSlot = -1;
+
+  function collect() {
+    items = Array.prototype.slice.call(document.querySelectorAll('.clock[data-tz]')).map(function (el) {
+      var fmt;
+      try {
+        fmt = new Intl.DateTimeFormat('en-GB', {
+          timeZone: el.getAttribute('data-tz'), hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false,
+          weekday: 'long', day: 'numeric', month: 'short'
+        });
+      } catch (e) { return null; }
+      return {
+        el: el, fmt: fmt,
+        h: el.querySelector('.h'), m: el.querySelector('.m'), s: el.querySelector('.s'),
+        time: el.querySelector('.clock-time'), date: el.querySelector('.clock-date')
+      };
+    }).filter(Boolean);
+  }
+
+  function drawRandom() {
+    if (!randomBox) return;
+    var slot = Math.floor(Date.now() / 120000);
+    if (slot === lastSlot) return;
+    lastSlot = slot;
+    var n = POOL.length;
+    var x = (slot * 2654435761) >>> 0;
+    var a = x % n;
+    var b = (a + 1 + ((x >>> 8) % (n - 1))) % n;
+    var els = randomBox.querySelectorAll('.clock');
+    [a, b].forEach(function (k, i) {
+      if (!els[i]) return;
+      els[i].setAttribute('data-tz', POOL[k][1]);
+      els[i].querySelector('.clock-city').textContent = POOL[k][0];
+      els[i].querySelector('svg').setAttribute('aria-label', 'Clock: ' + POOL[k][0]);
+    });
+    collect();
+  }
 
   function turn(line, deg) { line.setAttribute('transform', 'rotate(' + deg + ' 100 100)'); }
 
   function tick() {
+    drawRandom();
     var now = new Date();
     items.forEach(function (c) {
       var p = {};
@@ -37,6 +68,7 @@
     });
   }
 
+  collect();
   tick();
   var timer = setInterval(tick, 1000);
   document.addEventListener('visibilitychange', function () {
