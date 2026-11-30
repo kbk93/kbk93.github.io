@@ -208,3 +208,11 @@
   s.defer = true;
   document.body.appendChild(s);
 })();
+
+// Adhkar bar under the ticker: one dhikr every 7 seconds
+(function () {
+  var s = document.createElement('script');
+  s.src = '/assets/adhkar.js?v=20261130';
+  s.defer = true;
+  document.body.appendChild(s);
+})();

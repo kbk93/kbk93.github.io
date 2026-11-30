@@ -570,3 +570,18 @@ a.tk-item:hover .tk-title { text-decoration: underline; }
 .ticker-btn .i-play, .ticker.paused .ticker-btn .i-pause { display: none; }
 .ticker.paused .ticker-btn .i-play { display: inline; }
 @media (max-width: 600px) { .ticker { font-size: .85rem; height: 36px; } .ticker-tag { padding: 0 9px; } }
+
+/* Adhkar bar under the ticker (assets/adhkar.js): one dhikr every 7 seconds, quick fade */
+.adhkar {
+  background: #f3efe4; border-bottom: 1px solid var(--line);
+  min-height: 44px; display: flex; align-items: center; justify-content: center; padding: 4px 14px;
+}
+.adhkar-line {
+  margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; column-gap: 12px; row-gap: 0;
+  text-align: center; opacity: 0; transition: opacity .35s ease;
+}
+.adhkar-line.on { opacity: 1; }
+.adhkar-ar { font-family: "Amiri", serif; font-size: 1.25rem; font-weight: 700; color: var(--green-dark); line-height: 1.6; }
+.adhkar-tr { font-size: .85rem; color: var(--muted); font-style: italic; }
+@media (max-width: 600px) { .adhkar { min-height: 66px; } .adhkar-ar { font-size: 1.12rem; } .adhkar-tr { font-size: .78rem; flex-basis: 100%; } }
+@media (prefers-reduced-motion: reduce) { .adhkar-line { transition: none; } }
