@@ -97,6 +97,7 @@ BLOG_CATS = [
     ("history", "History", "Old stories, myths and clichés, checked against what really happened."),
     ("it", "IT", "Computers and the web, and how they changed our habits."),
     ("politics", "Politics", "Elections, power and current events."),
+    ("financial", "Financial", "Money, banks and credit, and what they really cost us."),
     ("misc", "Misc", "Everything else, on whatever comes to mind."),
 ]
 BLOG_CAT = {s: (n, c) for s, n, c in BLOG_CATS}
