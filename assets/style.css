@@ -484,16 +484,6 @@ article ol.sources li { margin-bottom: .7em; word-break: break-word; }
 .card p { margin: 0; }
 .card .btns { margin-top: auto; padding-top: 20px; }
 
-/* TV pages */
-.tv-stage { position: relative; width: 100%; aspect-ratio: 16 / 9; margin-top: 22px; border-radius: 14px; overflow: hidden; background: #111; }
-.tv-stage iframe, .tv-stage #walk-yt { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
-.tv-sources, .walk-cities { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
-.tv-links { margin-top: 16px; }
-.walk-hint { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; margin: 0; padding: 20px; text-align: center; color: #d8d6cf; font: 500 1.05rem Inter, sans-serif; }
-.walk-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 16px; }
-.walk-bar .rnd-meta { margin-top: 0; }
-.btn[aria-pressed="true"] { cursor: pointer; }
-
 /* Random banner with the clocks of Tunis, Paris and New York */
 .rnd-banner { margin: 0 0 28px; padding: clamp(24px, 5vw, 52px); border-radius: 22px; color: #fff;
   background: radial-gradient(circle at 88% 0%, rgba(227, 178, 60, .28), transparent 46%), linear-gradient(135deg, var(--green-dark), var(--green)); }
