@@ -200,3 +200,11 @@
     });
   });
 })();
+
+// News-channel ticker under the header: Tunisia date and time, what's new, headlines
+(function () {
+  var s = document.createElement('script');
+  s.src = '/assets/ticker.js?v=20261130';
+  s.defer = true;
+  document.body.appendChild(s);
+})();

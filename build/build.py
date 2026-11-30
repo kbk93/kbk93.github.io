@@ -374,7 +374,7 @@ def main():
     # Home
     page("", "", f"""<div class="wrap">
 {page_head("home", """<p class="eyebrow">Arts · Caricatures · Writing · Websites</p>
-<h1>just for fun</h1>
+<h1>Karim's corner</h1>
 <p class="lead">This is Karim Ben Khalifa's site: his arts, caricatures, videos and articles, plus a few games and tools.</p>
 """)}
 <div class="cards">
