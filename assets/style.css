@@ -535,7 +535,7 @@ article ol.sources li { margin-bottom: .7em; word-break: break-word; }
   font-weight: 600; font-size: .75rem; letter-spacing: .08em;
 }
 .ticker-tag::before {
-  content: ""; width: 7px; height: 7px; border-radius: 50%; background: #fff; margin-right: 7px;
+  content: ""; width: 7px; height: 7px; border-radius: 50%; background: #fff; margin-inline-end: 7px;
   animation: tk-blink 1.6s ease-in-out infinite;
 }
 @keyframes tk-blink { 50% { opacity: .2; } }
@@ -543,10 +543,15 @@ article ol.sources li { margin-bottom: .7em; word-break: break-word; }
 .ticker-track { display: inline-flex; white-space: nowrap; height: 100%; align-items: center; will-change: transform; }
 .ticker-track.run { animation: tk-scroll linear infinite; }
 @keyframes tk-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+/* Arabic: the text moves to the right, so it is read right to left */
+.ticker[dir="rtl"] .ticker-track.run { animation-name: tk-scroll-rtl; }
+@keyframes tk-scroll-rtl { from { transform: translateX(0); } to { transform: translateX(50%); } }
+.ticker[dir="rtl"] { font-family: var(--sans), "Amiri", sans-serif; }
+.ticker[dir="rtl"] .tk-kind, .ticker[dir="rtl"] .tk-label { letter-spacing: 0; }
 .ticker.paused .ticker-track, .ticker-view:hover .ticker-track { animation-play-state: paused; }
 .tk-seq { display: inline-flex; align-items: center; }
 .tk-item { display: inline-flex; align-items: center; gap: 7px; padding: 0 18px; color: #fff; text-decoration: none; position: relative; }
-.tk-item + .tk-item::before { content: "•"; position: absolute; left: -3px; color: var(--mustard); }
+.tk-item + .tk-item::before { content: "•"; position: absolute; inset-inline-start: -3px; color: var(--mustard); }
 a.tk-item:hover .tk-title { text-decoration: underline; }
 .tk-kind { color: var(--mustard); font-size: .78rem; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
 .tk-clock { font-weight: 600; }
@@ -558,7 +563,7 @@ a.tk-item:hover .tk-title { text-decoration: underline; }
 .tk-new { background: var(--green); }
 .tk-news { background: #b3261e; }
 .ticker-btn {
-  flex: none; width: 40px; border: 0; border-left: 1px solid rgba(255,255,255,.2); background: var(--ink);
+  flex: none; width: 40px; border: 0; border-inline-start: 1px solid rgba(255,255,255,.2); background: var(--ink);
   color: #fff; cursor: pointer; font-size: .8rem;
 }
 .ticker-btn:hover { color: var(--mustard); }
