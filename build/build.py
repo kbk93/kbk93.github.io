@@ -609,25 +609,32 @@ def main():
         return (f'<section class="rnd-card" id="rnd-{key}"><p class="eyebrow">{label}</p>'
                 f'<h2>{title}</h2><div class="rnd-body"><p class="rnd-wait">Drawing…</p></div></section>')
 
-    def clock_face(label, tz):
+    def clock_face(label, tz, cls=""):
         ticks = "".join(
             f'<line x1="100" y1="{10 if i % 3 == 0 else 15}" x2="100" y2="{24 if i % 3 == 0 else 22}" '
             f'transform="rotate({i * 30} 100 100)" class="tick"/>' for i in range(12))
-        return (f'<div class="clock" data-tz="{tz}"><svg viewBox="0 0 200 200" role="img" aria-label="Clock: {label}">'
+        return (f'<div class="clock{cls}" data-tz="{tz}"><svg viewBox="0 0 200 200" role="img" aria-label="Clock: {label}">'
                 f'<circle cx="100" cy="100" r="96" class="face"/>{ticks}'
                 '<line x1="100" y1="100" x2="100" y2="56" class="hand h"/>'
                 '<line x1="100" y1="108" x2="100" y2="30" class="hand m"/>'
                 '<line x1="100" y1="116" x2="100" y2="22" class="hand s"/>'
                 '<circle cx="100" cy="100" r="6" class="pin"/></svg>'
-                f'<div class="clock-city">{label}</div>'
+                f'<div class="clock-info"><div class="clock-city">{label}</div>'
                 '<div class="clock-time" translate="no">--:--:--</div>'
-                '<div class="clock-date" translate="no">&nbsp;</div></div>')
+                '<div class="clock-date" translate="no">&nbsp;</div></div></div>')
+
+    (tn_l, tn_z), *rest = CLOCKS
+    clocks_html = (
+        f'<div class="clocks-row main">{clock_face(tn_l, tn_z, " big")}</div>'
+        f'<div class="clocks-row">{"".join(clock_face(l, z) for l, z in rest)}</div>'
+        '<p class="clocks-note">Two more cities, new draw every 2 minutes</p>'
+        f'<div class="clocks-row" id="clocks-random">{clock_face("Tokyo", "Asia/Tokyo")}{clock_face("Dubai", "Asia/Dubai")}</div>')
 
     page("random", "Random", f"""<div class="wrap">
 <header class="rnd-banner"><p class="eyebrow">Random · new picks every 5 minutes</p>
 <h1>Random</h1>
 <p class="lead">A game, a video on Palestine or Islam, a video on AI or the news, a headline and an article to learn something, picked at random and shown right here on the page. Every 5 minutes, there's a new draw.</p>
-<div class="clocks">{"".join(clock_face(l, z) for l, z in CLOCKS)}</div></header>
+<div class="clocks">{clocks_html}</div></header>
 <div class="rnd-clock" id="random" data-feeds="{e(feeds)}">
 <span>Draw <b id="rnd-draw">…</b></span>
 <span>Next draw in <b id="rnd-left">…</b> <small>(at <span id="rnd-at">…</span>, your time)</small></span>
