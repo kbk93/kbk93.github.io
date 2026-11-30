@@ -131,6 +131,36 @@ NEWS = [
          "url": "https://www.atlasobscura.com/feeds/latest"},
     ]),
 ]
+# TV: live news channels, shown in a YouTube player right on the page (nothing stored
+# here). Per channel: slug, name, Arabic name, one line, YouTube channel ids to try
+# (the first one is shown, the others are offered if it stays black), and a link to
+# the channel's own live page. A channel's /live stream is read by YouTube itself.
+TV_LIVE = [
+    ("almayadeen", "Al Mayadeen", "الميادين", "Arabic-language news, live from Beirut.", [
+        ("Al Mayadeen Live", "UCuJDz6R_lHaxeGnFTnv3tjg"),
+        ("Al Mayadeen (main channel)", "UCZCFHCU-2eGF7V5ciMkoPHw"),
+        ("Al Mayadeen News", "UC9YbjpvsFZytS0DnO1FnTKw"),
+    ], None),
+    ("aljazeera", "Al Jazeera Arabic", "الجزيرة", "Arabic-language news, live from Doha.", [
+        ("Al Jazeera Arabic", "UCfiwzLy-8yKzIbsmZTzxDgw"),
+    ], "https://www.aljazeera.net/live"),
+]
+# Walk & Listen: walking videos of cities (the channel's uploads, played by YouTube on
+# the page) with a local radio station on top, which can be switched off. Per entry:
+# label, channel name, YouTube channel id, and country codes for the radio
+# (one is drawn at random when there are several).
+WALK = [
+    ("Tokyo and Japan", "Rambalac", "UCAcsAE1tpLuP3y7UhxUoWpQ", ["JP"]),
+    ("London", "Watched Walker", "UC_mzz_JnzArhhpGUy8KdGwg", ["GB"]),
+    ("New York", "The NYC Walking Show", "UCFN_dQuFU6tXwVLXppqOwpA", ["US"]),
+    ("Paris and New York", "Strolling The City", "UCeYUKvRrRY9V3DYdZd1Z_eQ", ["FR", "US"]),
+    ("Seoul", "Seoul Walker", "UCSZXwdBppzhYpcqf69WNOIg", ["KR"]),
+    ("Italy and the Med", "Prowalk Tours", "UCNzul4dnciIlDg8BAcn5-cQ", ["IT", "ES", "GR"]),
+    ("Europe", "BookingHunterTV", "UCiN4rF5XL_fKYOZkGKtdaMQ", ["ES", "PL", "SE", "HR", "CH", "PT"]),
+    ("Around the world", "Walking Around 4K", "UCU9Cjdni7aN9Na1ajTdV6uA", ["BR", "TR", "EG", "MA", "TN", "IN", "MX", "TH"]),
+]
+# Clocks on the Random banner: label, IANA time zone
+CLOCKS = [("Tunis", "Africa/Tunis"), ("Paris", "Europe/Paris"), ("New York", "America/New_York")]
 # Number of games listed in assets/random.js (shown in the Random page text)
 _RJS = open(os.path.join(ROOT, "assets", "random.js"), encoding="utf-8").read()
 # Number of Wikipedia articles listed in ARTICLES in assets/random.js
@@ -198,6 +228,8 @@ def nav(active):
         active = "arts"
     elif active.startswith("caricatures/"):
         active = "caricatures"
+    elif active.startswith("tv/"):
+        active = "tv"
     return f"""<nav class="nav" aria-label="Main">
 <ul>
 <li><a href="/"{cur(active, "home")}>Home</a></li>
@@ -206,6 +238,7 @@ def nav(active):
 <li><a href="/videos/"{cur(active, "videos")}>Videos</a></li>
 <li><a href="/articles/"{cur(active, "blog")}>Articles</a></li>
 <li><a href="/news/"{cur(active, "news")}>News</a></li>
+<li><a href="/tv/"{cur(active, "tv")}>TV</a></li>
 <li><a href="/random/"{cur(active, "random")}>Random</a></li>
 <li><a href="/play/"{cur(active, "play")}>Play!</a></li>
 <li><a href="/talk-now/"{cur(active, "talk-now")}>Talk now</a></li>
@@ -386,6 +419,8 @@ def main():
 <div class="btns"><a class="btn" href="/articles/">Read the articles</a></div></div>
 <div class="card">{card_cover("news", "/news/")}<h3><a class="card-title" href="/news/">News</a></h3><p>Live headlines on politics, tech and more, from {sum(len(f) for *_, f in NEWS)} news sites.</p>
 <div class="btns"><a class="btn" href="/news/">Read the news</a></div></div>
+<div class="card">{card_cover("tv", "/tv/")}<h3><a class="card-title" href="/tv/">TV</a></h3><p>Al Mayadeen and Al Jazeera Arabic live, and walks through cities of the world with local radio.</p>
+<div class="btns"><a class="btn" href="/tv/">Watch TV</a></div></div>
 <div class="card">{card_cover("random", "/random/")}<h3><a class="card-title" href="/random/">Random</a></h3><p>A game, videos on Palestine, Islam, AI and the news, a headline and an article, shown right here. New picks every 5 minutes.</p>
 <div class="btns"><a class="btn" href="/random/">Try your luck</a></div></div>
 <div class="card">{card_cover("play", "/play/")}<h3><a class="card-title" href="/play/">Play!</a></h3><p>Chess, tic-tac-toe, pool or penalties, against the computer or a friend, right here on the page.</p>
@@ -597,6 +632,76 @@ def main():
 <div class="more"><p class="eyebrow">More news</p><div class="btns">{others}<a class="btn outline" href="/news/">All domains</a></div></div>
 </div>""", "news", f"{n}: live headlines from {sources(feeds).replace(' · ', ', ')}.")
 
+    # TV: hub with one card per channel, then one page per channel. The players are
+    # YouTube iframes inside the page; assets/tv.js only adds the buttons (switching
+    # source, city, street sound and radio). Nothing stored here, nothing to update.
+    def yt_live(cid):
+        return f"https://www.youtube-nocookie.com/embed/live_stream?channel={cid}&rel=0&playsinline=1"
+
+    tv_cards = "".join(
+        f'<a class="theme" href="/tv/{s}/"><span class="cover-empty">{n}</span>'
+        f'<h3>{n}</h3><p class="caption">{c}</p><small lang="ar" dir="rtl">{ar}</small></a>'
+        for s, n, ar, c, _, _ in TV_LIVE
+    ) + (
+        '<a class="theme" href="/tv/walk-and-listen/"><span class="cover-empty">Walk &amp; Listen</span>'
+        '<h3>Walk &amp; Listen</h3><p class="caption">Walks through cities of the world, with a local radio station you can switch off.</p>'
+        f'<small>{len(WALK)} walks</small></a>'
+    )
+    page("tv", "TV", f"""<div class="wrap">
+{page_head_open("tv")}<p class="eyebrow">TV · live, right here</p>
+<h1>TV</h1>
+<p class="lead">Two news channels live, and walks through the cities of the world. Everything plays on the page, nothing to install.</p></div></header>
+<div class="themes">{tv_cards}</div>
+</div>""", "tv", "Al Mayadeen and Al Jazeera Arabic live on YouTube, and walking videos of world cities with local radio.")
+
+    for s, n, ar, c, srcs, site in TV_LIVE:
+        first = srcs[0][1]
+        switch = ""
+        if len(srcs) > 1:
+            switch = ('<div class="tv-sources" role="group" aria-label="Sources">' + "".join(
+                f'<button type="button" class="btn{"" if i == 0 else " outline"}" data-channel="{cid}" aria-pressed="{"true" if i == 0 else "false"}">{e(lbl)}</button>'
+                for i, (lbl, cid) in enumerate(srcs)) + '</div>')
+        others = "".join(f'<a class="btn outline" href="/tv/{s2}/">{n2}</a>' for s2, n2, *_ in TV_LIVE if s2 != s)
+        site_btn = f'<a class="btn outline" href="{site}" target="_blank" rel="noopener">{n} website</a>' if site else ""
+        page(f"tv/{s}", f"{n} live – TV", f"""<div class="wrap" id="tv-live">
+<p class="eyebrow"><a href="/tv/">TV</a> · live</p>
+<h1>{n}</h1>
+<p class="lead">{c} The channel's own YouTube live stream, played here on the page.</p>
+{switch}
+<div class="tv-stage"><iframe id="tv-frame" src="{yt_live(first)}" title="{n} live" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+<div class="btns tv-links"><a class="btn outline" id="tv-yt" href="https://www.youtube.com/channel/{first}/live" target="_blank" rel="noopener">Open the live on YouTube</a>{site_btn}</div>
+<p class="rnd-note">The stream belongs to the channel and plays through YouTube's privacy-enhanced player. If the picture says the video is unavailable, the channel isn't live at this moment or YouTube refuses to show it on other sites: use the button above to open it on YouTube.</p>
+<script src="/assets/tv.js" defer></script>
+<div class="more"><p class="eyebrow">More TV</p><div class="btns">{others}<a class="btn outline" href="/tv/walk-and-listen/">Walk &amp; Listen</a><a class="btn outline" href="/tv/">All TV</a></div></div>
+</div>""", "tv", f"{n} live on YouTube, shown on the page.")
+
+    walk_chips = "".join(
+        f'<button type="button" class="btn outline" data-list="UU{cid[2:]}" data-cc="{",".join(cc)}" data-by="{e(by)}" aria-pressed="false">{e(lbl)}</button>'
+        for lbl, by, cid, cc in WALK)
+    others = "".join(f'<a class="btn outline" href="/tv/{s2}/">{n2}</a>' for s2, n2, *_ in TV_LIVE)
+    page("tv/walk-and-listen", "Walk & Listen – TV", f"""<div class="wrap" id="walk">
+<p class="eyebrow"><a href="/tv/">TV</a> · walk &amp; listen</p>
+<h1>Walk &amp; Listen</h1>
+<p class="lead">Pick a city and walk through it, with a local radio station playing on top. You can switch the music off, and turn the street sound on.</p>
+<div class="walk-cities" role="group" aria-label="Cities">{walk_chips}</div>
+<div class="tv-stage" id="walk-stage"><p class="walk-hint">Pick a city above to start walking.</p></div>
+<div class="walk-bar">
+<button type="button" class="btn" id="walk-music" aria-pressed="true">Music: on</button>
+<button type="button" class="btn outline" id="walk-street" aria-pressed="false">Street sound: off</button>
+<button type="button" class="btn outline" id="walk-next">Next station</button>
+<span class="rnd-meta" id="walk-station" aria-live="polite"></span>
+</div>
+<p class="rnd-note" id="walk-by"></p>
+<section class="rnd-about">
+<h2>How Walk &amp; Listen works</h2>
+<p>Each button is a walking channel on YouTube. The player shows its latest walks, one after the other, and you can skip with the player's own controls. The radio comes from a free public directory of stations (radio-browser.info): the page asks for the most listened-to stations of the country of the walk, picks one, and plays it. "Next station" tries another one.</p>
+<p>The music and the street sound are separate: the walk starts without its own sound, so only the radio plays. The music button stops the radio, and the street sound button gives you the sounds of the street back. A walk's own sound can't be split into music and street noise, so if one of the videos has music in it, mute it with the street sound button.</p>
+<p>Radio stations are chosen by popularity, not by content, and we don't control what they broadcast. Nothing about you is stored on this site, and nothing needs updating: everything is read live, in your browser. Videos play through YouTube's privacy-enhanced player.</p>
+</section>
+<script src="/assets/tv.js" defer></script>
+<div class="more"><p class="eyebrow">More TV</p><div class="btns">{others}<a class="btn outline" href="/tv/">All TV</a></div></div>
+</div>""", "tv", "Walks through cities of the world on YouTube, with a local radio station that you can switch off.")
+
     # Random: a new draw every 5 minutes, made by assets/random.js in the visitor's
     # browser (games and YouTube channels are listed in that file; the news feeds
     # are the NEWS list above). Nothing stored here, nothing to update.
@@ -607,10 +712,25 @@ def main():
         return (f'<section class="rnd-card" id="rnd-{key}"><p class="eyebrow">{label}</p>'
                 f'<h2>{title}</h2><div class="rnd-body"><p class="rnd-wait">Drawing…</p></div></section>')
 
+    def clock_face(label, tz):
+        ticks = "".join(
+            f'<line x1="100" y1="{10 if i % 3 == 0 else 15}" x2="100" y2="{24 if i % 3 == 0 else 22}" '
+            f'transform="rotate({i * 30} 100 100)" class="tick"/>' for i in range(12))
+        return (f'<div class="clock" data-tz="{tz}"><svg viewBox="0 0 200 200" role="img" aria-label="Clock: {label}">'
+                f'<circle cx="100" cy="100" r="96" class="face"/>{ticks}'
+                '<line x1="100" y1="100" x2="100" y2="56" class="hand h"/>'
+                '<line x1="100" y1="108" x2="100" y2="30" class="hand m"/>'
+                '<line x1="100" y1="116" x2="100" y2="22" class="hand s"/>'
+                '<circle cx="100" cy="100" r="6" class="pin"/></svg>'
+                f'<div class="clock-city">{label}</div>'
+                '<div class="clock-time" translate="no">--:--:--</div>'
+                '<div class="clock-date" translate="no">&nbsp;</div></div>')
+
     page("random", "Random", f"""<div class="wrap">
-{page_head_open("random")}<p class="eyebrow">Random · new picks every 5 minutes</p>
+<header class="rnd-banner"><p class="eyebrow">Random · new picks every 5 minutes</p>
 <h1>Random</h1>
-<p class="lead">A game, a video on Palestine or Islam, a video on AI or the news, a headline and an article to learn something, picked at random and shown right here on the page. Every 5 minutes, there's a new draw.</p></div></header>
+<p class="lead">A game, a video on Palestine or Islam, a video on AI or the news, a headline and an article to learn something, picked at random and shown right here on the page. Every 5 minutes, there's a new draw.</p>
+<div class="clocks">{"".join(clock_face(l, z) for l, z in CLOCKS)}</div></header>
 <div class="rnd-clock" id="random" data-feeds="{e(feeds)}">
 <span>Draw <b id="rnd-draw">…</b></span>
 <span>Next draw in <b id="rnd-left">…</b> <small>(at <span id="rnd-at">…</span>, your time)</small></span>
@@ -637,6 +757,7 @@ def main():
 <p>Content is in English; the EN / FR / عربي buttons at the top translate the page.</p>
 </section>
 </div>
+<script src="/assets/clocks.js" defer></script>
 <script src="/assets/random.js" defer></script>""".replace("{games}", str(GAMES_COUNT)).replace("{articles}", str(ARTICLES_COUNT)), "random",
          "A game, a video on Palestine, Islam, AI or the news, a headline and a Wikipedia article on history or culture, picked at random every 5 minutes.")
 

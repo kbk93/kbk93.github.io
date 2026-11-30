@@ -85,6 +85,19 @@ n'intervient pas.
 Chaque carte a aussi un lien vers la page d'origine. Le navigateur garde les choix de
 la tranche en cours (localStorage) pour qu'ils ne changent pas au rechargement.
 
+## TV (directs et balades)
+
+La page `/tv/` a trois sous-pages, générées par `build/build.py` (listes `TV_LIVE` et `WALK`) :
+
+- `/tv/almayadeen/` et `/tv/aljazeera/` : le direct YouTube de la chaîne, dans un lecteur de la page (`live_stream?channel=…`, youtube-nocookie). Si le direct est coupé ou refuse l'intégration, le lecteur reste noir : un bouton ouvre le direct sur YouTube, et Al Mayadeen propose deux autres chaînes en secours. Boutons gérés par `assets/tv.js`.
+- `/tv/walk-and-listen/` : une balade par ville (liste de lecture « uploads » d'une chaîne de balades, lue par YouTube) avec une radio locale par-dessus, tirée de l'annuaire gratuit radio-browser.info (stations https MP3/AAC du pays, les plus écoutées). Boutons : musique on/off, son de la rue on/off (la vidéo démarre muette), station suivante. Pour ajouter une ville : une ligne dans `WALK` (nom, chaîne, id de chaîne YouTube, codes pays de la radio).
+
+Rien n'est stocké dans le dépôt, aucune GitHub Action.
+
+## Horloges de la page Random
+
+La bannière de `/random/` montre les heures de Tunis, Paris et New York (liste `CLOCKS` de `build/build.py`), calculées par `assets/clocks.js` avec l'horloge de l'appareil du visiteur et les fuseaux IANA (heure d'été comprise). Le cadran passe en sombre la nuit.
+
 ## Vidéos (YouTube)
 
 La page `/videos/` montre une carte par vidéo YouTube (miniature, titre lien vers
