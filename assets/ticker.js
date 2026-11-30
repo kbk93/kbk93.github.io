@@ -45,13 +45,31 @@
   var RELAYS = ['https://api.allorigins.win/raw?url=', 'https://corsproxy.io/?url='];
   var JSON_API = 'https://api.rss2json.com/v1/api.json?rss_url=';
 
+  // ---------- Language ----------
+  // The fixed words and the clock are written here in the visitor's language
+  // (the one picked with EN / FR / عربي, remembered as "kbk-lang" by site.js) and
+  // kept away from the translator. In Arabic the bar reads and scrolls right to left.
+  var TXT = {
+    en: { live: 'LIVE', city: 'Tunis', fresh: 'New on the site', news: 'News', pause: 'Pause', play: 'Play', locale: 'en-GB',
+          welcome: "Welcome to Karim's corner: arts, caricatures, videos and articles." },
+    fr: { live: 'DIRECT', city: 'Tunis', fresh: 'Nouveau sur le site', news: 'Actualités', pause: 'Pause', play: 'Lecture', locale: 'fr-FR',
+          welcome: 'Bienvenue dans le coin de Karim : arts, caricatures, vidéos et articles.' },
+    ar: { live: 'مباشر', city: 'تونس', fresh: 'جديد الموقع', news: 'أخبار', pause: 'إيقاف', play: 'تشغيل', locale: 'ar-TN-u-nu-latn',
+          welcome: 'مرحبا بكم في ركن كريم: فنون، كاريكاتير، فيديوهات ومقالات.' }
+  };
+  function getLang() {
+    try { var v = localStorage.getItem('kbk-lang'); if (TXT[v]) return v; } catch (e) {}
+    return 'en';
+  }
+  var lang = getLang(), L = TXT[lang];
+
   // ---------- The bar ----------
   var bar = document.createElement('div');
   bar.className = 'ticker';
   bar.setAttribute('role', 'region');
   bar.setAttribute('aria-label', 'Latest');
   bar.innerHTML =
-    '<span class="ticker-tag notranslate">LIVE</span>' +
+    '<span class="ticker-tag notranslate"></span>' +
     '<div class="ticker-view"><div class="ticker-track"></div></div>' +
     '<button class="ticker-btn" type="button" aria-label="Pause" aria-pressed="false">' +
     '<span class="i-pause">&#10073;&#10073;</span><span class="i-play">&#9654;</span></button>';
@@ -67,18 +85,26 @@
     paused = p;
     bar.classList.toggle('paused', p);
     btn.setAttribute('aria-pressed', p ? 'true' : 'false');
-    btn.setAttribute('aria-label', p ? 'Play' : 'Pause');
+    btn.setAttribute('aria-label', p ? L.play : L.pause);
     try { localStorage.setItem('kbk-ticker', p ? 'paused' : 'on'); } catch (e) {}
   }
+  function applyLang() {
+    L = TXT[lang];
+    bar.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+    bar.setAttribute('lang', lang);
+    bar.querySelector('.ticker-tag').textContent = L.live;
+    btn.setAttribute('aria-label', paused ? L.play : L.pause);
+  }
+  applyLang();
   setPaused(paused);
   btn.addEventListener('click', function () { setPaused(!paused); });
 
   // ---------- Date and time in Tunisia ----------
   function tunisNow() {
     var d = new Date();
-    var date = d.toLocaleDateString('en-GB', { timeZone: 'Africa/Tunis', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-    var time = d.toLocaleTimeString('en-GB', { timeZone: 'Africa/Tunis', hour: '2-digit', minute: '2-digit' });
-    return 'Tunis · ' + date + ' · ' + time;
+    var date = d.toLocaleDateString(L.locale, { timeZone: 'Africa/Tunis', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    var time = d.toLocaleTimeString(L.locale, { timeZone: 'Africa/Tunis', hour: '2-digit', minute: '2-digit', hour12: false });
+    return L.city + ' · ' + date + ' · ' + time;
   }
   function refreshClocks() {
     var t = tunisNow();
@@ -215,7 +241,7 @@
     s.appendChild(el('span', 'tk-clock-txt notranslate', tunisNow()));
     return s;
   }
-  function label(txt, cls) { return el('span', 'tk-label ' + cls, txt); }
+  function label(txt, cls) { return el('span', 'tk-label notranslate ' + cls, txt); }
   function item(x) {
     var a = el('a', 'tk-item');
     a.href = x.link;
@@ -242,12 +268,12 @@
       group.forEach(function (x) { seq.appendChild(item(x)); });
     }
     for (var i = 0; i < n; i++) {
-      if (A[i]) add(A[i], 'New on the site', 'tk-new');
-      if (B[i]) add(B[i], 'News', 'tk-news');
+      if (A[i]) add(A[i], L.fresh, 'tk-new');
+      if (B[i]) add(B[i], L.news, 'tk-news');
     }
     if (!n) {
       seq.appendChild(clock());
-      seq.appendChild(el('span', 'tk-item', "Welcome to Karim's corner: arts, caricatures, videos and articles."));
+      seq.appendChild(el('span', 'tk-item notranslate', L.welcome));
     }
     return seq;
   }
@@ -283,6 +309,15 @@
     try { sessionStorage.removeItem('ticker:news'); } catch (e) {}
     loadNews().then(function (l) { update('news', l); });
   }, CACHE_MIN * 60000);
+  // Language picked with EN / FR / عربي: redo the bar in that language
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('[data-gt-lang]') : null;
+    if (!a) return;
+    setTimeout(function () {
+      var l = getLang();
+      if (l !== lang) { lang = l; applyLang(); build(); }
+    }, 50);
+  });
   var lastW = window.innerWidth;
   window.addEventListener('resize', function () { if (Math.abs(window.innerWidth - lastW) > 80) { lastW = window.innerWidth; build(); } });
 })();
