@@ -342,7 +342,7 @@ article ol.sources li { margin-bottom: .7em; word-break: break-word; }
 .rnd-thumb img { width: 100%; max-height: 220px; object-fit: cover; border-radius: 12px; display: block; background: #ece9e1; }
 .rnd-about { margin-top: 48px; max-width: 760px; }
 .rnd-about li { margin-bottom: 6px; }
-.rnd-card#rnd-play, .rnd-card#rnd-read { grid-column: 1 / -1; }
+.rnd-card#rnd-photo, .rnd-card#rnd-read { grid-column: 1 / -1; }
 .rnd-stage { position: relative; width: 100%; max-height: 80vh; border-radius: 12px; overflow: hidden; background: #111; }
 .rnd-stage iframe { width: 100%; height: 100%; border: 0; display: block; background: #fff; }
 .rnd-stage:fullscreen { max-height: none; border-radius: 0; }
@@ -585,3 +585,9 @@ a.tk-item:hover .tk-title { text-decoration: underline; }
 .adhkar-tr { font-size: .85rem; color: var(--muted); font-style: italic; }
 @media (max-width: 600px) { .adhkar { min-height: 66px; } .adhkar-ar { font-size: 1.12rem; } .adhkar-tr { font-size: .78rem; flex-basis: 100%; } }
 @media (prefers-reduced-motion: reduce) { .adhkar-line { transition: none; } }
+
+/* Random: the photo of the draw */
+.rnd-photo { margin: 0 0 6px; }
+.rnd-photo-link { display: block; border-radius: 14px; overflow: hidden; background: #ece9e1; }
+.rnd-photo img { display: block; width: 100%; height: auto; max-height: 78vh; object-fit: contain; background: #111; transition: transform .4s ease; }
+.rnd-photo-link:hover img { transform: scale(1.015); }

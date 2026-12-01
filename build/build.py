@@ -133,11 +133,9 @@ NEWS = [
 ]
 # Clocks on the Random banner: label, IANA time zone
 CLOCKS = [("Tunis", "Africa/Tunis"), ("Paris", "Europe/Paris"), ("New York", "America/New_York")]
-# Number of games listed in assets/random.js (shown in the Random page text)
 _RJS = open(os.path.join(ROOT, "assets", "random.js"), encoding="utf-8").read()
 # Number of Wikipedia articles listed in ARTICLES in assets/random.js
 ARTICLES_COUNT = len(re.findall(r"""(?:'[^']*'|"[^"]*")(?=\s*[,\]])""", _RJS.split("var ARTICLES = {")[1].split("};")[0]))
-GAMES_COUNT = open(os.path.join(ROOT, "assets", "random.js"), encoding="utf-8").read().count("', d: '")
 NEWS_WAIT = {"ar": "جارٍ تحميل الأخبار…", "en": "Loading headlines…"}
 BYLINE = {"blog": "Claude · Ideator: Karim Ben Khalifa", "deen": "Karim Ben Khalifa"}
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
@@ -388,7 +386,7 @@ def main():
 <div class="btns"><a class="btn" href="/articles/">Read the articles</a></div></div>
 <div class="card">{card_cover("news", "/news/")}<h3><a class="card-title" href="/news/">News</a></h3><p>Live headlines on politics, tech and more, from {sum(len(f) for *_, f in NEWS)} news sites.</p>
 <div class="btns"><a class="btn" href="/news/">Read the news</a></div></div>
-<div class="card">{card_cover("random", "/random/")}<h3><a class="card-title" href="/random/">Random</a></h3><p>A game, videos on Palestine, Islam, AI and the news, a headline and an article, shown right here. New picks every 5 minutes.</p>
+<div class="card">{card_cover("random", "/random/")}<h3><a class="card-title" href="/random/">Random</a></h3><p>A beautiful photo, videos on Palestine, Islam, AI and the news, a headline and an article, shown right here. New picks every 5 minutes.</p>
 <div class="btns"><a class="btn" href="/random/">Try your luck</a></div></div>
 <div class="card">{card_cover("play", "/play/")}<h3><a class="card-title" href="/play/">Play!</a></h3><p>Chess, tic-tac-toe, pool or penalties, against the computer or a friend, right here on the page.</p>
 <div class="btns"><a class="btn" href="/play/">Pick a game</a></div></div>
@@ -633,7 +631,7 @@ def main():
     page("random", "Random", f"""<div class="wrap">
 <header class="rnd-banner"><p class="eyebrow">Random · new picks every 5 minutes</p>
 <h1>Random</h1>
-<p class="lead">A game, a video on Palestine or Islam, a video on AI or the news, a headline and an article to learn something, picked at random and shown right here on the page. Every 5 minutes, there's a new draw.</p>
+<p class="lead">A beautiful photo, a video on Palestine or Islam, a video on AI or the news, a headline and an article to learn something, picked at random and shown right here on the page. Every 5 minutes, there's a new draw.</p>
 <div class="clocks">{clocks_html}</div></header>
 <div class="rnd-clock" id="random" data-feeds="{e(feeds)}">
 <span>Draw <b id="rnd-draw">…</b></span>
@@ -641,7 +639,7 @@ def main():
 <button type="button" class="btn" id="rnd-ready" hidden>New draw ready: show it</button>
 </div>
 <div class="rnd-grid">
-{rnd_card("play", "Play", "A game")}
+{rnd_card("photo", "Look", "A photo")}
 {rnd_card("pal", "Watch", "Palestine and Islam")}
 {rnd_card("ai", "Watch", "AI and the news")}
 {rnd_card("news", "Catch up", "A headline")}
@@ -649,21 +647,21 @@ def main():
 </div>
 <section class="rnd-about">
 <h2>How Random works</h2>
-<p>Time is cut into 5-minute slots, and each slot has a number: that's the draw number above. The page uses it to pick its five items, so everyone who opens Random during the same slot gets the same picks. When the countdown reaches zero, the page draws again by itself. If you're in the middle of a game or a video, it waits: a button lets you see the new draw when you're done.</p>
+<p>Time is cut into 5-minute slots, and each slot has a number: that's the draw number above. The page uses it to pick its five items, so everyone who opens Random during the same slot gets the same picks. When the countdown reaches zero, the page draws again by itself. If you're in the middle of a video, it waits: a button lets you see the new draw when you're done.</p>
 <p>Nobody chooses what comes out, and nobody updates this page. Everything happens in your browser, straight from the web, and everything is shown here:</p>
 <ul>
-<li><b>The game</b> comes from a list of {{games}} free open-source browser games (the Chrome dinosaur, PAC-MAN, 2048, Tetris…). Tap "Play" and it runs in its frame, on this page. "Full screen" makes it fill your screen.</li>
+<li><b>The photo</b> is one of the "featured pictures" of Wikimedia Commons, the photos its community rates as the very best, all under free licences. Each draw picks a theme (architecture, the city, art, history or technology), then a photo in it. It stays the same for the whole draw. Tap it to see it full size; its author and licence are written under it.</li>
 <li><b>The videos</b> are taken from the latest uploads of a few YouTube channels, in Arabic, French and English, so they stay recent. One is about Palestine or Islam (Middle East Eye, Al Jazeera, Yaqeen Institute, OnePath Network), the other about artificial intelligence or the news (Two Minute Papers, Google DeepMind, France 24, Al Jazeera). Tap the picture and the video plays here.</li>
 <li><b>The headline</b> comes from one of the news sites on our <a href="/news/">News</a> page, with its summary. The full story stays on the news site, which owns it.</li>
 <li><b>The article</b> comes from Wikipedia, out of a list of {{articles}} articles we chose on history, Islam, Palestine, culture and general knowledge. You can read all of it here, in its box.</li>
 </ul>
-<p>Each item also has a link to its original page. Nothing about you is stored on this site. Your browser only keeps the current picks until the next draw, so they don't change if you reload. Videos play through YouTube's privacy-enhanced player, and games run from their own sites, under their own rules. If a source doesn't answer, its card says so and offers a link instead.</p>
+<p>Each item also has a link to its original page. Nothing about you is stored on this site. Your browser only keeps the current picks until the next draw, so they don't change if you reload. Videos play through YouTube's privacy-enhanced player, and photos load straight from Wikimedia Commons. If a source doesn't answer, its card says so and offers a link instead.</p>
 <p>Content is in English; the EN / FR / عربي buttons at the top translate the page.</p>
 </section>
 </div>
 <script src="/assets/clocks.js" defer></script>
-<script src="/assets/random.js" defer></script>""".replace("{games}", str(GAMES_COUNT)).replace("{articles}", str(ARTICLES_COUNT)), "random",
-         "A game, a video on Palestine, Islam, AI or the news, a headline and a Wikipedia article on history or culture, picked at random every 5 minutes.")
+<script src="/assets/random.js" defer></script>""".replace("{articles}", str(ARTICLES_COUNT)), "random",
+         "A beautiful photo (architecture, city, art, history or technology), a video on Palestine, Islam, AI or the news, a headline and a Wikipedia article on history or culture, picked at random every 5 minutes.")
 
     # Play!: four games written for this site (assets/play.js). They run in the
     # visitor's browser: no server, no account, nothing stored, nothing to update.

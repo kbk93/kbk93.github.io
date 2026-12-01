@@ -2,27 +2,37 @@
 // The draw number comes from the clock (one number per 5-minute slot), so every
 // visitor gets the same picks during a slot, and nobody has to update anything:
 // nothing is stored in the repo, nothing runs on GitHub, Claude is not involved.
-// Live parts: YouTube channel feeds and news feeds (read through free relays,
+// Live parts: Wikimedia Commons (photos), YouTube channel feeds and news feeds (read through free relays,
 // like the News pages) and Wikipedia's public API.
-// To change the games or the YouTube channels, edit the lists below.
+// To change the photo themes or the YouTube channels, edit the lists below.
 (function () {
   var root = document.getElementById('random');
   if (!root) return;
 
   var SLOT = 5 * 60 * 1000;
 
-  // Games: all hosted on GitHub Pages, which lets other sites show them in a frame,
-  // so they play right on this page. c = how to play.
-  var GAMES = [
-    { n: 'T-Rex Runner', d: 'The little dinosaur from Chrome\'s "no internet" page. Jump over the cacti, duck under the birds.', c: 'Tap the game or press Space to jump.', u: 'https://wayou.github.io/t-rex-runner/', h: 300 },
-    { n: 'PAC-MAN', d: 'A faithful remake of the 1980 arcade game, ghosts and all.', c: 'Arrow keys, or swipe on a phone.', u: 'https://masonicgit.github.io/pacman/', h: 620 },
-    { n: '2048', d: 'Slide the tiles, merge equal numbers, try to reach 2048.', c: 'Arrow keys, or swipe on the board.', u: 'https://gabrielecirulli.github.io/2048/', h: 640 },
-    { n: 'Tetris', d: 'The falling blocks, on a little retro console.', c: 'Arrow keys, or the buttons under the screen.', u: 'https://chvin.github.io/react-tetris/', h: 620 },
-    { n: 'Hextris', d: 'Tetris on a spinning hexagon. Harder than it looks.', c: 'Left and right arrows, or tap the sides of the screen.', u: 'https://hextris.io/', h: 600 },
-    { n: 'Clumsy Bird', d: 'A Flappy Bird clone. Fly between the pipes without touching them.', c: 'Tap, click or press Space to flap.', u: 'https://ellisonleao.github.io/clumsy-bird/', h: 560 },
-    { n: 'A Dark Room', d: 'A text adventure that starts with a cold room and a fire to light, and slowly turns into something much bigger.', c: 'Tap the buttons. Your game is saved in your browser.', u: 'https://doublespeakgames.github.io/adarkroom/', h: 620 },
-    { n: 'Astray', d: 'A 3D maze: roll the ball to the exit, level after level.', c: 'Arrow keys (best on a computer).', u: 'https://wwwtyro.github.io/Astray/', h: 520 }
-  ];
+  // Photos: Wikimedia Commons "featured pictures", the best photos chosen by its
+  // community, all under free licences. One theme is drawn, then one of its
+  // categories, then one photo inside (going down into sub-categories if needed).
+  // If a category can't be read, the next one is tried; last resort: a Commons
+  // "Picture of the day" from a random date.
+  var PHOTO_THEMES = {
+    'Architecture': ['Featured pictures of architecture', 'Featured pictures of buildings', 'Featured pictures of architectural elements',
+      'Featured pictures of ceilings', 'Featured pictures of religious buildings', 'Featured pictures of churches', 'Featured pictures of mosques'],
+    'City': ['Featured pictures of cityscapes', 'Featured pictures of streets', 'Featured pictures of bridges',
+      'Featured pictures of night photography', 'Featured pictures of skylines'],
+    'Art': ['Featured pictures of sculptures', 'Featured pictures of mosaics', 'Featured pictures of stained glass',
+      'Featured pictures of statues', 'Featured pictures of art'],
+    'History': ['Featured pictures of castles', 'Featured pictures of fortresses', 'Featured pictures of archaeological sites',
+      'Featured pictures of ruins', 'Featured pictures of historical images', 'Featured historical images'],
+    'Technology': ['Featured pictures of technology', 'Featured pictures of industry', 'Featured pictures of trains',
+      'Featured pictures of aircraft', 'Featured pictures of ships', 'Featured pictures of objects']
+  };
+  var COMMONS = 'https://commons.wikimedia.org';
+  function commons(params) {
+    return fetch(COMMONS + '/w/api.php?format=json&formatversion=2&origin=*&' + params)
+      .then(function (r) { if (!r.ok) throw 0; return r.json(); });
+  }
 
   // YouTube channels (id = channel id), by topic, in Arabic, French and English.
   // kw: news channels: prefer their videos whose title matches these words.
@@ -147,50 +157,115 @@
     });
   }
 
-  // ---------- 1. Play (in a frame, on this page) ----------
-  var busy = false; // true once a game or a video is running: the page then won't redraw on its own
-  function play() {
-    var g = pick(GAMES, rng(1));
-    var b = body('rnd-play');
-    var h = el('h3', null, g.n);
-    b.appendChild(h);
-    b.appendChild(el('p', null, g.d));
-    var stage = el('div', 'rnd-stage');
-    stage.style.height = Math.min(g.h, 680) + 'px';
-    var start = el('button', 'rnd-start');
-    start.type = 'button';
-    start.appendChild(el('span', 'rnd-start-icon'));
-    start.appendChild(el('span', null, 'Play ' + g.n + ' here'));
-    stage.appendChild(start);
-    b.appendChild(stage);
-    b.appendChild(el('p', 'rnd-note', g.c));
+  // ---------- 1. A photo ----------
+  var busy = false; // true once a video is playing: the page then won't redraw on its own
+  function txt(html) {
+    var d = document.createElement('div'); d.innerHTML = html || '';
+    return (d.textContent || '').replace(/\s+/g, ' ').trim();
+  }
+  function cut(t, n) { return t.length > n ? t.slice(0, n).replace(/\s+\S*$/, '') + '…' : t; }
+
+  function showPhoto(p) {
+    var b = body('rnd-photo');
+    var fig = el('figure', 'rnd-photo');
+    var a = link(p.page, '', 'rnd-photo-link');
+    a.setAttribute('aria-label', 'Open the photo full size on Wikimedia Commons');
+    var im = document.createElement('img');
+    im.src = p.img; im.alt = p.title; im.loading = 'eager'; im.decoding = 'async';
+    if (p.w && p.h) { im.width = p.w; im.height = p.h; }
+    a.appendChild(im);
+    fig.appendChild(a);
+    b.appendChild(fig);
+    b.appendChild(el('h3', null, p.title));
+    if (p.desc) b.appendChild(el('p', null, p.desc));
+    var credit = [p.theme, p.author ? 'Photo: ' + p.author : '', p.license].filter(Boolean).join(' · ');
+    b.appendChild(el('small', 'rnd-meta', credit + ' · Wikimedia Commons featured picture'));
     var btns = el('div', 'btns');
-    var full = el('button', 'btn outline', 'Full screen');
-    full.type = 'button';
-    btns.appendChild(full);
-    btns.appendChild(link(g.u, 'Original site ↗', 'btn outline'));
+    btns.appendChild(link(p.full || p.img, 'Full size ↗', 'btn outline'));
+    btns.appendChild(link(p.page, 'Original page ↗', 'btn outline'));
     b.appendChild(btns);
-    var frame = null;
-    function load() {
-      if (frame) return frame;
-      frame = document.createElement('iframe');
-      frame.src = g.u;
-      frame.title = g.n;
-      frame.allow = 'fullscreen; autoplay; gamepad';
-      frame.setAttribute('allowfullscreen', '');
-      stage.innerHTML = '';
-      stage.appendChild(frame);
-      busy = true;
-      setTimeout(function () { try { frame.focus(); } catch (e) {} }, 300);
-      return frame;
-    }
-    start.addEventListener('click', load);
-    full.addEventListener('click', function () {
-      var f = load();
-      var req = stage.requestFullscreen || stage.webkitRequestFullscreen;
-      if (req) req.call(stage);
-      f.focus();
+  }
+
+  function photoFail() {
+    var b = body('rnd-photo');
+    b.appendChild(el('p', null, 'Wikimedia Commons didn\'t answer this time.'));
+    var btns = el('div', 'btns');
+    btns.appendChild(link(COMMONS + '/wiki/Commons:Featured_pictures', 'See the featured pictures ↗', 'btn outline'));
+    b.appendChild(btns);
+  }
+
+  // Details of one file: picture sized for the page + caption and credits
+  function photoInfo(title, theme) {
+    return commons('action=query&prop=imageinfo&iiprop=url|size|mime|extmetadata&iiurlwidth=1600&iiextmetadatalanguage=en&titles=' + encodeURIComponent(title))
+      .then(function (d) {
+        var pg = d.query && d.query.pages && d.query.pages[0];
+        var ii = pg && pg.imageinfo && pg.imageinfo[0];
+        if (!ii || !/^image\/(jpeg|png|webp)/.test(ii.mime || '')) throw 0;
+        var m = ii.extmetadata || {};
+        function meta(k) { return m[k] ? txt(m[k].value) : ''; }
+        var name = pg.title.replace(/^File:/, '').replace(/\.[a-z0-9]+$/i, '').replace(/[_]+/g, ' ');
+        var obj = meta('ObjectName');
+        return {
+          title: cut(obj || name, 120),
+          desc: cut(meta('ImageDescription'), 320),
+          author: cut(meta('Artist'), 80),
+          license: meta('LicenseShortName'),
+          theme: theme,
+          img: ii.thumburl || ii.url,
+          w: ii.thumbwidth, h: ii.thumbheight,
+          full: ii.url,
+          page: ii.descriptionurl || (COMMONS + '/wiki/' + encodeURIComponent(pg.title))
+        };
+      });
+  }
+
+  // One seeded file inside a category, going down into sub-categories (3 levels max)
+  function photoIn(cat, r, depth) {
+    return commons('action=query&list=categorymembers&cmtype=file|subcat&cmlimit=500&cmtitle=' + encodeURIComponent('Category:' + cat))
+      .then(function (d) {
+        var all = (d.query && d.query.categorymembers) || [];
+        var files = all.filter(function (x) { return x.ns === 6 && /\.(jpe?g|png|webp)$/i.test(x.title); });
+        var subs = all.filter(function (x) { return x.ns === 14; });
+        if (!files.length && !subs.length) throw 0;
+        // Files and sub-categories weighted alike, so big sub-categories get their chance
+        var n = files.length + subs.length;
+        var i = Math.floor(r() * n);
+        if (i < files.length || depth >= 3 || !subs.length) return (files[i] || files[0] || {}).title || Promise.reject(0);
+        return photoIn(subs[i - files.length].title.replace(/^Category:/, ''), r, depth + 1)
+          .catch(function () { if (files.length) return files[Math.floor(r() * files.length)].title; throw 0; });
+      });
+  }
+
+  // Last resort: Commons "Picture of the day" of a random date since 2010
+  function potd(r) {
+    var start = Date.UTC(2010, 0, 1), end = Date.now() - 864e5;
+    var day = new Date(start + Math.floor(r() * (end - start) / 864e5) * 864e5).toISOString().slice(0, 10);
+    return commons('action=query&prop=images&imlimit=5&titles=' + encodeURIComponent('Template:Potd/' + day))
+      .then(function (d) {
+        var pg = d.query && d.query.pages && d.query.pages[0];
+        var im = pg && pg.images && pg.images[0];
+        if (!im) throw 0;
+        return im.title;
+      });
+  }
+
+  function photo() {
+    if (saved.photo && saved.photo.img) return showPhoto(saved.photo);
+    var r = rng(1);
+    var themes = order(Object.keys(PHOTO_THEMES), r);
+    // Up to 4 categories of the drawn theme, then one of each other theme
+    var tries = [];
+    themes.forEach(function (t, k) {
+      order(PHOTO_THEMES[t], r).slice(0, k ? 1 : 4).forEach(function (c) { tries.push({ t: t, c: c }); });
     });
+    (function next(i) {
+      var step = i < tries.length
+        ? photoIn(tries[i].c, r, 0).then(function (title) { return photoInfo(title, tries[i].t); })
+        : i === tries.length ? potd(r).then(function (title) { return photoInfo(title, 'Picture of the day'); }) : null;
+      if (!step) return photoFail();
+      step.then(function (p) { keep('photo', p); showPhoto(p); })
+        .catch(function () { next(i + 1); });
+    })(0);
   }
 
   // ---------- 2 & 3. Videos ----------
@@ -451,7 +526,7 @@
   tick();
   setInterval(tick, 1000);
 
-  play();
+  photo();
   video('rnd-pal', PALESTINE_ISLAM, 2, 'Palestine');
   video('rnd-ai', AI_NEWS, 3, 'artificial intelligence');
   news();
