@@ -132,3 +132,7 @@ fondée uniquement sur al-Muyassar et al-Jalalayn. Tout est fait par
 `assets/tafsir.js` dans le navigateur du visiteur : rien n'est stocké dans le dépôt.
 Le texte du Coran n'est jamais passé au traducteur automatique (`translate="no"`).
 L'adresse garde la sourate et le verset ouverts (`#2:255`), pour partager un lien.
+Après le choix de la sourate, une seconde liste (facultative) permet d'aller
+directement à un verset, qui s'ouvre. Les boutons − et + changent la taille du texte
+du Coran (8 tailles) ; le choix est gardé dans le navigateur du visiteur
+(`kbk-quran-size`).
