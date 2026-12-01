@@ -44,7 +44,12 @@
     aiGo: { ar: 'اشرح هذه الآية', en: 'Explain this aya', fr: 'Expliquer cette aya' },
     aiWait: { ar: 'يكتب الشرح…', en: 'Writing…', fr: 'Rédaction…' },
     aiFail: { ar: 'لم يتمّ الشرح. أعد المحاولة بعد قليل.', en: 'The explanation failed. Try again in a moment.', fr: 'L’explication a échoué. Réessayez dans un instant.' },
-    close: { ar: 'إغلاق', en: 'Close', fr: 'Fermer' }
+    close: { ar: 'إغلاق', en: 'Close', fr: 'Fermer' },
+    ayaPick: { ar: 'الآية (اختياري)', en: 'Aya (optional)', fr: 'Aya (facultatif)' },
+    allAyat: { ar: 'كل الآيات', en: 'All ayat', fr: 'Tous les versets' },
+    ayaN: { ar: 'الآية', en: 'Aya', fr: 'Aya' },
+    smaller: { ar: 'تصغير الخط', en: 'Smaller text', fr: 'Texte plus petit' },
+    bigger: { ar: 'تكبير الخط', en: 'Bigger text', fr: 'Texte plus grand' }
   };
   var AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
   function arNum(n) { return String(n).replace(/\d/g, function (d) { return AR_DIGITS[d]; }); }
@@ -76,6 +81,38 @@
   select.setAttribute('translate', 'no');
   select.setAttribute('aria-label', t('pick'));
   bar.appendChild(select);
+  // Optional: jump straight to one aya once the surah is chosen
+  var ayaSel = el('select', 'tf-select tf-aya-select');
+  ayaSel.setAttribute('translate', 'no');
+  ayaSel.hidden = true;
+  bar.appendChild(ayaSel);
+  // Size of the Quran text: − / + (the choice is kept in this browser only)
+  var SIZES = [1.2, 1.4, 1.6, 1.85, 2.1, 2.4, 2.8, 3.2];
+  var size = 2;
+  try { var sv = +localStorage.getItem('kbk-quran-size'); if (sv >= 0 && sv < SIZES.length && localStorage.getItem('kbk-quran-size') !== null) size = sv; } catch (e) {}
+  var zoom = el('div', 'tf-zoom');
+  zoom.setAttribute('translate', 'no');
+  var minus = el('button', 'tf-zoom-btn', '−');
+  var plus = el('button', 'tf-zoom-btn', '+');
+  minus.type = plus.type = 'button';
+  zoom.appendChild(minus);
+  zoom.appendChild(plus);
+  bar.appendChild(zoom);
+  function applySize() {
+    box.style.setProperty('--quran-size', SIZES[size] + 'rem');
+    minus.disabled = size === 0;
+    plus.disabled = size === SIZES.length - 1;
+    minus.setAttribute('aria-label', t('smaller')); minus.title = t('smaller');
+    plus.setAttribute('aria-label', t('bigger')); plus.title = t('bigger');
+  }
+  function setSize(d) {
+    size = Math.max(0, Math.min(SIZES.length - 1, size + d));
+    try { localStorage.setItem('kbk-quran-size', size); } catch (e) {}
+    applySize();
+  }
+  minus.addEventListener('click', function () { setSize(-1); });
+  plus.addEventListener('click', function () { setSize(1); });
+  applySize();
   var head = el('div', 'tf-head');
   var list = el('div', 'tf-list');
   var status = el('p', 'tf-status');
@@ -127,6 +164,7 @@
   function loadSurah(n, openAya) {
     list.textContent = '';
     head.textContent = '';
+    ayaSel.hidden = true;
     setStatus(t('loading'));
     getJSON(API + 'surah/' + n + '/editions/quran-uthmani,en.sahih,fr.hamidullah').then(function (j) {
       var q = j.data[0], en = j.data[1], fr = j.data[2];
@@ -149,6 +187,22 @@
         if (row) { toggle(row); row.scrollIntoView({ block: 'center' }); }
       }
     }).catch(function () { setStatus(t('error'), function () { loadSurah(n, openAya); }); });
+  }
+
+  function fillAyaSelect() {
+    ayaSel.textContent = '';
+    ayaSel.setAttribute('aria-label', t('ayaPick'));
+    var o = el('option', '', t('ayaPick') + ' · ' + t('allAyat'));
+    o.value = '';
+    ayaSel.appendChild(o);
+    current.ayat.forEach(function (a) {
+      var op = el('option', '', t('ayaN') + ' ' + (L === 'ar' ? arNum(a.n) : a.n));
+      op.value = a.n;
+      ayaSel.appendChild(op);
+    });
+    ayaSel.hidden = false;
+    var open = list.querySelector('.tf-aya.open');
+    ayaSel.value = open ? open.getAttribute('data-aya') : '';
   }
 
   function drawSurah(basmala) {
@@ -193,6 +247,7 @@
       row.appendChild(btn);
       list.appendChild(row);
     });
+    fillAyaSelect();
   }
 
   // ---- One aya: open / close
@@ -204,12 +259,13 @@
       var p = r.querySelector('.tf-panel');
       if (p) p.remove();
     });
-    if (open) { setHash(current.n); return; }
+    if (open) { setHash(current.n); ayaSel.value = ''; return; }
     row.classList.add('open');
     row.querySelector('.tf-aya-btn').setAttribute('aria-expanded', 'true');
     var a = current.ayat[+row.getAttribute('data-aya') - 1];
     row.appendChild(panel(a));
     setHash(current.n, a.n);
+    ayaSel.value = a.n;
   }
 
   function panel(a) {
@@ -390,6 +446,19 @@
     loadSurah(n);
   });
 
+  ayaSel.addEventListener('change', function () {
+    var n = +ayaSel.value;
+    if (!n || !current) {
+      var o = list.querySelector('.tf-aya.open');
+      if (o) toggle(o);
+      return;
+    }
+    var row = list.querySelector('[data-aya="' + n + '"]');
+    if (!row) return;
+    if (!row.classList.contains('open')) toggle(row);
+    row.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
   // Language picked with EN / FR / عربي: labels change at once, the open aya too
   document.addEventListener('click', function (e) {
     if (!(e.target.closest && e.target.closest('[data-gt-lang]'))) return;
@@ -398,6 +467,7 @@
       if (l === L) return;
       L = l;
       select.setAttribute('aria-label', t('pick'));
+      applySize();
       if (surahs.length) fillSelect();
       if (current) {
         var open = list.querySelector('.tf-aya.open');
