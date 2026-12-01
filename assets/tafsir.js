@@ -110,6 +110,37 @@
     try { localStorage.setItem('kbk-quran-size', size); } catch (e) {}
     applySize();
   }
+  // Size of the tafsir text: its own − / + in each open aya (kept in this browser only)
+  var TSIZES = [0.9, 1, 1.15, 1.3, 1.5, 1.75, 2];
+  var tsize = 2;
+  try { var tv = localStorage.getItem('kbk-tafsir-size'); if (tv !== null && +tv >= 0 && +tv < TSIZES.length) tsize = +tv; } catch (e) {}
+  function applyTSize() {
+    box.style.setProperty('--tafsir-size', TSIZES[tsize] + 'rem');
+    box.querySelectorAll('.tf-tzoom').forEach(function (z) {
+      var b = z.querySelectorAll('button');
+      b[0].disabled = tsize === 0;
+      b[1].disabled = tsize === TSIZES.length - 1;
+    });
+  }
+  function tzoomBar() {
+    var z = el('div', 'tf-zoom tf-tzoom');
+    z.setAttribute('translate', 'no');
+    [[-1, '−', 'smaller'], [1, '+', 'bigger']].forEach(function (x) {
+      var b = el('button', 'tf-zoom-btn', x[1]);
+      b.type = 'button';
+      b.setAttribute('aria-label', t(x[2]));
+      b.title = t(x[2]);
+      b.addEventListener('click', function () {
+        tsize = Math.max(0, Math.min(TSIZES.length - 1, tsize + x[0]));
+        try { localStorage.setItem('kbk-tafsir-size', tsize); } catch (e) {}
+        applyTSize();
+      });
+      z.appendChild(b);
+    });
+    return z;
+  }
+  applyTSize();
+
   minus.addEventListener('click', function () { setSize(-1); });
   plus.addEventListener('click', function () { setSize(1); });
   applySize();
@@ -298,6 +329,7 @@
       if (i === 0) b.setAttribute('aria-selected', 'true');
     });
     p.appendChild(tabs);
+    p.appendChild(tzoomBar());
     p.appendChild(body);
     var close = el('button', 'tf-close', t('close'));
     close.type = 'button';
@@ -305,6 +337,7 @@
     close.addEventListener('click', function () { toggle(p.parentNode); });
     p.appendChild(close);
     show(TAFSIRS[0], a, body);
+    setTimeout(applyTSize, 0);
     return p;
   }
 
