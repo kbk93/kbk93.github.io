@@ -232,8 +232,7 @@
       ayaSel.appendChild(op);
     });
     ayaSel.hidden = false;
-    var open = list.querySelector('.tf-aya.open');
-    ayaSel.value = open ? open.getAttribute('data-aya') : '';
+    ayaSel.value = '';
   }
 
   function drawSurah(basmala) {
@@ -282,15 +281,19 @@
   }
 
   // ---- One aya: open / close
+  // Several ayat can be open at the same time: each one opens and closes on its own.
   function toggle(row) {
-    var open = row.classList.contains('open');
-    list.querySelectorAll('.tf-aya.open').forEach(function (r) {
-      r.classList.remove('open');
-      r.querySelector('.tf-aya-btn').setAttribute('aria-expanded', 'false');
-      var p = r.querySelector('.tf-panel');
+    if (row.classList.contains('open')) {
+      row.classList.remove('open');
+      row.querySelector('.tf-aya-btn').setAttribute('aria-expanded', 'false');
+      var p = row.querySelector('.tf-panel');
       if (p) p.remove();
-    });
-    if (open) { setHash(current.n); ayaSel.value = ''; return; }
+      var last = list.querySelectorAll('.tf-aya.open');
+      last = last.length ? +last[last.length - 1].getAttribute('data-aya') : null;
+      setHash(current.n, last);
+      ayaSel.value = '';
+      return;
+    }
     row.classList.add('open');
     row.querySelector('.tf-aya-btn').setAttribute('aria-expanded', 'true');
     var a = current.ayat[+row.getAttribute('data-aya') - 1];
@@ -481,18 +484,14 @@
 
   ayaSel.addEventListener('change', function () {
     var n = +ayaSel.value;
-    if (!n || !current) {
-      var o = list.querySelector('.tf-aya.open');
-      if (o) toggle(o);
-      return;
-    }
+    if (!n || !current) return;
     var row = list.querySelector('[data-aya="' + n + '"]');
     if (!row) return;
     if (!row.classList.contains('open')) toggle(row);
     row.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 
-  // Language picked with EN / FR / عربي: labels change at once, the open aya too
+  // Language picked with EN / FR / عربي: labels change at once, open ayat stay open
   document.addEventListener('click', function (e) {
     if (!(e.target.closest && e.target.closest('[data-gt-lang]'))) return;
     setTimeout(function () {
@@ -503,11 +502,10 @@
       applySize();
       if (surahs.length) fillSelect();
       if (current) {
-        var open = list.querySelector('.tf-aya.open');
-        var openN = open && +open.getAttribute('data-aya');
+        var openNs = Array.prototype.map.call(list.querySelectorAll('.tf-aya.open'), function (r) { return r.getAttribute('data-aya'); });
         var b = head.querySelector('.tf-basmala');
         drawSurah(b ? b.textContent : '');
-        if (openN) toggle(list.querySelector('[data-aya="' + openN + '"]'));
+        openNs.forEach(function (k) { toggle(list.querySelector('[data-aya="' + k + '"]')); });
       }
     }, 40);
   });
