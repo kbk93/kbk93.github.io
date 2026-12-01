@@ -177,6 +177,34 @@
   document.body.appendChild(s);
 })();
 
+// Texts written by hand in EN / FR / AR (attributes data-t-en, data-t-fr, data-t-ar,
+// added by build.py: menu, footer, page و الحمد لله and its pages). The one matching
+// the language picked with EN / FR / عربي is shown at once, without waiting for
+// the translator (which skips them: translate="no"). With no choice yet, the page's
+// own language is used. data-t-dir="1": right-to-left in Arabic, left-to-right otherwise.
+(function () {
+  var LANGS = ['en', 'fr', 'ar'];
+  function pick() {
+    try { var v = localStorage.getItem('kbk-lang'); if (LANGS.indexOf(v) > -1) return v; } catch (e) {}
+    return document.documentElement.lang === 'ar' ? 'ar' : 'en';
+  }
+  function apply() {
+    var l = pick();
+    document.querySelectorAll('[data-t-en]').forEach(function (el) {
+      var v = el.getAttribute('data-t-' + l);
+      if (v !== null && el.textContent !== v) el.textContent = v;
+      el.setAttribute('lang', l);
+    });
+    document.querySelectorAll('[data-t-dir]').forEach(function (el) {
+      el.setAttribute('dir', l === 'ar' ? 'rtl' : 'ltr');
+    });
+  }
+  apply();
+  document.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('[data-gt-lang]')) setTimeout(apply, 30);
+  });
+})();
+
 // Videos: tap the thumbnail to play the YouTube video right on the page
 (function () {
   var btns = document.querySelectorAll('.vplay');
