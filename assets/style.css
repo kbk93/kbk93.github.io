@@ -591,3 +591,18 @@ a.tk-item:hover .tk-title { text-decoration: underline; }
 .rnd-photo-link { display: block; border-radius: 14px; overflow: hidden; background: #ece9e1; }
 .rnd-photo img { display: block; width: 100%; height: auto; max-height: 78vh; object-fit: contain; background: #111; transition: transform .4s ease; }
 .rnd-photo-link:hover img { transform: scale(1.015); }
+
+/* Random: After dark (scary picture + story) */
+.rnd-dark { margin-top: 40px; padding: clamp(20px, 4vw, 36px); border-radius: 22px; background: #0e0e0e; color: #e8e6e1; }
+.rnd-dark > header h2 { color: #fff; border-color: #8b1a1a; }
+.rnd-dark > header p { color: #b9b5ad; max-width: 640px; }
+.rnd-dark .eyebrow { color: #c94a4a; }
+.rnd-dark .rnd-card { background: #181818; border-color: #2c2c2c; }
+.rnd-dark .rnd-card > h2, .rnd-dark .rnd-card h3 { color: #f2f0eb; border-color: #8b1a1a; }
+.rnd-dark .rnd-card p, .rnd-dark .rnd-points li { color: #cfcbc3; }
+.rnd-dark .rnd-card .rnd-meta, .rnd-dark .rnd-wait { color: #8f8a80; }
+.rnd-dark .btn.outline { color: #f2f0eb; border-color: #8b1a1a; background: transparent; }
+.rnd-dark .btn.outline:hover { background: #8b1a1a; color: #fff; }
+.rnd-points { margin: 12px 0 6px; padding-left: 1.2em; line-height: 1.6; }
+.rnd-points li { margin-bottom: 8px; }
+.rnd-points li::marker { color: #c94a4a; }

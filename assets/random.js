@@ -2,9 +2,9 @@
 // The draw number comes from the clock (one number per 5-minute slot), so every
 // visitor gets the same picks during a slot, and nobody has to update anything:
 // nothing is stored in the repo, nothing runs on GitHub, Claude is not involved.
-// Live parts: Wikimedia Commons (photos), YouTube channel feeds and news feeds (read through free relays,
+// Live parts: Wikimedia Commons and the Art Institute of Chicago (images), YouTube channel feeds and news feeds (read through free relays,
 // like the News pages) and Wikipedia's public API.
-// To change the photo themes or the YouTube channels, edit the lists below.
+// To change the image themes, the scary lists or the YouTube channels, edit the lists below.
 (function () {
   var root = document.getElementById('random');
   if (!root) return;
@@ -28,6 +28,26 @@
     'Technology': ['Featured pictures of technology', 'Featured pictures of industry', 'Featured pictures of trains',
       'Featured pictures of aircraft', 'Featured pictures of ships', 'Featured pictures of objects']
   };
+  // Artworks (paintings, drawings, prints…): public-domain works of the Art Institute
+  // of Chicago, through its free public API. One search word is drawn per draw.
+  var ART_QUERIES = ['painting', 'landscape', 'portrait', 'city', 'architecture', 'cathedral', 'mosque', 'calligraphy',
+    'Islamic', 'Persian', 'Ottoman', 'Japanese print', 'Hokusai', 'still life', 'sea', 'harbor', 'impressionism',
+    'Monet', 'Van Gogh', 'Rembrandt', 'Turner', 'drawing', 'etching', 'Piranesi', 'ruins', 'garden', 'night', 'street'];
+  // Scary pictures: old artworks (Goya, danses macabres, devils…), never gore.
+  var SCARY_ART = ['skeleton', 'skull', 'death', 'dance of death', 'demon', 'devil', 'ghost', 'witch', 'nightmare',
+    'monster', 'hell', 'apocalypse', 'temptation of Saint Anthony', 'Goya', 'Redon', 'vanitas', 'storm at sea', 'shipwreck'];
+  // Scary stories: classic tales and legends on Wikipedia. The page turns them into key points by itself.
+  var SCARY_STORIES = ["The Monkey's Paw", 'The Tell-Tale Heart', 'The Fall of the House of Usher', 'The Masque of the Red Death',
+    'The Pit and the Pendulum', 'The Black Cat (short story)', 'The Signal-Man', 'The Legend of Sleepy Hollow', 'Carmilla',
+    'The Turn of the Screw', 'The Yellow Wallpaper', 'The Willows (story)', 'The Upper Berth', 'The Damned Thing',
+    "Oh, Whistle, and I'll Come to You, My Lad", 'Lost Hearts', 'Casting the Runes', 'The Haunted and the Haunters',
+    'The Picture of Dorian Gray', 'Strange Case of Dr Jekyll and Mr Hyde', 'Frankenstein', 'Dracula', 'The Phantom of the Opera',
+    'The Hound of the Baskervilles', 'The Monk', 'The Beetle (novel)', 'The Great God Pan', 'The Horla',
+    'Flying Dutchman', 'Mary Celeste', 'Dyatlov Pass incident', 'Bell Witch', 'La Llorona', 'Bloody Mary (folklore)',
+    'Ghoul', 'Aisha Qandisha', 'Ifrit', 'Nasnas', 'Baba Yaga', 'Wendigo', 'Banshee', 'Headless Horseman',
+    'Dancing plague of 1518', 'Pied Piper of Hamelin', 'Bluebeard', 'Winchester Mystery House', 'Roanoke Colony',
+    'Spring-heeled Jack', 'Flannan Isles', 'Black Shuck', 'Kuchisake-onna', 'Yuki-onna', 'Jersey Devil', 'Mothman',
+    'Bermuda Triangle', 'Island of the Dolls', 'Poveglia', 'Golem', 'Vampire', 'Werewolf', 'Kraken'];
   var COMMONS = 'https://commons.wikimedia.org';
   function commons(params) {
     return fetch(COMMONS + '/w/api.php?format=json&formatversion=2&origin=*&' + params)
@@ -165,21 +185,52 @@
   }
   function cut(t, n) { return t.length > n ? t.slice(0, n).replace(/\s+\S*$/, '') + '…' : t; }
 
-  function showPhoto(p) {
-    var b = body('rnd-photo');
+  // One public-domain artwork for a search word (seeded); gives the same shape as photoInfo
+  function artwork(q, r, theme) {
+    var page = 1 + Math.floor(r() * 3);
+    return fetch('https://api.artic.edu/api/v1/artworks/search?q=' + encodeURIComponent(q) + '&limit=40&page=' + page +
+        '&fields=id,title,artist_title,artist_display,date_display,medium_display,image_id,thumbnail,is_public_domain')
+      .then(function (res) { if (!res.ok) throw 0; return res.json(); })
+      .then(function (d) {
+        var list = (d.data || []).filter(function (x) { return x.image_id && x.is_public_domain; });
+        if (!list.length) throw 0;
+        var x = list[Math.floor(r() * list.length)];
+        var base = ((d.config && d.config.iiif_url) || 'https://www.artic.edu/iiif/2') + '/' + x.image_id + '/full/';
+        var t = x.thumbnail || {};
+        return {
+          title: cut(x.title || 'Untitled', 120),
+          desc: cut([x.artist_display, x.medium_display].filter(Boolean).join(' · ').replace(/\s+/g, ' '), 320),
+          author: cut(x.artist_title || '', 80),
+          by: 'By',
+          license: 'Public domain',
+          theme: theme,
+          img: base + '1686,/0/default.jpg',
+          small: base + '843,/0/default.jpg',
+          w: t.width, h: t.height,
+          full: base + '1686,/0/default.jpg',
+          page: 'https://www.artic.edu/artworks/' + x.id,
+          source: 'Art Institute of Chicago',
+          date: x.date_display || ''
+        };
+      });
+  }
+
+  function showPhoto(p, id) {
+    var b = body(id || 'rnd-photo');
     var fig = el('figure', 'rnd-photo');
     var a = link(p.page, '', 'rnd-photo-link');
-    a.setAttribute('aria-label', 'Open the photo full size on Wikimedia Commons');
+    a.setAttribute('aria-label', 'Open the original page: ' + (p.source || 'Wikimedia Commons'));
     var im = document.createElement('img');
     im.src = p.img; im.alt = p.title; im.loading = 'eager'; im.decoding = 'async';
     if (p.w && p.h) { im.width = p.w; im.height = p.h; }
+    if (p.small) im.onerror = function () { if (im.src !== p.small) im.src = p.small; };
     a.appendChild(im);
     fig.appendChild(a);
     b.appendChild(fig);
     b.appendChild(el('h3', null, p.title));
     if (p.desc) b.appendChild(el('p', null, p.desc));
-    var credit = [p.theme, p.author ? 'Photo: ' + p.author : '', p.license].filter(Boolean).join(' · ');
-    b.appendChild(el('small', 'rnd-meta', credit + ' · Wikimedia Commons featured picture'));
+    var credit = [p.theme, p.date, p.author ? (p.by || 'Photo:') + ' ' + p.author : '', p.license].filter(Boolean).join(' · ');
+    b.appendChild(el('small', 'rnd-meta', credit + ' · ' + (p.source || 'Wikimedia Commons featured picture')));
     var btns = el('div', 'btns');
     btns.appendChild(link(p.full || p.img, 'Full size ↗', 'btn outline'));
     btns.appendChild(link(p.page, 'Original page ↗', 'btn outline'));
@@ -250,7 +301,7 @@
   }
 
   function photo() {
-    if (saved.photo && saved.photo.img) return showPhoto(saved.photo);
+    if (saved.image && saved.image.img) return showPhoto(saved.image);
     var r = rng(1);
     var themes = order(Object.keys(PHOTO_THEMES), r);
     // Up to 4 categories of the drawn theme, then one of each other theme
@@ -258,12 +309,16 @@
     themes.forEach(function (t, k) {
       order(PHOTO_THEMES[t], r).slice(0, k ? 1 : 4).forEach(function (c) { tries.push({ t: t, c: c }); });
     });
+    // About 2 draws out of 5 start with an artwork (painting, drawing, print…)
+    var arts = order(ART_QUERIES, r).slice(0, 2).map(function (q) { return { t: 'Artwork', q: q }; });
+    tries = r() < 0.4 ? arts.concat(tries) : tries.slice(0, 2).concat(arts, tries.slice(2));
     (function next(i) {
       var step = i < tries.length
-        ? photoIn(tries[i].c, r, 0).then(function (title) { return photoInfo(title, tries[i].t); })
+        ? (tries[i].q ? artwork(tries[i].q, r, 'Artwork')
+          : photoIn(tries[i].c, r, 0).then(function (title) { return photoInfo(title, tries[i].t); }))
         : i === tries.length ? potd(r).then(function (title) { return photoInfo(title, 'Picture of the day'); }) : null;
       if (!step) return photoFail();
-      step.then(function (p) { keep('photo', p); showPhoto(p); })
+      step.then(function (p) { keep('image', p); showPhoto(p); })
         .catch(function () { next(i + 1); });
     })(0);
   }
@@ -503,6 +558,84 @@
     })(0);
   }
 
+  // ---------- After dark: a scary picture and a scary story ----------
+  function darkFail(id, text, href, label) {
+    var b = body(id);
+    b.appendChild(el('p', null, text));
+    var btns = el('div', 'btns');
+    btns.appendChild(link(href, label, 'btn outline'));
+    b.appendChild(btns);
+  }
+
+  function scaryImage() {
+    if (saved.fearImg && saved.fearImg.img) return showPhoto(saved.fearImg, 'rnd-fear-img');
+    var r = rng(6);
+    var qs = order(SCARY_ART, r).slice(0, 5);
+    (function next(i) {
+      if (i >= qs.length) return darkFail('rnd-fear-img', 'The museum didn\'t answer this time.', 'https://www.artic.edu/collection?q=skeleton', 'Look in the collection ↗');
+      artwork(qs[i], r, 'Scary picture')
+        .then(function (p) { keep('fearImg', p); showPhoto(p, 'rnd-fear-img'); })
+        .catch(function () { next(i + 1); });
+    })(0);
+  }
+
+  // Key points made by the browser: the story's plot (or legend) section of the
+  // Wikipedia article, cut into sentences, and up to 7 of them picked across it.
+  var STORY_SECTIONS = ['plot', 'synopsis', 'summary', 'story', 'legend', 'folklore', 'incident', 'disappearance', 'events', 'description', 'history'];
+  function keyPoints(html) {
+    var doc = new DOMParser().parseFromString(html, 'text/html');
+    doc.querySelectorAll('sup, style, script, table, figure, .hatnote, .navbox, .infobox, .mw-empty-elt, .reference').forEach(function (x) { x.remove(); });
+    var secs = Array.prototype.slice.call(doc.querySelectorAll('section'));
+    var chosen = null;
+    STORY_SECTIONS.some(function (k) {
+      return secs.some(function (sec) {
+        var h = sec.querySelector('h2');
+        if (h && h.parentNode === sec && h.textContent.trim().toLowerCase().indexOf(k) === 0) { chosen = sec; return true; }
+      });
+    });
+    var paras = Array.prototype.slice.call((chosen || secs[0] || doc.body).querySelectorAll('p'));
+    var text = paras.map(function (x) { return x.textContent; }).join(' ').replace(/\[[^\]]*\]/g, '').replace(/\s+/g, ' ').trim();
+    var sents = (text.match(/[^.!?]+[.!?]+["”’)]?/g) || []).map(function (x) { return x.trim(); })
+      .filter(function (x) { return x.length > 40; });
+    if (sents.length > 7) {
+      var out = [];
+      for (var i = 0; i < 7; i++) out.push(sents[Math.round(i * (sents.length - 1) / 6)]);
+      sents = out;
+    }
+    return sents.map(function (x) { return cut(x, 260); });
+  }
+
+  function showStory(st) {
+    var b = body('rnd-fear-story');
+    b.appendChild(el('h3', null, st.title));
+    b.appendChild(el('small', 'rnd-meta', 'The story in ' + st.points.length + ' key points'));
+    var ul = el('ul', 'rnd-points');
+    st.points.forEach(function (x) { ul.appendChild(el('li', null, x)); });
+    b.appendChild(ul);
+    var btns = el('div', 'btns');
+    btns.appendChild(link(st.url, 'The whole story on Wikipedia ↗', 'btn outline'));
+    b.appendChild(btns);
+  }
+
+  function scaryStory() {
+    if (saved.fearStory && saved.fearStory.points) return showStory(saved.fearStory);
+    var list = order(SCARY_STORIES, rng(7));
+    (function next(i) {
+      if (i >= 8) return darkFail('rnd-fear-story', 'Wikipedia didn\'t answer this time.', WIKI + '/wiki/Ghost_story', 'Read about ghost stories ↗');
+      var t = list[i], key = t.replace(/ /g, '_');
+      fetch(WIKI + '/api/rest_v1/page/html/' + encodeURIComponent(key) + '?redirect=true')
+        .then(function (res) { if (!res.ok) throw 0; return res.text(); })
+        .then(function (html) {
+          var pts = keyPoints(html);
+          if (pts.length < 3) throw 0;
+          var st = { title: t.replace(/\s*\([^)]*\)$/, ''), points: pts, url: WIKI + '/wiki/' + encodeURIComponent(key) };
+          keep('fearStory', st);
+          showStory(st);
+        })
+        .catch(function () { next(i + 1); });
+    })(0);
+  }
+
   // ---------- Countdown ----------
   var drawEl = document.getElementById('rnd-draw');
   var leftEl = document.getElementById('rnd-left');
@@ -531,4 +664,6 @@
   video('rnd-ai', AI_NEWS, 3, 'artificial intelligence');
   news();
   wiki();
+  scaryImage();
+  scaryStory();
 })();
