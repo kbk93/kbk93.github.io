@@ -90,6 +90,13 @@ SECTIONS = {
     "blog": {"path": "articles", "label": "Articles", "default_image": ""},
     "deen": {"path": "alhamdulillah", "label": f'<span lang="ar">{DEEN_NAME}</span>', "default_image": DEEN_FRAME},
 }
+# و الحمد لله is a hub (always in Arabic) with one card per sub-page. Its articles
+# keep their address /alhamdulillah/<slug>/ but are listed on /alhamdulillah/maqalat/.
+DEEN_SUBS = [
+    ("maqalat", "مقالات", "خواطر وتذكيرات في ديننا، أكتبها أوّلًا لنفسي."),
+    ("tafsir", "تفسير القرآن", "وقفات مع آيات من كتاب الله."),
+]
+DEEN_SUB = {s: (n, c) for s, n, c in DEEN_SUBS}
 # Blog categories: slug, name, short caption shown on the card and the category page.
 # Each blog post has a "category" in posts.json (misc if missing).
 BLOG_CATS = [
@@ -351,8 +358,9 @@ def article(section, title, date, body, desc, cat="misc", catname=None):
         eyebrow = f'<a href="/articles/">Articles</a> · <a href="/articles/{cat}/">{catname}</a>'
         back = f'<a class="btn outline" href="/articles/{cat}/">← More {catname}</a> <a class="btn outline" href="/articles/">All categories</a>'
     else:
-        eyebrow = f'<a href="/{sec["path"]}/">{sec["label"]}</a>'
-        back = f'<a class="btn outline" href="/{sec["path"]}/">← All articles</a>'
+        mq = DEEN_SUB["maqalat"][0]
+        eyebrow = f'<a href="/{sec["path"]}/">{sec["label"]}</a> · <a href="/{sec["path"]}/maqalat/" lang="ar">{mq}</a>'
+        back = f'<a class="btn outline" href="/{sec["path"]}/maqalat/" lang="ar" dir="rtl">← كل المقالات</a>'
     return render(title, f"""<div class="wrap narrow{" deen" if section == "deen" else ""}">
 {band}<article>
 <p class="eyebrow">{eyebrow}</p>
@@ -544,17 +552,51 @@ def main():
 <div class="more"><a class="btn outline" href="/articles/">← All categories</a></div>
 </div>""", "blog", f"{n}: articles written by AI from ideas by Karim Ben Khalifa.")
 
-    page("alhamdulillah", DEEN_NAME, f"""<div class="wrap narrow deen">
-<section class="deen-frame">
+    # و الحمد لله: hub in Arabic, one card per sub-page (مقالات, تفسير القرآن)
+    deen_frame = f"""<section class="deen-frame">
 <div class="inner">
 <p class="bismillah" lang="ar" dir="rtl">بسم الله الرحمن الرحيم</p>
-<h1 class="deen-title" lang="ar" dir="rtl">{DEEN_NAME}</h1>
-<p class="lead">A page for our deen, and a small thank-you to Allah for His mercy and for making us His servants. Alhamdulillah.</p>
+<h1 class="deen-title" lang="ar" dir="rtl">{{}}</h1>
+<p class="lead" lang="ar" dir="rtl">{{}}</p>
 </div>
-</section>
-<p>I write here about faith as I live it: what I read, what I learn, and the reminders I need first of all for myself. I'm not a scholar. What is right comes from Allah, and the mistakes are mine. Allah knows best.</p>
-<div class="post-list">{"".join(lists["deen"])}</div>
+</section>"""
+    deen_count = {"maqalat": len(lists["deen"]), "tafsir": 0}
+
+    def deen_small(k):
+        if k == 0:
+            return "قريبًا إن شاء الله"
+        return "مقال واحد" if k == 1 else ("مقالان" if k == 2 else f"{k} مقالات" if k <= 10 else f"{k} مقالًا")
+
+    deen_cards = "".join(
+        f'<a class="theme" href="/alhamdulillah/{s}/" lang="ar" dir="rtl"><span class="cover-empty deen-cover">{n}</span>'
+        f'<h3>{n}</h3><p class="caption">{c}</p><small>{deen_small(deen_count[s])}</small></a>'
+        for s, n, c in DEEN_SUBS
+    )
+    page("alhamdulillah", DEEN_NAME, f"""<div class="wrap narrow deen" lang="ar" dir="rtl">
+{deen_frame.format(DEEN_NAME, "صفحة لديننا، وشكر صغير لله على رحمته وعلى أن جعلنا من عباده. والحمد لله.")}
+<p>أكتب هنا عن الإيمان كما أعيشه: ما أقرأ، وما أتعلّم، والتذكيرات التي أحتاجها أنا قبل غيري. لست عالمًا، فما كان من صواب فمن الله، وما كان من خطأ فمنّي. والله أعلم.</p>
+<div class="themes">{deen_cards}</div>
 </div>""", "deen", "Writing about our deen by Karim Ben Khalifa, as a tribute to Allah's mercy.")
+
+    mq_name, mq_cap = DEEN_SUB["maqalat"]
+    k = deen_count["maqalat"]
+    empty = "" if k else '<p class="noposts">لا توجد مقالات بعد.</p>'
+    page("alhamdulillah/maqalat", f"{mq_name} – {DEEN_NAME}", f"""<div class="wrap narrow deen" lang="ar" dir="rtl">
+<p class="eyebrow"><a href="/alhamdulillah/">{DEEN_NAME}</a> · {mq_name}</p>
+<h1>{mq_name}</h1>
+<p class="lead">{mq_cap}</p>
+{empty}<div class="post-list">{"".join(lists["deen"])}</div>
+<div class="more"><a class="btn outline" href="/alhamdulillah/">← {DEEN_NAME}</a></div>
+</div>""", "deen", "Articles about our deen by Karim Ben Khalifa.")
+
+    tf_name, tf_cap = DEEN_SUB["tafsir"]
+    page("alhamdulillah/tafsir", f"{tf_name} – {DEEN_NAME}", f"""<div class="wrap narrow deen" lang="ar" dir="rtl">
+<p class="eyebrow"><a href="/alhamdulillah/">{DEEN_NAME}</a> · {tf_name}</p>
+<h1>{tf_name}</h1>
+<p class="lead">{tf_cap}</p>
+<p class="noposts">قريبًا إن شاء الله.</p>
+<div class="more"><a class="btn outline" href="/alhamdulillah/">← {DEEN_NAME}</a></div>
+</div>""", "deen", "Quran tafsir on Karim Ben Khalifa's site. Coming soon, inshallah.")
 
     # Templates for /admin/, which writes new articles without running this script
     P = "@@"

@@ -416,7 +416,7 @@
   // ---------- articles (same markup as build/build.py) ----------
   var SECS = {
     blog: { path: 'articles', name: 'Articles', fallback: '' },
-    deen: { path: 'alhamdulillah', name: 'و الحمد لله', fallback: '/uploads/deen/frame.jpg' }
+    deen: { path: 'alhamdulillah', list: 'alhamdulillah/maqalat/index.html', name: 'و الحمد لله', fallback: '/uploads/deen/frame.jpg' }
   };
   // blog categories (same list as BLOG_CATS in build/build.py)
   var BCATS = [
@@ -513,7 +513,7 @@
         baseTree = c.tree.sha;
         var sec = SECS[a.section], blog = a.section === 'blog';
         // blog: the article goes on its category page, and the category card on /articles/ is updated
-        var listPath = blog ? 'articles/' + a.category + '/index.html' : sec.path + '/index.html';
+        var listPath = blog ? 'articles/' + a.category + '/index.html' : (sec.list || sec.path + '/index.html');
         return Promise.all([readText('build/data/posts.json', head), readText('build/data/shell.json', head), readText(listPath, head),
           blog ? readText('articles/index.html', head) : Promise.resolve(null)]).then(function (t) { t.push(listPath); return t; });
       }).then(function (t) {
