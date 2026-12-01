@@ -119,3 +119,16 @@ Sous l'en-tête de chaque page, un bandeau fait défiler en boucle (55 pixels pa
 ## Bandeau des adhkar
 
 Sous le bandeau défilant, un second bandeau affiche un dhikr à la fois (liste `ADHKAR` de `assets/adhkar.js` : arabe, anglais, français). Chacun reste 7 secondes, avec un fondu rapide entre deux. En EN ou FR, le sens s'affiche sous l'arabe ; en arabe, seul le dhikr est montré. Les traductions sont écrites dans le script (pas de traducteur automatique), donc elles changent tout de suite quand on touche EN / FR / عربي. Le point de départ change à chaque visite. Script chargé par `assets/site.js`, rien de stocké.
+
+## تفسير القرآن (/alhamdulillah/tafsir/)
+
+On choisit une sourate dans la liste, ses versets s'affichent l'un sous l'autre avec
+leur numéro. Toucher un verset le met en rouge et l'ouvre : sens en anglais ou en
+français (selon la langue choisie), puis les tafsirs en onglets : al-Muyassar,
+al-Jalalayn, al-Baghawi, al-Waseet, al-Qurtubi, Tanwir al-Miqbas (arabe,
+api.alquran.cloud) et Ibn Kathir abrégé (anglais, api.quran.com). Le dernier onglet
+demande une courte explication à une IA (Puter.js, connexion Puter gratuite),
+fondée uniquement sur al-Muyassar et al-Jalalayn. Tout est fait par
+`assets/tafsir.js` dans le navigateur du visiteur : rien n'est stocké dans le dépôt.
+Le texte du Coran n'est jamais passé au traducteur automatique (`translate="no"`).
+L'adresse garde la sourate et le verset ouverts (`#2:255`), pour partager un lien.
