@@ -49,6 +49,13 @@ les nouveaux articles sont traduits sans rien faire.
 La langue d'origine de chaque page est devinée par `assets/site.js` : arabe si
 le texte principal est surtout en arabe (articles de و الحمد لله), sinon anglais.
 
+Textes écrits à la main dans les trois langues : le menu, le pied de page et les
+textes fixes de و الحمد لله (page d'accueil en arabe, cartes, pages مقالات et
+تفسير القرآن, liens en haut et en bas des articles). Ils portent les attributs
+`data-t-en`, `data-t-fr`, `data-t-ar` (fonction `tr()` de `build/build.py`) et
+changent tout de suite au toucher d'un bouton, sans attendre GTranslate, qui les
+ignore (`translate="no"`). Le texte des articles, lui, reste traduit par GTranslate.
+
 ## News (actualités en direct)
 
 La page `/news/` montre une carte par domaine (Politics, Tech, Misc), chacune avec

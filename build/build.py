@@ -15,6 +15,7 @@ DATA = os.path.join(ROOT, "build", "data")
 # Version tag on the stylesheet link: when style.css changes, phones load the new one
 SHOP_V = hashlib.md5(open(os.path.join(ROOT, "assets", "shopping.js"), "rb").read()).hexdigest()[:8]
 PLAY_V = hashlib.md5(open(os.path.join(ROOT, "assets", "play.js"), "rb").read()).hexdigest()[:8]
+JS_V = hashlib.md5(open(os.path.join(ROOT, "assets", "site.js"), "rb").read()).hexdigest()[:8]
 CSS_V = hashlib.md5(open(os.path.join(ROOT, "assets", "style.css"), "rb").read()).hexdigest()[:8]
 WP = "https://benkhalifas.wordpress.com/wp-content/uploads/2026/11/"
 
@@ -92,11 +93,22 @@ SECTIONS = {
 }
 # و الحمد لله is a hub (always in Arabic) with one card per sub-page. Its articles
 # keep their address /alhamdulillah/<slug>/ but are listed on /alhamdulillah/maqalat/.
+# Each name and caption: (en, fr, ar). Arabic is the page's own language.
 DEEN_SUBS = [
-    ("maqalat", "مقالات", "خواطر وتذكيرات في ديننا، أكتبها أوّلًا لنفسي."),
-    ("tafsir", "تفسير القرآن", "وقفات مع آيات من كتاب الله."),
+    ("maqalat", ("Articles", "Articles", "مقالات"),
+     ("Thoughts and reminders about our deen, written for myself first.",
+      "Réflexions et rappels sur notre dîn, écrits d'abord pour moi-même.",
+      "خواطر وتذكيرات في ديننا، أكتبها أوّلًا لنفسي.")),
+    ("tafsir", ("Quran tafsir", "Tafsir du Coran", "تفسير القرآن"),
+     ("Pausing on verses from the Book of Allah.",
+      "Des haltes sur des versets du Livre d'Allah.",
+      "وقفات مع آيات من كتاب الله.")),
 ]
 DEEN_SUB = {s: (n, c) for s, n, c in DEEN_SUBS}
+
+
+def tr_ar(t, dir_=True):
+    return tr(*t, default="ar", dir_=dir_)
 # Blog categories: slug, name, short caption shown on the card and the category page.
 # Each blog post has a "category" in posts.json (misc if missing).
 BLOG_CATS = [
@@ -149,6 +161,16 @@ MONTHS = ["January", "February", "March", "April", "May", "June", "July",
           "August", "September", "October", "November", "December"]
 
 e = html.escape
+
+
+def tr(en, fr, ar, default="en", dir_=False):
+    """Text written by hand in the three languages. assets/site.js shows the one
+    picked with EN / FR / عربي at once, and Google's translator leaves it alone.
+    Returns the attributes plus the default text: f'<span{tr(...)}</span>'."""
+    d = ' data-t-dir="1"' if dir_ else ""
+    txt = {"en": en, "fr": fr, "ar": ar}[default]
+    return (f' translate="no" data-t-en="{e(en)}" data-t-fr="{e(fr)}" data-t-ar="{e(ar)}"{d}'
+            f' lang="{default}">{e(txt)}')
 
 # One picture per main page of the menu. The same picture opens the page
 # (page_head) and illustrates its card on the home page (card_cover).
@@ -207,20 +229,20 @@ def nav(active):
         active = "caricatures"
     return f"""<nav class="nav" aria-label="Main">
 <ul>
-<li><a href="/"{cur(active, "home")}>Home</a></li>
-<li><a href="/arts/"{cur(active, "arts")}>Arts</a></li>
-<li><a href="/caricatures/"{cur(active, "caricatures")}>Caricatures</a></li>
-<li><a href="/videos/"{cur(active, "videos")}>Videos</a></li>
-<li><a href="/articles/"{cur(active, "blog")}>Articles</a></li>
-<li><a href="/news/"{cur(active, "news")}>News</a></li>
-<li><a href="/random/"{cur(active, "random")}>Random</a></li>
-<li><a href="/play/"{cur(active, "play")}>Play!</a></li>
-<li><a href="/talk-now/"{cur(active, "talk-now")}>Talk now</a></li>
-<li><a href="/shopping/"{cur(active, "shopping")}>Shopping</a></li>
-<li><a href="/alhamdulillah/"{cur(active, "deen")} lang="ar">{DEEN_NAME}</a></li>
-<li><a href="/web-design/"{cur(active, "web-design")}>Web Design</a></li>
-<li><a href="/about/"{cur(active, "about")}>About</a></li>
-<li><a href="/contact/"{cur(active, "contact")}>Contact</a></li>
+<li><a href="/"{cur(active, "home")}><span{tr("Home", "Accueil", "الرئيسية")}</span></a></li>
+<li><a href="/arts/"{cur(active, "arts")}><span{tr("Arts", "Arts", "فنون")}</span></a></li>
+<li><a href="/caricatures/"{cur(active, "caricatures")}><span{tr("Caricatures", "Caricatures", "كاريكاتير")}</span></a></li>
+<li><a href="/videos/"{cur(active, "videos")}><span{tr("Videos", "Vidéos", "فيديوهات")}</span></a></li>
+<li><a href="/articles/"{cur(active, "blog")}><span{tr("Articles", "Articles", "مقالات")}</span></a></li>
+<li><a href="/news/"{cur(active, "news")}><span{tr("News", "Actualités", "أخبار")}</span></a></li>
+<li><a href="/random/"{cur(active, "random")}><span{tr("Random", "Au hasard", "عشوائي")}</span></a></li>
+<li><a href="/play/"{cur(active, "play")}><span{tr("Play!", "Jouer !", "العب!")}</span></a></li>
+<li><a href="/talk-now/"{cur(active, "talk-now")}><span{tr("Talk now", "Discuter", "تحدّث الآن")}</span></a></li>
+<li><a href="/shopping/"{cur(active, "shopping")}><span{tr("Shopping", "Shopping", "تسوّق")}</span></a></li>
+<li><a href="/alhamdulillah/"{cur(active, "deen")} lang="ar" translate="no">{DEEN_NAME}</a></li>
+<li><a href="/web-design/"{cur(active, "web-design")}><span{tr("Web Design", "Création web", "تصميم المواقع")}</span></a></li>
+<li><a href="/about/"{cur(active, "about")}><span{tr("About", "À propos", "نبذة")}</span></a></li>
+<li><a href="/contact/"{cur(active, "contact")}><span{tr("Contact", "Contact", "اتصل")}</span></a></li>
 <li><a class="ext" href="https://kbkarchitecture.com" target="_blank" rel="noopener">KBK Architecture ↗</a></li>
 </ul>
 </nav>"""
@@ -270,11 +292,11 @@ def render(title, body, active="", description=""):
 </main>
 <footer class="site-footer">
 <div class="wrap">
-<span>© {year} Karim Ben Khalifa · All images on this site are generated by AI, from ideas by Karim Ben Khalifa.</span>
-<span><a href="https://kbkarchitecture.com" target="_blank" rel="noopener">KBK Architecture</a> · <a href="/contact/">Contact</a></span>
+<span{tr(f"© {year} Karim Ben Khalifa · All images on this site are generated by AI, from ideas by Karim Ben Khalifa.", f"© {year} Karim Ben Khalifa · Toutes les images de ce site sont générées par IA, à partir d'idées de Karim Ben Khalifa.", f"© {year} كريم بن خليفة · كل الصور في هذا الموقع مولّدة بالذكاء الاصطناعي، انطلاقًا من أفكار كريم بن خليفة.", dir_=True)}</span>
+<span><a href="https://kbkarchitecture.com" target="_blank" rel="noopener" translate="no">KBK Architecture</a> · <a href="/contact/"><span{tr("Contact", "Contact", "اتصل")}</span></a></span>
 </div>
 </footer>
-<script src="/assets/site.js" defer></script>
+<script src="/assets/site.js?v={JS_V}" defer></script>
 </body>
 </html>
 """
@@ -359,8 +381,9 @@ def article(section, title, date, body, desc, cat="misc", catname=None):
         back = f'<a class="btn outline" href="/articles/{cat}/">← More {catname}</a> <a class="btn outline" href="/articles/">All categories</a>'
     else:
         mq = DEEN_SUB["maqalat"][0]
-        eyebrow = f'<a href="/{sec["path"]}/">{sec["label"]}</a> · <a href="/{sec["path"]}/maqalat/" lang="ar">{mq}</a>'
-        back = f'<a class="btn outline" href="/{sec["path"]}/maqalat/" lang="ar" dir="rtl">← كل المقالات</a>'
+        eyebrow = (f'<a href="/{sec["path"]}/" lang="ar" translate="no">{DEEN_NAME}</a> · '
+                   f'<a href="/{sec["path"]}/maqalat/"><span{tr_ar(mq, False)}</span></a>')
+        back = f'<a class="btn outline" href="/{sec["path"]}/maqalat/"><span{tr("← All articles", "← Tous les articles", "← كل المقالات", "ar")}</span></a>'
     return render(title, f"""<div class="wrap narrow{" deen" if section == "deen" else ""}">
 {band}<article>
 <p class="eyebrow">{eyebrow}</p>
@@ -552,51 +575,58 @@ def main():
 <div class="more"><a class="btn outline" href="/articles/">← All categories</a></div>
 </div>""", "blog", f"{n}: articles written by AI from ideas by Karim Ben Khalifa.")
 
-    # و الحمد لله: hub in Arabic, one card per sub-page (مقالات, تفسير القرآن)
-    deen_frame = f"""<section class="deen-frame">
+    # و الحمد لله: hub in Arabic, one card per sub-page (مقالات, تفسير القرآن).
+    # Fixed texts are written in EN / FR / AR (tr): they change at once with the
+    # buttons; the articles themselves are translated by GTranslate.
+    def deen_frame(lead):
+        return f"""<section class="deen-frame">
 <div class="inner">
-<p class="bismillah" lang="ar" dir="rtl">بسم الله الرحمن الرحيم</p>
-<h1 class="deen-title" lang="ar" dir="rtl">{{}}</h1>
-<p class="lead" lang="ar" dir="rtl">{{}}</p>
+<p class="bismillah" lang="ar" dir="rtl" translate="no">بسم الله الرحمن الرحيم</p>
+<h1 class="deen-title" lang="ar" dir="rtl" translate="no">{DEEN_NAME}</h1>
+<p class="lead"{tr_ar(lead)}</p>
 </div>
 </section>"""
+
     deen_count = {"maqalat": len(lists["deen"]), "tafsir": 0}
 
     def deen_small(k):
         if k == 0:
-            return "قريبًا إن شاء الله"
-        return "مقال واحد" if k == 1 else ("مقالان" if k == 2 else f"{k} مقالات" if k <= 10 else f"{k} مقالًا")
+            return ("Coming soon, inshallah", "Bientôt, inshallah", "قريبًا إن شاء الله")
+        ar = "مقال واحد" if k == 1 else "مقالان" if k == 2 else f"{k} مقالات" if k <= 10 else f"{k} مقالًا"
+        return (f"{k} article{'s' if k > 1 else ''}", f"{k} article{'s' if k > 1 else ''}", ar)
 
     deen_cards = "".join(
-        f'<a class="theme" href="/alhamdulillah/{s}/" lang="ar" dir="rtl"><span class="cover-empty deen-cover">{n}</span>'
-        f'<h3>{n}</h3><p class="caption">{c}</p><small>{deen_small(deen_count[s])}</small></a>'
+        f'<a class="theme" href="/alhamdulillah/{s}/" dir="rtl" data-t-dir="1">'
+        f'<span class="cover-empty deen-cover"{tr_ar(n, False)}</span>'
+        f'<h3{tr_ar(n, False)}</h3><p class="caption"{tr_ar(c, False)}</p><small{tr_ar(deen_small(deen_count[s]), False)}</small></a>'
         for s, n, c in DEEN_SUBS
     )
-    page("alhamdulillah", DEEN_NAME, f"""<div class="wrap narrow deen" lang="ar" dir="rtl">
-{deen_frame.format(DEEN_NAME, "صفحة لديننا، وشكر صغير لله على رحمته وعلى أن جعلنا من عباده. والحمد لله.")}
-<p>أكتب هنا عن الإيمان كما أعيشه: ما أقرأ، وما أتعلّم، والتذكيرات التي أحتاجها أنا قبل غيري. لست عالمًا، فما كان من صواب فمن الله، وما كان من خطأ فمنّي. والله أعلم.</p>
+    page("alhamdulillah", DEEN_NAME, f"""<div class="wrap narrow deen" dir="rtl" data-t-dir="1">
+{deen_frame(("A page for our deen, and a small thank-you to Allah for His mercy and for making us His servants. Alhamdulillah.",
+             "Une page pour notre dîn, et un petit merci à Allah pour Sa miséricorde et pour avoir fait de nous Ses serviteurs. Alhamdulillah.",
+             "صفحة لديننا، وشكر صغير لله على رحمته وعلى أن جعلنا من عباده. والحمد لله."))}
+<p{tr_ar(("I write here about faith as I live it: what I read, what I learn, and the reminders I need first of all for myself. I'm not a scholar. What is right comes from Allah, and the mistakes are mine. Allah knows best.",
+          "J'écris ici sur la foi telle que je la vis : ce que je lis, ce que j'apprends, et les rappels dont j'ai besoin, moi le premier. Je ne suis pas un savant. Ce qui est juste vient d'Allah, et les erreurs sont les miennes. Allah sait mieux.",
+          "أكتب هنا عن الإيمان كما أعيشه: ما أقرأ، وما أتعلّم، والتذكيرات التي أحتاجها أنا قبل غيري. لست عالمًا، فما كان من صواب فمن الله، وما كان من خطأ فمنّي. والله أعلم."))}</p>
 <div class="themes">{deen_cards}</div>
 </div>""", "deen", "Writing about our deen by Karim Ben Khalifa, as a tribute to Allah's mercy.")
 
-    mq_name, mq_cap = DEEN_SUB["maqalat"]
-    k = deen_count["maqalat"]
-    empty = "" if k else '<p class="noposts">لا توجد مقالات بعد.</p>'
-    page("alhamdulillah/maqalat", f"{mq_name} – {DEEN_NAME}", f"""<div class="wrap narrow deen" lang="ar" dir="rtl">
-<p class="eyebrow"><a href="/alhamdulillah/">{DEEN_NAME}</a> · {mq_name}</p>
-<h1>{mq_name}</h1>
-<p class="lead">{mq_cap}</p>
-{empty}<div class="post-list">{"".join(lists["deen"])}</div>
-<div class="more"><a class="btn outline" href="/alhamdulillah/">← {DEEN_NAME}</a></div>
-</div>""", "deen", "Articles about our deen by Karim Ben Khalifa.")
+    def deen_sub_page(slug, inner, desc):
+        n, c = DEEN_SUB[slug]
+        page(f"alhamdulillah/{slug}", f"{n[2]} – {DEEN_NAME}", f"""<div class="wrap narrow deen" dir="rtl" data-t-dir="1">
+<p class="eyebrow"><a href="/alhamdulillah/" lang="ar" translate="no">{DEEN_NAME}</a> · <span{tr_ar(n, False)}</span></p>
+<h1{tr_ar(n, False)}</h1>
+<p class="lead"{tr_ar(c, False)}</p>
+{inner}
+<div class="more"><a class="btn outline" href="/alhamdulillah/" translate="no"><span lang="ar">← {DEEN_NAME}</span></a></div>
+</div>""", "deen", desc)
 
-    tf_name, tf_cap = DEEN_SUB["tafsir"]
-    page("alhamdulillah/tafsir", f"{tf_name} – {DEEN_NAME}", f"""<div class="wrap narrow deen" lang="ar" dir="rtl">
-<p class="eyebrow"><a href="/alhamdulillah/">{DEEN_NAME}</a> · {tf_name}</p>
-<h1>{tf_name}</h1>
-<p class="lead">{tf_cap}</p>
-<p class="noposts">قريبًا إن شاء الله.</p>
-<div class="more"><a class="btn outline" href="/alhamdulillah/">← {DEEN_NAME}</a></div>
-</div>""", "deen", "Quran tafsir on Karim Ben Khalifa's site. Coming soon, inshallah.")
+    k = deen_count["maqalat"]
+    empty = "" if k else f'<p class="noposts"{tr_ar(("No articles yet.", "Pas encore d’articles.", "لا توجد مقالات بعد."))}</p>'
+    deen_sub_page("maqalat", f'{empty}<div class="post-list">{"".join(lists["deen"])}</div>',
+                  "Articles about our deen by Karim Ben Khalifa.")
+    deen_sub_page("tafsir", f'<p class="noposts"{tr_ar(("Coming soon, inshallah.", "Bientôt, inshallah.", "قريبًا إن شاء الله."))}</p>',
+                  "Quran tafsir on Karim Ben Khalifa's site. Coming soon, inshallah.")
 
     # Templates for /admin/, which writes new articles without running this script
     P = "@@"
