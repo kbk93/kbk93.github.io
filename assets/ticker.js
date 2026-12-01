@@ -2,15 +2,17 @@
 // It scrolls, in a loop: the date and time in Tunisia, the latest things added
 // to the site, then fresh headlines, with the time coming back between them.
 // Everything is worked out in the visitor's browser from the site's own data
-// files (build/data/*.json, kept up to date by /admin/) and the same news feeds
-// as the News page. Nothing is stored in the repo and Claude is not involved.
+// files (build/data/*.json, kept up to date by /admin/), the repo's public
+// history on GitHub (to spot new pages, collections, themes and categories) and
+// the same news feeds as the News page. Nothing is stored in the repo and
+// Claude is not involved.
 (function () {
   var header = document.querySelector('.site-header');
   if (!header || document.querySelector('.ticker')) return;
 
   var SPEED = 55;          // pixels per second: readable, like a news channel
   var NEW_DAYS = 21;       // "new" means added in the last 3 weeks
-  var MAX_NEW = 8, PER_FEED = 3, CHUNK = 3;
+  var MAX_NEW = 12, PER_FEED = 3, CHUNK = 3;
   var CACHE_MIN = 15;
 
   // Where each gallery lives, and its name
@@ -133,13 +135,88 @@
   }
   function day(s) { var t = new Date((s || '') + 'T12:00:00').getTime(); return isNaN(t) ? 0 : t; }
 
+  // ---------- New pages, collections, themes, categories ----------
+  // Read from the repo's public history (GitHub API, no key): every page added in
+  // the last weeks, with the day it first appeared. Each commit is looked at once
+  // per visitor and remembered in their browser, so the API is barely used.
+  var API = 'https://api.github.com/repos/kbk93/kbk93.github.io';
+  var MAX_DETAILS = 12, REPO_MIN = 30;
+  function lsGet(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function api(u) {
+    return fetch(API + u, { headers: { Accept: 'application/vnd.github+json' } })
+      .then(function (r) { if (!r.ok) throw 0; return r.json(); });
+  }
+  function kindOf(dirs) {
+    if (dirs.length === 1) return 'New page';
+    return ({
+      arts: 'Arts · new collection',
+      caricatures: 'Caricatures · new theme',
+      articles: 'Articles · new category',
+      alhamdulillah: 'و الحمد لله · new section'
+    })[dirs[0]] || 'New page';
+  }
+  function pageInfo(path) {
+    // The page itself gives its name; gone or redirecting pages are left out
+    return fetch('/' + path, { cache: 'no-cache' }).then(function (r) {
+      if (!r.ok) return null;
+      return r.text().then(function (h) {
+        var d = new DOMParser().parseFromString(h, 'text/html');
+        if (d.querySelector('meta[http-equiv="refresh" i]')) return null;
+        var h1 = d.querySelector('h1');
+        var t = h1 ? (h1.getAttribute('data-t-' + lang) || h1.textContent) : (d.title || '').split(' – ')[0];
+        t = (t || '').replace(/\s+/g, ' ').trim();
+        return t || null;
+      });
+    }).catch(function () { return null; });
+  }
+  function loadRepo() {
+    var c = lsGet('ticker:repo');
+    if (c && c.lang === lang && Date.now() - c.at < REPO_MIN * 60000) return Promise.resolve(c.items);
+    var since = new Date(Date.now() - NEW_DAYS * 86400000).toISOString();
+    return api('/commits?per_page=100&since=' + since).then(function (list) {
+      var known = lsGet('ticker:commits') || {};
+      // Images and articles sent from /admin/ are already read from the data files
+      var todo = list.filter(function (x) { return !/^Admin:/.test(x.commit.message) && !(x.sha in known); }).slice(0, MAX_DETAILS);
+      return Promise.all(todo.map(function (x) {
+        return api('/commits/' + x.sha).then(function (d) {
+          known[x.sha] = (d.files || []).filter(function (f) {
+            return f.status === 'added' && /\/index\.html$/.test(f.filename) && !/^(admin|build|assets|uploads)\//.test(f.filename);
+          }).map(function (f) { return f.filename; });
+        }).catch(function () {});
+      })).then(function () {
+        var kept = {}, first = {};
+        list.forEach(function (x) {
+          if (!known[x.sha]) return;
+          kept[x.sha] = known[x.sha];
+          // Newest first: the last one seen is the day the page appeared
+          known[x.sha].forEach(function (p) { first[p] = new Date(x.commit.author.date).getTime(); });
+        });
+        lsSet('ticker:commits', kept);
+        var paths = Object.keys(first).sort(function (a, b) { return first[b] - first[a]; }).slice(0, MAX_NEW * 2);
+        return Promise.all(paths.map(function (p) {
+          return pageInfo(p).then(function (title) {
+            if (!title) return null;
+            var dirs = p.split('/').slice(0, -1);
+            return { t: first[p], kind: kindOf(dirs), title: title, link: '/' + dirs.join('/') + '/' };
+          });
+        }));
+      });
+    }).then(function (items) {
+      items = items.filter(Boolean);
+      lsSet('ticker:repo', { at: Date.now(), lang: lang, items: items });
+      return items;
+    }).catch(function () { return (c && c.items) || []; });
+  }
+
   function loadNew() {
     var c = cached('ticker:new', CACHE_MIN);
     if (c) return Promise.resolve(c);
     return Promise.all([
       getJson('/build/data/posts.json'),
       getJson('/build/data/videos.json'),
-      getJson('/build/data/galleries.json')
+      getJson('/build/data/galleries.json'),
+      loadRepo()
     ]).then(function (r) {
       var out = [];
       (r[0] || []).forEach(function (p) {
@@ -163,6 +240,10 @@
           if (t) out.push({ t: t, kind: where[0], title: it.title || 'New image', link: where[1] });
         });
       });
+      // New pages: articles already listed above keep their own label
+      var seen = {};
+      out.forEach(function (x) { seen[x.link] = 1; });
+      (r[3] || []).forEach(function (x) { if (!seen[x.link]) { seen[x.link] = 1; out.push(x); } });
       var since = Date.now() - NEW_DAYS * 86400000;
       out = out.filter(function (x) { return x.t >= since && x.title; });
       out.sort(function (a, b) { return b.t - a.t; });
