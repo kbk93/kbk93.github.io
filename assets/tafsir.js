@@ -192,11 +192,11 @@
   function fillAyaSelect() {
     ayaSel.textContent = '';
     ayaSel.setAttribute('aria-label', t('ayaPick'));
-    var o = el('option', '', t('ayaPick') + ' · ' + t('allAyat'));
+    var o = el('option', '', t('ayaPick'));
     o.value = '';
     ayaSel.appendChild(o);
     current.ayat.forEach(function (a) {
-      var op = el('option', '', t('ayaN') + ' ' + (L === 'ar' ? arNum(a.n) : a.n));
+      var op = el('option', '', L === 'ar' ? arNum(a.n) : String(a.n));
       op.value = a.n;
       ayaSel.appendChild(op);
     });
