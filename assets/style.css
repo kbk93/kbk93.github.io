@@ -645,7 +645,10 @@ a.tk-item:hover .tk-title { text-decoration: underline; }
 .tf-tab[aria-selected="true"] { background: var(--deen-green); color: #fff; }
 .tf-tab.ai { border-style: dashed; }
 .tf-text { background: #fff; border-radius: 10px; padding: 12px 16px; line-height: 1.8; }
-.tf-text[lang="ar"] { font-size: 1.15rem; }
+.tf-text { font-size: var(--tafsir-size, 1.15rem); }
+.tf-meaning p:last-child { font-size: var(--tafsir-size, 1.15rem); }
+.tf-tzoom { justify-content: flex-end; margin: 0 0 10px; }
+.tf-tzoom .tf-zoom-btn { width: 38px; height: 38px; font-size: 1.25rem; border-radius: 10px; }
 .tf-text h4 { margin: .8em 0 .3em; color: var(--deen-green); }
 .tf-ai-note { font-size: .9rem; color: #6f6a60; background: #f4f2ec; border-radius: 10px; padding: 10px 14px; }
 .tf-ai-go { margin: 4px 0 12px; }

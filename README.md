@@ -136,3 +136,5 @@ Après le choix de la sourate, une seconde liste (facultative) permet d'aller
 directement à un verset, qui s'ouvre. Les boutons − et + changent la taille du texte
 du Coran (8 tailles) ; le choix est gardé dans le navigateur du visiteur
 (`kbk-quran-size`).
+Chaque verset ouvert a aussi ses boutons − et + pour la taille du texte du tafsir
+(et du sens en EN / FR), gardée de la même façon (`kbk-tafsir-size`).
