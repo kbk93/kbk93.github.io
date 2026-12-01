@@ -138,3 +138,11 @@ du Coran (8 tailles) ; le choix est gardé dans le navigateur du visiteur
 (`kbk-quran-size`).
 Chaque verset ouvert a aussi ses boutons − et + pour la taille du texte du tafsir
 (et du sens en EN / FR), gardée de la même façon (`kbk-tafsir-size`).
+
+## Taille du texte (toutes les pages)
+
+En bas à gauche de chaque page, deux petits boutons discrets A− et A+ agrandissent ou
+réduisent le contenu de la page (7 niveaux, de 85 % à 150 %), comme le zoom du
+navigateur : textes, images et jeux restent proportionnés, l'en-tête ne bouge pas.
+Fait par `assets/site.js` ; le choix est gardé dans le navigateur du visiteur
+(`kbk-zoom`), rien n'est stocké sur le site.

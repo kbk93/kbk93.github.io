@@ -655,3 +655,12 @@ a.tk-item:hover .tk-title { text-decoration: underline; }
 .tf-close { margin-top: 10px; font: inherit; font-size: .9rem; background: none; border: 0; color: var(--deen-red); cursor: pointer; text-decoration: underline; }
 .tf-retry { margin-inline-start: 6px; padding: 4px 12px; font-size: .9rem; }
 .tf-credits { margin-top: 24px; }
+
+/* Text size buttons A− / A+ (assets/site.js), on every page */
+.text-size { position: fixed; left: 10px; bottom: 12px; z-index: 60; display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: rgba(255,255,255,.85); box-shadow: 0 1px 6px rgba(0,0,0,.15); opacity: .6; transition: opacity .2s; direction: ltr; }
+.text-size:hover, .text-size:focus-within { opacity: 1; }
+.text-size button { width: 34px; height: 30px; border: 0; border-radius: 999px; background: none; color: var(--green-dark, #1f5f3a); font: 600 .9rem/1 var(--sans, sans-serif); cursor: pointer; padding: 0; }
+.text-size button span { font-size: .75em; margin-left: 1px; }
+.text-size button:hover:not(:disabled) { background: rgba(0,0,0,.06); }
+.text-size button:disabled { opacity: .3; cursor: default; }
+@media print { .text-size { display: none; } }

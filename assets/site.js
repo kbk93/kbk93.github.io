@@ -205,6 +205,54 @@
   });
 })();
 
+// Text size on every page: two small buttons A− / A+ in the bottom corner.
+// They zoom the page content (not the header), like the browser zoom, so text,
+// images and games stay in proportion. The choice is kept in this browser only.
+(function () {
+  var main = document.querySelector('main');
+  if (!main) return;
+  var STEPS = [0.85, 0.92, 1, 1.1, 1.2, 1.35, 1.5];
+  var i = 2;
+  try { var v = localStorage.getItem('kbk-zoom'); if (v !== null && +v >= 0 && +v < STEPS.length) i = +v; } catch (e) {}
+  var TIP = {
+    en: ['Smaller text', 'Bigger text'], fr: ['Texte plus petit', 'Texte plus grand'], ar: ['تصغير النص', 'تكبير النص']
+  };
+  var box = document.createElement('div');
+  box.className = 'text-size notranslate';
+  box.setAttribute('translate', 'no');
+  var minus = document.createElement('button');
+  var plus = document.createElement('button');
+  minus.type = plus.type = 'button';
+  minus.innerHTML = 'A<span>−</span>';
+  plus.innerHTML = 'A<span>+</span>';
+  box.appendChild(minus);
+  box.appendChild(plus);
+  document.body.appendChild(box);
+  function lang() {
+    try { var l = localStorage.getItem('kbk-lang'); if (TIP[l]) return l; } catch (e) {}
+    return document.documentElement.lang === 'ar' ? 'ar' : 'en';
+  }
+  function apply() {
+    main.style.zoom = STEPS[i] === 1 ? '' : STEPS[i];
+    minus.disabled = i === 0;
+    plus.disabled = i === STEPS.length - 1;
+    var tip = TIP[lang()];
+    minus.title = tip[0]; minus.setAttribute('aria-label', tip[0]);
+    plus.title = tip[1]; plus.setAttribute('aria-label', tip[1]);
+  }
+  function step(d) {
+    i = Math.max(0, Math.min(STEPS.length - 1, i + d));
+    try { localStorage.setItem('kbk-zoom', i); } catch (e) {}
+    apply();
+  }
+  minus.addEventListener('click', function () { step(-1); });
+  plus.addEventListener('click', function () { step(1); });
+  document.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('[data-gt-lang]')) setTimeout(apply, 40);
+  });
+  apply();
+})();
+
 // Videos: tap the thumbnail to play the YouTube video right on the page
 (function () {
   var btns = document.querySelectorAll('.vplay');
