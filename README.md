@@ -108,22 +108,19 @@ Dans `/admin/`, l'onglet « Vidéo » : coller le lien, le titre YouTube se remp
 tout seul (via noembed.com) quand c'est possible, puis publier. L'admin ajoute la
 vidéo en tête de `videos.json` et sa carte en haut de `videos/index.html`.
 
-## JUMP! (jump scares)
+## Can you? (jeux de réflexion)
 
-La page `/jump/` lance des jump scares plein écran pour adultes. Après un avertissement
-(cris, flashs, 18 ans et plus) et le bouton « Enter if you dare » (le navigateur exige ce
-toucher pour le son et le plein écran), une première frayeur arrive 7 à 15 secondes plus
-tard, puis une nouvelle à un moment imprévisible dans chaque tranche de 2 minutes.
-Avant chaque frayeur : montée de tension (drone grave, battements de cœur, lumière qui
-vacille, silhouette dans le noir), un court silence, puis le visage plein écran avec le cri.
-Entre deux : chuchotements, grincements, fausses alertes.
+La page `/can-you/` propose 10 jeux, chacun s'ouvre sous la liste : Quiz (Open Trivia DB,
+choix du thème et du niveau), Riddles (devinettes classiques écrites dans le script, avec
+indice), Number sequences (suites façon test de QI, générées, règle expliquée), Mental math
+(60 secondes, astuce de calcul à la fin), Five letters (mot anglais en 6 essais, définition
+via Free Dictionary), Sudoku (grille générée à solution unique, 3 niveaux), Memory (type
+Simon, lumières et notes), Sliding puzzle (taquin 3×3 ou 4×4), Tower of Hanoi (3 à 7
+disques, explication de la récursivité) et Flags & capitals (REST Countries).
 
-Rien n'est téléchargé ni stocké : `assets/jump.js` dessine tout sur un canvas (7 lieux :
-couloir, fenêtre, escalier, forêt, porte, télé, cave ; 6 créatures : pale, skull, eyes,
-grin, hollow, crawler ; couleurs, cadrage et effets tirés au hasard) et fabrique les sons
-avec Web Audio. Chaque frayeur est donc nouvelle, sans GitHub ni Claude. Vibration sur
-Android. Sortie : bouton ✕, touche Échap, ou retour (qui quitte le plein écran).
-Pour ajouter un lieu ou une créature : listes `ENVS` / `MONSTERS` et leurs fonctions.
+Tout est dans `assets/can-you.js` et tourne dans le navigateur du visiteur : rien n'est
+stocké, rien à mettre à jour. L'adresse garde le jeu ouvert (`/can-you/#sudoku`).
+`/jump/` (ancienne page) redirige vers `/can-you/`.
 
 ## Talk now (chat avec une IA)
 
