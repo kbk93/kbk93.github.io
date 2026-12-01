@@ -14,6 +14,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "build", "data")
 # Version tag on the stylesheet link: when style.css changes, phones load the new one
 SHOP_V = hashlib.md5(open(os.path.join(ROOT, "assets", "shopping.js"), "rb").read()).hexdigest()[:8]
+JUMP_V = hashlib.md5(open(os.path.join(ROOT, "assets", "jump.js"), "rb").read()).hexdigest()[:8]
 PLAY_V = hashlib.md5(open(os.path.join(ROOT, "assets", "play.js"), "rb").read()).hexdigest()[:8]
 TAFSIR_V = hashlib.md5(open(os.path.join(ROOT, "assets", "tafsir.js"), "rb").read()).hexdigest()[:8]
 JS_V = hashlib.md5(open(os.path.join(ROOT, "assets", "site.js"), "rb").read()).hexdigest()[:8]
@@ -186,6 +187,7 @@ COVERS = {
     "articles": ("50% 42%", "a grid of yellow, grey and blue watercolour squares, like pages laid side by side"),
     "news": ("50% 40%", "a dense layout of green, cream and ochre rectangles, like a newspaper page"),
     "random": ("50% 50%", "hand-cut stripes of orange, green, red, yellow and blue, side by side"),
+    "jump": ("50% 50%", "darkness"),
     "play": ("50% 50%", "a yellow and black Art Deco pattern of circles and grids, like a game board"),
     "talk-now": ("50% 30%", "a cubist portrait of a woman resting her chin on her hands, listening, in green and pale yellow"),
     "shopping": ("50% 72%", "pink, red, mustard and green blocks with a dark green circle, like shop shelves"),
@@ -238,6 +240,7 @@ def nav(active):
 <li><a href="/news/"{cur(active, "news")}><span{tr("News", "Actualités", "أخبار")}</span></a></li>
 <li><a href="/random/"{cur(active, "random")}><span{tr("Random", "Au hasard", "عشوائي")}</span></a></li>
 <li><a href="/play/"{cur(active, "play")}><span{tr("Play!", "Jouer !", "العب!")}</span></a></li>
+<li><a href="/jump/"{cur(active, "jump")} translate="no">JUMP!</a></li>
 <li><a href="/talk-now/"{cur(active, "talk-now")}><span{tr("Talk now", "Discuter", "تحدّث الآن")}</span></a></li>
 <li><a href="/shopping/"{cur(active, "shopping")}><span{tr("Shopping", "Shopping", "تسوّق")}</span></a></li>
 <li><a href="/alhamdulillah/"{cur(active, "deen")} lang="ar" translate="no">{DEEN_NAME}</a></li>
@@ -422,6 +425,8 @@ def main():
 <div class="btns"><a class="btn" href="/random/">Try your luck</a></div></div>
 <div class="card">{card_cover("play", "/play/")}<h3><a class="card-title" href="/play/">Play!</a></h3><p>Chess, tic-tac-toe, pool or penalties, against the computer or a friend, right here on the page.</p>
 <div class="btns"><a class="btn" href="/play/">Pick a game</a></div></div>
+<div class="card">{card_cover("jump", "/jump/")}<h3><a class="card-title" href="/jump/" translate="no">JUMP!</a></h3><p>Full-screen jump scares for adults, a new one every 2 minutes. Sound up, lights off. Not for the faint-hearted.</p>
+<div class="btns"><a class="btn" href="/jump/">Enter if you dare</a></div></div>
 <div class="card">{card_cover("talk-now", "/talk-now/")}<h3><a class="card-title" href="/talk-now/">Talk now</a></h3><p>Chat for free with an AI. Each new conversation, a different AI answers.</p>
 <div class="btns"><a class="btn" href="/talk-now/">Start talking</a></div></div>
 <div class="card">{card_cover("shopping", "/shopping/")}<h3><a class="card-title" href="/shopping/">Shopping</a></h3><p>Search Tunisian online shops at once and see the best platform, with prices and links.</p>
@@ -783,6 +788,34 @@ def main():
 </div>
 <script src="/assets/play.js?v={PLAY_V}" defer></script>""", "play",
          "Free games right on the page: chess, tic-tac-toe, pool and a penalty shoot-out, against the computer or a friend.")
+
+    # JUMP!: full-screen jump scares made on the spot in the visitor's browser
+    # (assets/jump.js): drawn and synthesised from random numbers, nothing stored.
+    page("jump", "JUMP!", f"""<div class="wrap narrow" id="jump">
+{page_head_open("jump")}<p class="eyebrow">Jump scares · adults only</p>
+<h1 translate="no">JUMP!</h1>
+<p class="lead">Full screen, sound up, lights off. A jump scare is waiting for you, and a new one comes every 2 minutes. You never know when.</p></div></header>
+<section class="jp-gate">
+<h2>Before you enter</h2>
+<ul>
+<li>Sudden loud screams and violent flashing lights.</li>
+<li>Not for children, people with epilepsy, heart problems, or anyone who scares easily.</li>
+<li>Headphones make it much worse. That's the point.</li>
+</ul>
+<label class="jp-agree"><input type="checkbox" id="jump-agree"> I'm 18 or older and I've read the warning.</label>
+<button type="button" class="jp-go" id="jump-go" disabled>Enter if you dare</button>
+<p class="jp-msg" id="jump-msg" role="alert"></p>
+<p class="small">To leave at any time: the ✕ button in the corner, or the back button.</p>
+</section>
+<section class="pl-about">
+<h2>How it works</h2>
+<p>Nothing here is a video someone uploaded. Every scare is made on the spot by your browser: the place, the thing in the dark, its face, the scream, and the moment it hits. So each one is new, and nobody can tell you when it comes. Stay on the page and another one finds you within the next 2 minutes.</p>
+<p>Nothing is saved and nothing about you is recorded. On iPhone the page fills the screen but can't hide Safari's bars.</p>
+<p>Content is in English; the EN / FR / عربي buttons at the top translate the page.</p>
+</section>
+</div>
+<script src="/assets/jump.js?v={JUMP_V}" defer></script>""", "jump",
+         "Full-screen jump scares for adults, made on the spot in your browser: a new one every 2 minutes, never the same twice.")
 
     # Talk now (chat with an AI through Puter.js: no keys, nothing stored here)
     page("talk-now", "Talk now", f"""<div class="wrap narrow">
