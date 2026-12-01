@@ -123,7 +123,7 @@ Sous le bandeau défilant, un second bandeau affiche un dhikr à la fois (liste 
 ## تفسير القرآن (/alhamdulillah/tafsir/)
 
 On choisit une sourate dans la liste, ses versets s'affichent l'un sous l'autre avec
-leur numéro. Toucher un verset le met en rouge et l'ouvre : sens en anglais ou en
+leur numéro. Toucher un verset le met en rouge et l'ouvre (plusieurs versets peuvent être ouverts en même temps) : sens en anglais ou en
 français (selon la langue choisie), puis les tafsirs en onglets : al-Muyassar,
 al-Jalalayn, al-Baghawi, al-Waseet, al-Qurtubi, Tanwir al-Miqbas (arabe,
 api.alquran.cloud) et Ibn Kathir abrégé (anglais, api.quran.com). Le dernier onglet
