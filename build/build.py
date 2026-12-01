@@ -386,7 +386,7 @@ def main():
 <div class="btns"><a class="btn" href="/articles/">Read the articles</a></div></div>
 <div class="card">{card_cover("news", "/news/")}<h3><a class="card-title" href="/news/">News</a></h3><p>Live headlines on politics, tech and more, from {sum(len(f) for *_, f in NEWS)} news sites.</p>
 <div class="btns"><a class="btn" href="/news/">Read the news</a></div></div>
-<div class="card">{card_cover("random", "/random/")}<h3><a class="card-title" href="/random/">Random</a></h3><p>A beautiful photo, videos on Palestine, Islam, AI and the news, a headline and an article, shown right here. New picks every 5 minutes.</p>
+<div class="card">{card_cover("random", "/random/")}<h3><a class="card-title" href="/random/">Random</a></h3><p>A beautiful image or artwork, videos on Palestine, Islam, AI and the news, a headline, an article, and something scary after dark. New picks every 5 minutes.</p>
 <div class="btns"><a class="btn" href="/random/">Try your luck</a></div></div>
 <div class="card">{card_cover("play", "/play/")}<h3><a class="card-title" href="/play/">Play!</a></h3><p>Chess, tic-tac-toe, pool or penalties, against the computer or a friend, right here on the page.</p>
 <div class="btns"><a class="btn" href="/play/">Pick a game</a></div></div>
@@ -598,7 +598,7 @@ def main():
 </div>""", "news", f"{n}: live headlines from {sources(feeds).replace(' · ', ', ')}.")
 
     # Random: a new draw every 5 minutes, made by assets/random.js in the visitor's
-    # browser (games and YouTube channels are listed in that file; the news feeds
+    # browser (image themes, scary lists and YouTube channels are listed in that file; the news feeds
     # are the NEWS list above). Nothing stored here, nothing to update.
     feeds = json.dumps([{"name": f["name"], "url": f["url"], "lang": f["lang"], "gn": bool(f.get("gn"))}
                         for *_, fl in NEWS for f in fl], ensure_ascii=False)
@@ -631,7 +631,7 @@ def main():
     page("random", "Random", f"""<div class="wrap">
 <header class="rnd-banner"><p class="eyebrow">Random · new picks every 5 minutes</p>
 <h1>Random</h1>
-<p class="lead">A beautiful photo, a video on Palestine or Islam, a video on AI or the news, a headline and an article to learn something, picked at random and shown right here on the page. Every 5 minutes, there's a new draw.</p>
+<p class="lead">A beautiful image or artwork, a video on Palestine or Islam, a video on AI or the news, a headline, an article to learn something, and further down a scary picture with a scary story, picked at random and shown right here on the page. Every 5 minutes, there's a new draw.</p>
 <div class="clocks">{clocks_html}</div></header>
 <div class="rnd-clock" id="random" data-feeds="{e(feeds)}">
 <span>Draw <b id="rnd-draw">…</b></span>
@@ -639,29 +639,37 @@ def main():
 <button type="button" class="btn" id="rnd-ready" hidden>New draw ready: show it</button>
 </div>
 <div class="rnd-grid">
-{rnd_card("photo", "Look", "A photo")}
+{rnd_card("photo", "Look", "An image")}
 {rnd_card("pal", "Watch", "Palestine and Islam")}
 {rnd_card("ai", "Watch", "AI and the news")}
 {rnd_card("news", "Catch up", "A headline")}
 {rnd_card("read", "Read", "An article to learn something")}
 </div>
+<section class="rnd-dark">
+<header><p class="eyebrow">After dark</p><h2>Something scary</h2><p>A frightening picture, then a frightening story told in a few key points. Not for the faint-hearted.</p></header>
+<div class="rnd-grid">
+{rnd_card("fear-img", "Look… if you dare", "A scary picture")}
+{rnd_card("fear-story", "Read… if you dare", "A scary story")}
+</div>
+</section>
 <section class="rnd-about">
 <h2>How Random works</h2>
-<p>Time is cut into 5-minute slots, and each slot has a number: that's the draw number above. The page uses it to pick its five items, so everyone who opens Random during the same slot gets the same picks. When the countdown reaches zero, the page draws again by itself. If you're in the middle of a video, it waits: a button lets you see the new draw when you're done.</p>
+<p>Time is cut into 5-minute slots, and each slot has a number: that's the draw number above. The page uses it to pick its seven items, so everyone who opens Random during the same slot gets the same picks. When the countdown reaches zero, the page draws again by itself. If you're in the middle of a video, it waits: a button lets you see the new draw when you're done.</p>
 <p>Nobody chooses what comes out, and nobody updates this page. Everything happens in your browser, straight from the web, and everything is shown here:</p>
 <ul>
-<li><b>The photo</b> is one of the "featured pictures" of Wikimedia Commons, the photos its community rates as the very best, all under free licences. Each draw picks a theme (architecture, the city, art, history or technology), then a photo in it. It stays the same for the whole draw. Tap it to see it full size; its author and licence are written under it.</li>
+<li><b>The image</b> is either a photo or a picture from Wikimedia Commons' "featured pictures" (the ones its community rates as the very best, all under free licences), on architecture, the city, art, history or technology, or a painting, drawing or print from the public-domain collection of the Art Institute of Chicago. It stays the same for the whole draw. Tap it to open its original page; its author and licence are written under it.</li>
 <li><b>The videos</b> are taken from the latest uploads of a few YouTube channels, in Arabic, French and English, so they stay recent. One is about Palestine or Islam (Middle East Eye, Al Jazeera, Yaqeen Institute, OnePath Network), the other about artificial intelligence or the news (Two Minute Papers, Google DeepMind, France 24, Al Jazeera). Tap the picture and the video plays here.</li>
 <li><b>The headline</b> comes from one of the news sites on our <a href="/news/">News</a> page, with its summary. The full story stays on the news site, which owns it.</li>
 <li><b>The article</b> comes from Wikipedia, out of a list of {{articles}} articles we chose on history, Islam, Palestine, culture and general knowledge. You can read all of it here, in its box.</li>
+<li><b>After dark</b>, the scary picture is an old artwork from the Art Institute of Chicago (skeletons, devils, Goya, danses macabres…), never gore. The scary story is a classic tale or legend from Wikipedia (Poe, Dracula, the Flying Dutchman, the ghoul, La Llorona…). Your browser picks a few sentences from the story's plot on its own and shows them as key points, with a link to read it all.</li>
 </ul>
-<p>Each item also has a link to its original page. Nothing about you is stored on this site. Your browser only keeps the current picks until the next draw, so they don't change if you reload. Videos play through YouTube's privacy-enhanced player, and photos load straight from Wikimedia Commons. If a source doesn't answer, its card says so and offers a link instead.</p>
+<p>Each item also has a link to its original page. Nothing about you is stored on this site. Your browser only keeps the current picks until the next draw, so they don't change if you reload. Videos play through YouTube's privacy-enhanced player, and images load straight from Wikimedia Commons and the Art Institute of Chicago. If a source doesn't answer, its card says so and offers a link instead.</p>
 <p>Content is in English; the EN / FR / عربي buttons at the top translate the page.</p>
 </section>
 </div>
 <script src="/assets/clocks.js" defer></script>
 <script src="/assets/random.js" defer></script>""".replace("{articles}", str(ARTICLES_COUNT)), "random",
-         "A beautiful photo (architecture, city, art, history or technology), a video on Palestine, Islam, AI or the news, a headline and a Wikipedia article on history or culture, picked at random every 5 minutes.")
+         "A beautiful image or artwork, a video on Palestine, Islam, AI or the news, a headline, a Wikipedia article and a scary story, picked at random every 5 minutes.")
 
     # Play!: four games written for this site (assets/play.js). They run in the
     # visitor's browser: no server, no account, nothing stored, nothing to update.
