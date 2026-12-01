@@ -15,6 +15,7 @@ DATA = os.path.join(ROOT, "build", "data")
 # Version tag on the stylesheet link: when style.css changes, phones load the new one
 SHOP_V = hashlib.md5(open(os.path.join(ROOT, "assets", "shopping.js"), "rb").read()).hexdigest()[:8]
 PLAY_V = hashlib.md5(open(os.path.join(ROOT, "assets", "play.js"), "rb").read()).hexdigest()[:8]
+TAFSIR_V = hashlib.md5(open(os.path.join(ROOT, "assets", "tafsir.js"), "rb").read()).hexdigest()[:8]
 JS_V = hashlib.md5(open(os.path.join(ROOT, "assets", "site.js"), "rb").read()).hexdigest()[:8]
 CSS_V = hashlib.md5(open(os.path.join(ROOT, "assets", "style.css"), "rb").read()).hexdigest()[:8]
 WP = "https://benkhalifas.wordpress.com/wp-content/uploads/2026/11/"
@@ -100,9 +101,9 @@ DEEN_SUBS = [
       "Réflexions et rappels sur notre dîn, écrits d'abord pour moi-même.",
       "خواطر وتذكيرات في ديننا، أكتبها أوّلًا لنفسي.")),
     ("tafsir", ("Quran tafsir", "Tafsir du Coran", "تفسير القرآن"),
-     ("Pausing on verses from the Book of Allah.",
-      "Des haltes sur des versets du Livre d'Allah.",
-      "وقفات مع آيات من كتاب الله.")),
+     ("Choose a surah, then tap an aya to read its tafsir.",
+      "Choisissez une sourate, puis touchez une aya pour lire son tafsir.",
+      "اختر سورة، ثم اضغط على آية لتقرأ تفسيرها.")),
 ]
 DEEN_SUB = {s: (n, c) for s, n, c in DEEN_SUBS}
 
@@ -276,7 +277,7 @@ def render(title, body, active="", description=""):
 <link rel="icon" href="{LOGO}?w=64">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600&family=Labrada:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Amiri+Quran&family=Inter:wght@400;500;600&family=Labrada:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/style.css?v={CSS_V}">
 </head>
 <body>
@@ -587,9 +588,11 @@ def main():
 </div>
 </section>"""
 
-    deen_count = {"maqalat": len(lists["deen"]), "tafsir": 0}
+    deen_count = {"maqalat": len(lists["deen"]), "tafsir": -1}
 
     def deen_small(k):
+        if k == -1:
+            return ("114 surahs", "114 sourates", "١١٤ سورة")
         if k == 0:
             return ("Coming soon, inshallah", "Bientôt, inshallah", "قريبًا إن شاء الله")
         ar = "مقال واحد" if k == 1 else "مقالان" if k == 2 else f"{k} مقالات" if k <= 10 else f"{k} مقالًا"
@@ -625,8 +628,14 @@ def main():
     empty = "" if k else f'<p class="noposts"{tr_ar(("No articles yet.", "Pas encore d’articles.", "لا توجد مقالات بعد."))}</p>'
     deen_sub_page("maqalat", f'{empty}<div class="post-list">{"".join(lists["deen"])}</div>',
                   "Articles about our deen by Karim Ben Khalifa.")
-    deen_sub_page("tafsir", f'<p class="noposts"{tr_ar(("Coming soon, inshallah.", "Bientôt, inshallah.", "قريبًا إن شاء الله."))}</p>',
-                  "Quran tafsir on Karim Ben Khalifa's site. Coming soon, inshallah.")
+    # Tafsir: everything is loaded by assets/tafsir.js in the visitor's browser
+    # (Quran text and tafsirs from free public APIs, AI via Puter.js). Nothing stored.
+    deen_sub_page("tafsir", f"""<div id="tafsir-app" class="tafsir"><p class="noposts"{tr_ar(("Loading…", "Chargement…", "جارٍ التحميل…"))}</p></div>
+<p class="tf-credits"{tr_ar(("Quran text, meanings and tafsirs: alquran.cloud and quran.com. Loaded live, nothing is kept on this site.",
+                              "Texte du Coran, sens et tafsirs : alquran.cloud et quran.com. Chargés en direct, rien n’est gardé sur ce site.",
+                              "نص القرآن والمعاني والتفاسير من alquran.cloud وquran.com، تُحمَّل مباشرة ولا يُحفظ شيء في هذا الموقع."), False)}</p>
+<script src="/assets/tafsir.js?v={TAFSIR_V}" defer></script>""",
+                  "Choose a surah and tap an aya to read its tafsir: al-Muyassar, al-Jalalayn, al-Qurtubi, Ibn Kathir and more.")
 
     # Templates for /admin/, which writes new articles without running this script
     P = "@@"
