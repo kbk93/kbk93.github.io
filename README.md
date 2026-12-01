@@ -108,6 +108,23 @@ Dans `/admin/`, l'onglet « Vidéo » : coller le lien, le titre YouTube se remp
 tout seul (via noembed.com) quand c'est possible, puis publier. L'admin ajoute la
 vidéo en tête de `videos.json` et sa carte en haut de `videos/index.html`.
 
+## JUMP! (jump scares)
+
+La page `/jump/` lance des jump scares plein écran pour adultes. Après un avertissement
+(cris, flashs, 18 ans et plus) et le bouton « Enter if you dare » (le navigateur exige ce
+toucher pour le son et le plein écran), une première frayeur arrive 7 à 15 secondes plus
+tard, puis une nouvelle à un moment imprévisible dans chaque tranche de 2 minutes.
+Avant chaque frayeur : montée de tension (drone grave, battements de cœur, lumière qui
+vacille, silhouette dans le noir), un court silence, puis le visage plein écran avec le cri.
+Entre deux : chuchotements, grincements, fausses alertes.
+
+Rien n'est téléchargé ni stocké : `assets/jump.js` dessine tout sur un canvas (7 lieux :
+couloir, fenêtre, escalier, forêt, porte, télé, cave ; 6 créatures : pale, skull, eyes,
+grin, hollow, crawler ; couleurs, cadrage et effets tirés au hasard) et fabrique les sons
+avec Web Audio. Chaque frayeur est donc nouvelle, sans GitHub ni Claude. Vibration sur
+Android. Sortie : bouton ✕, touche Échap, ou retour (qui quitte le plein écran).
+Pour ajouter un lieu ou une créature : listes `ENVS` / `MONSTERS` et leurs fonctions.
+
 ## Talk now (chat avec une IA)
 
 La page `/talk-now/` permet de discuter gratuitement avec une IA via Puter.js (pas de clé, pas de serveur, rien n'est stocké sur le site). Chaque nouvelle conversation passe à l'IA suivante de la liste `MODELS` dans `assets/talk.js` (GPT, Claude, Gemini, Llama) ; si une IA plante, la page change d'IA toute seule. Le visiteur se connecte à Puter avant de discuter (anti-robots), avec en plus des limites (800 caractères, 3 s entre deux messages, 30 messages par conversation) et un champ piège. Karim reçoit deux sortes d'e-mails (karim@benkhalifa.tn, copie Gmail, via FormSubmit) : un quand quelqu'un se connecte au chat, et un par conversation avec le texte complet, tel quel, envoyé quand elle se termine (nouvelle conversation, IA en panne, limite atteinte, ou page fermée). Pas de résumé. Protections (toutes dans le navigateur, il n'y a pas de serveur) : connexion Puter après un vrai geste humain sur la page, navigateurs automatisés refusés, champ piège, limites (800 caractères, 4 s entre deux messages, 30 messages par conversation, 10 conversations, 120 messages et 15 e-mails par jour et par navigateur), filtre anti-spam (trop de liens, même message répété, touches tapées au hasard), et consignes à l'IA contre arnaques et demandes de données. Les tentatives bloquées apparaissent dans l'e-mail (« alertes »). Rien n'est stocké dans le dépôt. La page est générée par `build/build.py` ; `talk-now.html` à la racine redirige vers `/talk-now/`.
