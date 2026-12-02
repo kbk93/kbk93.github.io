@@ -119,6 +119,7 @@ BLOG_CATS = [
     ("it", "IT", "Computers and the web, and how they changed our habits."),
     ("politics", "Politics", "Elections, power and current events."),
     ("financial", "Financial", "Money, banks and credit, and what they really cost us."),
+    ("islam", "Islam", "Faith, the Qur'an and the Sunnah, and what they say about everyday life."),
     ("misc", "Misc", "Everything else, on whatever comes to mind."),
 ]
 BLOG_CAT = {s: (n, c) for s, n, c in BLOG_CATS}
