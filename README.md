@@ -34,7 +34,7 @@ Les articles sont dans `build/data/posts.json` (champ `section` : `blog` ou
 écrits depuis l'admin). `build/build.py` écrit aussi `build/data/shell.json`,
 le modèle de page que l'admin remplit pour créer un article sans lancer Python.
 
-Le Blog est rangé en catégories (Social, History, IT, Politics, Financial, Misc), listées
+Le Blog est rangé en catégories (Social, History, IT, Politics, Financial, Islam, Misc), listées
 dans `BLOG_CATS` de `build/build.py`, chacune avec sa page `/articles/<slug>/`. La
 page Blog ne montre que les cartes des catégories, avec une courte légende. Chaque
 article de blog a un champ `category` dans `posts.json`, et l'admin demande la
