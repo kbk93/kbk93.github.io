@@ -736,3 +736,37 @@ a.tk-item:hover .tk-title { text-decoration: underline; }
 .cy-hanoi .disc.up { transform: translateY(-26px); box-shadow: 0 6px 10px rgba(0,0,0,.15); }
 .cy-flag { display: block; width: min(100%, 300px); max-height: 200px; object-fit: contain; margin: 10px auto 16px; border: 1px solid var(--line); border-radius: 6px; }
 .cy-flag.small { width: 90px; margin: 10px 0 0; }
+
+/* القرآن حكاية / Quran as story */
+.qs-search { width: 100%; box-sizing: border-box; font: inherit; font-size: 1.05rem; padding: 12px 14px; border: 2px solid var(--deen-green); border-radius: 12px; background: #fff; color: var(--deen-green); margin: 8px 0 18px; }
+.qs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.qs-card { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: var(--deen-cream); border: 1px solid #ecd9c6; text-decoration: none; color: var(--ink); }
+.qs-card:hover { border-color: var(--deen-green); }
+.qs-card.read { border-color: var(--deen-green); }
+.qs-n { flex: none; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #fff; color: var(--deen-red); border: 1px solid var(--deen-red); font-size: .85rem; font-weight: 600; }
+.qs-card.read .qs-n { background: var(--deen-green); border-color: var(--deen-green); color: #fff; }
+.qs-card-txt { display: flex; flex-direction: column; min-width: 0; }
+.qs-ar { font-family: "Amiri", serif; font-size: 1.25rem; color: var(--deen-green); line-height: 1.4; }
+.qs-card small { color: #8a8478; font-size: .78rem; }
+.qs-muted { color: #8a8478; font-size: .95rem; text-align: center; }
+.qs-back { display: inline-block; margin: 4px 0 8px; text-decoration: none; font-weight: 600; }
+.qs-head { text-align: center; margin-bottom: 14px; }
+.qs-name { font-family: "Amiri", serif; font-size: 2.3rem; color: var(--deen-green); margin: 6px 0 0; border: 0; padding: 0; }
+.qs-meta { color: #8a8478; margin: 0; }
+.qs-ask { background: var(--deen-cream); border-radius: 14px; padding: 22px 18px; text-align: center; }
+.qs-ask .qs-muted { max-width: 32em; margin: 0 auto 14px; }
+.qs-wait { margin-top: 14px; }
+.qs-story { background: var(--deen-cream); border-radius: 14px; padding: 18px 20px; font-size: 1.12rem; line-height: 1.9; }
+.qs-story[lang="ar"] { font-family: "Amiri", serif; font-size: 1.3rem; }
+.qs-story h3 { color: var(--deen-red); font-size: 1.15rem; margin: 1.1em 0 .3em; border: 0; padding: 0; }
+.qs-story h3:first-child { margin-top: 0; }
+.qs-story p { margin: 0 0 .8em; }
+.qs-points { margin-top: 18px; border: 2px solid var(--deen-green); border-radius: 14px; padding: 16px 20px; background: #fff; }
+.qs-points h3 { margin: 0 0 8px; color: var(--deen-green); border: 0; padding: 0; }
+.qs-points ul { margin: 0; padding-inline-start: 1.2em; }
+.qs-points li { margin: .35em 0; line-height: 1.6; }
+.qs-points li::marker { color: var(--deen-red); }
+.qs-note { font-size: .88rem; color: #6f6a60; background: #f4f2ec; border-radius: 10px; padding: 10px 14px; margin-top: 16px; }
+.qs-links { text-align: center; margin: 20px 0 10px; }
+.qs-nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 10px; }
+.qs-step { text-decoration: none; font-size: .92rem; }
