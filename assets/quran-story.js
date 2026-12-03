@@ -1,8 +1,8 @@
 // Page القرآن حكاية / Quran as story (/alhamdulillah/quran-story/).
 // The 114 surahs as cards. Tap one: it opens on its own (address #18, or #18:30 to
 // start at aya 30; the phone's back button returns to the list) and the surah is
-// read like a book: every aya, in order, with its explanation told as one
-// continuous story, passage after passage, then the key points of the surah.
+// read like a book: the story of every aya, in order, told as one continuous
+// text (the ayat themselves are not shown on this page), passage after passage, then the key points of the surah.
 // Everything runs in the visitor's browser, nothing is written in the repo:
 //   - api.alquran.cloud: surah list, Quran text (Uthmani) and Tafsir al-Muyassar.
 //   - Puter.js (as on Talk now and تفسير القرآن): an AI writes each passage ONLY from
@@ -34,7 +34,6 @@
     resume: { ar: 'تابع من الآية', en: 'Continue from aya', fr: 'Reprendre au verset' },
     fromStart: { ar: 'من البداية', en: 'From the beginning', fr: 'Depuis le début' },
     goTo: { ar: 'انتقل إلى:', en: 'Go to:', fr: 'Aller à :' },
-    showAyat: { ar: 'إظهار نص الآيات', en: 'Show the ayat text', fr: 'Afficher le texte des versets' },
     tellNote: {
       ar: 'تُقرأ السورة كالكتاب: كل آية بترتيبها، مع شرحها في حكاية متّصلة، اعتمادًا على تفسير الميسّر وحده. يتطلّب ذلك تسجيل دخول مجاني إلى Puter في المرة الأولى.',
       en: 'The surah reads like a book: every aya in order, explained as one flowing story, based only on Tafsir al-Muyassar. The first time, a free Puter sign-in is needed.',
@@ -236,18 +235,9 @@
       d.parts.forEach(function (pt, i) { var o = el('option', '', rangeText(d, i)); o.value = i; sel.appendChild(o); });
       lab.appendChild(sel);
       tools.appendChild(lab);
-      var chk = el('label', 'qs-check');
-      var cb = el('input');
-      cb.type = 'checkbox';
-      cb.checked = lsGet(KEY + '-ayat') !== false;
-      chk.appendChild(cb);
-      chk.appendChild(el('span', '', ' ' + t('showAyat')));
-      tools.appendChild(chk);
       body.appendChild(tools);
       var book = el('div', 'qs-book');
-      book.classList.toggle('no-ayat', !cb.checked);
       body.appendChild(book);
-      cb.addEventListener('change', function () { book.classList.toggle('no-ayat', !cb.checked); lsRaw(KEY + '-ayat', cb.checked); });
       sel.addEventListener('change', function () { reader(+sel.value, null, true); });
 
       // First screen: start, or continue where the reader stopped
@@ -289,11 +279,6 @@
           up.type = 'button';
           up.addEventListener('click', function () { reader(p0 - 1, d.ayat[d.parts[p0 - 1][0]].n, true); });
           book.appendChild(up);
-        }
-        if (p0 === 0 && n !== 1 && n !== 9) {
-          var b = el('p', 'qs-basmala', 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ');
-          b.setAttribute('lang', 'ar'); b.setAttribute('dir', 'rtl');
-          book.appendChild(b);
         }
         var foot = el('div', 'qs-foot');
         book.appendChild(foot);
@@ -341,9 +326,6 @@
             var blk = el('div', 'qs-aya');
             blk.setAttribute('data-aya', a.n);
             blk.id = 'a' + a.n;
-            var q = el('p', 'qs-q', a.text + ' ﴿' + arNum(a.n) + '﴾');
-            q.setAttribute('lang', 'ar'); q.setAttribute('dir', 'rtl');
-            blk.appendChild(q);
             var ex = st.x[a.n];
             if (ex) {
               ex.split(/\n+/).forEach(function (line) { line = line.trim(); if (line) blk.appendChild(el('p', 'qs-x', line)); });
@@ -494,6 +476,7 @@
       'Rules:\n' +
       '- Explain EVERY aya below, in order. None skipped, none merged with another.\n' +
       '- Use ONLY what Tafsir al-Muyassar below says. Do not add hadiths, scholars, opinions, dates, names or details that are not in it. No fatwas.\n' +
+      '- The reader does NOT see the ayat: your text alone must tell what each aya says and means, so the whole reads as a book on its own.\n' +
       '- For each aya write a line "@@" followed by its number (for example "@@' + list[0].n + '"), then 1 to 3 short paragraphs (about 40 to 120 words in all, depending on the aya) telling what it says and means, in simple words, as part of the story. Do not repeat the aya number or quote the whole aya.\n' +
       '- Speak of Allah with respect (in Arabic: الله سبحانه وتعالى or الله عزّ وجلّ; after the Prophet ﷺ). If you quote the Quran, only a few words, in Arabic, exactly as in the text.\n' +
       '- Before the first aya, one line "TITLE: " followed by a short chapter title for this passage (3 to 7 words), in the book language.\n' +
