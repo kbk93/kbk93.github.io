@@ -815,3 +815,10 @@ a.tk-item:hover .tk-title { text-decoration: underline; }
 .qs-book > .qs-part:first-of-type .qs-aya:first-child .qs-x:first-child::first-letter { font-size: 2.6em; line-height: 1; float: inline-start; margin-inline-end: .08em; color: var(--deen-red); }
 .qs-part[lang="ar"] .qs-x::first-letter { float: none; font-size: inherit; color: inherit; }
 .qs-foot { margin-top: 22px; }
+/* Quran as story: read-aloud bar */
+.qs-player { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 60; display: flex; gap: 6px; background: var(--deen-green, #1b5751); padding: 6px; border-radius: 999px; box-shadow: 0 6px 20px rgba(0,0,0,.2); }
+.qs-player button { font: inherit; font-size: .92rem; font-weight: 600; border: 0; border-radius: 999px; padding: 9px 18px; background: #fff; color: #1b5751; cursor: pointer; }
+.qs-player .qs-pl-stop { padding: 9px 13px; background: transparent; color: #fff; }
+.qs-player button[hidden] { display: none; }
+.qs-x.qs-speaking, .qs-points li.qs-speaking { background: #fff3c4; border-radius: 4px; box-shadow: 0 0 0 4px #fff3c4; transition: background .3s; }
+.qs-foot { padding-bottom: 60px; }
