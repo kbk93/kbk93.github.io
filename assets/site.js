@@ -177,6 +177,23 @@
   document.body.appendChild(s);
 })();
 
+// Article lists: no summary under each title, just a clear "click to read" line
+// (the summary stays in the HTML for search engines, hidden by style.css).
+(function () {
+  document.querySelectorAll('.post-list .post-item > div').forEach(function (box) {
+    if (box.querySelector('.read-more')) return;
+    var s = document.createElement('span');
+    s.className = 'read-more';
+    s.setAttribute('translate', 'no');
+    s.setAttribute('data-t-en', 'Click to read the article \u2192');
+    s.setAttribute('data-t-fr', 'Cliquez pour lire l\u2019article \u2192');
+    s.setAttribute('data-t-ar', '\u0627\u0636\u063A\u0637 \u0644\u0642\u0631\u0627\u0621\u0629 \u0627\u0644\u0645\u0642\u0627\u0644 \u2190');
+    s.setAttribute('data-t-dir', '1');
+    s.textContent = 'Click to read the article \u2192';
+    box.appendChild(s);
+  });
+})();
+
 // Texts written by hand in EN / FR / AR (attributes data-t-en, data-t-fr, data-t-ar,
 // added by build.py: menu, footer, page و الحمد لله and its pages). The one matching
 // the language picked with EN / FR / عربي is shown at once, without waiting for
