@@ -42,6 +42,7 @@
     },
     writing: { ar: 'نقرأ التفسير ونكتب هذا المقطع…', en: 'Reading the tafsir and writing this passage…', fr: 'Lecture du tafsir et écriture de ce passage…' },
     failed: { ar: 'لم يُكتب هذا المقطع. أعد المحاولة بعد قليل.', en: 'This passage could not be written. Try again in a moment.', fr: 'Ce passage n’a pas pu être écrit. Réessayez dans un instant.' },
+    signin: { ar: 'يجب تسجيل الدخول المجاني إلى Puter لكتابة الشرح. إن لم تظهر النافذة، اسمح بالنوافذ المنبثقة لهذا الموقع ثم أعد المحاولة.', en: 'A free Puter sign-in is needed to write the explanation. If no window opened, allow pop-ups for this site and try again.', fr: 'Une connexion gratuite à Puter est nécessaire pour écrire l’explication. Si aucune fenêtre ne s’est ouverte, autorisez les fenêtres pop-up pour ce site et réessayez.' },
     cont: { ar: 'تابع القراءة', en: 'Keep reading', fr: 'Continuer la lecture' },
     earlier: { ar: 'اقرأ ما قبل هذا المقطع', en: 'Read what comes before', fr: 'Lire ce qui précède' },
     muyassar: { ar: 'التفسير الميسّر:', en: 'Tafsir al-Muyassar (Arabic):', fr: 'Tafsir al-Muyassar (arabe) :' },
@@ -373,7 +374,7 @@
           foot.appendChild(el('p', 'qs-muted qs-wait', t('writing') + ' (' + rangeText(d, p) + ')'));
           var prevSt = p > 0 ? lsGet(partKey(n, d, p - 1)) : null;
           signIn().then(function () {
-            return ask(n, d, p, prevSt).catch(function () { return ask(n, d, p, prevSt); }); // one more try
+            return ask(n, d, p, prevSt).catch(function (e) { if (e && e.message === 'signin') throw e; return ask(n, d, p, prevSt, true); }); // one more try
           }).then(function (st) {
             busy = false;
             lsSave(partKey(n, d, p), st);
@@ -382,11 +383,14 @@
             draw(p, st);
             next = p + 1;
             later();
-          }).catch(function () {
+          }).catch(function (err) {
             busy = false;
             if (mine !== run) return;
             foot.textContent = '';
-            foot.appendChild(el('p', 'qs-muted', t('failed')));
+            var signin = err && err.message === 'signin';
+            foot.appendChild(el('p', 'qs-muted', signin ? t('signin') : t('failed')));
+            var why = err && (err.message || (err.error && err.error.message) || (typeof err === 'string' ? err : ''));
+            if (why && !signin) foot.appendChild(el('p', 'qs-why', String(why).slice(0, 160)));
             var c = el('button', 'btn qs-go', t('retry'));
             c.type = 'button';
             c.addEventListener('click', function () { more(true); });
@@ -464,7 +468,7 @@
       if (!puter.auth.isSignedIn()) return puter.auth.signIn();
     }).then(function () {
       if (!puter.auth.isSignedIn()) throw new Error('signin');
-    });
+    }, function () { throw new Error('signin'); });
   }
   function textOf(r) {
     return typeof r === 'string' ? r : (r && r.message && (typeof r.message.content === 'string' ? r.message.content
@@ -472,7 +476,7 @@
   }
   var LNAME = { ar: 'simple, beautiful Modern Standard Arabic', en: 'English', fr: 'French' };
 
-  function ask(n, d, p, prevSt) {
+  function ask(n, d, p, prevSt, lenient) {
     var s = surahs[n - 1];
     var a0 = d.parts[p][0], a1 = d.parts[p][1];
     var list = d.ayat.slice(a0, a1 + 1);
@@ -496,22 +500,50 @@
       '- No markdown, no introduction like "Here is", nothing after the last aya.\n\n' +
       'Ayat (Arabic text, then Tafsir al-Muyassar):\n' +
       list.map(function (a) { return a.n + '. ' + a.text + '\nTafsir: ' + a.tf; }).join('\n\n');
-    return puter.ai.chat(prompt).then(function (r) {
-      var txt = textOf(r).replace(/\*\*/g, '').replace(/\r/g, '');
-      var m = txt.match(/TITLE\s*[:：]\s*(.+)/i);
-      var st = { v: 2, t: m ? m[1].replace(/^#+\s*/, '').replace(/["«»]/g, '').trim() : '', x: {} };
-      var bits = txt.split(/^\s*#*\s*@@\s*/m);
-      bits.slice(1).forEach(function (b) {
-        var mm = b.match(/^\s*([0-9٠-٩]+)[^\n]*\n?([\s\S]*)$/);
-        if (!mm) return;
-        var k = +mm[1].replace(/[٠-٩]/g, function (c) { return AR_DIGITS.indexOf(c); });
-        var v = mm[2].replace(/TITLE\s*[:：].*/i, '').trim();
-        if (k && v) st.x[k] = v;
-      });
+    var call = lenient ? puter.ai.chat(prompt, { model: 'gpt-4o-mini' }) : puter.ai.chat(prompt);
+    return call.then(function (r) {
+      var txt = textOf(r);
+      var st = parsePart(txt, list);
       var got = list.filter(function (a) { return st.x[a.n]; }).length;
-      if (got < Math.ceil(list.length * 0.7)) throw new Error('incomplete');
+      // First try: most ayat must be there. Second try: what came is kept, and
+      // al-Muyassar fills the ayat the AI forgot.
+      if (!got || (!lenient && got < Math.ceil(list.length * 0.7))) {
+        try { console.warn('[quran-story] answer not understood:', txt.slice(0, 600)); } catch (e) {}
+        throw new Error('format');
+      }
       return st;
     });
+  }
+
+  // Reads the AI answer: "TITLE: …" then, for each aya, a marker with its number
+  // ("@@12", "@@ 12:", "**@@12**", "[12]", "12." …) and the explanation, on the
+  // same line or the next ones.
+  function parsePart(txt, list) {
+    txt = txt.replace(/\r/g, '').replace(/\*\*|__/g, '').replace(/[٠-٩]/g, function (c) { return AR_DIGITS.indexOf(c); });
+    var m = txt.match(/TITLE\s*[:：]\s*(.+)/i);
+    var st = { v: 2, t: m ? m[1].replace(/^#+\s*/, '').replace(/["«»]/g, '').trim() : '', x: {} };
+    txt = txt.replace(/^.*TITLE\s*[:：].*$/im, '');
+    var ok = {};
+    list.forEach(function (a) { ok[a.n] = 1; });
+    function grab(re) {
+      var out = {}, cur = 0, buf = [];
+      txt.split('\n').forEach(function (line) {
+        var mm = line.match(re);
+        if (mm && ok[+mm[1]] && !out[+mm[1]]) {
+          if (cur && buf.join('').trim()) out[cur] = buf.join('\n').trim();
+          cur = +mm[1]; buf = [mm[2] || ''];
+        } else if (cur) buf.push(line);
+      });
+      if (cur && buf.join('').trim()) out[cur] = buf.join('\n').trim();
+      return out;
+    }
+    var a1 = grab(/^\s*#*\s*@@\s*(\d{1,3})\s*[:.\-–—)\]]?\s*(.*)$/);
+    var a2 = Object.keys(a1).length ? a1 : grab(/^\s*#*\s*[\[(﴿]?\s*(?:aya|ayah|verset|الآية|آية)?\s*(\d{1,3})\s*[\])﴾]?\s*[:.\-–—)]\s*(.*)$/i);
+    Object.keys(a2).forEach(function (k) {
+      var v = a2[k].replace(/^\s*[-–—:]\s*/, '').trim();
+      if (v.length > 5) st.x[k] = v;
+    });
+    return st;
   }
 
   // Key points of the whole surah (each aya's tafsir is shortened for long surahs)
