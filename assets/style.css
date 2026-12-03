@@ -214,8 +214,9 @@ main { padding: 48px 0 72px; }
 .post-list .post-item img { filter: grayscale(1); opacity: .55; transition: filter .3s, opacity .3s; }
 .post-list .post-item h2 { font-size: 1.2rem; }
 .post-list .post-item h2 a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
-.post-list .post-item h2::after { content: " \2192"; color: var(--green); font-weight: 600; }
-html.translated-rtl .post-list .post-item h2::after, .deen .post-list .post-item h2::after { content: " \2190"; }
+.post-list .post-item p { display: none; }
+.post-list .post-item .read-more { display: inline-block; margin-top: 10px; color: var(--green); font-weight: 600; font-size: .95rem; }
+.post-list .post-item:hover .read-more, .post-list .post-item:focus-within .read-more { text-decoration: underline; }
 .post-list .post-item:hover, .post-list .post-item:focus-within { border-color: var(--green); box-shadow: 0 4px 14px rgba(0,0,0,.06); }
 .post-list .post-item:hover h2, .post-list .post-item:focus-within h2 { color: var(--green); }
 .post-list .post-item:hover img, .post-list .post-item:focus-within img { filter: none; opacity: 1; }
