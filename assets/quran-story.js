@@ -319,8 +319,7 @@
         function draw(p, st) {
           var sec = el('section', 'qs-part');
           dirOf(sec);
-          if (st.t) sec.appendChild(el('h3', 'qs-ch', st.t));
-          sec.appendChild(el('p', 'qs-range', rangeText(d, p)));
+          // No title or separator: passages and explanations follow each other like book pages
           for (var i = d.parts[p][0]; i <= d.parts[p][1]; i++) {
             var a = d.ayat[i];
             var blk = el('div', 'qs-aya');
