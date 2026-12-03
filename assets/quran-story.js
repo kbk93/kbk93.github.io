@@ -42,6 +42,10 @@
     writing: { ar: 'نقرأ التفسير ونكتب هذا المقطع…', en: 'Reading the tafsir and writing this passage…', fr: 'Lecture du tafsir et écriture de ce passage…' },
     failed: { ar: 'لم يُكتب هذا المقطع. أعد المحاولة بعد قليل.', en: 'This passage could not be written. Try again in a moment.', fr: 'Ce passage n’a pas pu être écrit. Réessayez dans un instant.' },
     signin: { ar: 'يجب تسجيل الدخول المجاني إلى Puter لكتابة الشرح. إن لم تظهر النافذة، اسمح بالنوافذ المنبثقة لهذا الموقع ثم أعد المحاولة.', en: 'A free Puter sign-in is needed to write the explanation. If no window opened, allow pop-ups for this site and try again.', fr: 'Une connexion gratuite à Puter est nécessaire pour écrire l’explication. Si aucune fenêtre ne s’est ouverte, autorisez les fenêtres pop-up pour ce site et réessayez.' },
+    listen: { ar: 'استمع', en: 'Listen', fr: 'Écouter' },
+    pause: { ar: 'إيقاف مؤقت', en: 'Pause', fr: 'Pause' },
+    stop: { ar: 'إيقاف', en: 'Stop', fr: 'Arrêter' },
+    noVoice: { ar: 'هذا المتصفح لا يستطيع القراءة بصوت عالٍ.', en: 'This browser cannot read aloud.', fr: 'Ce navigateur ne sait pas lire à voix haute.' },
     cont: { ar: 'تابع القراءة', en: 'Keep reading', fr: 'Continuer la lecture' },
     earlier: { ar: 'اقرأ ما قبل هذا المقطع', en: 'Read what comes before', fr: 'Lire ce qui précède' },
     end: { ar: 'تمّت السورة', en: 'End of the surah', fr: 'Fin de la sourate' },
@@ -101,11 +105,13 @@
   var surahs = [];
   var introEls = document.querySelectorAll('.qs-intro, .deen > h1, .deen > .lead');
   function intro(show) { introEls.forEach(function (x) { x.hidden = !show; }); }
+  var player = null; // read-aloud bar of the surah on screen
   var run = 0; // changes each time a page is drawn: old work stops writing into it
 
   // ---- List of the 114 surahs
   function drawList() {
     run++;
+    if (player) { player.close(); player = null; }
     box.textContent = '';
     intro(true);
     dirOf(box);
@@ -181,6 +187,7 @@
 
   function drawSurah(n, startAya) {
     var my = ++run;
+    if (player) { player.close(); player = null; }
     var s = surahs[n - 1];
     box.textContent = '';
     intro(false);
@@ -399,6 +406,107 @@
         }
 
         more(!!clicked);
+        makePlayer();
+
+        // ---- Read aloud (the browser's own voice, free, nothing stored).
+        // Reads paragraph after paragraph, follows the text on the screen, and
+        // goes on into the next parts as they are written, until the key points.
+        function makePlayer() {
+          if (player) player.close();
+          var synth = window.speechSynthesis;
+          var bar = el('div', 'qs-player');
+          dirOf(bar);
+          var playB = el('button', 'qs-pl-play');
+          playB.type = 'button';
+          var stopB = el('button', 'qs-pl-stop', '■');
+          stopB.type = 'button';
+          stopB.title = t('stop'); stopB.setAttribute('aria-label', t('stop'));
+          bar.appendChild(playB);
+          bar.appendChild(stopB);
+          document.body.appendChild(bar);
+          var on = false, cur = null, token = 0, watch = null;
+          var LC = { ar: 'ar-SA', fr: 'fr-FR', en: 'en-US' }[L];
+          function voice() {
+            var vs = synth ? synth.getVoices() : [];
+            var mine = vs.filter(function (v) { return v.lang && v.lang.toLowerCase().indexOf(L) === 0; });
+            return mine.filter(function (v) { return /google|natural|neural|premium|enhanced/i.test(v.name); })[0] || mine[0] || null;
+          }
+          function show() {
+            playB.textContent = on ? '❚❚ ' + t('pause') : '▶ ' + t('listen');
+            stopB.hidden = !on && !cur;
+          }
+          show();
+          function paras() { return Array.prototype.slice.call(book.querySelectorAll('.qs-x, .qs-points li')); }
+          function firstVisible() {
+            var all = paras();
+            for (var i = 0; i < all.length; i++) { var r = all[i].getBoundingClientRect(); if (r.bottom > 90) return all[i]; }
+            return all[0] || null;
+          }
+          function mark(p) {
+            book.querySelectorAll('.qs-speaking').forEach(function (x) { x.classList.remove('qs-speaking'); });
+            if (p) { p.classList.add('qs-speaking'); p.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+          }
+          function nextOf(p) { var all = paras(); var i = all.indexOf(p); return i > -1 ? all[i + 1] || null : null; }
+          function chunks(txt) {
+            var out = [], buf = '';
+            (txt.match(/[^.!?؟۔…]+[.!?؟۔…]*\s*/g) || [txt]).forEach(function (sn) {
+              if ((buf + sn).length > 220 && buf) { out.push(buf); buf = ''; }
+              buf += sn;
+            });
+            if (buf.trim()) out.push(buf);
+            return out;
+          }
+          function say(p) {
+            cur = p;
+            mark(p);
+            var my = ++token, parts = chunks(p.textContent), k = 0, v = voice();
+            (function one() {
+              if (my !== token || !on) return;
+              if (k >= parts.length) return after(p, my);
+              var u = new SpeechSynthesisUtterance(parts[k++]);
+              u.lang = v ? v.lang : LC;
+              if (v) u.voice = v;
+              u.rate = 0.95;
+              u.onend = function () { if (my === token) one(); };
+              u.onerror = function (e) { if (my === token && e.error !== 'interrupted' && e.error !== 'canceled') one(); };
+              synth.speak(u);
+            })();
+          }
+          // After a paragraph: the next one, or wait until the next part is written
+          function after(p, my) {
+            function loading() { return busy || !!foot.querySelector('.qs-points .qs-muted'); }
+            var nx = nextOf(p);
+            if (nx) return say(nx);
+            if (ended && !loading()) return stopAll();
+            if (!ended && !busy) more(true);
+            watch = new MutationObserver(function () {
+              if (my !== token || !on) return watch.disconnect();
+              var n2 = nextOf(p);
+              if (n2) { watch.disconnect(); say(n2); }
+              else if (ended && !loading()) { watch.disconnect(); stopAll(); }
+            });
+            watch.observe(book, { childList: true, subtree: true });
+          }
+          function stopAll() {
+            on = false; cur = null; token++;
+            if (watch) watch.disconnect();
+            if (synth) synth.cancel();
+            mark(null);
+            show();
+          }
+          playB.addEventListener('click', function () {
+            if (!synth || !window.SpeechSynthesisUtterance) { playB.textContent = t('noVoice'); playB.disabled = true; return; }
+            if (on) { // pause: stop the voice, keep the place (pause() is unreliable on phones)
+              on = false; token++; synth.cancel(); if (watch) watch.disconnect(); show(); return;
+            }
+            on = true; show();
+            synth.cancel();
+            say(cur && document.contains(cur) ? cur : firstVisible());
+          });
+          stopB.addEventListener('click', stopAll);
+          if (synth && synth.getVoices().length === 0 && 'onvoiceschanged' in synth) synth.onvoiceschanged = function () {};
+          player = { close: function () { stopAll(); bar.remove(); } };
+        }
         // Puter is loaded in the background: if the reader is already signed in,
         // the next passages are written without waiting for a tap
         loadPuter().then(function () {
@@ -508,6 +616,7 @@
     } else drawList();
   }
   window.addEventListener('hashchange', route);
+  window.addEventListener('pagehide', function () { if (player) player.close(); });
 
   function load() {
     box.textContent = '';
