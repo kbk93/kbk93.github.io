@@ -16,6 +16,7 @@ DATA = os.path.join(ROOT, "build", "data")
 SHOP_V = hashlib.md5(open(os.path.join(ROOT, "assets", "shopping.js"), "rb").read()).hexdigest()[:8]
 CANYOU_V = hashlib.md5(open(os.path.join(ROOT, "assets", "can-you.js"), "rb").read()).hexdigest()[:8]
 PLAY_V = hashlib.md5(open(os.path.join(ROOT, "assets", "play.js"), "rb").read()).hexdigest()[:8]
+QS_V = hashlib.md5(open(os.path.join(ROOT, "assets", "quran-story.js"), "rb").read()).hexdigest()[:8]
 TAFSIR_V = hashlib.md5(open(os.path.join(ROOT, "assets", "tafsir.js"), "rb").read()).hexdigest()[:8]
 JS_V = hashlib.md5(open(os.path.join(ROOT, "assets", "site.js"), "rb").read()).hexdigest()[:8]
 CSS_V = hashlib.md5(open(os.path.join(ROOT, "assets", "style.css"), "rb").read()).hexdigest()[:8]
@@ -105,6 +106,10 @@ DEEN_SUBS = [
      ("Choose a surah, then tap an aya to read its tafsir.",
       "Choisissez une sourate, puis touchez une aya pour lire son tafsir.",
       "اختر سورة، ثم اضغط على آية لتقرأ تفسيرها.")),
+    ("quran-story", ("Quran as story", "Le Coran en récits", "القرآن حكاية"),
+     ("Each surah read like a book: every aya explained, one after another, as one story.",
+      "Chaque sourate se lit comme un livre : chaque verset expliqué, l’un après l’autre, comme une seule histoire.",
+      "كل سورة تُقرأ ككتاب: كل آية مشروحة، واحدة تلو الأخرى، كحكاية واحدة.")),
 ]
 DEEN_SUB = {s: (n, c) for s, n, c in DEEN_SUBS}
 
@@ -594,7 +599,7 @@ def main():
 </div>
 </section>"""
 
-    deen_count = {"maqalat": len(lists["deen"]), "tafsir": -1}
+    deen_count = {"maqalat": len(lists["deen"]), "tafsir": -1, "quran-story": -1}
 
     def deen_small(k):
         if k == -1:
@@ -642,6 +647,15 @@ def main():
                               "نص القرآن والمعاني والتفاسير من alquran.cloud وquran.com، تُحمَّل مباشرة ولا يُحفظ شيء في هذا الموقع."), False)}</p>
 <script src="/assets/tafsir.js?v={TAFSIR_V}" defer></script>""",
                   "Choose a surah and tap an aya to read its tafsir: al-Muyassar, al-Jalalayn, al-Qurtubi, Ibn Kathir and more.")
+
+    # Quran as story: each surah read like a book, aya after aya, explained by an AI
+    # (Puter.js) from al-Muyassar, in the visitor's browser (assets/quran-story.js).
+    deen_sub_page("quran-story", f"""<div id="qs-app" class="quran-story"><p class="qs-muted"{tr_ar(("Loading…", "Chargement…", "جارٍ التحميل…"))}</p></div>
+<p class="tf-credits"{tr_ar(("Quran text, surah list and Tafsir al-Muyassar: alquran.cloud. Explanations written live by an AI (Puter) and kept only in your browser; nothing is stored on this site.",
+                              "Texte du Coran, liste des sourates et tafsir al-Muyassar : alquran.cloud. Explications écrites en direct par une IA (Puter) et gardées seulement dans votre navigateur ; rien n’est stocké sur ce site.",
+                              "نص القرآن وقائمة السور وتفسير الميسّر من alquran.cloud. الشروح يكتبها ذكاء اصطناعي (Puter) مباشرة وتُحفظ في متصفحك فقط، ولا يُخزَّن شيء في هذا الموقع."), False)}</p>
+<script src="/assets/quran-story.js?v={QS_V}" defer></script>""",
+                  "Each surah of the Quran read like a book: every aya explained in order, as one story, from Tafsir al-Muyassar.")
 
     # Templates for /admin/, which writes new articles without running this script
     P = "@@"
