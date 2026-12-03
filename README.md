@@ -163,12 +163,13 @@ Fait par `assets/site.js` ; le choix est gardé dans le navigateur du visiteur
 
 ## القرآن حكاية (Quran as story)
 
-`/alhamdulillah/quran-story/` : chaque sourate se lit comme un livre. Toutes les
-ayats, dans l'ordre, chacune suivie de son explication, écrite comme une histoire
-continue par une IA (Puter.js) à partir du seul tafsir al-Muyassar
-(api.alquran.cloud). La sourate est découpée en passages (8 ayats au plus) ; le
-passage suivant s'écrit tout seul quand on arrive au bout, puis viennent les
-points clés. Les passages et l'endroit où l'on s'est arrêté restent dans le
-navigateur du visiteur (localStorage), rien n'est stocké dans le dépôt. Adresse
+`/alhamdulillah/quran-story/` : chaque sourate se lit comme un livre, sans montrer
+les ayats. La sourate est découpée en parties (10 ayats au plus) ; pour chaque
+partie, une IA (Puter.js) raconte toutes les ayats ensemble, en détail, comme un
+seul récit continu (pas aya par aya), à partir du seul tafsir al-Muyassar
+(api.alquran.cloud). Les parties s'enchaînent sans titre ni séparation ; la
+suivante s'écrit toute seule quand on arrive au bout, puis viennent les points
+clés. Les récits et l'endroit où l'on s'est arrêté restent dans le navigateur du
+visiteur (localStorage), rien n'est stocké dans le dépôt. Adresse
 `#18` pour une sourate, `#18:30` pour commencer à la aya 30. Tout est dans
 `assets/quran-story.js`, la page est générée par `build/build.py` (`DEEN_SUBS`).

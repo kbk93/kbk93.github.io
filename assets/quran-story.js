@@ -1,8 +1,8 @@
 // Page القرآن حكاية / Quran as story (/alhamdulillah/quran-story/).
 // The 114 surahs as cards. Tap one: it opens on its own (address #18, or #18:30 to
 // start at aya 30; the phone's back button returns to the list) and the surah is
-// read like a book: the story of every aya, in order, told as one continuous
-// text (the ayat themselves are not shown on this page), passage after passage, then the key points of the surah.
+// read like a book: a detailed story that retells the ayat together, part after
+// part, as one continuous text (the ayat themselves are not shown on this page), passage after passage, then the key points of the surah.
 // Everything runs in the visitor's browser, nothing is written in the repo:
 //   - api.alquran.cloud: surah list, Quran text (Uthmani) and Tafsir al-Muyassar.
 //   - Puter.js (as on Talk now and تفسير القرآن): an AI writes each passage ONLY from
@@ -16,8 +16,8 @@
   if (!box) return;
 
   var API = 'https://api.alquran.cloud/v1/';
-  var KEY = 'kbk-qs2';                // passages: kbk-qs2:<lang>:<surah>:<first aya>
-  var MAX_AYAT = 8, MAX_CHARS = 4500; // size of one passage
+  var KEY = 'kbk-qs3';                // passages: kbk-qs3:<lang>:<surah>:<first aya>
+  var MAX_AYAT = 10, MAX_CHARS = 5500; // size of one passage
   var T = {
     search: { ar: 'ابحث عن سورة…', en: 'Find a surah…', fr: 'Chercher une sourate…' },
     loading: { ar: 'جارٍ التحميل…', en: 'Loading…', fr: 'Chargement…' },
@@ -44,7 +44,6 @@
     signin: { ar: 'يجب تسجيل الدخول المجاني إلى Puter لكتابة الشرح. إن لم تظهر النافذة، اسمح بالنوافذ المنبثقة لهذا الموقع ثم أعد المحاولة.', en: 'A free Puter sign-in is needed to write the explanation. If no window opened, allow pop-ups for this site and try again.', fr: 'Une connexion gratuite à Puter est nécessaire pour écrire l’explication. Si aucune fenêtre ne s’est ouverte, autorisez les fenêtres pop-up pour ce site et réessayez.' },
     cont: { ar: 'تابع القراءة', en: 'Keep reading', fr: 'Continuer la lecture' },
     earlier: { ar: 'اقرأ ما قبل هذا المقطع', en: 'Read what comes before', fr: 'Lire ce qui précède' },
-    muyassar: { ar: 'التفسير الميسّر:', en: 'Tafsir al-Muyassar (Arabic):', fr: 'Tafsir al-Muyassar (arabe) :' },
     end: { ar: 'تمّت السورة', en: 'End of the surah', fr: 'Fin de la sourate' },
     points: { ar: 'النقاط الرئيسية', en: 'Key points', fr: 'Points clés' },
     pointsWait: { ar: 'نكتب النقاط الرئيسية…', en: 'Writing the key points…', fr: 'Écriture des points clés…' },
@@ -304,7 +303,7 @@
           waiting = false;
           if (next >= d.parts.length) return finish();
           var st = lsGet(partKey(n, d, next));
-          if (st && st.x) { draw(next, st); next++; return later(); }
+          if (st && st.s) { draw(next, st); next++; return later(); }
           if (byClick || (window.puter && puter.auth.isSignedIn())) return writePart(next);
           foot.textContent = '';
           waiting = true;
@@ -319,31 +318,20 @@
         function draw(p, st) {
           var sec = el('section', 'qs-part');
           dirOf(sec);
-          // No title or separator: passages and explanations follow each other like book pages
-          for (var i = d.parts[p][0]; i <= d.parts[p][1]; i++) {
-            var a = d.ayat[i];
-            var blk = el('div', 'qs-aya');
-            blk.setAttribute('data-aya', a.n);
-            blk.id = 'a' + a.n;
-            var ex = st.x[a.n];
-            if (ex) {
-              ex.split(/\n+/).forEach(function (line) { line = line.trim(); if (line) blk.appendChild(el('p', 'qs-x', line)); });
-            } else {
-              // The AI forgot this aya: al-Muyassar itself is shown instead
-              var fb = el('p', 'qs-x qs-fb');
-              fb.appendChild(el('b', '', t('muyassar') + ' '));
-              var tx = el('span', '', a.tf);
-              tx.setAttribute('lang', 'ar'); tx.setAttribute('dir', 'rtl');
-              tx.setAttribute('translate', 'yes');
-              fb.appendChild(tx);
-              blk.appendChild(fb);
-            }
-            sec.appendChild(blk);
-            if (seen) seen.observe(blk);
-          }
+          // No title or separator: the passages follow each other like book pages.
+          // Each paragraph gets an approximate aya number, for the bookmark.
+          var first = d.ayat[d.parts[p][0]].n, last = d.ayat[d.parts[p][1]].n;
+          sec.id = 'a' + first;
+          var paras = st.s.split(/\n+/).map(function (x) { return x.trim(); }).filter(Boolean);
+          paras.forEach(function (line, i) {
+            var para = el('p', 'qs-x', line);
+            para.setAttribute('data-aya', Math.round(first + (i + 1) * (last - first) / paras.length));
+            sec.appendChild(para);
+            if (seen) seen.observe(para);
+          });
           book.insertBefore(sec, foot);
           if (scrollAya && scrollAya >= d.ayat[d.parts[p][0]].n && scrollAya <= d.ayat[d.parts[p][1]].n) {
-            var target = document.getElementById('a' + scrollAya);
+            var target = sec;
             scrollAya = null;
             if (target) setTimeout(function () { target.scrollIntoView({ block: 'start' }); }, 30);
           }
@@ -462,70 +450,35 @@
     var a0 = d.parts[p][0], a1 = d.parts[p][1];
     var list = d.ayat.slice(a0, a1 + 1);
     var before = '';
-    if (prevSt && prevSt.x) {
-      var last = prevSt.x[d.ayat[a0 - 1].n] || '';
-      before = 'The previous passage was titled "' + (prevSt.t || '') + '" and ended with: "' + last.slice(-400) + '"\nContinue naturally from there.\n';
+    if (prevSt && prevSt.s) {
+      before = 'The story so far ended with: "' + prevSt.s.slice(-500) + '"\nContinue naturally from there, as the next pages of the same book, without summing up what came before.\n';
     }
+    var words = list.length <= 3 ? '150 to 300' : '300 to 600';
     var prompt =
-      'You are writing a book that walks ordinary readers (young people included) through the Quran, aya by aya, with deep respect. ' +
-      'It must read like a good book: warm, clear, flowing, each explanation leading naturally into the next, so the surah feels like one continuous story.\n' +
+      'You are writing a book that tells the Quran to ordinary readers (young people included) as a detailed, flowing story, with deep respect.\n' +
       'Book language: ' + LNAME[L] + '.\n' +
       'Surah ' + s.englishName + ' (' + s.name + ', number ' + s.number + ', ' + s.numberOfAyahs + ' ayat, ' + s.revelationType + '). ' +
-      'This is passage ' + (p + 1) + ' of ' + d.parts.length + ': ayat ' + list[0].n + ' to ' + list[list.length - 1].n + '.\n' + before +
+      'This is part ' + (p + 1) + ' of ' + d.parts.length + ' of the surah' + (p === 0 ? ' (the beginning)' : '') + (p === d.parts.length - 1 ? ' (the end of the surah)' : '') + ': ayat ' + list[0].n + ' to ' + list[list.length - 1].n + '.\n' + before +
       'Rules:\n' +
-      '- Explain EVERY aya below, in order. None skipped, none merged with another.\n' +
+      '- Tell these ayat TOGETHER as one detailed story that flows. Do NOT go aya by aya: never write "aya 1 says…, then aya 2…", no aya numbers. Group, reorder slightly if it reads better, and retell in your own words what they say, as one connected narration.\n' +
+      '- Be detailed: every idea, event, promise, warning and image in these ayat must be in the story, nothing left out, but woven together, never a list.\n' +
+      '- The reader does not see the ayat: your text alone must carry everything.\n' +
       '- Use ONLY what Tafsir al-Muyassar below says. Do not add hadiths, scholars, opinions, dates, names or details that are not in it. No fatwas.\n' +
-      '- The reader does NOT see the ayat: your text alone must tell what each aya says and means, so the whole reads as a book on its own.\n' +
-      '- For each aya write a line "@@" followed by its number (for example "@@' + list[0].n + '"), then 1 to 3 short paragraphs (about 40 to 120 words in all, depending on the aya) telling what it says and means, in simple words, as part of the story. Do not repeat the aya number or quote the whole aya.\n' +
-      '- Speak of Allah with respect (in Arabic: الله سبحانه وتعالى or الله عزّ وجلّ; after the Prophet ﷺ). If you quote the Quran, only a few words, in Arabic, exactly as in the text.\n' +
-      '- Before the first aya, one line "TITLE: " followed by a short chapter title for this passage (3 to 7 words), in the book language.\n' +
-      '- No markdown, no introduction like "Here is", nothing after the last aya.\n\n' +
+      '- About ' + words + ' words, in paragraphs of 2 to 5 sentences, each paragraph on its own line. No titles, no headings, no lists, no markdown, no introduction like "Here is", no conclusion like "In this passage".\n' +
+      '- Speak of Allah with respect (in Arabic: الله سبحانه وتعالى or الله عزّ وجلّ; after the Prophet ﷺ). If you quote the Quran, only a few words, in Arabic, exactly as in the text.\n\n' +
       'Ayat (Arabic text, then Tafsir al-Muyassar):\n' +
       list.map(function (a) { return a.n + '. ' + a.text + '\nTafsir: ' + a.tf; }).join('\n\n');
     var call = lenient ? puter.ai.chat(prompt, { model: 'gpt-4o-mini' }) : puter.ai.chat(prompt);
     return call.then(function (r) {
-      var txt = textOf(r);
-      var st = parsePart(txt, list);
-      var got = list.filter(function (a) { return st.x[a.n]; }).length;
-      // First try: most ayat must be there. Second try: what came is kept, and
-      // al-Muyassar fills the ayat the AI forgot.
-      if (!got || (!lenient && got < Math.ceil(list.length * 0.7))) {
-        try { console.warn('[quran-story] answer not understood:', txt.slice(0, 600)); } catch (e) {}
-        throw new Error('format');
+      var txt = textOf(r).replace(/\r/g, '').replace(/\*\*|__/g, '')
+        .split('\n').filter(function (l) { return !/^\s*(#|TITLE\s*[:：])/i.test(l); })
+        .map(function (l) { return l.replace(/^\s*[-•]\s+/, '').trim(); }).join('\n').trim();
+      if (txt.length < 120) {
+        try { console.warn('[quran-story] answer too short:', txt); } catch (e) {}
+        throw new Error('short');
       }
-      return st;
+      return { v: 3, s: txt };
     });
-  }
-
-  // Reads the AI answer: "TITLE: …" then, for each aya, a marker with its number
-  // ("@@12", "@@ 12:", "**@@12**", "[12]", "12." …) and the explanation, on the
-  // same line or the next ones.
-  function parsePart(txt, list) {
-    txt = txt.replace(/\r/g, '').replace(/\*\*|__/g, '').replace(/[٠-٩]/g, function (c) { return AR_DIGITS.indexOf(c); });
-    var m = txt.match(/TITLE\s*[:：]\s*(.+)/i);
-    var st = { v: 2, t: m ? m[1].replace(/^#+\s*/, '').replace(/["«»]/g, '').trim() : '', x: {} };
-    txt = txt.replace(/^.*TITLE\s*[:：].*$/im, '');
-    var ok = {};
-    list.forEach(function (a) { ok[a.n] = 1; });
-    function grab(re) {
-      var out = {}, cur = 0, buf = [];
-      txt.split('\n').forEach(function (line) {
-        var mm = line.match(re);
-        if (mm && ok[+mm[1]] && !out[+mm[1]]) {
-          if (cur && buf.join('').trim()) out[cur] = buf.join('\n').trim();
-          cur = +mm[1]; buf = [mm[2] || ''];
-        } else if (cur) buf.push(line);
-      });
-      if (cur && buf.join('').trim()) out[cur] = buf.join('\n').trim();
-      return out;
-    }
-    var a1 = grab(/^\s*#*\s*@@\s*(\d{1,3})\s*[:.\-–—)\]]?\s*(.*)$/);
-    var a2 = Object.keys(a1).length ? a1 : grab(/^\s*#*\s*[\[(﴿]?\s*(?:aya|ayah|verset|الآية|آية)?\s*(\d{1,3})\s*[\])﴾]?\s*[:.\-–—)]\s*(.*)$/i);
-    Object.keys(a2).forEach(function (k) {
-      var v = a2[k].replace(/^\s*[-–—:]\s*/, '').trim();
-      if (v.length > 5) st.x[k] = v;
-    });
-    return st;
   }
 
   // Key points of the whole surah (each aya's tafsir is shortened for long surahs)
@@ -584,7 +537,7 @@
   });
 
   // Old short stories (first version of the page) are no longer used
-  try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('kbk-qs:') === 0) localStorage.removeItem(k); }); } catch (e) {}
+  try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('kbk-qs:') === 0 || k.indexOf('kbk-qs2') === 0) localStorage.removeItem(k); }); } catch (e) {}
 
   load();
 })();
