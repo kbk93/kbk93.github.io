@@ -16,7 +16,7 @@
   if (!box) return;
 
   var API = 'https://api.alquran.cloud/v1/';
-  var KEY = 'kbk-qs3';                // passages: kbk-qs3:<lang>:<surah>:<first aya>
+  var KEY = 'kbk-qs4';                // passages: kbk-qs4:<lang>:<surah>:<first aya>
   var MAX_AYAT = 10, MAX_CHARS = 5500; // size of one passage
   var T = {
     search: { ar: 'ابحث عن سورة…', en: 'Find a surah…', fr: 'Chercher une sourate…' },
@@ -99,8 +99,9 @@
   function dirOf(node) { node.setAttribute('dir', L === 'ar' ? 'rtl' : 'ltr'); node.setAttribute('lang', L); }
   function plainName(s) { return s.name.replace(/^سُورَةُ\s*/, ''); }
   function bare(s) { return s.replace(/[ً-ٰٟۖ-ۭ]/g, '').replace(/ٱ/g, 'ا'); }
-  function bmGet(n) { return +(lsGet(KEY + '-bm') || {})[n] || 0; }
-  function bmSet(n, a) { var b = lsGet(KEY + '-bm') || {}; b[n] = a; lsRaw(KEY + '-bm', b); }
+  var BM = 'kbk-qs3-bm'; // reading place per surah (kept when the story style changes)
+  function bmGet(n) { return +(lsGet(BM) || {})[n] || 0; }
+  function bmSet(n, a) { var b = lsGet(BM) || {}; b[n] = a; lsRaw(BM, b); }
 
   var surahs = [];
   var introEls = document.querySelectorAll('.qs-intro, .deen > h1, .deen > .lead');
@@ -563,7 +564,8 @@
     }
     var words = list.length <= 3 ? '150 to 300' : '300 to 600';
     var prompt =
-      'You are writing a book that tells the Quran to ordinary readers (young people included) as a detailed, flowing story, with deep respect.\n' +
+      'You are writing a book that tells the Quran to a 16-year-old reader as a detailed, flowing story: fun to read, lively and very easy to understand, while always respectful.\n' +
+      'Style: simple everyday words and short sentences; explain any difficult word or idea in a few simple words; make the reader see the scenes (what happens, who speaks, what they feel); you may talk to the reader directly now and then ("imagine…", "picture this…") and use a light, warm tone, but never jokes about Allah, the prophets, the angels, the Hereafter or anything sacred, no slang, no emojis.\n' +
       'Book language: ' + LNAME[L] + '.\n' +
       'Surah ' + s.englishName + ' (' + s.name + ', number ' + s.number + ', ' + s.numberOfAyahs + ' ayat, ' + s.revelationType + '). ' +
       'This is part ' + (p + 1) + ' of ' + d.parts.length + ' of the surah' + (p === 0 ? ' (the beginning)' : '') + (p === d.parts.length - 1 ? ' (the end of the surah)' : '') + ': ayat ' + list[0].n + ' to ' + list[list.length - 1].n + '.\n' + before +
@@ -596,7 +598,7 @@
     var all = d.ayat.map(function (a) { return a.n + '. ' + a.tf; });
     var each = all.join('\n').length > MAX ? Math.max(80, Math.floor(MAX / all.length)) : 1e9;
     var tafsir = all.map(function (x) { return x.length > each ? x.slice(0, each) + '…' : x; }).join('\n');
-    var prompt = 'From Tafsir al-Muyassar of Surah ' + s.englishName + ' (' + s.name + ') below, write 4 to 7 key points: lessons a reader can keep, one short sentence each, in ' + LNAME[L] + '. ' +
+    var prompt = 'From Tafsir al-Muyassar of Surah ' + s.englishName + ' (' + s.name + ') below, write 4 to 7 key points for a 16-year-old: lessons to keep in everyday life, one short, simple and lively sentence each, in ' + LNAME[L] + '. ' +
       'Use only what the tafsir says. Speak of Allah with respect. Answer only with the points, one per line, each starting with "- ".\n\n' + tafsir;
     return puter.ai.chat(prompt).then(function (r) {
       var list = textOf(r).replace(/\*\*/g, '').split(/\n+/).map(function (l) { return l.replace(/^\s*[-•*\d.)]+\s*/, '').trim(); }).filter(function (l) { return l.length > 8; });
@@ -646,7 +648,7 @@
   });
 
   // Old short stories (first version of the page) are no longer used
-  try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('kbk-qs:') === 0 || k.indexOf('kbk-qs2') === 0) localStorage.removeItem(k); }); } catch (e) {}
+  try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('kbk-qs:') === 0 || k.indexOf('kbk-qs2') === 0 || k.indexOf('kbk-qs3:') === 0 || k === 'kbk-qs3-idx') localStorage.removeItem(k); }); } catch (e) {}
 
   load();
 })();
