@@ -1,42 +1,59 @@
 // Page القرآن حكاية / Quran as story (/alhamdulillah/quran-story/).
-// The 114 surahs as cards. Tap one: it opens on its own (address #18, the phone's
-// back button returns to the list) and the surah is told like a short story,
-// then a few key points.
+// The 114 surahs as cards. Tap one: it opens on its own (address #18, or #18:30 to
+// start at aya 30; the phone's back button returns to the list) and the surah is
+// read like a book: every aya, in order, with its explanation told as one
+// continuous story, passage after passage, then the key points of the surah.
 // Everything runs in the visitor's browser, nothing is written in the repo:
-//   - api.alquran.cloud: surah list and Tafsir al-Muyassar of the whole surah.
-//   - Puter.js (as on Talk now and تفسير القرآن): an AI retells the surah ONLY from
+//   - api.alquran.cloud: surah list, Quran text (Uthmani) and Tafsir al-Muyassar.
+//   - Puter.js (as on Talk now and تفسير القرآن): an AI writes each passage ONLY from
 //     al-Muyassar, in the language picked with EN / FR / عربي (free Puter sign-in).
-//   - The story is then kept in this browser (localStorage), so the same visitor
-//     finds the same story next time, without asking the AI again.
+//     The next passage is written by itself when the reader gets near the end.
+//   - Written passages and the reading place (bookmark) are kept in this browser
+//     (localStorage): the same visitor finds them again without asking the AI.
+//     When the browser is full, the oldest passages are forgotten.
 (function () {
   var box = document.getElementById('qs-app');
   if (!box) return;
 
   var API = 'https://api.alquran.cloud/v1/';
+  var KEY = 'kbk-qs2';                // passages: kbk-qs2:<lang>:<surah>:<first aya>
+  var MAX_AYAT = 8, MAX_CHARS = 4500; // size of one passage
   var T = {
     search: { ar: 'ابحث عن سورة…', en: 'Find a surah…', fr: 'Chercher une sourate…' },
     loading: { ar: 'جارٍ التحميل…', en: 'Loading…', fr: 'Chargement…' },
     error: { ar: 'تعذّر التحميل. تحقّق من الاتصال ثم أعد المحاولة.', en: 'Could not load. Check your connection and try again.', fr: 'Chargement impossible. Vérifiez la connexion et réessayez.' },
     retry: { ar: 'أعد المحاولة', en: 'Try again', fr: 'Réessayer' },
     ayat: { ar: 'آية', en: 'ayat', fr: 'versets' },
+    aya: { ar: 'الآية', en: 'Aya', fr: 'Verset' },
+    ayatRange: { ar: 'الآيات', en: 'Ayat', fr: 'Versets' },
+    of: { ar: 'من', en: 'of', fr: 'sur' },
     meccan: { ar: 'مكية', en: 'Meccan', fr: 'mecquoise' },
     medinan: { ar: 'مدنية', en: 'Medinan', fr: 'médinoise' },
     back: { ar: '→ كل السور', en: '← All surahs', fr: '← Toutes les sourates' },
-    tell: { ar: 'احكِ لي هذه السورة', en: 'Tell me this surah', fr: 'Raconte-moi cette sourate' },
+    start: { ar: 'ابدأ القراءة', en: 'Start reading', fr: 'Commencer la lecture' },
+    resume: { ar: 'تابع من الآية', en: 'Continue from aya', fr: 'Reprendre au verset' },
+    fromStart: { ar: 'من البداية', en: 'From the beginning', fr: 'Depuis le début' },
+    goTo: { ar: 'انتقل إلى:', en: 'Go to:', fr: 'Aller à :' },
+    showAyat: { ar: 'إظهار نص الآيات', en: 'Show the ayat text', fr: 'Afficher le texte des versets' },
     tellNote: {
-      ar: 'تُروى السورة كحكاية قصيرة، اعتمادًا على تفسير الميسّر وحده. يتطلّب ذلك تسجيل دخول مجاني إلى Puter في المرة الأولى.',
-      en: 'The surah is told as a short story, based only on Tafsir al-Muyassar. The first time, a free Puter sign-in is needed.',
-      fr: 'La sourate est racontée comme une courte histoire, uniquement à partir du tafsir al-Muyassar. La première fois, une connexion gratuite à Puter est nécessaire.'
+      ar: 'تُقرأ السورة كالكتاب: كل آية بترتيبها، مع شرحها في حكاية متّصلة، اعتمادًا على تفسير الميسّر وحده. يتطلّب ذلك تسجيل دخول مجاني إلى Puter في المرة الأولى.',
+      en: 'The surah reads like a book: every aya in order, explained as one flowing story, based only on Tafsir al-Muyassar. The first time, a free Puter sign-in is needed.',
+      fr: 'La sourate se lit comme un livre : chaque verset dans l’ordre, expliqué comme une histoire continue, uniquement à partir du tafsir al-Muyassar. La première fois, une connexion gratuite à Puter est nécessaire.'
     },
-    writing: { ar: 'نقرأ التفسير ونكتب الحكاية… (قد يستغرق ذلك دقيقة)', en: 'Reading the tafsir and writing the story… (this can take a minute)', fr: 'Lecture du tafsir et écriture du récit… (cela peut prendre une minute)' },
-    failed: { ar: 'لم تُكتب الحكاية. أعد المحاولة بعد قليل.', en: 'The story could not be written. Try again in a moment.', fr: 'Le récit n’a pas pu être écrit. Réessayez dans un instant.' },
+    writing: { ar: 'نقرأ التفسير ونكتب هذا المقطع…', en: 'Reading the tafsir and writing this passage…', fr: 'Lecture du tafsir et écriture de ce passage…' },
+    failed: { ar: 'لم يُكتب هذا المقطع. أعد المحاولة بعد قليل.', en: 'This passage could not be written. Try again in a moment.', fr: 'Ce passage n’a pas pu être écrit. Réessayez dans un instant.' },
+    cont: { ar: 'تابع القراءة', en: 'Keep reading', fr: 'Continuer la lecture' },
+    earlier: { ar: 'اقرأ ما قبل هذا المقطع', en: 'Read what comes before', fr: 'Lire ce qui précède' },
+    muyassar: { ar: 'التفسير الميسّر:', en: 'Tafsir al-Muyassar (Arabic):', fr: 'Tafsir al-Muyassar (arabe) :' },
+    end: { ar: 'تمّت السورة', en: 'End of the surah', fr: 'Fin de la sourate' },
     points: { ar: 'النقاط الرئيسية', en: 'Key points', fr: 'Points clés' },
+    pointsWait: { ar: 'نكتب النقاط الرئيسية…', en: 'Writing the key points…', fr: 'Écriture des points clés…' },
     note: {
-      ar: 'حكاية مبسّطة كتبها ذكاء اصطناعي اعتمادًا على تفسير الميسّر. ليست هي القرآن ولا تُغني عنه، وقد تخطئ: ارجع دائمًا إلى نص القرآن وكتب التفسير وأهل العلم. والله أعلم.',
-      en: 'A simplified story written by an AI from Tafsir al-Muyassar. It is not the Quran and does not replace it, and it can be wrong: always go back to the Quran itself, the books of tafsir and people of knowledge. Allah knows best.',
-      fr: 'Un récit simplifié écrit par une IA à partir du tafsir al-Muyassar. Ce n’est pas le Coran et il ne le remplace pas, et il peut se tromper : revenez toujours au texte du Coran, aux livres de tafsir et aux savants. Allah sait mieux.'
+      ar: 'شرح مبسّط كتبه ذكاء اصطناعي اعتمادًا على تفسير الميسّر. ليس هو القرآن ولا يُغني عنه، وقد يخطئ: ارجع دائمًا إلى نص القرآن وكتب التفسير وأهل العلم. والله أعلم.',
+      en: 'A simplified explanation written by an AI from Tafsir al-Muyassar. It is not the Quran and does not replace it, and it can be wrong: always go back to the Quran itself, the books of tafsir and people of knowledge. Allah knows best.',
+      fr: 'Une explication simplifiée écrite par une IA à partir du tafsir al-Muyassar. Ce n’est pas le Coran et elle ne le remplace pas, et elle peut se tromper : revenez toujours au texte du Coran, aux livres de tafsir et aux savants. Allah sait mieux.'
     },
-    readAyat: { ar: 'اقرأ آيات السورة وتفسيرها', en: 'Read the ayat and their tafsir', fr: 'Lire les versets et leur tafsir' },
+    readAyat: { ar: 'تفاسير أخرى لهذه السورة', en: 'Other tafsirs of this surah', fr: 'Autres tafsirs de cette sourate' },
     prev: { ar: 'السورة السابقة', en: 'Previous surah', fr: 'Sourate précédente' },
     next: { ar: 'السورة التالية', en: 'Next surah', fr: 'Sourate suivante' },
     none: { ar: 'لا توجد سورة بهذا الاسم.', en: 'No surah with this name.', fr: 'Aucune sourate de ce nom.' }
@@ -63,17 +80,35 @@
     return fetch(url).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
   }
   function lsGet(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
-  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function lsRaw(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+  // Passages: when the browser storage is full, forget the oldest ones and try again
+  function lsSave(k, v) {
+    var idx = lsGet(KEY + '-idx') || [];
+    idx = idx.filter(function (x) { return x !== k; });
+    idx.push(k);
+    for (var i = 0; i < 60; i++) {
+      if (lsRaw(k, v) && lsRaw(KEY + '-idx', idx)) return;
+      var old = idx.shift();
+      if (!old || old === k) return;
+      try { localStorage.removeItem(old); } catch (e) {}
+    }
+  }
   function dirOf(node) { node.setAttribute('dir', L === 'ar' ? 'rtl' : 'ltr'); node.setAttribute('lang', L); }
   function plainName(s) { return s.name.replace(/^سُورَةُ\s*/, ''); }
+  function bare(s) { return s.replace(/[ً-ٰٟۖ-ۭ]/g, '').replace(/ٱ/g, 'ا'); }
+  function bmGet(n) { return +(lsGet(KEY + '-bm') || {})[n] || 0; }
+  function bmSet(n, a) { var b = lsGet(KEY + '-bm') || {}; b[n] = a; lsRaw(KEY + '-bm', b); }
 
   var surahs = [];
-  var intro = document.querySelector('.qs-intro');
+  var introEls = document.querySelectorAll('.qs-intro, .deen > h1, .deen > .lead');
+  function intro(show) { introEls.forEach(function (x) { x.hidden = !show; }); }
+  var run = 0; // changes each time a page is drawn: old work stops writing into it
 
   // ---- List of the 114 surahs
   function drawList() {
+    run++;
     box.textContent = '';
-    if (intro) intro.hidden = false;
+    intro(true);
     dirOf(box);
     var input = el('input', 'qs-search');
     input.type = 'search';
@@ -94,17 +129,22 @@
       txt.appendChild(ar);
       txt.appendChild(el('small', '', (L === 'ar' ? '' : s.englishName + ' · ') + num(s.numberOfAyahs) + ' ' + t('ayat')));
       a.appendChild(txt);
-      if (lsGet('kbk-qs:' + L + ':' + s.number)) a.classList.add('read');
+      var bm = bmGet(s.number);
+      if (bm) {
+        a.classList.add('read');
+        var bar = el('i', 'qs-card-bar');
+        bar.style.width = Math.round(100 * bm / s.numberOfAyahs) + '%';
+        a.appendChild(bar);
+      }
       grid.appendChild(a);
     });
     box.appendChild(grid);
     box.appendChild(empty);
     input.addEventListener('input', function () {
-      var q = input.value.trim().toLowerCase().replace(/[ً-ْٰ]/g, '');
+      var q = bare(input.value.trim().toLowerCase());
       var shown = 0;
       grid.querySelectorAll('.qs-card').forEach(function (c) {
-        var hay = c.getAttribute('data-q').replace(/[ً-ْٰ]/g, '');
-        var ok = !q || hay.indexOf(q) > -1;
+        var ok = !q || bare(c.getAttribute('data-q')).indexOf(q) > -1;
         c.hidden = !ok;
         if (ok) shown++;
       });
@@ -112,11 +152,39 @@
     });
   }
 
-  // ---- One surah, told as a story
-  function drawSurah(n) {
+  // ---- One surah: Quran text + al-Muyassar, cut into passages
+  var cache = {}; // surah number -> { ayat: [{n, text, tf}], parts: [[from, to]] }
+  function loadSurah(n) {
+    if (cache[n]) return Promise.resolve(cache[n]);
+    return getJSON(API + 'surah/' + n + '/editions/quran-uthmani,ar.muyassar').then(function (j) {
+      var q = j.data[0].ayahs, m = j.data[1].ayahs;
+      var ayat = q.map(function (a, i) {
+        var text = a.text;
+        if (n !== 1 && i === 0 && /^بسم/.test(bare(text))) text = text.split(/\s+/).slice(4).join(' ');
+        return { n: a.numberInSurah, text: text, tf: (m[i] ? m[i].text : '').replace(/\s+/g, ' ').trim() };
+      });
+      var parts = [], from = 0, chars = 0;
+      ayat.forEach(function (a, i) {
+        if (i > from && (i - from >= MAX_AYAT || chars + a.tf.length > MAX_CHARS)) { parts.push([from, i - 1]); from = i; chars = 0; }
+        chars += a.tf.length;
+      });
+      parts.push([from, ayat.length - 1]);
+      return (cache[n] = { ayat: ayat, parts: parts });
+    });
+  }
+
+  function partKey(n, d, p) { return KEY + ':' + L + ':' + n + ':' + d.ayat[d.parts[p][0]].n; }
+  function partOf(d, aya) {
+    for (var p = 0; p < d.parts.length; p++) if (aya - 1 <= d.parts[p][1]) return p;
+    return 0;
+  }
+  function rangeText(d, p) { return t('ayatRange') + ' ' + num(d.ayat[d.parts[p][0]].n) + '–' + num(d.ayat[d.parts[p][1]].n); }
+
+  function drawSurah(n, startAya) {
+    var my = ++run;
     var s = surahs[n - 1];
     box.textContent = '';
-    if (intro) intro.hidden = true;
+    intro(false);
     dirOf(box);
     var back = el('a', 'qs-back', t('back'));
     back.href = '#';
@@ -129,63 +197,255 @@
     head.appendChild(h);
     var type = s.revelationType === 'Meccan' ? t('meccan') : t('medinan');
     head.appendChild(el('p', 'qs-meta', (L === 'ar' ? 'سورة ' + type : s.englishName + ' · ' + s.englishNameTranslation + ' · ' + type) + ' · ' + num(s.numberOfAyahs) + ' ' + t('ayat')));
+    var prog = el('div', 'qs-prog');
+    var progBar = el('i');
+    prog.appendChild(progBar);
+    var progTxt = el('small', 'qs-prog-txt');
+    head.appendChild(prog);
+    head.appendChild(progTxt);
     box.appendChild(head);
+    function showProgress(a) {
+      progBar.style.width = Math.round(100 * a / s.numberOfAyahs) + '%';
+      progTxt.textContent = a ? t('aya') + ' ' + num(a) + ' ' + t('of') + ' ' + num(s.numberOfAyahs) : '';
+    }
+    showProgress(bmGet(n));
 
     var body = el('div', 'qs-body');
     box.appendChild(body);
-    var saved = lsGet('kbk-qs:' + L + ':' + n);
-    if (saved && saved.story) showStory(body, saved);
-    else askButton(body, n);
+    body.appendChild(el('p', 'qs-muted', t('loading')));
 
     var links = el('div', 'qs-links');
     var tf = el('a', 'btn outline', t('readAyat'));
     tf.href = '/alhamdulillah/tafsir/#' + n;
     links.appendChild(tf);
-    box.appendChild(links);
-
     var nav = el('div', 'qs-nav');
     if (n > 1) { var p = el('a', 'qs-step', t('prev') + ' · ' + plainName(surahs[n - 2])); p.href = '#' + (n - 1); nav.appendChild(p); }
     else nav.appendChild(el('span'));
     if (n < 114) { var x = el('a', 'qs-step next', t('next') + ' · ' + plainName(surahs[n])); x.href = '#' + (n + 1); nav.appendChild(x); }
-    box.appendChild(nav);
     window.scrollTo(0, 0);
-  }
 
-  function askButton(body, n) {
-    body.textContent = '';
-    var wrap = el('div', 'qs-ask');
-    wrap.appendChild(el('p', 'qs-muted', t('tellNote')));
-    var go = el('button', 'btn qs-go', t('tell'));
-    go.type = 'button';
-    wrap.appendChild(go);
-    body.appendChild(wrap);
-    go.addEventListener('click', function () { write(body, n, go); });
-  }
+    loadSurah(n).then(function (d) {
+      if (my !== run) return;
+      body.textContent = '';
+      // Tools: go to a passage, show / hide the Arabic text of the ayat
+      var tools = el('div', 'qs-tools');
+      var lab = el('label', 'qs-goto');
+      lab.appendChild(el('span', '', t('goTo') + ' '));
+      var sel = el('select');
+      d.parts.forEach(function (pt, i) { var o = el('option', '', rangeText(d, i)); o.value = i; sel.appendChild(o); });
+      lab.appendChild(sel);
+      tools.appendChild(lab);
+      var chk = el('label', 'qs-check');
+      var cb = el('input');
+      cb.type = 'checkbox';
+      cb.checked = lsGet(KEY + '-ayat') !== false;
+      chk.appendChild(cb);
+      chk.appendChild(el('span', '', ' ' + t('showAyat')));
+      tools.appendChild(chk);
+      body.appendChild(tools);
+      var book = el('div', 'qs-book');
+      book.classList.toggle('no-ayat', !cb.checked);
+      body.appendChild(book);
+      cb.addEventListener('change', function () { book.classList.toggle('no-ayat', !cb.checked); lsRaw(KEY + '-ayat', cb.checked); });
+      sel.addEventListener('change', function () { reader(+sel.value, null, true); });
 
-  function showStory(body, st) {
-    body.textContent = '';
-    var story = el('div', 'qs-story');
-    dirOf(story);
-    st.story.split(/\n+/).forEach(function (line) {
-      line = line.trim();
-      if (!line) return;
-      if (/^#{1,4}\s*/.test(line)) story.appendChild(el('h3', '', line.replace(/^#{1,4}\s*/, '')));
-      else story.appendChild(el('p', '', line));
+      // First screen: start, or continue where the reader stopped
+      var bm = bmGet(n);
+      var any = d.parts.some(function (pt, i) { return lsGet(partKey(n, d, i)); });
+      if (startAya) reader(partOf(d, startAya), startAya);
+      else if (any || bm) {
+        var w = el('div', 'qs-ask');
+        if (bm && bm < s.numberOfAyahs) {
+          var r = el('button', 'btn qs-go', t('resume') + ' ' + num(bm));
+          r.type = 'button';
+          r.addEventListener('click', function () { reader(partOf(d, bm), bm, true); });
+          w.appendChild(r);
+        }
+        var f = el('button', 'btn outline qs-go', t('fromStart'));
+        f.type = 'button';
+        f.addEventListener('click', function () { reader(0, null, true); });
+        w.appendChild(f);
+        book.appendChild(w);
+      } else {
+        var w2 = el('div', 'qs-ask');
+        w2.appendChild(el('p', 'qs-muted', t('tellNote')));
+        var go = el('button', 'btn qs-go', t('start'));
+        go.type = 'button';
+        go.addEventListener('click', function () { reader(0, null, true); });
+        w2.appendChild(go);
+        book.appendChild(w2);
+      }
+
+      // ---- The book itself, from passage p0
+      function reader(p0, scrollAya, clicked) {
+        var mine = ++run;
+        my = mine;
+        sel.value = p0;
+        book.textContent = '';
+        var next = p0, busy = false, ended = false, waiting = false;
+        if (p0 > 0) {
+          var up = el('button', 'btn outline qs-earlier', t('earlier'));
+          up.type = 'button';
+          up.addEventListener('click', function () { reader(p0 - 1, d.ayat[d.parts[p0 - 1][0]].n, true); });
+          book.appendChild(up);
+        }
+        if (p0 === 0 && n !== 1 && n !== 9) {
+          var b = el('p', 'qs-basmala', 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ');
+          b.setAttribute('lang', 'ar'); b.setAttribute('dir', 'rtl');
+          book.appendChild(b);
+        }
+        var foot = el('div', 'qs-foot');
+        book.appendChild(foot);
+
+        // Bookmark: the last aya the reader has scrolled past
+        var seen = window.IntersectionObserver ? new IntersectionObserver(function (es) {
+          if (mine !== run) return;
+          es.forEach(function (e) {
+            if (!e.isIntersecting) return;
+            var a = +e.target.getAttribute('data-aya');
+            bmSet(n, a);
+            showProgress(a);
+          });
+        }, { rootMargin: '0px 0px -70% 0px' }) : null;
+        // Near the end of what is written: the next passage comes by itself
+        var near = window.IntersectionObserver ? new IntersectionObserver(function (es) {
+          if (es[0].isIntersecting) more(false);
+        }, { rootMargin: '0px 0px 900px 0px' }) : null;
+        if (near) near.observe(foot);
+
+        function more(byClick) {
+          if (mine !== run || busy || ended) return;
+          waiting = false;
+          if (next >= d.parts.length) return finish();
+          var st = lsGet(partKey(n, d, next));
+          if (st && st.x) { draw(next, st); next++; return later(); }
+          if (byClick || (window.puter && puter.auth.isSignedIn())) return writePart(next);
+          foot.textContent = '';
+          waiting = true;
+          var c = el('button', 'btn qs-go', t('cont'));
+          c.type = 'button';
+          c.addEventListener('click', function () { more(true); });
+          foot.appendChild(c);
+        }
+        // Let the page settle, then check again if more is needed
+        function later() { setTimeout(function () { if (near) { near.unobserve(foot); near.observe(foot); } else more(false); }, 60); }
+
+        function draw(p, st) {
+          var sec = el('section', 'qs-part');
+          dirOf(sec);
+          if (st.t) sec.appendChild(el('h3', 'qs-ch', st.t));
+          sec.appendChild(el('p', 'qs-range', rangeText(d, p)));
+          for (var i = d.parts[p][0]; i <= d.parts[p][1]; i++) {
+            var a = d.ayat[i];
+            var blk = el('div', 'qs-aya');
+            blk.setAttribute('data-aya', a.n);
+            blk.id = 'a' + a.n;
+            var q = el('p', 'qs-q', a.text + ' ﴿' + arNum(a.n) + '﴾');
+            q.setAttribute('lang', 'ar'); q.setAttribute('dir', 'rtl');
+            blk.appendChild(q);
+            var ex = st.x[a.n];
+            if (ex) {
+              ex.split(/\n+/).forEach(function (line) { line = line.trim(); if (line) blk.appendChild(el('p', 'qs-x', line)); });
+            } else {
+              // The AI forgot this aya: al-Muyassar itself is shown instead
+              var fb = el('p', 'qs-x qs-fb');
+              fb.appendChild(el('b', '', t('muyassar') + ' '));
+              var tx = el('span', '', a.tf);
+              tx.setAttribute('lang', 'ar'); tx.setAttribute('dir', 'rtl');
+              tx.setAttribute('translate', 'yes');
+              fb.appendChild(tx);
+              blk.appendChild(fb);
+            }
+            sec.appendChild(blk);
+            if (seen) seen.observe(blk);
+          }
+          book.insertBefore(sec, foot);
+          if (scrollAya && scrollAya >= d.ayat[d.parts[p][0]].n && scrollAya <= d.ayat[d.parts[p][1]].n) {
+            var target = document.getElementById('a' + scrollAya);
+            scrollAya = null;
+            if (target) setTimeout(function () { target.scrollIntoView({ block: 'start' }); }, 30);
+          }
+        }
+
+        function writePart(p) {
+          busy = true;
+          foot.textContent = '';
+          foot.appendChild(el('p', 'qs-muted qs-wait', t('writing') + ' (' + rangeText(d, p) + ')'));
+          var prevSt = p > 0 ? lsGet(partKey(n, d, p - 1)) : null;
+          signIn().then(function () {
+            return ask(n, d, p, prevSt).catch(function () { return ask(n, d, p, prevSt); }); // one more try
+          }).then(function (st) {
+            busy = false;
+            lsSave(partKey(n, d, p), st);
+            if (mine !== run) return;
+            foot.textContent = '';
+            draw(p, st);
+            next = p + 1;
+            later();
+          }).catch(function () {
+            busy = false;
+            if (mine !== run) return;
+            foot.textContent = '';
+            foot.appendChild(el('p', 'qs-muted', t('failed')));
+            var c = el('button', 'btn qs-go', t('retry'));
+            c.type = 'button';
+            c.addEventListener('click', function () { more(true); });
+            foot.appendChild(c);
+          });
+        }
+
+        function finish() {
+          if (ended) return;
+          ended = true;
+          if (near) near.disconnect();
+          foot.textContent = '';
+          var e = el('p', 'qs-end', '﴾ ' + t('end') + ' ﴿');
+          foot.appendChild(e);
+          var kp = el('div', 'qs-points');
+          dirOf(kp);
+          foot.appendChild(kp);
+          foot.appendChild(el('p', 'qs-note', t('note')));
+          foot.appendChild(links);
+          foot.appendChild(nav);
+          var pk = KEY + ':' + L + ':' + n + ':points';
+          var pts = lsGet(pk);
+          function show(list) {
+            kp.textContent = '';
+            kp.appendChild(el('h3', '', t('points')));
+            var ul = el('ul');
+            list.forEach(function (x) { ul.appendChild(el('li', '', x)); });
+            kp.appendChild(ul);
+          }
+          if (pts && pts.length) return show(pts);
+          if (!(window.puter && puter.auth.isSignedIn())) { kp.remove(); return; }
+          kp.appendChild(el('p', 'qs-muted', t('pointsWait')));
+          askPoints(n, d).then(function (list) {
+            lsSave(pk, list);
+            if (mine === run) show(list);
+          }).catch(function () { kp.remove(); });
+        }
+
+        more(!!clicked);
+        // Puter is loaded in the background: if the reader is already signed in,
+        // the next passages are written without waiting for a tap
+        loadPuter().then(function () {
+          if (mine === run && waiting && puter.auth.isSignedIn()) more(true);
+        }, function () {});
+      }
+    }).catch(function () {
+      if (my !== run) return;
+      body.textContent = '';
+      var pe = el('p', 'qs-muted', t('error') + ' ');
+      var bt = el('button', 'btn outline', t('retry'));
+      bt.addEventListener('click', function () { drawSurah(n, startAya); });
+      pe.appendChild(bt);
+      body.appendChild(pe);
+      box.appendChild(links);
+      box.appendChild(nav);
     });
-    body.appendChild(story);
-    if (st.points && st.points.length) {
-      var kp = el('div', 'qs-points');
-      dirOf(kp);
-      kp.appendChild(el('h3', '', t('points')));
-      var ul = el('ul');
-      st.points.forEach(function (p) { ul.appendChild(el('li', '', p)); });
-      kp.appendChild(ul);
-      body.appendChild(kp);
-    }
-    body.appendChild(el('p', 'qs-note', t('note')));
   }
 
-  // ---- AI (Puter.js, loaded only when asked)
+  // ---- AI (Puter.js, loaded only when needed)
   var puterLoading = null;
   function loadPuter() {
     if (window.puter) return Promise.resolve();
@@ -199,73 +459,86 @@
     });
     return puterLoading;
   }
-
-  // Long surahs: each aya's tafsir is shortened so the whole surah still fits
-  function tafsirText(ayahs) {
-    var MAX = 45000;
-    var all = ayahs.map(function (a) { return a.numberInSurah + '. ' + a.text.replace(/\s+/g, ' ').trim(); });
-    var total = all.join('\n').length;
-    if (total <= MAX) return all.join('\n');
-    var each = Math.max(80, Math.floor(MAX / ayahs.length));
-    return all.map(function (x) { return x.length > each ? x.slice(0, each) + '…' : x; }).join('\n');
-  }
-
-  function prompt(s, tafsir) {
-    var lname = { ar: 'simple Modern Standard Arabic', en: 'English', fr: 'French' }[L];
-    var words = s.numberOfAyahs < 20 ? '180 to 300' : s.numberOfAyahs < 80 ? '300 to 500' : '450 to 700';
-    return 'You retell surahs of the Quran as short, lively, easy stories for ordinary readers (young people included), with deep respect.\n' +
-      'Retell Surah ' + s.englishName + ' (' + s.name + ', number ' + s.number + ', ' + s.numberOfAyahs + ' ayat, ' + s.revelationType + ') in ' + lname + '.\n' +
-      'Rules:\n' +
-      '- Use ONLY what Tafsir al-Muyassar below says. Do not add hadiths, scholars, opinions, dates, names or details that are not in it. No fatwas.\n' +
-      '- Tell it like a story that flows, in the order of the surah, not aya by aya. No aya numbers. Short paragraphs (2 to 4 sentences). About ' + words + ' words.\n' +
-      '- You may add 2 to 4 short subheadings, each on its own line starting with "## ".\n' +
-      '- Speak of Allah with respect (in Arabic: الله سبحانه وتعالى or الله عزّ وجلّ; after the Prophet ﷺ). If you quote the Quran, only a few words, in Arabic, exactly as in the tafsir.\n' +
-      '- Then 4 to 6 key points: lessons a reader can keep, one short sentence each.\n' +
-      '- No markdown other than "## " and "- ". No introduction like "Here is".\n' +
-      'Answer exactly in this form:\n###STORY\n(the story)\n###POINTS\n- point\n- point\n\n' +
-      'Tafsir al-Muyassar of the surah (Arabic):\n' + tafsir;
-  }
-
-  function parse(txt) {
-    txt = txt.replace(/\*\*/g, '').replace(/\r/g, '');
-    var parts = txt.split(/#{2,3}\s*POINTS\s*/i);
-    var story = parts[0].replace(/#{2,3}\s*STORY\s*/i, '').trim();
-    var points = (parts[1] || '').split(/\n+/).map(function (l) { return l.replace(/^\s*[-•*\d.)]+\s*/, '').trim(); }).filter(Boolean);
-    return { v: 1, story: story, points: points.slice(0, 8) };
-  }
-
-  function write(body, n, go) {
-    var s = surahs[n - 1];
-    go.disabled = true;
-    var wait = el('p', 'qs-muted qs-wait', t('writing'));
-    body.appendChild(wait);
-    loadPuter().then(function () {
+  function signIn() {
+    return loadPuter().then(function () {
       if (!puter.auth.isSignedIn()) return puter.auth.signIn();
     }).then(function () {
       if (!puter.auth.isSignedIn()) throw new Error('signin');
-      return getJSON(API + 'surah/' + n + '/ar.muyassar');
-    }).then(function (j) {
-      return puter.ai.chat(prompt(s, tafsirText(j.data.ayahs)));
-    }).then(function (r) {
-      var txt = typeof r === 'string' ? r : (r && r.message && (typeof r.message.content === 'string' ? r.message.content
-        : (r.message.content || []).map(function (c) { return c.text || ''; }).join(''))) || String(r || '');
-      var st = parse(txt);
-      if (st.story.length < 80) throw new Error('short');
-      lsSet('kbk-qs:' + L + ':' + n, st);
-      if (location.hash === '#' + n) showStory(body, st);
-    }).catch(function () {
-      go.disabled = false;
-      wait.textContent = t('failed');
+    });
+  }
+  function textOf(r) {
+    return typeof r === 'string' ? r : (r && r.message && (typeof r.message.content === 'string' ? r.message.content
+      : (r.message.content || []).map(function (c) { return c.text || ''; }).join(''))) || String(r || '');
+  }
+  var LNAME = { ar: 'simple, beautiful Modern Standard Arabic', en: 'English', fr: 'French' };
+
+  function ask(n, d, p, prevSt) {
+    var s = surahs[n - 1];
+    var a0 = d.parts[p][0], a1 = d.parts[p][1];
+    var list = d.ayat.slice(a0, a1 + 1);
+    var before = '';
+    if (prevSt && prevSt.x) {
+      var last = prevSt.x[d.ayat[a0 - 1].n] || '';
+      before = 'The previous passage was titled "' + (prevSt.t || '') + '" and ended with: "' + last.slice(-400) + '"\nContinue naturally from there.\n';
+    }
+    var prompt =
+      'You are writing a book that walks ordinary readers (young people included) through the Quran, aya by aya, with deep respect. ' +
+      'It must read like a good book: warm, clear, flowing, each explanation leading naturally into the next, so the surah feels like one continuous story.\n' +
+      'Book language: ' + LNAME[L] + '.\n' +
+      'Surah ' + s.englishName + ' (' + s.name + ', number ' + s.number + ', ' + s.numberOfAyahs + ' ayat, ' + s.revelationType + '). ' +
+      'This is passage ' + (p + 1) + ' of ' + d.parts.length + ': ayat ' + list[0].n + ' to ' + list[list.length - 1].n + '.\n' + before +
+      'Rules:\n' +
+      '- Explain EVERY aya below, in order. None skipped, none merged with another.\n' +
+      '- Use ONLY what Tafsir al-Muyassar below says. Do not add hadiths, scholars, opinions, dates, names or details that are not in it. No fatwas.\n' +
+      '- For each aya write a line "@@" followed by its number (for example "@@' + list[0].n + '"), then 1 to 3 short paragraphs (about 40 to 120 words in all, depending on the aya) telling what it says and means, in simple words, as part of the story. Do not repeat the aya number or quote the whole aya.\n' +
+      '- Speak of Allah with respect (in Arabic: الله سبحانه وتعالى or الله عزّ وجلّ; after the Prophet ﷺ). If you quote the Quran, only a few words, in Arabic, exactly as in the text.\n' +
+      '- Before the first aya, one line "TITLE: " followed by a short chapter title for this passage (3 to 7 words), in the book language.\n' +
+      '- No markdown, no introduction like "Here is", nothing after the last aya.\n\n' +
+      'Ayat (Arabic text, then Tafsir al-Muyassar):\n' +
+      list.map(function (a) { return a.n + '. ' + a.text + '\nTafsir: ' + a.tf; }).join('\n\n');
+    return puter.ai.chat(prompt).then(function (r) {
+      var txt = textOf(r).replace(/\*\*/g, '').replace(/\r/g, '');
+      var m = txt.match(/TITLE\s*[:：]\s*(.+)/i);
+      var st = { v: 2, t: m ? m[1].replace(/^#+\s*/, '').replace(/["«»]/g, '').trim() : '', x: {} };
+      var bits = txt.split(/^\s*#*\s*@@\s*/m);
+      bits.slice(1).forEach(function (b) {
+        var mm = b.match(/^\s*([0-9٠-٩]+)[^\n]*\n?([\s\S]*)$/);
+        if (!mm) return;
+        var k = +mm[1].replace(/[٠-٩]/g, function (c) { return AR_DIGITS.indexOf(c); });
+        var v = mm[2].replace(/TITLE\s*[:：].*/i, '').trim();
+        if (k && v) st.x[k] = v;
+      });
+      var got = list.filter(function (a) { return st.x[a.n]; }).length;
+      if (got < Math.ceil(list.length * 0.7)) throw new Error('incomplete');
+      return st;
     });
   }
 
-  // ---- Address: #18 opens surah 18, empty address shows the list
+  // Key points of the whole surah (each aya's tafsir is shortened for long surahs)
+  function askPoints(n, d) {
+    var s = surahs[n - 1];
+    var MAX = 40000;
+    var all = d.ayat.map(function (a) { return a.n + '. ' + a.tf; });
+    var each = all.join('\n').length > MAX ? Math.max(80, Math.floor(MAX / all.length)) : 1e9;
+    var tafsir = all.map(function (x) { return x.length > each ? x.slice(0, each) + '…' : x; }).join('\n');
+    var prompt = 'From Tafsir al-Muyassar of Surah ' + s.englishName + ' (' + s.name + ') below, write 4 to 7 key points: lessons a reader can keep, one short sentence each, in ' + LNAME[L] + '. ' +
+      'Use only what the tafsir says. Speak of Allah with respect. Answer only with the points, one per line, each starting with "- ".\n\n' + tafsir;
+    return puter.ai.chat(prompt).then(function (r) {
+      var list = textOf(r).replace(/\*\*/g, '').split(/\n+/).map(function (l) { return l.replace(/^\s*[-•*\d.)]+\s*/, '').trim(); }).filter(function (l) { return l.length > 8; });
+      if (!list.length) throw new Error('empty');
+      return list.slice(0, 8);
+    });
+  }
+
+  // ---- Address: #18 opens surah 18, #18:30 starts at aya 30, empty shows the list
   function route() {
     if (!surahs.length) return;
-    var m = location.hash.match(/^#(\d{1,3})$/);
+    var m = location.hash.match(/^#(\d{1,3})(?:[:.](\d{1,3}))?$/);
     var n = m ? +m[1] : 0;
-    if (n >= 1 && n <= 114) drawSurah(n);
-    else drawList();
+    if (n >= 1 && n <= 114) {
+      var a = m[2] ? Math.min(+m[2], surahs[n - 1].numberOfAyahs) : 0;
+      drawSurah(n, a || 0);
+    } else drawList();
   }
   window.addEventListener('hashchange', route);
 
@@ -295,6 +568,9 @@
       route();
     }, 40);
   });
+
+  // Old short stories (first version of the page) are no longer used
+  try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('kbk-qs:') === 0) localStorage.removeItem(k); }); } catch (e) {}
 
   load();
 })();

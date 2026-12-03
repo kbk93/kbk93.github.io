@@ -160,3 +160,15 @@ réduisent le contenu de la page (7 niveaux, de 85 % à 150 %), comme le zoom du
 navigateur : textes, images et jeux restent proportionnés, l'en-tête ne bouge pas.
 Fait par `assets/site.js` ; le choix est gardé dans le navigateur du visiteur
 (`kbk-zoom`), rien n'est stocké sur le site.
+
+## القرآن حكاية (Quran as story)
+
+`/alhamdulillah/quran-story/` : chaque sourate se lit comme un livre. Toutes les
+ayats, dans l'ordre, chacune suivie de son explication, écrite comme une histoire
+continue par une IA (Puter.js) à partir du seul tafsir al-Muyassar
+(api.alquran.cloud). La sourate est découpée en passages (8 ayats au plus) ; le
+passage suivant s'écrit tout seul quand on arrive au bout, puis viennent les
+points clés. Les passages et l'endroit où l'on s'est arrêté restent dans le
+navigateur du visiteur (localStorage), rien n'est stocké dans le dépôt. Adresse
+`#18` pour une sourate, `#18:30` pour commencer à la aya 30. Tout est dans
+`assets/quran-story.js`, la page est générée par `build/build.py` (`DEEN_SUBS`).
