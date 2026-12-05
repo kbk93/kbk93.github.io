@@ -451,10 +451,24 @@
             });
           }
           var LC = { ar: 'ar-SA', fr: 'fr-FR', en: 'en-US' }[L];
+          // Pick the voice of the main country first (France for French,
+          // Saudi Arabia for Arabic, US for English), never a regional variant
+          // such as Quebec French when the main one exists.
           function voice() {
             var vs = synth ? synth.getVoices() : [];
-            var mine = vs.filter(function (v) { return v.lang && v.lang.toLowerCase().indexOf(L) === 0; });
-            return mine.filter(function (v) { return /google|natural|neural|premium|enhanced/i.test(v.name); })[0] || mine[0] || null;
+            var want = LC.toLowerCase();
+            function code(v) { return (v.lang || '').toLowerCase().replace('_', '-'); }
+            function good(v) { return /google|natural|neural|premium|enhanced/i.test(v.name); }
+            function best(list) { return list.filter(good)[0] || list[0] || null; }
+            var exact = vs.filter(function (v) { return code(v) === want; });
+            if (exact.length) return best(exact);
+            var mine = vs.filter(function (v) { return code(v).indexOf(L) === 0; });
+            if (L === 'fr') {
+              // No France voice: still avoid Canada if another French voice exists
+              var notCA = mine.filter(function (v) { return code(v) !== 'fr-ca' && !/canad|qu[ée]b/i.test(v.name); });
+              if (notCA.length) mine = notCA;
+            }
+            return best(mine);
           }
           function show() {
             playB.textContent = on ? '❚❚ ' + t('pause') : '▶ ' + t('listen');
@@ -498,7 +512,7 @@
               if (my !== token || !on) return;
               if (k >= parts.length) return after(p, my);
               var u = new SpeechSynthesisUtterance(parts[k++]);
-              u.lang = v ? v.lang : LC;
+              u.lang = v ? v.lang.replace('_', '-') : LC;
               if (v) u.voice = v;
               u.rate = 0.95;
               u.onend = function () { if (my === token) one(); };
