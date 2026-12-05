@@ -820,5 +820,10 @@ a.tk-item:hover .tk-title { text-decoration: underline; }
 .qs-player button { font: inherit; font-size: .92rem; font-weight: 600; border: 0; border-radius: 999px; padding: 9px 18px; background: #fff; color: #1b5751; cursor: pointer; }
 .qs-player .qs-pl-stop { padding: 9px 13px; background: transparent; color: #fff; }
 .qs-player button[hidden] { display: none; }
+.qs-pl-info { position: fixed; bottom: 70px; left: 50%; transform: translateX(-50%); z-index: 60; display: flex; gap: 4px; background: #fff; border: 1px solid #1b5751; border-radius: 14px; padding: 5px; box-shadow: 0 6px 20px rgba(0,0,0,.15); max-width: calc(100vw - 20px); }
+.qs-pl-info[hidden] { display: none; }
+.qs-pl-chip { display: flex; flex-direction: column; align-items: center; min-width: 58px; padding: 3px 9px; border-radius: 10px; background: #eef5f4; line-height: 1.2; }
+.qs-pl-chip small { font-size: .7rem; color: #5c6b69; }
+.qs-pl-chip b { font-size: 1rem; color: #1b5751; white-space: nowrap; }
 .qs-x.qs-speaking, .qs-points li.qs-speaking { background: #fff3c4; border-radius: 4px; box-shadow: 0 0 0 4px #fff3c4; transition: background .3s; }
 .qs-foot { padding-bottom: 60px; }

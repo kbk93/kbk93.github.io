@@ -45,6 +45,9 @@
     listen: { ar: 'استمع', en: 'Listen', fr: 'Écouter' },
     pause: { ar: 'إيقاف مؤقت', en: 'Pause', fr: 'Pause' },
     stop: { ar: 'إيقاف', en: 'Stop', fr: 'Arrêter' },
+    page: { ar: 'صفحة', en: 'Page', fr: 'Page' },
+    juz: { ar: 'الجزء', en: 'Juz', fr: 'Juz’' },
+    surahW: { ar: 'سورة', en: 'Surah', fr: 'Sourate' },
     noVoice: { ar: 'هذا المتصفح لا يستطيع القراءة بصوت عالٍ.', en: 'This browser cannot read aloud.', fr: 'Ce navigateur ne sait pas lire à voix haute.' },
     cont: { ar: 'تابع القراءة', en: 'Keep reading', fr: 'Continuer la lecture' },
     earlier: { ar: 'اقرأ ما قبل هذا المقطع', en: 'Read what comes before', fr: 'Lire ce qui précède' },
@@ -167,7 +170,7 @@
       var ayat = q.map(function (a, i) {
         var text = a.text;
         if (n !== 1 && i === 0 && /^بسم/.test(bare(text))) text = text.split(/\s+/).slice(4).join(' ');
-        return { n: a.numberInSurah, text: text, tf: (m[i] ? m[i].text : '').replace(/\s+/g, ' ').trim() };
+        return { n: a.numberInSurah, text: text, tf: (m[i] ? m[i].text : '').replace(/\s+/g, ' ').trim(), page: a.page, juz: a.juz };
       });
       var parts = [], from = 0, chars = 0;
       ayat.forEach(function (a, i) {
@@ -425,7 +428,28 @@
           bar.appendChild(playB);
           bar.appendChild(stopB);
           document.body.appendChild(bar);
-          var on = false, cur = null, token = 0, watch = null;
+          // While listening: where we are (surah, aya, page, juz), above the buttons
+          var info = el('div', 'qs-pl-info');
+          dirOf(info);
+          info.setAttribute('aria-live', 'polite');
+          info.hidden = true;
+          document.body.appendChild(info);
+          var on = false, cur = null, token = 0, watch = null, saidPage = 0;
+          function where(p) {
+            var a = p ? +p.getAttribute('data-aya') : 0;
+            var ay = a ? d.ayat[Math.min(a, d.ayat.length) - 1] : null;
+            return ay ? { aya: ay.n, page: ay.page, juz: ay.juz } : null;
+          }
+          function showWhere(w) {
+            info.textContent = '';
+            if (!w) return;
+            [[t('surahW'), plainName(s)], [t('aya'), num(w.aya)], [t('page'), num(w.page)], [t('juz'), num(w.juz)]].forEach(function (x) {
+              var c = el('span', 'qs-pl-chip');
+              c.appendChild(el('small', '', x[0]));
+              c.appendChild(el('b', '', x[1]));
+              info.appendChild(c);
+            });
+          }
           var LC = { ar: 'ar-SA', fr: 'fr-FR', en: 'en-US' }[L];
           function voice() {
             var vs = synth ? synth.getVoices() : [];
@@ -435,6 +459,7 @@
           function show() {
             playB.textContent = on ? '❚❚ ' + t('pause') : '▶ ' + t('listen');
             stopB.hidden = !on && !cur;
+            info.hidden = !(on || cur) || !info.firstChild;
           }
           show();
           function paras() { return Array.prototype.slice.call(book.querySelectorAll('.qs-x, .qs-points li')); }
@@ -461,6 +486,14 @@
             cur = p;
             mark(p);
             var my = ++token, parts = chunks(p.textContent), k = 0, v = voice();
+            // Show where we are; when the page of the Mushaf changes, the voice
+            // first says only "page N"
+            var w = where(p);
+            if (w) {
+              showWhere(w);
+              if (w.page !== saidPage) { saidPage = w.page; parts.unshift(t('page') + ' ' + w.page + '.'); }
+            }
+            show();
             (function one() {
               if (my !== token || !on) return;
               if (k >= parts.length) return after(p, my);
@@ -489,7 +522,8 @@
             watch.observe(book, { childList: true, subtree: true });
           }
           function stopAll() {
-            on = false; cur = null; token++;
+            on = false; cur = null; token++; saidPage = 0;
+            info.textContent = '';
             if (watch) watch.disconnect();
             if (synth) synth.cancel();
             mark(null);
@@ -506,7 +540,7 @@
           });
           stopB.addEventListener('click', stopAll);
           if (synth && synth.getVoices().length === 0 && 'onvoiceschanged' in synth) synth.onvoiceschanged = function () {};
-          player = { close: function () { stopAll(); bar.remove(); } };
+          player = { close: function () { stopAll(); bar.remove(); info.remove(); } };
         }
         // Puter is loaded in the background: if the reader is already signed in,
         // the next passages are written without waiting for a tap
