@@ -827,3 +827,9 @@ a.tk-item:hover .tk-title { text-decoration: underline; }
 .qs-pl-chip b { font-size: 1rem; color: #1b5751; white-space: nowrap; }
 .qs-x.qs-speaking, .qs-points li.qs-speaking { background: #fff3c4; border-radius: 4px; box-shadow: 0 0 0 4px #fff3c4; transition: background .3s; }
 .qs-foot { padding-bottom: 60px; }
+
+/* Theme layout: back link to the theme, and theme cards on Home */
+main > .crumb { margin-bottom: 18px; font-size: .9rem; font-weight: 600; }
+main > .crumb a { text-decoration: none; }
+main > .crumb a:hover { text-decoration: underline; }
+.hub-card .inside { color: var(--green); font-size: .82rem; font-weight: 600; letter-spacing: .02em; margin: -4px 0 10px; }

@@ -342,7 +342,7 @@
         baseTree = c.tree.sha;
         var pagePath = cat.slug === 'arts' ? 'arts/index.html'
           : cat.arts ? 'arts/' + cat.slug + '/index.html' : 'caricatures/' + cat.slug + '/index.html';
-        var hubPath = cat.slug === 'arts' ? null : cat.arts ? 'arts/index.html' : 'caricatures/index.html';
+        var hubPath = cat.slug === 'arts' ? null : cat.arts ? 'arts/artworks/index.html' : 'caricatures/index.html';
         return Promise.all([readText('build/data/galleries.json', head), readText(pagePath, head),
           hubPath ? readText(hubPath, head) : Promise.resolve(null)
         ]).then(function (t) { return { json: t[0], page: t[1], hub: t[2], pagePath: pagePath, hubPath: hubPath }; });
@@ -366,7 +366,7 @@
           // a collection inside Arts: its own page, plus its card on the Arts page
           var k = gal.items.length, lbl = esc(cat.label).replace(/&#x27;/g, "'");
           var lblRe = lbl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-          page = page.replace(new RegExp('(<p class="eyebrow"><a href="/arts/">Arts</a> · ' + lblRe + ')[^<]*</p>'),
+          page = page.replace(new RegExp('(<p class="eyebrow"><a href="/arts/artworks/">Artworks</a> · ' + lblRe + ')[^<]*</p>'),
             '$1' + (k > 1 ? ' · ' + k + ' pieces' : '') + '</p>');
           hub = hub.replace(new RegExp('<h3>' + lblRe + '</h3><small>[^<]*</small>'),
             '<h3>' + lbl + '</h3><small>' + k + ' piece' + (k > 1 ? 's' : '') + '</small>');
