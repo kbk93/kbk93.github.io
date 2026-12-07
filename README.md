@@ -21,6 +21,25 @@ Sketches), chacune avec sa page `/arts/<slug>/`, listées dans `ARTS_COLLECTIONS
 `/admin/`, choisir une collection ajoute l'image dans sa page et met à jour sa
 carte sur la page Arts.
 
+## Modifier / Supprimer (depuis le téléphone)
+
+Dans `/admin/`, le bouton « Modifier / Supprimer » (code dans `admin/manage.js`)
+change ce qui est déjà en ligne, rangé en trois onglets :
+
+- Images : choisir le thème ou la collection, puis toucher une image pour changer
+  son titre et sa légende, la remplacer, changer sa place, la déplacer dans une
+  autre catégorie ou la supprimer. « Sélectionner plusieurs » déplace ou supprime
+  plusieurs images d'un coup.
+- Articles : changer la catégorie (ou passer entre Articles et و الحمد لله), le titre,
+  le résumé, l'image de couverture et le texte (texte simple pour les articles écrits
+  depuis l'admin, correction directe dans la page pour les autres), ou supprimer.
+- Vidéos : changer le titre, Short ou non, la place, ou retirer la vidéo du site.
+
+Chaque action fait un seul commit. Les fichiers de `build/data/` sont modifiés et
+les pages concernées réécrites avec le même balisage que `build/build.py` (cartes,
+compteurs, listes), donc relancer le script ne change rien. Les images supprimées
+ou remplacées qui ne servent plus nulle part sont retirées de `uploads/`.
+
 ## Articles (Blog et و الحمد لله)
 
 Dans `/admin/`, l'onglet « Article » publie un article dans le Blog ou dans la
