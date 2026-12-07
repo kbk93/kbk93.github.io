@@ -123,6 +123,7 @@ BLOG_CATS = [
     ("history", "History", "Old stories, myths and clichés, checked against what really happened."),
     ("it", "IT", "Computers and the web, and how they changed our habits."),
     ("politics", "Politics", "Elections, power and current events."),
+    ("architecture", "Architecture", "Buildings, cities and the people who design them."),
     ("financial", "Financial", "Money, banks and credit, and what they really cost us."),
     ("islam", "Islam", "Faith, the Qur'an and the Sunnah, and what they say about everyday life."),
     ("misc", "Misc", "Everything else, on whatever comes to mind."),

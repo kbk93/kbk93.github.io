@@ -29,7 +29,7 @@
     ['abstract', 'Abstract', ''], ['sketches', 'Sketches', '']];
   // BLOG_CATS of build.py: slug, name
   var BCATS = [['social', 'Social'], ['history', 'History'], ['it', 'IT'], ['politics', 'Politics'],
-    ['financial', 'Financial'], ['islam', 'Islam'], ['misc', 'Misc']];
+    ['architecture', 'Architecture'], ['financial', 'Financial'], ['islam', 'Islam'], ['misc', 'Misc']];
   var SECTIONS = { blog: { path: 'articles', img: '' }, deen: { path: 'alhamdulillah', img: '/uploads/deen/frame.jpg' } };
   var DEEN_NAME = 'و الحمد لله';
 
