@@ -307,10 +307,16 @@ def page(path, title, body, active="", description="", back=False):
     out = os.path.join(ROOT, path, "index.html")
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:
-        f.write(render(title, (crumb(active) if back else "") + body, active, description))
+        head = LOCK_HEAD if path.startswith("arts/inspirations") else ""
+        f.write(render(title, (crumb(active) if back else "") + body, active, description, head))
 
 
-def render(title, body, active="", description=""):
+# Inspirations pages are password protected (assets/lock.js) and kept out of search engines.
+LOCK_V = hashlib.md5(open(os.path.join(ROOT, "assets", "lock.js"), "rb").read()).hexdigest()[:8]
+LOCK_HEAD = f'<meta name="robots" content="noindex, nofollow">\n<script src="/assets/lock.js?v={LOCK_V}"></script>\n'
+
+
+def render(title, body, active="", description="", head=""):
     full_title = f"{title} – {SITE}" if title else f"{SITE} – {TAGLINE}"
     desc = description or "Karim Ben Khalifa's arts, caricatures and articles."
     year = datetime.date.today().year
@@ -329,7 +335,7 @@ def render(title, body, active="", description=""):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Amiri+Quran&family=Inter:wght@400;500;600&family=Labrada:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/style.css?v={CSS_V}">
-</head>
+{head}</head>
 <body>
 <header class="site-header">
 <div class="wrap header-inner">

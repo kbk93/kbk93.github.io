@@ -34,6 +34,14 @@ catégories « Inspirations · … » publient ces images (texte alt : « Inspir
 found online, not by Karim Ben Khalifa »), et « Modifier / Supprimer » les range
 dans un groupe à part.
 
+Inspirations est protégée par un mot de passe : `assets/lock.js`, chargé dans
+le `<head>` de ces pages seulement (ajouté par `render()` de `build/build.py`),
+cache la page tant que le bon mot de passe n'est pas tapé, puis le navigateur
+s'en souvient. Seul un hash PBKDF2 salé du mot de passe est dans le dépôt. Ces
+pages sont aussi en `noindex`, et le bandeau défilant ne les annonce pas. Limite :
+c'est un verrou côté navigateur ; les fichiers images restent publics dans le
+dépôt et dans `uploads/` pour qui connaît leur adresse.
+
 ## Modifier / Supprimer (depuis le téléphone)
 
 Dans `/admin/`, le bouton « Modifier / Supprimer » (code dans `admin/manage.js`)
