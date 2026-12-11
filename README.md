@@ -174,6 +174,29 @@ Sous l'en-tête de chaque page, un bandeau fait défiler en boucle (55 pixels pa
 
 Sous le bandeau défilant, un second bandeau affiche un dhikr à la fois (liste `ADHKAR` de `assets/adhkar.js` : arabe, anglais, français). Chacun reste 7 secondes, avec un fondu rapide entre deux. En EN ou FR, le sens s'affiche sous l'arabe ; en arabe, seul le dhikr est montré. Les traductions sont écrites dans le script (pas de traducteur automatique), donc elles changent tout de suite quand on touche EN / FR / عربي. Le point de départ change à chaque visite. Script chargé par `assets/site.js`, rien de stocké.
 
+## Literature (/literature/, dans Read)
+
+`/literature/` est une bibliothèque de grands romans, rangés en étagères (pour
+l'instant : 10 classiques russes). Chaque roman a sa page `/literature/<slug>/`
+et se lit comme un livre, avec les mêmes mécanismes que القرآن حكاية : le roman
+est découpé en ses propres parties (parties, livres, chapitres…), et pour chaque
+partie une IA (Puter.js) raconte en détail ce qui s'y passe, comme un seul récit
+continu, facile à suivre pour un ado de 16 ans. Les parties s'enchaînent sans
+titre ; la suivante s'écrit toute seule quand on arrive au bout, puis viennent les
+idées clés du roman. Bouton « Écouter » (voix du navigateur, qui annonce chaque
+nouvelle partie), marque-page, « Aller à » une partie, adresse `#3` pour
+commencer à la partie 3. Pour rester fidèle au roman, l'IA reçoit aussi le résumé
+de l'intrigue de Wikipédia anglais (API publique), gardé dans le navigateur.
+Récits et marque-pages restent dans le navigateur du visiteur (localStorage),
+rien n'est stocké dans le dépôt. Langue : celle choisie avec EN / FR / عربي.
+
+Les livres sont dans `build/data/literature.json` (titre, auteur et accroche en
+EN / FR / AR, année, article Wikipédia, liste des parties : `P3` partie 3, `B5`
+livre 5, `C7` chapitre 7, `C1-4` chapitres 1 à 4, `V1P2` tome 1 partie 2, `E`
+épilogue, ou un nom en trois langues). Pour ajouter un livre ou une étagère :
+modifier ce fichier puis relancer `python3 build/build.py`. Le lecteur est
+`assets/lit-story.js`.
+
 ## تفسير القرآن (/alhamdulillah/tafsir/)
 
 On choisit une sourate dans la liste, ses versets s'affichent l'un sous l'autre avec
