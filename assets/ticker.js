@@ -27,6 +27,7 @@
     classics: ['Arts · Classics revisited', '/arts/classics/'],
     abstract: ['Arts · Abstract', '/arts/abstract/'],
     sketches: ['Arts · Sketches', '/arts/sketches/'],
+    miscarts: ['Arts · Miscarts', '/arts/miscarts/'],
     'insp-misc': ['Inspirations · Misc', '/arts/inspirations/misc/'],
     'insp-social': ['Inspirations · Social', '/arts/inspirations/social/'],
     'insp-artsy': ['Inspirations · Artsy', '/arts/inspirations/artsy/'],

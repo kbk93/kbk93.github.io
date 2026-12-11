@@ -2,64 +2,156 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#2e7d4f">
 <title>Publier · Modifier – Admin</title>
-<link rel="stylesheet" href="/assets/style.css?v=4af86da0">
+<link rel="stylesheet" href="/assets/style.css?v=02e33b88">
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
 <style>
-  body { background: var(--bg); }
-  .admin { max-width: 560px; margin: 0 auto; padding: 24px 18px 80px; }
-  .admin h1 { font-size: 1.7rem; margin: 6px 0 4px; }
-  .admin .sub { color: var(--muted); margin: 0 0 22px; }
-  .box { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; margin-bottom: 16px; }
-  .admin label { display: block; font-weight: 500; margin: 0 0 6px; }
-  .admin input[type=text], .admin input[type=url], .admin input[type=password], .admin textarea, .admin select {
-    width: 100%; box-sizing: border-box; font: inherit; padding: 11px 12px; border: 1px solid var(--line);
-    border-radius: 10px; background: #fff; margin-bottom: 14px; }
-  .admin textarea { min-height: 64px; resize: vertical; }
-  .cats { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
-  .cats input { position: absolute; opacity: 0; pointer-events: none; }
-  .cats span { display: inline-block; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line); background: #fff; cursor: pointer; }
-  .cats input:checked + span { background: var(--green); border-color: var(--green); color: #fff; }
-  .pick { display: block; text-align: center; padding: 26px 12px; border: 2px dashed var(--line); border-radius: var(--radius); cursor: pointer; color: var(--muted); background: #fff; }
-  .pick strong { color: var(--green); display: block; font-size: 1.1rem; margin-bottom: 4px; }
-  .pick input { display: none; }
-  .item { display: grid; grid-template-columns: 92px 1fr; gap: 12px; align-items: start; border-top: 1px solid var(--line); padding-top: 14px; margin-top: 14px; }
-  .item img { width: 92px; height: 92px; object-fit: cover; border-radius: 10px; background: #ece9e1; }
-  .item input, .item textarea { margin-bottom: 8px !important; }
-  .item .rm { background: none; border: 0; color: #b3261e; font: inherit; padding: 0; cursor: pointer; }
-  .admin .btn { width: 100%; justify-content: center; font-size: 1.05rem; padding: 14px; border: 0; cursor: pointer; }
-  .admin .btn[disabled] { opacity: .5; cursor: default; }
-  .msg { padding: 12px 14px; border-radius: 10px; margin: 0 0 16px; }
-  .msg.ok { background: #e6f2ea; color: var(--green-dark); }
-  .msg.err { background: #fbe9e7; color: #8c1d18; }
-  .msg.info { background: #fff6dc; color: #6b5100; }
-  .link { background: none; border: 0; color: var(--muted); text-decoration: underline; font: inherit; cursor: pointer; padding: 0; }
-  .small { font-size: .9rem; color: var(--muted); }
+  body { background: #f4f2ec; }
+  .admin { max-width: 600px; margin: 0 auto; padding: 0 14px 40px; }
+  .admin h1, .admin h2, .admin h3 { margin: 0; }
   .hidden { display: none !important; }
-  .tabs { display: flex; gap: 6px; background: #efece4; padding: 5px; border-radius: 999px; margin: 0 0 18px; }
-  .tabs button { flex: 1; border: 0; background: none; font: inherit; font-weight: 600; padding: 10px; border-radius: 999px; cursor: pointer; color: var(--muted); }
-  .tabs button.on { background: #fff; color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .small { font-size: .88rem; color: var(--muted); }
+  .link { background: none; border: 0; color: var(--green-dark); text-decoration: underline; font: inherit; cursor: pointer; padding: 0; }
+
+  /* ---------- top bar ---------- */
+  .top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 10px; margin: 0 -14px 14px;
+    padding: 12px 14px; background: rgba(244,242,236,.92); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  .top .logo { width: 36px; height: 36px; border-radius: 10px; background: var(--ink); color: #fff; display: grid; place-items: center;
+    font-family: var(--serif); font-weight: 700; font-size: .95rem; flex: none; }
+  .top .who { flex: 1; min-width: 0; line-height: 1.2; }
+  .top .who b { display: block; font-size: 1rem; }
+  .top .who span { font-size: .8rem; color: var(--muted); }
+  .iconbtn { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 7px 12px; font: inherit; font-size: .85rem; cursor: pointer; color: var(--ink); }
+
+  /* ---------- cards & fields ---------- */
+  .box { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 2px rgba(0,0,0,.03); }
+  .admin label { display: block; font-weight: 600; font-size: .92rem; margin: 0 0 6px; }
+  .admin input[type=text], .admin input[type=url], .admin input[type=password], .admin textarea, .admin select {
+    width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; padding: 11px 12px; border: 1px solid var(--line);
+    border-radius: 12px; background: #fff; margin-bottom: 14px; }
+  .admin input:focus, .admin textarea:focus, .admin select:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 3px rgba(46,125,79,.15); }
+  .admin textarea { min-height: 64px; resize: vertical; }
+  .admin .btn { width: 100%; justify-content: center; font-size: 1.05rem; padding: 14px; border: 0; cursor: pointer; border-radius: 14px; }
+  .admin .btn[disabled] { opacity: .45; cursor: default; }
+  .msg { padding: 12px 14px; border-radius: 12px; margin: 0 0 14px; word-break: break-word; }
+  .msg.ok { background: #e6f2ea; color: var(--green-dark); border: 1px solid #c4e0cf; }
+  .msg.err { background: #fbe9e7; color: #8c1d18; border: 1px solid #f0c8c3; }
+  .msg.info { background: #fff6dc; color: #6b5100; border: 1px solid #f0e0a8; }
+  .msg a { color: inherit; font-weight: 600; }
+
+  /* ---------- Publier | Modifier ---------- */
+  .switch { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 16px; background: #e7e3d9; margin: 0 0 16px; }
+  .switch button { border: 0; background: none; font: inherit; font-weight: 600; padding: 10px 8px; cursor: pointer; color: var(--muted); border-radius: 12px; line-height: 1.25; }
+  .switch button.on { background: #fff; color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+  .switch small { display: block; font-weight: 400; font-size: .75rem; }
+
+  /* ---------- what do you publish? ---------- */
+  .kinds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 0 16px; }
+  .kind { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; text-align: left; border: 1px solid var(--line); background: #fff;
+    border-radius: 16px; padding: 12px 11px; font: inherit; cursor: pointer; color: var(--ink); transition: border-color .15s, box-shadow .15s; }
+  .kind svg { width: 26px; height: 26px; stroke: var(--green); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .kind b { font-size: .98rem; }
+  .kind small { font-size: .74rem; color: var(--muted); line-height: 1.3; }
+  .kind.on { border-color: var(--green); box-shadow: 0 0 0 2px var(--green) inset; background: #f3faf5; }
+
+  /* ---------- steps ---------- */
+  .step { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; }
+  .step .n { width: 26px; height: 26px; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; font-size: .82rem; font-weight: 700; flex: none; }
+  .step b { font-size: 1.02rem; }
+  .step .chosen { margin-left: auto; font-size: .82rem; color: var(--green-dark); background: #e6f2ea; border-radius: 999px; padding: 3px 10px; max-width: 55%;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* ---------- categories: grouped visual tiles ---------- */
+  .grp { border-top: 1px solid var(--line); }
+  .grp:first-of-type { border-top: 0; }
+  .grp summary { list-style: none; display: flex; align-items: center; gap: 10px; padding: 12px 2px; cursor: pointer; }
+  .grp summary::-webkit-details-marker { display: none; }
+  .grp summary .ic { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-size: 1.05rem; flex: none; }
+  .grp.g-car .ic { background: #fdf1d6; } .grp.g-art .ic { background: #e6f2ea; } .grp.g-insp .ic { background: #e9eef8; }
+  .grp summary .t { flex: 1; line-height: 1.25; }
+  .grp summary .t b { display: block; }
+  .grp summary .t small { color: var(--muted); font-size: .78rem; }
+  .grp summary .arr { color: var(--muted); transition: transform .2s; }
+  .grp[open] summary .arr { transform: rotate(90deg); }
+  .grp .note { font-size: .8rem; color: var(--muted); margin: -4px 0 10px; }
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 0 0 14px; }
+  .tilecat { position: relative; aspect-ratio: 1; border: 0; padding: 0; border-radius: 14px; overflow: hidden; cursor: pointer; background: #e7e3d9; font: inherit; color: #fff; text-align: left; }
+  .tilecat img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .tilecat .ph { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--serif); font-size: 1.6rem; color: rgba(0,0,0,.18); }
+  .tilecat::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.72), rgba(0,0,0,0) 62%); }
+  .tilecat .tl { position: absolute; left: 8px; right: 8px; bottom: 7px; z-index: 1; line-height: 1.15; }
+  .tilecat .tl b { display: block; font-size: .84rem; font-weight: 600; text-shadow: 0 1px 2px rgba(0,0,0,.4); }
+  .tilecat .tl small { font-size: .7rem; opacity: .85; }
+  .tilecat .ck { position: absolute; top: 7px; right: 7px; z-index: 1; width: 24px; height: 24px; border-radius: 50%; background: var(--green); color: #fff;
+    display: none; place-items: center; font-weight: 700; font-size: .85rem; box-shadow: 0 0 0 2px #fff; }
+  .tilecat.on { box-shadow: 0 0 0 3px var(--green); }
+  .tilecat.on .ck { display: grid; }
+  .tilecat .new { position: absolute; top: 7px; left: 7px; z-index: 1; background: var(--mustard); color: var(--ink); font-size: .66rem; font-weight: 700; border-radius: 6px; padding: 1px 6px; }
+
+  /* ---------- images to send ---------- */
+  .pick { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; padding: 24px 12px; border: 2px dashed #cfcabd; border-radius: 16px; cursor: pointer; color: var(--muted); background: #faf9f5; font-weight: 400 !important; }
+  .pick svg { width: 34px; height: 34px; stroke: var(--green); fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .pick strong { color: var(--green-dark); font-size: 1.05rem; }
+  .pick input { display: none; }
+  .item { display: grid; grid-template-columns: 84px 1fr; gap: 12px; align-items: start; border-top: 1px solid var(--line); padding-top: 12px; margin-top: 12px; }
+  .item .pv { position: relative; }
+  .item img { width: 84px; height: 84px; object-fit: cover; border-radius: 12px; background: #ece9e1; }
+  .item .pv span { position: absolute; left: 5px; top: 5px; background: rgba(0,0,0,.6); color: #fff; font-size: .7rem; border-radius: 6px; padding: 0 6px; }
+  .item input, .item textarea { margin-bottom: 8px !important; }
+  .item textarea { min-height: 46px; }
+  .item .rm { background: none; border: 0; color: #b3261e; font: inherit; font-size: .88rem; padding: 0; cursor: pointer; }
+
+  /* ---------- chips (article categories) ---------- */
+  .cats { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; }
+  .cats label { margin: 0; font-weight: 400; }
+  .cats input { position: absolute; opacity: 0; pointer-events: none; }
+  .cats span { display: inline-block; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: #fff; cursor: pointer; font-size: .95rem; }
+  .cats input:checked + span { background: var(--green); border-color: var(--green); color: #fff; }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 4px; }
+  .seg label { margin: 0; }
+  .seg input { position: absolute; opacity: 0; pointer-events: none; }
+  .seg span { display: block; text-align: center; padding: 12px 8px; border-radius: 14px; border: 1px solid var(--line); background: #fff; cursor: pointer; font-weight: 600; }
+  .seg span small { display: block; font-weight: 400; font-size: .75rem; color: var(--muted); }
+  .seg input:checked + span { border-color: var(--green); box-shadow: 0 0 0 2px var(--green) inset; background: #f3faf5; }
+  .sublabel { font-size: .8rem !important; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-top: 14px !important; }
+
   .admin textarea#aBody { min-height: 320px; line-height: 1.55; }
-  .help { font-size: .88rem; color: var(--muted); background: #f6f4ee; border-radius: 10px; padding: 10px 12px; margin: -4px 0 14px; }
-  .help code { background: #fff; border: 1px solid var(--line); border-radius: 5px; padding: 0 4px; }
+  details.help { font-size: .88rem; color: var(--muted); background: #f6f4ee; border-radius: 12px; padding: 9px 12px; margin: 0 0 12px; }
+  details.help summary { cursor: pointer; font-weight: 600; color: var(--ink); }
+  details.help code { background: #fff; border: 1px solid var(--line); border-radius: 5px; padding: 0 4px; }
   .cover { display: flex; gap: 12px; align-items: center; margin-bottom: 14px; }
-  .cover img { width: 92px; height: 92px; object-fit: cover; border-radius: 10px; background: #ece9e1; }
-  .preview { border-top: 1px solid var(--line); margin-top: 6px; padding-top: 6px; }
-  .preview h1 { font-size: 1.6rem; }
+  .cover img { width: 84px; height: 84px; object-fit: cover; border-radius: 12px; background: #ece9e1; }
+  .preview { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 10px; }
+  .preview h1 { font-size: 1.5rem; }
   .preview blockquote { margin: 1em 0; padding: 10px 16px; border-left: 4px solid var(--green); background: #f4f2ec; }
-  /* top switch: Publier | Modifier / Supprimer */
-  .switch { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; margin: 6px 0 18px; background: #fff; }
-  .switch button { border: 0; background: none; font: inherit; font-weight: 600; padding: 13px 8px; cursor: pointer; color: var(--muted); }
-  .switch button + button { border-left: 1px solid var(--line); }
-  .switch button.on { background: var(--green); color: #fff; }
-  .switch small { display: block; font-weight: 400; font-size: .78rem; opacity: .85; }
-  /* Modifier / Supprimer */
+
+  /* video */
+  .vcard { display: grid; grid-template-columns: 120px 1fr; gap: 12px; align-items: center; background: #f6f4ee; border-radius: 14px; padding: 8px; margin: -4px 0 14px; }
+  .vcard img { width: 120px; aspect-ratio: 16/9; object-fit: cover; border-radius: 10px; }
+  .toggle { display: flex !important; align-items: center; gap: 12px; font-weight: 500 !important; cursor: pointer; margin: 0 !important; }
+  .toggle input { position: absolute; opacity: 0; pointer-events: none; }
+  .toggle i { width: 44px; height: 26px; border-radius: 999px; background: #d6d2c7; position: relative; flex: none; transition: background .15s; }
+  .toggle i::after { content: ""; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: left .15s; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+  .toggle input:checked + i { background: var(--green); }
+  .toggle input:checked + i::after { left: 21px; }
+
+  /* sticky action bar */
+  .actionbar { position: sticky; bottom: 0; z-index: 10; margin: 0 -14px; padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+    background: linear-gradient(to top, #f4f2ec 70%, rgba(244,242,236,0)); }
+  .actionbar .btn { box-shadow: 0 6px 18px rgba(46,125,79,.28); }
+  .actionbar .hint { text-align: center; font-size: .78rem; color: var(--muted); margin: 6px 0 0; }
+
+  /* ---------- Modifier / Supprimer (admin/manage.js) ---------- */
+  .tabs { display: flex; gap: 4px; background: #e7e3d9; padding: 4px; border-radius: 14px; margin: 0 0 16px; }
+  .tabs button { flex: 1; border: 0; background: none; font: inherit; font-weight: 600; padding: 9px; border-radius: 10px; cursor: pointer; color: var(--muted); }
+  .tabs button.on { background: #fff; color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,.08); }
   .crumbs { font-size: .95rem; margin: 0 0 10px; color: var(--muted); }
   .crumbs .link { color: var(--green-dark); }
   .crumbs b { color: var(--ink); }
-  .group { font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
+  .group { font-size: .76rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
   .box .group ~ .group { margin-top: 16px; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .chip { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 8px 13px; font: inherit; cursor: pointer; color: var(--ink); }
@@ -68,13 +160,13 @@
   .chip.on small { color: #e6f2ea; }
   .bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 0 0 6px; }
   .mgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 16px; }
-  .tile { position: relative; padding: 0; border: 0; background: #ece9e1; border-radius: 10px; overflow: hidden; aspect-ratio: 1; cursor: pointer; }
+  .tile { position: relative; padding: 0; border: 0; background: #ece9e1; border-radius: 12px; overflow: hidden; aspect-ratio: 1; cursor: pointer; }
   .tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .tile .num { position: absolute; left: 5px; bottom: 5px; background: rgba(0,0,0,.55); color: #fff; font-size: .72rem; border-radius: 6px; padding: 1px 6px; }
   .tile .tick { position: absolute; right: 6px; top: 6px; width: 24px; height: 24px; border-radius: 50%; border: 2px solid #fff; background: rgba(0,0,0,.25); color: #fff; font-weight: 700; line-height: 20px; }
   .tile.on { outline: 3px solid var(--green); outline-offset: -3px; }
   .tile.on .tick { background: var(--green); }
-  .selbar { position: sticky; bottom: 0; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; box-shadow: 0 -4px 16px rgba(0,0,0,.08); }
+  .selbar { position: sticky; bottom: 0; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px; box-shadow: 0 -4px 16px rgba(0,0,0,.08); }
   .selbar b { display: block; margin-bottom: 10px; }
   .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
   .row select { flex: 1; min-width: 150px; margin: 0 !important; }
@@ -85,29 +177,34 @@
   .zone { border-color: #f0d4d1; }
   .sure p { margin: 0 0 10px; color: #8c1d18; }
   .sure .link { display: block; margin: 10px auto 0; }
-  .hero { margin: -18px -18px 16px; background: #ece9e1; border-radius: var(--radius) var(--radius) 0 0; overflow: hidden; }
+  .hero { margin: -16px -16px 16px; background: #ece9e1; border-radius: 18px 18px 0 0; overflow: hidden; }
   .hero img { display: block; width: 100%; max-height: 360px; object-fit: contain; }
   .mlist { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
-  .row-item { display: grid; grid-template-columns: 64px 1fr; gap: 12px; align-items: center; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 8px; font: inherit; cursor: pointer; color: var(--ink); }
-  .row-item img, .row-item .noimg { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; background: #ece9e1; display: block; }
+  .row-item { display: grid; grid-template-columns: 64px 1fr; gap: 12px; align-items: center; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 8px; font: inherit; cursor: pointer; color: var(--ink); }
+  .row-item img, .row-item .noimg { width: 64px; height: 64px; object-fit: cover; border-radius: 10px; background: #ece9e1; display: block; }
   .row-item b { display: block; font-weight: 600; line-height: 1.3; }
   .row-item small { color: var(--muted); }
   .noimg.big { width: 92px; height: 92px; border-radius: 10px; background: #ece9e1; display: block; }
-  .rich { min-height: 260px; border: 1px solid var(--line); border-radius: 10px; background: #fff; padding: 4px 14px; line-height: 1.6; outline: none; }
+  .rich { min-height: 260px; border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 4px 14px; line-height: 1.6; outline: none; }
   .rich:focus { border-color: var(--green); }
   .rich img { max-width: 100%; height: auto; }
   .rich blockquote { margin: 1em 0; padding: 8px 14px; border-left: 4px solid var(--green); background: #f4f2ec; }
   .admin textarea#eBody { min-height: 320px; line-height: 1.55; }
   #manRoot.busy { opacity: .6; pointer-events: none; }
+  .foot { text-align: center; margin-top: 18px; }
   [lang=ar] { font-family: "Amiri", "Noto Naskh Arabic", serif; }
+  /* login screens */
+  .gate { padding-top: 8vh; }
+  .gate h1 { font-size: 1.6rem; margin-bottom: 4px; }
+  .gate .sub { color: var(--muted); margin: 10px 0 18px; }
 </style>
 </head>
 <body>
 <div class="admin">
-  <p class="eyebrow">Ben Khalifa's · Admin</p>
 
   <!-- First time on this phone: GitHub key + choose a password -->
-  <section id="setup" class="hidden">
+  <section id="setup" class="gate hidden">
+    <p class="eyebrow">Ben Khalifa's · Admin</p>
     <h1>Première connexion</h1>
     <p class="sub">À faire une seule fois sur ce téléphone.</p>
     <div id="setupMsg"></div>
@@ -124,7 +221,8 @@
   </section>
 
   <!-- Next times: just the password -->
-  <section id="login" class="hidden">
+  <section id="login" class="gate hidden">
+    <p class="eyebrow">Ben Khalifa's · Admin</p>
     <h1>Connexion</h1>
     <p class="sub">Entre ton mot de passe pour publier.</p>
     <div id="loginMsg"></div>
@@ -136,90 +234,113 @@
     <button class="link" id="resetBtn">Mot de passe oublié ? Recommencer avec une nouvelle clé</button>
   </section>
 
-  <!-- Publishing -->
   <section id="publish" class="hidden">
-    <h1 id="mainTitle">Publier</h1>
+    <header class="top">
+      <span class="logo">KB</span>
+      <div class="who"><b id="mainTitle">Publier</b><span>benkhalifa.tn · admin</span></div>
+      <a class="iconbtn" href="/" target="_blank" rel="noopener">Voir le site</a>
+      <button class="iconbtn" id="logoutBtn" type="button">Sortir</button>
+    </header>
+
     <div class="switch" role="tablist">
       <button type="button" id="topPub" class="on">Publier<small>ajouter du nouveau</small></button>
       <button type="button" id="topMan">Modifier / Supprimer<small>changer ce qui est en ligne</small></button>
     </div>
-    <div id="areaPub">
-    <div class="tabs" role="tablist">
-      <button type="button" id="tabImages" class="on">Images</button>
-      <button type="button" id="tabArticle">Article</button>
-      <button type="button" id="tabVideo">Vidéo</button>
-    </div>
-    <div id="pubMsg"></div>
-    <div id="modeImages">
-    <p class="sub">Choisis la catégorie, ajoute tes images, publie.</p>
-    <div class="box">
-      <label>Catégorie</label>
-      <div class="cats" id="cats"></div>
-    </div>
-    <div class="box">
-      <label class="pick"><strong>+ Ajouter des images</strong>une ou plusieurs à la fois
-        <input type="file" id="files" accept="image/*" multiple></label>
-      <div id="list"></div>
-    </div>
-    <button class="btn" id="pubBtn" disabled>Publier</button>
-    </div>
 
-    <!-- Articles: Blog or و الحمد لله -->
-    <div id="modeArticle" class="hidden">
-    <p class="sub">Écris ton article, choisis où il va, publie.</p>
-    <div class="box">
-      <label>Où ?</label>
-      <div class="cats" id="secs">
-        <label><input type="radio" name="sec" value="blog" checked><span>Articles</span></label>
-        <label><input type="radio" name="sec" value="deen"><span lang="ar">و الحمد لله</span></label>
+    <div id="areaPub">
+      <div class="kinds" role="tablist">
+        <button type="button" class="kind on" id="tabImages">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>
+          <b>Images</b><small>Caricatures, Arts, Inspirations</small></button>
+        <button type="button" class="kind" id="tabArticle">
+          <svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/></svg>
+          <b>Article</b><small>Articles<br>ou <bdi lang="ar">و الحمد لله</bdi></small></button>
+        <button type="button" class="kind" id="tabVideo">
+          <svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="m10 9 5 3-5 3z"/></svg>
+          <b>Vidéo</b><small>Un lien YouTube</small></button>
       </div>
-      <div id="bcatBox">
-      <label style="margin-top:12px">Catégorie des articles</label>
-      <div class="cats" id="bcats"></div>
-      </div>
-    </div>
-    <div class="box">
-      <label for="aTitle">Titre</label>
-      <input type="text" id="aTitle" dir="auto">
-      <label for="aExcerpt">Résumé <span class="small">(facultatif, affiché dans la liste)</span></label>
-      <textarea id="aExcerpt" dir="auto"></textarea>
-      <label>Image de couverture <span class="small">(facultatif)</span></label>
-      <div class="cover">
-        <img id="aCoverImg" alt="">
-        <div>
-          <label class="link" style="display:inline;font-weight:400">Choisir une image<input type="file" id="aCover" accept="image/*" class="hidden"></label>
-          <br><button type="button" class="link hidden" id="aCoverRm">Retirer</button>
-          <p class="small" id="aCoverNote" style="margin:4px 0 0"></p>
+      <div id="pubMsg"></div>
+
+      <!-- Images -->
+      <div id="modeImages">
+        <div class="box">
+          <div class="step"><span class="n">1</span><b>Où ?</b><span class="chosen" id="catChosen"></span></div>
+          <div id="cats"></div>
+        </div>
+        <div class="box">
+          <div class="step"><span class="n">2</span><b>Les images</b><span class="chosen hidden" id="imgCount"></span></div>
+          <label class="pick">
+            <svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+            <strong>Ajouter des images</strong>une ou plusieurs à la fois · titre et légende facultatifs
+            <input type="file" id="files" accept="image/*" multiple></label>
+          <div id="list"></div>
+        </div>
+        <div class="actionbar">
+          <button class="btn" id="pubBtn" disabled>Choisis des images</button>
         </div>
       </div>
-      <label for="aBody">Texte</label>
-      <div class="help">
-        Ligne vide = nouveau paragraphe.<br>
-        <code>## </code> titre de partie · <code>&gt; </code> citation, verset, hadith · <code>- </code> liste<br>
-        <code>**gras**</code> · <code>*italique*</code> · <code>[texte](https://lien)</code><br>
-        L’arabe s’affiche de droite à gauche tout seul.
+
+      <!-- Article: Articles or و الحمد لله -->
+      <div id="modeArticle" class="hidden">
+        <div class="box">
+          <div class="step"><span class="n">1</span><b>Où ?</b></div>
+          <div class="seg" id="secs">
+            <label><input type="radio" name="sec" value="blog" checked><span>Articles<small>rangés par catégorie</small></span></label>
+            <label><input type="radio" name="sec" value="deen"><span lang="ar">و الحمد لله<small lang="fr">مقالات</small></span></label>
+          </div>
+          <div id="bcatBox">
+            <label class="sublabel">Catégorie</label>
+            <div class="cats" id="bcats"></div>
+          </div>
+        </div>
+        <div class="box">
+          <div class="step"><span class="n">2</span><b>L’article</b></div>
+          <label for="aTitle">Titre</label>
+          <input type="text" id="aTitle" dir="auto">
+          <label for="aExcerpt">Résumé <span class="small">(facultatif)</span></label>
+          <textarea id="aExcerpt" dir="auto"></textarea>
+          <label>Image de couverture <span class="small">(facultatif)</span></label>
+          <div class="cover">
+            <img id="aCoverImg" alt="">
+            <div>
+              <label class="link" style="display:inline;font-weight:400">Choisir une image<input type="file" id="aCover" accept="image/*" class="hidden"></label>
+              <br><button type="button" class="link hidden" id="aCoverRm">Retirer</button>
+              <p class="small" id="aCoverNote" style="margin:4px 0 0"></p>
+            </div>
+          </div>
+          <label for="aBody">Texte</label>
+          <details class="help"><summary>Comment mettre en forme ?</summary>
+            Ligne vide = nouveau paragraphe.<br>
+            <code>## </code> titre de partie · <code>&gt; </code> citation, verset, hadith · <code>- </code> liste<br>
+            <code>**gras**</code> · <code>*italique*</code> · <code>[texte](https://lien)</code><br>
+            L’arabe s’affiche de droite à gauche tout seul. Ton brouillon reste gardé sur le téléphone.
+          </details>
+          <textarea id="aBody" dir="auto"></textarea>
+          <button type="button" class="link" id="aPrevBtn">Voir l’aperçu</button>
+          <div id="aPreview" class="preview hidden"></div>
+        </div>
+        <div class="actionbar">
+          <button class="btn" id="artBtn">Publier l’article</button>
+        </div>
       </div>
-      <textarea id="aBody" dir="auto"></textarea>
-      <button type="button" class="link" id="aPrevBtn">Voir l’aperçu</button>
-      <div id="aPreview" class="preview hidden"></div>
-    </div>
-    <button class="btn" id="artBtn">Publier l’article</button>
-    </div>
-    <!-- Videos: a YouTube link -->
-    <div id="modeVideo" class="hidden">
-    <p class="sub">Colle le lien YouTube, vérifie le titre, publie.</p>
-    <div class="box">
-      <label for="vUrl">Lien YouTube</label>
-      <input type="url" id="vUrl" placeholder="https://youtube.com/shorts/…" inputmode="url">
-      <img id="vThumb" alt="" class="hidden" style="width:120px;border-radius:8px;margin:10px 0 0">
-      <label for="vTitle">Titre</label>
-      <input type="text" id="vTitle" dir="auto">
-      <p class="small" id="vNote" style="margin:4px 0 0">Le titre de YouTube se remplit tout seul quand c’est possible. Tu peux le changer.</p>
-      <label style="margin-top:12px"><input type="checkbox" id="vShort"> Vidéo verticale (Short)</label>
-    </div>
-    <button class="btn" id="vidBtn">Publier la vidéo</button>
-    </div>
-    <p class="small" style="margin-top:14px">Le site se met à jour en 1 à 2 minutes après la publication.</p>
+
+      <!-- Video: a YouTube link -->
+      <div id="modeVideo" class="hidden">
+        <div class="box">
+          <div class="step"><span class="n">1</span><b>Le lien</b></div>
+          <label for="vUrl">Lien YouTube</label>
+          <input type="url" id="vUrl" placeholder="https://youtube.com/shorts/…" inputmode="url">
+          <div class="vcard hidden" id="vCard"><img id="vThumb" alt=""><span class="small">Vidéo reconnue. Vérifie le titre ci-dessous.</span></div>
+          <label for="vTitle">Titre</label>
+          <input type="text" id="vTitle" dir="auto">
+          <p class="small" style="margin:-8px 0 14px">Le titre de YouTube se remplit tout seul quand c’est possible. Tu peux le changer.</p>
+          <label class="toggle"><input type="checkbox" id="vShort"><i></i>Vidéo verticale (Short)</label>
+        </div>
+        <div class="actionbar">
+          <button class="btn" id="vidBtn">Publier la vidéo</button>
+        </div>
+      </div>
+      <p class="small foot">Le site se met à jour 1 à 2 minutes après la publication.</p>
     </div>
 
     <!-- Modifier / Supprimer (admin/manage.js) -->
@@ -231,10 +352,9 @@
       </div>
       <div id="manMsg"></div>
       <div id="manRoot"></div>
-      <p class="small" style="margin-top:14px">Chaque changement est en ligne 1 à 2 minutes après. GitHub garde l’historique : rien n’est perdu pour de bon.
+      <p class="small foot">Chaque changement est en ligne 1 à 2 minutes après. GitHub garde l’historique : rien n’est perdu pour de bon.
         <button class="link" type="button" id="manReload">Recharger la liste</button></p>
     </div>
-    <p><button class="link" id="logoutBtn">Se déconnecter</button></p>
   </section>
 </div>
 
@@ -242,45 +362,52 @@
 (function () {
   var OWNER = 'kbk93', REPO = 'kbk93.github.io', BRANCH = 'main';
   var API = 'https://api.github.com/repos/' + OWNER + '/' + REPO;
+  var RAW = 'https://raw.githubusercontent.com/' + OWNER + '/' + REPO + '/' + BRANCH;
   var STORE = 'kbk-admin-key';
   var AUTHOR = 'Karim Ben Khalifa';
 
-  // slug, menu name, folder of the page, kind
-  var CATS = [
-    { slug: 'funny', name: 'Funny' },
-    { slug: 'politics', name: 'Politics' },
-    { slug: 'architecture', name: 'Architecture' },
-    { slug: 'misc', name: 'Misc' },
-    { slug: 'social', name: 'Social' },
-    { slug: 'it', name: 'IT' },
-    { slug: 'work', name: 'Work' },
-    { slug: 'huh', name: 'Huh!' },
-    { slug: 'junk', name: 'Junk' },
-    // collections inside Arts (same list as ARTS_COLLECTIONS in build/build.py);
-    { slug: 'palestine', name: 'Arts · Palestine 🇵🇸', label: 'Palestine 🇵🇸', arts: true },
-    { slug: 'orient', name: 'Arts · Orient & miniatures', label: 'Orient & miniatures', arts: true },
-    { slug: 'patterns', name: 'Arts · Patterns & tiles', label: 'Patterns & tiles', arts: true },
-    { slug: 'mediterranean', name: 'Arts · Mediterranean', label: 'Mediterranean', arts: true },
-    { slug: 'cubism', name: 'Arts · Cubism', label: 'Cubism', arts: true },
-    { slug: 'dada', name: 'Arts · Dada & pop', label: 'Dada & pop', arts: true },
-    { slug: 'posters', name: 'Arts · Retro posters', label: 'Retro posters', arts: true },
-    { slug: 'classics', name: 'Arts · Classics revisited', label: 'Classics revisited', arts: true },
-    { slug: 'abstract', name: 'Arts · Abstract', label: 'Abstract', arts: true },
-    { slug: 'sketches', name: 'Arts · Sketches', label: 'Sketches', arts: true },
-    // Inspirations inside Arts: images found online, not made by Karim (INSPIRATIONS
-    // in build/build.py). Gallery "insp-<sub>", page /arts/inspirations/<sub>/
-    { slug: 'insp-misc', sub: 'misc', name: 'Inspirations · Misc', label: 'Misc', insp: true },
-    { slug: 'insp-social', sub: 'social', name: 'Inspirations · Social', label: 'Social', insp: true },
-    { slug: 'insp-artsy', sub: 'artsy', name: 'Inspirations · Artsy', label: 'Artsy', insp: true },
-    { slug: 'insp-it', sub: 'it', name: 'Inspirations · IT', label: 'IT', insp: true }
+  // Where images can go, in three groups. Same lists as THEMES, ARTS_COLLECTIONS and
+  // INSPIRATIONS in build/build.py (and admin/manage.js): keep them in step.
+  //   slug = gallery key in galleries.json, name = shown in messages and commits
+  var GROUPS = [
+    { key: 'car', icon: '✏️', name: 'Caricatures', note: 'Générées par IA à partir de tes idées.', cats: [
+      { slug: 'funny', name: 'Funny' }, { slug: 'politics', name: 'Politics' }, { slug: 'architecture', name: 'Architecture' },
+      { slug: 'misc', name: 'Misc' }, { slug: 'social', name: 'Social' }, { slug: 'it', name: 'IT' },
+      { slug: 'work', name: 'Work' }, { slug: 'huh', name: 'Huh!' }, { slug: 'junk', name: 'Junk' }] },
+    { key: 'art', icon: '🎨', name: 'Arts · Collections', note: 'Tes œuvres, générées par IA à partir de tes idées.', cats: [
+      { slug: 'palestine', name: 'Palestine 🇵🇸' }, { slug: 'orient', name: 'Orient & miniatures' },
+      { slug: 'patterns', name: 'Patterns & tiles' }, { slug: 'mediterranean', name: 'Mediterranean' },
+      { slug: 'cubism', name: 'Cubism' }, { slug: 'dada', name: 'Dada & pop' }, { slug: 'posters', name: 'Retro posters' },
+      { slug: 'classics', name: 'Classics revisited' }, { slug: 'abstract', name: 'Abstract' }, { slug: 'sketches', name: 'Sketches' },
+      { slug: 'miscarts', name: 'Miscarts', isNew: true }] },
+    { key: 'insp', icon: '💡', name: 'Arts · Inspirations', note: 'Images trouvées en ligne, pas de toi : le site le précise.', cats: [
+      { slug: 'insp-misc', name: 'Misc' }, { slug: 'insp-social', name: 'Social' },
+      { slug: 'insp-artsy', name: 'Artsy' }, { slug: 'insp-it', name: 'IT' }] }
   ];
+  var CATS = [];
+  GROUPS.forEach(function (g) { g.cats.forEach(function (c) { c.group = g; CATS.push(c); }); });
+  function catOf(slug) { return CATS.filter(function (c) { return c.slug === slug; })[0] || CATS[0]; }
+  function fullName(c) { return c.group.key === 'car' ? 'Caricatures · ' + c.name : c.group.key === 'art' ? 'Arts · ' + c.name : 'Inspirations · ' + c.name; }
 
   var token = null;
   var items = [];   // {file, preview, title, caption}
+  var curCat = null;
+  var G = null;     // galleries.json, for the tiles (latest image, count)
 
   function $(id) { return document.getElementById(id); }
   function show(id) { ['setup', 'login', 'publish'].forEach(function (s) { $(s).classList.toggle('hidden', s !== id); }); }
-  function msg(id, kind, text) { $(id).innerHTML = text ? '<p class="msg ' + kind + '"></p>' : ''; if (text) $(id).firstChild.textContent = text; }
+  function msg(id, kind, text, link) {
+    var box = $(id);
+    box.innerHTML = text ? '<p class="msg ' + kind + '"></p>' : '';
+    if (!text) return;
+    box.firstChild.textContent = text;
+    if (link) {
+      var a = document.createElement('a'); a.href = link; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Voir la page';
+      box.firstChild.appendChild(document.createTextNode(' '));
+      box.firstChild.appendChild(a);
+    }
+    if (kind !== 'info' && box.scrollIntoView) box.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
 
   function store() { try { return JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (e) { return null; } }
   function save(v) { try { localStorage.setItem(STORE, JSON.stringify(v)); return true; } catch (e) { return false; } }
@@ -445,156 +572,6 @@
   }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
 
-  // ---------- the commit ----------
-  function publish(cat, list, status) {
-    var now = new Date();
-    var folder = 'uploads/' + now.getFullYear() + '/' + pad(now.getMonth() + 1) + '/';
-    var stamp = '' + now.getFullYear() + pad(now.getMonth() + 1) + pad(now.getDate()) + '-' + pad(now.getHours()) + pad(now.getMinutes()) + pad(now.getSeconds());
-    var newItems = [], files = [];
-
-    var chain = Promise.resolve();
-    list.forEach(function (it, i) {
-      chain = chain.then(function () {
-        status('Préparation de l’image ' + (i + 1) + ' / ' + list.length + '…');
-        return prepare(it.file).then(function (b) {
-          var base = folder + cat.slug + '-' + stamp + '-' + (i + 1) + (slugify(it.title) ? '-' + slugify(it.title) : '');
-          files.push({ path: base + '.jpg', b64: b[0] }, { path: base + '-thumb.jpg', b64: b[1] });
-          var title = it.title.trim(), caption = it.caption.trim();
-          var who = cat.insp ? 'Inspiration found online, not by ' + AUTHOR
-            : (cat.slug === 'arts' || cat.arts) ? 'AI-generated artwork, idea by ' + AUTHOR : 'AI-generated caricature, idea by ' + AUTHOR;
-          newItems.push({ src: '/' + base + '.jpg', alt: title ? who + ': ' + title : who, title: title, caption: caption });
-        });
-      });
-    });
-
-    function attempt(tries) {
-      var head, baseTree;
-      status('Envoi vers le site…');
-      return gh('/git/ref/heads/' + BRANCH).then(function (ref) {
-        head = ref.object.sha;
-        return gh('/git/commits/' + head);
-      }).then(function (c) {
-        baseTree = c.tree.sha;
-        var pagePath = cat.slug === 'arts' ? 'arts/index.html'
-          : cat.insp ? 'arts/inspirations/' + cat.sub + '/index.html'
-          : cat.arts ? 'arts/' + cat.slug + '/index.html' : 'caricatures/' + cat.slug + '/index.html';
-        var hubPath = cat.slug === 'arts' ? null : cat.insp ? 'arts/inspirations/index.html'
-          : cat.arts ? 'arts/artworks/index.html' : 'caricatures/index.html';
-        return Promise.all([readText('build/data/galleries.json', head), readText(pagePath, head),
-          hubPath ? readText(hubPath, head) : Promise.resolve(null),
-          cat.insp ? readText('arts/index.html', head) : Promise.resolve(null)
-        ]).then(function (t) { return { json: t[0], page: t[1], hub: t[2], arts: t[3], pagePath: pagePath, hubPath: hubPath }; });
-      }).then(function (d) {
-        var g = JSON.parse(d.json);
-        if ((cat.arts || cat.insp) && !g[cat.slug]) g[cat.slug] = { intro: [], items: [] };
-        var gal = g[cat.slug];
-        if (!gal) throw new Error('Catégorie introuvable dans galleries.json');
-        // newest first; in Arts the first item is the hero image, so new pieces go just after it
-        var at = cat.slug === 'arts' ? 1 : 0;
-        Array.prototype.splice.apply(gal.items, [at, 0].concat(newItems));
-        var json = JSON.stringify(g, null, 1);
-
-        var cells = newItems.map(cell).join('');
-        var page = d.page.replace('<div class="grid">', '<div class="grid">' + cells);
-        var hub = d.hub;
-        if (cat.slug === 'arts') {
-          var pieces = gal.items.length - 1;
-          page = page.replace(/<p class="eyebrow">Arts · \d+ pieces<\/p>/, '<p class="eyebrow">Arts · ' + pieces + ' pieces</p>');
-        } else if (cat.insp) {
-          // an Inspirations category: its page, its card on /arts/inspirations/, the count on /arts/
-          var ki = gal.items.length;
-          page = page.replace(new RegExp('(<p class="eyebrow"><a href="/arts/inspirations/">Inspirations</a> · ' + cat.label + ')[^<]*</p>'),
-            '$1' + (ki > 1 ? ' · ' + ki + ' images' : '') + '</p>');
-          hub = hub.replace(new RegExp('(<a class="theme" href="/arts/inspirations/' + cat.sub + '/">)(<span class="cover-empty">[^<]*</span>|<img [^>]*>)(<h3>[^<]*</h3>)<small>[^<]*</small>'),
-            '$1<img src="' + thumbOf(newItems[0].src) + '" alt="' + esc(cat.label) + ' inspirations" loading="lazy">$3<small>' + ki + ' image' + (ki > 1 ? 's' : '') + '</small>');
-          var total = 0;
-          Object.keys(g).forEach(function (k) { if (k.indexOf('insp-') === 0) total += (g[k].items || []).length; });
-          d.artsNew = d.arts.replace(/\d+ images so far/, total + ' images so far');
-        } else if (cat.arts) {
-          // a collection inside Arts: its own page, plus its card on the Arts page
-          var k = gal.items.length, lbl = esc(cat.label).replace(/&#x27;/g, "'");
-          var lblRe = lbl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-          page = page.replace(new RegExp('(<p class="eyebrow"><a href="/arts/artworks/">Artworks</a> · ' + lblRe + ')[^<]*</p>'),
-            '$1' + (k > 1 ? ' · ' + k + ' pieces' : '') + '</p>');
-          hub = hub.replace(new RegExp('<h3>' + lblRe + '</h3><small>[^<]*</small>'),
-            '<h3>' + lbl + '</h3><small>' + k + ' piece' + (k > 1 ? 's' : '') + '</small>');
-          // the card shows the newest piece
-          hub = hub.replace(new RegExp('(<a class="theme" href="/arts/' + cat.slug + '/">)(<span class="cover-empty[^"]*">[^<]*</span>|<img [^>]*>)'),
-            '$1<img src="' + thumbOf(newItems[0].src) + '" alt="' + lbl + '" loading="lazy">');
-        } else {
-          var n = gal.items.length;
-          var count = n > 1 ? ' · ' + n + ' caricatures' : '';
-          page = page.replace(new RegExp('<p class="eyebrow">Caricatures · ' + cat.name + '[^<]*</p>'),
-            '<p class="eyebrow">Caricatures · ' + cat.name + count + '</p>');
-          hub = hub.replace(new RegExp('<h3>' + cat.name + '</h3><small>[^<]*</small>'),
-            '<h3>' + cat.name + '</h3><small>' + n + ' caricature' + (n > 1 ? 's' : '') + '</small>');
-          // the theme card on the Caricatures page always shows the newest caricature
-          hub = hub.replace(new RegExp('(<a class="theme" href="/caricatures/' + cat.slug + '/">)(<span class="cover-empty">[^<]*</span>|<img [^>]*>)'),
-            '$1<img src="' + thumbOf(newItems[0].src) + '" alt="' + esc(cat.name) + ' caricatures" loading="lazy">');
-        }
-        if (page === d.page) throw new Error('Page de galerie non reconnue');
-
-        var tree = blobEntries.map(function (b) { return Promise.resolve(b); }).concat([
-          Promise.resolve({ path: 'build/data/galleries.json', mode: '100644', type: 'blob', content: json }),
-          Promise.resolve({ path: d.pagePath, mode: '100644', type: 'blob', content: page })
-        ]);
-        if (hub) tree.push(Promise.resolve({ path: d.hubPath, mode: '100644', type: 'blob', content: hub }));
-        if (d.artsNew && d.artsNew !== d.arts) tree.push(Promise.resolve({ path: 'arts/index.html', mode: '100644', type: 'blob', content: d.artsNew }));
-        return Promise.all(tree);
-      }).then(function (entries) {
-        return gh('/git/trees', { method: 'POST', body: { base_tree: baseTree, tree: entries } });
-      }).then(function (t) {
-        var what = newItems.length > 1 ? newItems.length + ' images' : (newItems[0].title || 'image');
-        return gh('/git/commits', { method: 'POST', body: { message: 'Admin: ' + cat.name + ' – ' + what, tree: t.sha, parents: [head] } });
-      }).then(function (c) {
-        return moveRef(c.sha);
-      }).catch(function (e) {
-        // someone else changed the site at the same moment: start again from the new version
-        if (e.status === 422 && tries > 0) return attempt(tries - 1);
-        throw e;
-      });
-    }
-    var blobEntries;
-    return chain.then(function () { return uploadBlobs(files, status); })
-      .then(function (b) { blobEntries = b; return attempt(2); });
-  }
-
-
-  // ---------- articles (same markup as build/build.py) ----------
-  var SECS = {
-    blog: { path: 'articles', name: 'Articles', fallback: '' },
-    deen: { path: 'alhamdulillah', list: 'alhamdulillah/maqalat/index.html', name: 'و الحمد لله', fallback: '/uploads/deen/frame.jpg' }
-  };
-  // blog categories (same list as BLOG_CATS in build/build.py)
-  var BCATS = [
-    { slug: 'social', name: 'Social' },
-    { slug: 'history', name: 'History' },
-    { slug: 'it', name: 'IT' },
-    { slug: 'politics', name: 'Politics' },
-    { slug: 'architecture', name: 'Architecture' },
-    { slug: 'financial', name: 'Financial' },
-    { slug: 'islam', name: 'Islam' },
-    { slug: 'misc', name: 'Misc' }
-  ];
-  function bcatName(slug) { return BCATS.filter(function (c) { return c.slug === slug; })[0].name; }
-  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-  function isoToday() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
-  function fdate(iso) { var p = iso.split('-'); return MONTHS[+p[1] - 1] + ' ' + (+p[2]) + ', ' + p[0]; }
-  function postThumb(p) {
-    var src = p.image || SECS[p.section || 'blog'].fallback;
-    if (!src) return '';
-    return src.indexOf('/uploads/') === 0 ? thumbOf(src) : src + '?w=400&h=400&crop=1';
-  }
-  function listItem(p) {
-    var url = '/' + SECS[p.section || 'blog'].path + '/' + p.slug + '/';
-    var t = postThumb(p);
-    var imgtag = t ? '<a href="' + url + '"><img src="' + esc(t) + '" alt="" loading="lazy"></a>' : '';
-    var exc = p.excerpt ? '<p dir="auto">' + esc(p.excerpt) + '</p>' : '';
-    return '<div class="post-item' + (t ? '' : ' noimg') + '">' + imgtag + '<div>' +
-      '<h2 dir="auto"><a href="' + url + '">' + esc(p.title) + '</a></h2>' +
-      '<span class="date">' + fdate(p.date) + '</span>' + exc + '</div></div>';
-  }
-
   // small text format -> HTML
   function inline(t) {
     return t
@@ -637,6 +614,116 @@
     });
   }
 
+
+  // ---------- one publication = one commit ----------
+  // job.run(d) changes the data d = {galleries, posts, videos} and says what changed:
+  // { gal: [slugs], videos: true, posts: true, bodies: {slug: html}, md: {slug: text} }.
+  // The pages are then rewritten by admin/manage.js (KBKPure), with the same markup as
+  // build/build.py: grids, cards, every count (also « … so far » on Arts and Read).
+  function runJob(job, status) {
+    var P = window.KBKPure;
+    if (!P) return Promise.reject(new Error('admin/manage.js pas chargé, recharge la page'));
+    function file(path, content) { return { path: path, mode: '100644', type: 'blob', content: content }; }
+    var blobEntries = [];
+    function attempt(tries) {
+      var head, baseTree, d;
+      status('Envoi vers le site…');
+      return gh('/git/ref/heads/' + BRANCH).then(function (ref) {
+        head = ref.object.sha;
+        return gh('/git/commits/' + head);
+      }).then(function (c) {
+        baseTree = c.tree.sha;
+        return Promise.all(['galleries', 'posts', 'videos'].map(function (n) { return readText('build/data/' + n + '.json', head); }));
+      }).then(function (t) {
+        d = { galleries: JSON.parse(t[0]), posts: JSON.parse(t[1]), videos: JSON.parse(t[2]) };
+        var ch = job.run(d) || {}, paths = [];
+        if (ch.gal) paths = paths.concat(P.galPaths(ch.gal));
+        if (ch.posts) paths = paths.concat(P.postPaths(), ['build/data/shell.json']);
+        if (ch.videos) paths = paths.concat(P.videoPaths());
+        paths = paths.filter(function (p, i) { return paths.indexOf(p) === i; });
+        return Promise.all(paths.map(function (p) { return readText(p, head); })).then(function (texts) {
+          var pages = {}, orig = {}, shells = null;
+          paths.forEach(function (p, i) { pages[p] = orig[p] = texts[i]; });
+          if (ch.posts) { shells = JSON.parse(pages['build/data/shell.json']); delete pages['build/data/shell.json']; }
+          if (ch.gal) P.regenGal(d.galleries, ch.gal, pages);
+          if (ch.posts) P.regenPosts(d.posts, pages, shells, ch.bodies || {});
+          if (ch.videos) P.regenVideos(d.videos, pages);
+          var entries = blobEntries.slice();
+          Object.keys(pages).forEach(function (p) { if (pages[p] !== orig[p]) entries.push(file(p, pages[p])); });
+          if (ch.gal) entries.push(file('build/data/galleries.json', JSON.stringify(d.galleries, null, 1)));
+          if (ch.posts) entries.push(file('build/data/posts.json', JSON.stringify(d.posts, null, 1) + '\n'));
+          if (ch.videos) entries.push(file('build/data/videos.json', JSON.stringify(d.videos, null, 1) + '\n'));
+          Object.keys(ch.bodies || {}).forEach(function (s) { entries.push(file('build/data/posts/' + s + '.html', ch.bodies[s] + '\n')); });
+          Object.keys(ch.md || {}).forEach(function (s) { entries.push(file('build/data/posts/' + s + '.md', ch.md[s] + '\n')); });
+          return entries;
+        });
+      }).then(function (entries) {
+        return gh('/git/trees', { method: 'POST', body: { base_tree: baseTree, tree: entries } });
+      }).then(function (t) {
+        return gh('/git/commits', { method: 'POST', body: { message: 'Admin: ' + job.message(d), tree: t.sha, parents: [head] } });
+      }).then(function (c) {
+        return moveRef(c.sha);
+      }).then(function () { return d; }).catch(function (e) {
+        // someone else changed the site at the same moment: start again from the new version
+        if (e.status === 422 && tries > 0) return attempt(tries - 1);
+        throw e;
+      });
+    }
+    return (job.blobs && job.blobs.length ? uploadBlobs(job.blobs, status) : Promise.resolve([]))
+      .then(function (b) { blobEntries = b; return attempt(2); });
+  }
+
+  // ---------- images ----------
+  function publishImages(cat, list, status) {
+    var now = new Date();
+    var folder = 'uploads/' + now.getFullYear() + '/' + pad(now.getMonth() + 1) + '/';
+    var stamp = '' + now.getFullYear() + pad(now.getMonth() + 1) + pad(now.getDate()) + '-' + pad(now.getHours()) + pad(now.getMinutes()) + pad(now.getSeconds());
+    var who = cat.group.key === 'insp' ? 'Inspiration found online, not by ' + AUTHOR
+      : cat.group.key === 'art' ? 'AI-generated artwork, idea by ' + AUTHOR : 'AI-generated caricature, idea by ' + AUTHOR;
+    var newItems = [], files = [], chain = Promise.resolve();
+    list.forEach(function (it, i) {
+      chain = chain.then(function () {
+        status('Préparation de l’image ' + (i + 1) + ' / ' + list.length + '…');
+        return prepare(it.file).then(function (b) {
+          var base = folder + cat.slug + '-' + stamp + '-' + (i + 1) + (slugify(it.title) ? '-' + slugify(it.title) : '');
+          files.push({ path: base + '.jpg', b64: b[0] }, { path: base + '-thumb.jpg', b64: b[1] });
+          var title = it.title.trim(), caption = it.caption.trim();
+          newItems.push({ src: '/' + base + '.jpg', alt: title ? who + ': ' + title : who, title: title, caption: caption });
+        });
+      });
+    });
+    return chain.then(function () {
+      return runJob({
+        blobs: files,
+        run: function (d) {
+          var g = d.galleries[cat.slug] = d.galleries[cat.slug] || { intro: [], items: [] };
+          g.items = newItems.concat(g.items || []);   // newest first
+          return { gal: [cat.slug] };
+        },
+        message: function () { return fullName(cat) + ' – ' + (newItems.length > 1 ? newItems.length + ' images' : (newItems[0].title || 'image')); }
+      }, status);
+    });
+  }
+  function pageOf(cat) {
+    if (cat.group.key === 'car') return '/caricatures/' + cat.slug + '/';
+    if (cat.group.key === 'art') return '/arts/' + cat.slug + '/';
+    return '/arts/inspirations/' + cat.slug.replace('insp-', '') + '/';
+  }
+
+  // ---------- articles ----------
+  var SECS = {
+    blog: { path: 'articles', name: 'Articles', fallback: '' },
+    deen: { path: 'alhamdulillah', name: 'و الحمد لله', fallback: '/uploads/deen/frame.jpg' }
+  };
+  // blog categories (same list as BLOG_CATS in build/build.py)
+  var BCATS = [
+    { slug: 'social', name: 'Social' }, { slug: 'history', name: 'History' }, { slug: 'it', name: 'IT' },
+    { slug: 'politics', name: 'Politics' }, { slug: 'architecture', name: 'Architecture' },
+    { slug: 'financial', name: 'Financial' }, { slug: 'islam', name: 'Islam' }, { slug: 'misc', name: 'Misc' }
+  ];
+  function bcatName(slug) { return (BCATS.filter(function (c) { return c.slug === slug; })[0] || { name: slug }).name; }
+  function isoToday() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+
   function publishArticle(a, status) {
     var now = new Date();
     var stamp = '' + now.getFullYear() + pad(now.getMonth() + 1) + pad(now.getDate()) + '-' + pad(now.getHours()) + pad(now.getMinutes());
@@ -644,77 +731,32 @@
     var files = [], imgPath = '', body = toHtml(a.text);
     var prep = Promise.resolve();
     if (a.cover) {
-      prep = (status('Préparation de l’image…'), prepareCover(a.cover.file)).then(function (c) {
+      status('Préparation de l’image…');
+      prep = prepareCover(a.cover.file).then(function (c) {
         var f = 'uploads/' + now.getFullYear() + '/' + pad(now.getMonth() + 1) + '/article-' + stamp + '-' + base.slice(0, 30);
         files.push({ path: f + '.jpg', b64: c.big }, { path: f + '-thumb.jpg', b64: c.thumb });
         imgPath = '/' + f + '.jpg';
         body = '<figure class="post-img"><img src="' + imgPath + '" alt="' + esc(a.title) + '" width="' + c.w + '" height="' + c.h + '"></figure>\n' + body;
       });
     }
-
-    function attempt(tries) {
-      var head, baseTree;
-      status('Envoi vers le site…');
-      return gh('/git/ref/heads/' + BRANCH).then(function (ref) {
-        head = ref.object.sha;
-        return gh('/git/commits/' + head);
-      }).then(function (c) {
-        baseTree = c.tree.sha;
-        var sec = SECS[a.section], blog = a.section === 'blog';
-        // blog: the article goes on its category page, and the category card on /articles/ is updated
-        var listPath = blog ? 'articles/' + a.category + '/index.html' : (sec.list || sec.path + '/index.html');
-        return Promise.all([readText('build/data/posts.json', head), readText('build/data/shell.json', head), readText(listPath, head),
-          blog ? readText('articles/index.html', head) : Promise.resolve(null)]).then(function (t) { t.push(listPath); return t; });
-      }).then(function (t) {
-        var posts = JSON.parse(t[0]), shell = JSON.parse(t[1])[a.section], listPage = t[2], hub = t[3], listPath = t[4];
-        var blog = a.section === 'blog', cname = blog ? bcatName(a.category) : '';
-        var sec = SECS[a.section];
-        // a slug already taken (in either section) gets -2, -3…
-        var slug = base, n = 2, taken = posts.map(function (p) { return p.slug; });
-        while (taken.indexOf(slug) >= 0) slug = base + '-' + n++;
-        var post = { slug: slug, title: a.title, date: isoToday(), image: imgPath, excerpt: a.excerpt, section: a.section };
-        if (blog) post.category = a.category;
-        posts.unshift(post);
-
-        var pageHtml = shell.split('@@TITLE@@').join(esc(a.title)).split('@@DESC@@').join(esc(a.excerpt || a.title))
-          .split('@@CATNAME@@').join(cname).split('@@CAT@@').join(blog ? a.category : '')
-          .split('@@DATE@@').join(fdate(post.date)).split('@@BODY@@').join(body);
-        var newList = listPage.replace('<div class="post-list">', '<div class="post-list">' + listItem(post));
-        if (newList === listPage) throw new Error('Page ' + sec.name + ' non reconnue');
-        if (blog) {
-          var k = posts.filter(function (p) { return p.section === 'blog' && (p.category || 'misc') === a.category; }).length;
-          newList = newList.replace(/<p class="noposts">[^<]*<\/p>/, '')
-            .replace(new RegExp('(<p class="eyebrow"><a href="/articles/">Articles</a> · ' + cname + ')[^<]*</p>'),
-              '$1' + (k > 1 ? ' · ' + k + ' articles' : '') + '</p>');
-          hub = hub.replace(new RegExp('(<h3>' + cname + '</h3><p class="caption">[^<]*</p>)<small>[^<]*</small>'),
-            '$1<small>' + k + ' article' + (k > 1 ? 's' : '') + '</small>');
-          // the card shows the newest article's picture
-          var t2 = postThumb(post);
-          if (t2) hub = hub.replace(new RegExp('(<a class="theme" href="/articles/' + a.category + '/">)(<span class="cover-empty">[^<]*</span>|<img [^>]*>)'),
-            '$1<img src="' + esc(t2) + '" alt="' + cname + ' articles" loading="lazy">');
-        }
-
-        var blobs = files.length ? [uploadBlobs(files, status)] : [];
-        var mk = function (path, content) { return Promise.resolve({ path: path, mode: '100644', type: 'blob', content: content }); };
-        return Promise.all(blobs.concat([
-          mk('build/data/posts.json', JSON.stringify(posts, null, 1) + '\n'),
-          mk('build/data/posts/' + slug + '.html', body + '\n'),
-          mk('build/data/posts/' + slug + '.md', a.text + '\n'),
-          mk(sec.path + '/' + slug + '/index.html', pageHtml),
-          mk(listPath, newList)
-        ].concat(blog ? [mk('articles/index.html', hub)] : []))).then(function (entries) { a.slug = slug; return [].concat.apply([], entries); });
-      }).then(function (entries) {
-        return gh('/git/trees', { method: 'POST', body: { base_tree: baseTree, tree: entries } });
-      }).then(function (t) {
-        return gh('/git/commits', { method: 'POST', body: { message: 'Admin: article (' + SECS[a.section].name + ') – ' + a.title, tree: t.sha, parents: [head] } });
-      }).then(function (c) {
-        return moveRef(c.sha);
-      }).catch(function (e) {
-        if (e.status === 422 && tries > 0) return attempt(tries - 1);
-        throw e;
-      });
-    }
-    return prep.then(function () { return attempt(2); });
+    return prep.then(function () {
+      return runJob({
+        blobs: files,
+        run: function (d) {
+          // a slug already taken (in either section) gets -2, -3…
+          var slug = base, n = 2, taken = d.posts.map(function (p) { return p.slug; });
+          while (taken.indexOf(slug) >= 0) slug = base + '-' + n++;
+          var post = { slug: slug, title: a.title, date: isoToday(), image: imgPath, excerpt: a.excerpt, section: a.section };
+          if (a.section === 'blog') post.category = a.category;
+          d.posts.unshift(post);
+          a.slug = slug;
+          var bodies = {}, md = {};
+          bodies[slug] = body; md[slug] = a.text;
+          return { posts: true, bodies: bodies, md: md };
+        },
+        message: function () { return 'article (' + SECS[a.section].name + ') – ' + a.title; }
+      }, status);
+    });
   }
 
   // ---------- videos ----------
@@ -722,52 +764,20 @@
     var m = String(u).trim().match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:shorts\/|embed\/|live\/|v\/|watch\?(?:.*&)?v=))([A-Za-z0-9_-]{11})/);
     return m ? m[1] : null;
   }
-  function videoCard(v) {
-    // same markup as video_card() in build/build.py
-    var url = v.short ? 'https://www.youtube.com/shorts/' + v.id : 'https://www.youtube.com/watch?v=' + v.id;
-    return '<div class="video' + (v.short ? ' short' : '') + '">' +
-      '<button type="button" class="vplay" data-id="' + v.id + '" aria-label="Play: ' + esc(v.title) + '">' +
-      '<img src="https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg" alt="" loading="lazy"><span class="play" aria-hidden="true"></span></button>' +
-      '<h3 dir="auto"><a class="card-title" href="' + url + '" target="_blank" rel="noopener">' + esc(v.title) + '</a></h3>' +
-      '<small>' + (v.short ? 'Short' : 'Video') + ' · ' + fdate(v.date) + '</small></div>';
-  }
   function publishVideo(v, status) {
-    function attempt(tries) {
-      var head, baseTree;
-      status('Envoi vers le site…');
-      return gh('/git/ref/heads/' + BRANCH).then(function (ref) {
-        head = ref.object.sha;
-        return gh('/git/commits/' + head);
-      }).then(function (c) {
-        baseTree = c.tree.sha;
-        return Promise.all([readText('build/data/videos.json', head), readText('videos/index.html', head)]);
-      }).then(function (t) {
-        var list = JSON.parse(t[0]);
-        if (list.some(function (x) { return x.id === v.id; })) { var d = new Error('Cette vidéo est déjà sur le site.'); d.dup = true; throw d; }
-        list.unshift({ id: v.id, title: v.title, short: v.short, date: v.date });
-        var n = list.length;
-        var pg = t[1].replace('<div class="videos">', '<div class="videos">' + videoCard(v))
-          .replace(/<p class="eyebrow">Videos[^<]*<\/p>/, '<p class="eyebrow">Videos' + (n > 1 ? ' · ' + n + ' videos' : '') + '</p>');
-        if (pg === t[1]) throw new Error('Page Videos non reconnue');
-        return gh('/git/trees', { method: 'POST', body: { base_tree: baseTree, tree: [
-          { path: 'build/data/videos.json', mode: '100644', type: 'blob', content: JSON.stringify(list, null, 1) + '\n' },
-          { path: 'videos/index.html', mode: '100644', type: 'blob', content: pg }
-        ] } });
-      }).then(function (tr) {
-        return gh('/git/commits', { method: 'POST', body: { message: 'Admin: video – ' + v.title, tree: tr.sha, parents: [head] } });
-      }).then(function (c) {
-        return moveRef(c.sha);
-      }).catch(function (e) {
-        if (e.status === 422 && tries > 0) return attempt(tries - 1);
-        throw e;
-      });
-    }
-    return attempt(2);
+    return runJob({
+      run: function (d) {
+        if (d.videos.some(function (x) { return x.id === v.id; })) { var e = new Error('Cette vidéo est déjà sur le site.'); e.dup = true; throw e; }
+        d.videos.unshift({ id: v.id, title: v.title, short: v.short, date: v.date });
+        return { videos: true };
+      },
+      message: function () { return 'video – ' + v.title; }
+    }, status);
   }
   var lastVid = null;
   function vidCheck() {
     var u = $('vUrl').value, id = ytId(u);
-    $('vThumb').classList.toggle('hidden', !id);
+    $('vCard').classList.toggle('hidden', !id);
     if (!id || id === lastVid) return;
     lastVid = id;
     $('vThumb').src = 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg';
@@ -787,15 +797,16 @@
     if (!v.title) return msg('pubMsg', 'err', 'Il manque le titre.');
     var btn = $('vidBtn'); btn.disabled = true; holdOn();
     publishVideo(v, function (t) { msg('pubMsg', 'info', t); }).then(function () {
-      $('vUrl').value = $('vTitle').value = ''; $('vShort').checked = false; $('vThumb').classList.add('hidden'); lastVid = null;
+      $('vUrl').value = $('vTitle').value = ''; $('vShort').checked = false; $('vCard').classList.add('hidden'); lastVid = null;
       btn.disabled = false; letGo();
-      msg('pubMsg', 'ok', 'Vidéo publiée. En ligne d’ici 1 à 2 minutes : ' + location.origin + '/videos/');
+      msg('pubMsg', 'ok', 'Vidéo publiée. En ligne d’ici 1 à 2 minutes.', '/videos/');
     }).catch(function (e) {
       btn.disabled = false; letGo();
       msg('pubMsg', 'err', e.dup ? e.message : failText(e));
     });
   });
 
+  // ---------- article form ----------
   function curSec() { return document.querySelector('input[name=sec]:checked').value; }
   function curBcat() { var r = document.querySelector('input[name=bcat]:checked'); return r ? r.value : 'misc'; }
   $('bcats').innerHTML = BCATS.map(function (c, i) {
@@ -810,19 +821,6 @@
     $('aCoverRm').classList.toggle('hidden', !cover);
     $('aCoverNote').textContent = cover ? '' : deen ? 'Sans image, la frise de la page sert de miniature.' : 'Sans image, l’article apparaît sans miniature.';
   }
-  function setMode(m) {
-    $('tabImages').classList.toggle('on', m === 'images');
-    $('tabArticle').classList.toggle('on', m === 'article');
-    $('tabVideo').classList.toggle('on', m === 'video');
-    $('modeVideo').classList.toggle('hidden', m !== 'video');
-    $('modeImages').classList.toggle('hidden', m !== 'images');
-    $('modeArticle').classList.toggle('hidden', m !== 'article');
-    msg('pubMsg');
-    try { localStorage.setItem('kbk-admin-mode', m); } catch (e) {}
-  }
-  $('tabImages').addEventListener('click', function () { setMode('images'); });
-  $('tabArticle').addEventListener('click', function () { setMode('article'); });
-  $('tabVideo').addEventListener('click', function () { setMode('video'); });
   Array.prototype.forEach.call(document.querySelectorAll('input[name=sec]'), function (r) { r.addEventListener('change', function () { coverNote(); bcatShow(); }); });
   bcatShow();
   $('aCover').addEventListener('change', function (e) {
@@ -854,8 +852,8 @@
       if (cover) URL.revokeObjectURL(cover.preview); cover = null; coverNote();
       $('aPreview').classList.add('hidden'); $('aPrevBtn').textContent = 'Voir l’aperçu';
       btn.disabled = false; letGo();
-      var url = '/' + SECS[a.section].path + '/' + a.slug + '/';
-      msg('pubMsg', 'ok', 'Article publié dans ' + SECS[a.section].name + (a.section === 'blog' ? ' · ' + bcatName(a.category) : '') + '. En ligne d’ici 1 à 2 minutes : ' + location.origin + url);
+      msg('pubMsg', 'ok', 'Article publié dans ' + SECS[a.section].name + (a.section === 'blog' ? ' · ' + bcatName(a.category) : '') + '. En ligne d’ici 1 à 2 minutes.',
+        '/' + SECS[a.section].path + '/' + a.slug + '/');
     }).catch(function (e) {
       btn.disabled = false; letGo();
       msg('pubMsg', 'err', failText(e, true));
@@ -865,6 +863,21 @@
   // shared with admin/manage.js (Modifier / Supprimer)
   window.KBK = { gh: gh, readText: readText, uploadBlobs: uploadBlobs, moveRef: moveRef, prepare: prepare, prepareCover: prepareCover,
     toHtml: toHtml, slugify: slugify, pad: pad, msg: msg, failText: failText, holdOn: holdOn, letGo: letGo };
+
+  // ---------- switches ----------
+  function setMode(m) {
+    $('tabImages').classList.toggle('on', m === 'images');
+    $('tabArticle').classList.toggle('on', m === 'article');
+    $('tabVideo').classList.toggle('on', m === 'video');
+    $('modeImages').classList.toggle('hidden', m !== 'images');
+    $('modeArticle').classList.toggle('hidden', m !== 'article');
+    $('modeVideo').classList.toggle('hidden', m !== 'video');
+    msg('pubMsg');
+    try { localStorage.setItem('kbk-admin-mode', m); } catch (e) {}
+  }
+  $('tabImages').addEventListener('click', function () { setMode('images'); });
+  $('tabArticle').addEventListener('click', function () { setMode('article'); });
+  $('tabVideo').addEventListener('click', function () { setMode('video'); });
   function setTop(t) {
     $('topPub').classList.toggle('on', t === 'pub'); $('topMan').classList.toggle('on', t === 'man');
     $('areaPub').classList.toggle('hidden', t !== 'pub'); $('areaMan').classList.toggle('hidden', t !== 'man');
@@ -876,18 +889,53 @@
   $('topMan').addEventListener('click', function () { setTop('man'); });
   $('manReload').addEventListener('click', function () { if (window.KBKManage) window.KBKManage.reload(); });
 
-  // ---------- UI ----------
-  function renderCats() {
-    $('cats').innerHTML = CATS.map(function (c, i) {
-      return '<label><input type="radio" name="cat" value="' + c.slug + '"' + (i === 0 ? ' checked' : '') + '><span>' + c.name + '</span></label>';
-    }).join('');
-    try { var last = localStorage.getItem('kbk-admin-cat'); if (last) { var r = document.querySelector('input[name=cat][value="' + last + '"]'); if (r) r.checked = true; } } catch (e) {}
+  // ---------- categories: one tile per category, with its latest image ----------
+  function tileImg(c) {
+    var it = G && G[c.slug] && G[c.slug].items && G[c.slug].items[0];
+    if (!it) return '<span class="ph">' + esc(c.name.charAt(0)) + '</span>';
+    var src = window.KBKPure ? window.KBKPure.thumb(it.src) : thumbOf(it.src);
+    // a picture just published may not be on the site yet: then take it from GitHub
+    return '<img src="' + esc(src) + '" alt="" loading="lazy" onerror="if(!this.dataset.r&&this.src.indexOf(\'/uploads/\')>0){this.dataset.r=1;this.src=\'' + RAW + '\'+this.src.replace(/^https?:\\/\\/[^\\/]+/,\'\')}">';
   }
+  function countOf(c) {
+    if (!G) return '';
+    var k = (G[c.slug] && G[c.slug].items || []).length;
+    return k ? k + ' image' + (k > 1 ? 's' : '') : 'vide';
+  }
+  function renderCats() {
+    $('cats').innerHTML = GROUPS.map(function (g) {
+      var total = 0;
+      if (G) g.cats.forEach(function (c) { total += (G[c.slug] && G[c.slug].items || []).length; });
+      return '<details class="grp g-' + g.key + '"' + (curCat.group === g ? ' open' : '') + ' data-g="' + g.key + '">' +
+        '<summary><span class="ic">' + g.icon + '</span><span class="t"><b>' + esc(g.name) + '</b><small>' + g.cats.length + ' catégories' +
+        (G ? ' · ' + total + ' image' + (total > 1 ? 's' : '') : '') + '</small></span><span class="arr">›</span></summary>' +
+        '<p class="note">' + esc(g.note) + '</p><div class="tiles">' +
+        g.cats.map(function (c) {
+          return '<button type="button" class="tilecat' + (c === curCat ? ' on' : '') + '" data-s="' + c.slug + '">' + tileImg(c) +
+            (c.isNew && G && !(G[c.slug] && G[c.slug].items && G[c.slug].items.length) ? '<span class="new">NOUVEAU</span>' : '') +
+            '<span class="ck">✓</span><span class="tl"><b>' + esc(c.name) + '</b><small>' + countOf(c) + '</small></span></button>';
+        }).join('') + '</div></details>';
+    }).join('');
+    $('catChosen').textContent = fullName(curCat);
+    Array.prototype.forEach.call($('cats').querySelectorAll('.tilecat'), function (b) {
+      b.addEventListener('click', function () {
+        curCat = catOf(b.getAttribute('data-s'));
+        try { localStorage.setItem('kbk-admin-cat', curCat.slug); } catch (e) {}
+        Array.prototype.forEach.call($('cats').querySelectorAll('.tilecat'), function (x) { x.classList.toggle('on', x === b); });
+        $('catChosen').textContent = fullName(curCat);
+        renderList();
+      });
+    });
+  }
+  function loadGalleries() {
+    return readText('build/data/galleries.json', BRANCH).then(function (t) { G = JSON.parse(t); renderCats(); }, function () {});
+  }
+
   function renderList() {
     var box = $('list'); box.innerHTML = '';
     items.forEach(function (it, i) {
       var row = document.createElement('div'); row.className = 'item';
-      row.innerHTML = '<img alt=""><div><input type="text" placeholder="Titre (facultatif)"><textarea placeholder="Légende (facultatif)"></textarea><button class="rm" type="button">Retirer</button></div>';
+      row.innerHTML = '<div class="pv"><img alt=""><span>' + (i + 1) + '</span></div><div><input type="text" placeholder="Titre (facultatif)" dir="auto"><textarea placeholder="Légende (facultatif)" dir="auto"></textarea><button class="rm" type="button">Retirer</button></div>';
       row.querySelector('img').src = it.preview;
       var t = row.querySelector('input'), c = row.querySelector('textarea');
       t.value = it.title; c.value = it.caption;
@@ -896,8 +944,11 @@
       row.querySelector('.rm').addEventListener('click', function () { URL.revokeObjectURL(it.preview); items.splice(i, 1); renderList(); });
       box.appendChild(row);
     });
-    $('pubBtn').disabled = !items.length;
-    $('pubBtn').textContent = items.length > 1 ? 'Publier les ' + items.length + ' images' : 'Publier';
+    var n = items.length;
+    $('imgCount').classList.toggle('hidden', !n);
+    $('imgCount').textContent = n + ' image' + (n > 1 ? 's' : '');
+    $('pubBtn').disabled = !n;
+    $('pubBtn').textContent = !n ? 'Choisis des images' : 'Publier ' + (n > 1 ? 'les ' + n + ' images' : 'l’image') + ' · ' + curCat.name;
   }
 
   $('files').addEventListener('change', function (e) {
@@ -910,21 +961,20 @@
   });
 
   $('pubBtn').addEventListener('click', function () {
-    var slug = document.querySelector('input[name=cat]:checked').value;
-    var cat = CATS.filter(function (c) { return c.slug === slug; })[0];
-    try { localStorage.setItem('kbk-admin-cat', slug); } catch (e) {}
-    var btn = $('pubBtn'); btn.disabled = true; holdOn();
-    publish(cat, items.slice(), function (t) { msg('pubMsg', 'info', t); }).then(function () {
+    var cat = curCat, btn = $('pubBtn');
+    btn.disabled = true; holdOn();
+    publishImages(cat, items.slice(), function (t) { msg('pubMsg', 'info', t); }).then(function (d) {
       var n = items.length; letGo();
       items.forEach(function (it) { URL.revokeObjectURL(it.preview); });
-      items = []; renderList();
-      msg('pubMsg', 'ok', (n > 1 ? n + ' images publiées' : 'Image publiée') + ' dans ' + cat.name + '. Visible sur le site d’ici 1 à 2 minutes.');
+      items = []; G = d.galleries; renderCats(); renderList();
+      msg('pubMsg', 'ok', (n > 1 ? n + ' images publiées' : 'Image publiée') + ' dans ' + fullName(cat) + '. Visible sur le site d’ici 1 à 2 minutes.', pageOf(cat));
     }).catch(function (e) {
       btn.disabled = false; letGo();
       msg('pubMsg', 'err', failText(e));
     });
   });
 
+  // ---------- connection ----------
   $('setupBtn').addEventListener('click', function () {
     var tok = $('token').value.trim(), p1 = $('newPass').value, p2 = $('newPass2').value;
     if (!tok) return msg('setupMsg', 'err', 'Colle ta clé GitHub.');
@@ -953,14 +1003,20 @@
     }).catch(function () { msg('loginMsg', 'err', 'Mot de passe incorrect.'); });
   }
   $('resetBtn').addEventListener('click', function () { forget(); token = null; show('setup'); });
-  $('logoutBtn').addEventListener('click', function () { token = null; show(store() ? 'login' : 'setup'); });
+  $('logoutBtn').addEventListener('click', function () {
+    if (busy) return;
+    token = null; show(store() ? 'login' : 'setup');
+  });
 
   function enter() {
+    var last = null; try { last = localStorage.getItem('kbk-admin-cat'); } catch (e) {}
+    curCat = catOf(last);
     renderCats(); renderList(); coverNote();
     var m = 'images'; try { m = localStorage.getItem('kbk-admin-mode') || 'images'; } catch (e) {}
     setMode(m); show('publish');
     var t = 'pub'; try { t = localStorage.getItem('kbk-admin-top') || 'pub'; } catch (e) {}
     setTop(t);
+    loadGalleries();
   }
 
   if (!window.crypto || !crypto.subtle) {
@@ -970,6 +1026,6 @@
   }
 })();
 </script>
-<script src="/admin/manage.js?v=2"></script>
+<script src="/admin/manage.js?v=3"></script>
 </body>
 </html>
