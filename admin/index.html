@@ -266,7 +266,13 @@
     { slug: 'posters', name: 'Arts · Retro posters', label: 'Retro posters', arts: true },
     { slug: 'classics', name: 'Arts · Classics revisited', label: 'Classics revisited', arts: true },
     { slug: 'abstract', name: 'Arts · Abstract', label: 'Abstract', arts: true },
-    { slug: 'sketches', name: 'Arts · Sketches', label: 'Sketches', arts: true }
+    { slug: 'sketches', name: 'Arts · Sketches', label: 'Sketches', arts: true },
+    // Inspirations inside Arts: images found online, not made by Karim (INSPIRATIONS
+    // in build/build.py). Gallery "insp-<sub>", page /arts/inspirations/<sub>/
+    { slug: 'insp-misc', sub: 'misc', name: 'Inspirations · Misc', label: 'Misc', insp: true },
+    { slug: 'insp-social', sub: 'social', name: 'Inspirations · Social', label: 'Social', insp: true },
+    { slug: 'insp-artsy', sub: 'artsy', name: 'Inspirations · Artsy', label: 'Artsy', insp: true },
+    { slug: 'insp-it', sub: 'it', name: 'Inspirations · IT', label: 'IT', insp: true }
   ];
 
   var token = null;
@@ -454,7 +460,8 @@
           var base = folder + cat.slug + '-' + stamp + '-' + (i + 1) + (slugify(it.title) ? '-' + slugify(it.title) : '');
           files.push({ path: base + '.jpg', b64: b[0] }, { path: base + '-thumb.jpg', b64: b[1] });
           var title = it.title.trim(), caption = it.caption.trim();
-          var who = (cat.slug === 'arts' || cat.arts) ? 'AI-generated artwork, idea by ' + AUTHOR : 'AI-generated caricature, idea by ' + AUTHOR;
+          var who = cat.insp ? 'Inspiration found online, not by ' + AUTHOR
+            : (cat.slug === 'arts' || cat.arts) ? 'AI-generated artwork, idea by ' + AUTHOR : 'AI-generated caricature, idea by ' + AUTHOR;
           newItems.push({ src: '/' + base + '.jpg', alt: title ? who + ': ' + title : who, title: title, caption: caption });
         });
       });
@@ -469,14 +476,17 @@
       }).then(function (c) {
         baseTree = c.tree.sha;
         var pagePath = cat.slug === 'arts' ? 'arts/index.html'
+          : cat.insp ? 'arts/inspirations/' + cat.sub + '/index.html'
           : cat.arts ? 'arts/' + cat.slug + '/index.html' : 'caricatures/' + cat.slug + '/index.html';
-        var hubPath = cat.slug === 'arts' ? null : cat.arts ? 'arts/artworks/index.html' : 'caricatures/index.html';
+        var hubPath = cat.slug === 'arts' ? null : cat.insp ? 'arts/inspirations/index.html'
+          : cat.arts ? 'arts/artworks/index.html' : 'caricatures/index.html';
         return Promise.all([readText('build/data/galleries.json', head), readText(pagePath, head),
-          hubPath ? readText(hubPath, head) : Promise.resolve(null)
-        ]).then(function (t) { return { json: t[0], page: t[1], hub: t[2], pagePath: pagePath, hubPath: hubPath }; });
+          hubPath ? readText(hubPath, head) : Promise.resolve(null),
+          cat.insp ? readText('arts/index.html', head) : Promise.resolve(null)
+        ]).then(function (t) { return { json: t[0], page: t[1], hub: t[2], arts: t[3], pagePath: pagePath, hubPath: hubPath }; });
       }).then(function (d) {
         var g = JSON.parse(d.json);
-        if (cat.arts && !g[cat.slug]) g[cat.slug] = { intro: [], items: [] };
+        if ((cat.arts || cat.insp) && !g[cat.slug]) g[cat.slug] = { intro: [], items: [] };
         var gal = g[cat.slug];
         if (!gal) throw new Error('Catégorie introuvable dans galleries.json');
         // newest first; in Arts the first item is the hero image, so new pieces go just after it
@@ -490,6 +500,16 @@
         if (cat.slug === 'arts') {
           var pieces = gal.items.length - 1;
           page = page.replace(/<p class="eyebrow">Arts · \d+ pieces<\/p>/, '<p class="eyebrow">Arts · ' + pieces + ' pieces</p>');
+        } else if (cat.insp) {
+          // an Inspirations category: its page, its card on /arts/inspirations/, the count on /arts/
+          var ki = gal.items.length;
+          page = page.replace(new RegExp('(<p class="eyebrow"><a href="/arts/inspirations/">Inspirations</a> · ' + cat.label + ')[^<]*</p>'),
+            '$1' + (ki > 1 ? ' · ' + ki + ' images' : '') + '</p>');
+          hub = hub.replace(new RegExp('(<a class="theme" href="/arts/inspirations/' + cat.sub + '/">)(<span class="cover-empty">[^<]*</span>|<img [^>]*>)(<h3>[^<]*</h3>)<small>[^<]*</small>'),
+            '$1<img src="' + thumbOf(newItems[0].src) + '" alt="' + esc(cat.label) + ' inspirations" loading="lazy">$3<small>' + ki + ' image' + (ki > 1 ? 's' : '') + '</small>');
+          var total = 0;
+          Object.keys(g).forEach(function (k) { if (k.indexOf('insp-') === 0) total += (g[k].items || []).length; });
+          d.artsNew = d.arts.replace(/\d+ images so far/, total + ' images so far');
         } else if (cat.arts) {
           // a collection inside Arts: its own page, plus its card on the Arts page
           var k = gal.items.length, lbl = esc(cat.label).replace(/&#x27;/g, "'");
@@ -519,6 +539,7 @@
           Promise.resolve({ path: d.pagePath, mode: '100644', type: 'blob', content: page })
         ]);
         if (hub) tree.push(Promise.resolve({ path: d.hubPath, mode: '100644', type: 'blob', content: hub }));
+        if (d.artsNew && d.artsNew !== d.arts) tree.push(Promise.resolve({ path: 'arts/index.html', mode: '100644', type: 'blob', content: d.artsNew }));
         return Promise.all(tree);
       }).then(function (entries) {
         return gh('/git/trees', { method: 'POST', body: { base_tree: baseTree, tree: entries } });
@@ -949,6 +970,6 @@
   }
 })();
 </script>
-<script src="/admin/manage.js?v=1"></script>
+<script src="/admin/manage.js?v=2"></script>
 </body>
 </html>
