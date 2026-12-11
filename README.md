@@ -16,7 +16,7 @@ de passe.
 
 Arts est rangé en collections (Palestine 🇵🇸, Orient & miniatures, Patterns & tiles,
 Mediterranean, Cubism, Dada & pop, Retro posters, Classics revisited, Abstract,
-Sketches), chacune avec sa page `/arts/<slug>/`, listées dans `ARTS_COLLECTIONS` de
+Sketches, Miscarts), chacune avec sa page `/arts/<slug>/`, listées dans `ARTS_COLLECTIONS` de
 `build/build.py`. La page Arts ne montre que les cartes des collections. Dans
 `/admin/`, choisir une collection ajoute l'image dans sa page et met à jour sa
 carte sur la page Arts.

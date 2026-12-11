@@ -26,7 +26,7 @@
   var COLLS = [['palestine', 'Palestine 🇵🇸', 'flag-ps'], ['orient', 'Orient &amp; miniatures', ''],
     ['patterns', 'Patterns &amp; tiles', ''], ['mediterranean', 'Mediterranean', ''], ['cubism', 'Cubism', ''],
     ['dada', 'Dada &amp; pop', ''], ['posters', 'Retro posters', ''], ['classics', 'Classics revisited', ''],
-    ['abstract', 'Abstract', ''], ['sketches', 'Sketches', '']];
+    ['abstract', 'Abstract', ''], ['sketches', 'Sketches', ''], ['miscarts', 'Miscarts', '']];
   // INSPIRATIONS of build.py (images found online, not Karim's): gallery key, page slug, name
   var INSP = [['insp-misc', 'misc', 'Misc'], ['insp-social', 'social', 'Social'], ['insp-artsy', 'artsy', 'Artsy'], ['insp-it', 'it', 'IT']];
   // BLOG_CATS of build.py: slug, name
@@ -223,7 +223,7 @@
 
     Object.keys(bodies || {}).forEach(function (slug) {
       var p = posts.filter(function (x) { return x.slug === slug; })[0];
-      if (p) pages[SECTIONS[p.section].path + '/' + slug + '/index.html'] = fillShell(shells[p.section], p, bodies[slug]);
+      if (p) pages[SECTIONS[p.section].path + '/' + slug + '/index.html'] = fillShell(shells[p.section], p, bodies[slug] + '\n');  // + '\n': build.py reads it from the .html file, which ends with one
     });
   }
 
@@ -246,6 +246,7 @@
     galPaths: galPaths, regenGal: regenGal, videoPaths: videoPaths, regenVideos: regenVideos,
     postPaths: postPaths, regenPosts: regenPosts, fillShell: fillShell, used: used, cell: cell, listItem: listItem
   };
+  if (typeof window !== 'undefined') window.KBKPure = pure;
   if (isNode) { module.exports = pure; return; }
 
   // =====================================================================
@@ -269,7 +270,7 @@
     var x = find(INSP, s); return x ? 'Inspirations · ' + x[2] : s;
   }
   function isArt(s) { return !!find(COLLS, s); }
-  function img(src) { return '<img src="' + h(thumb(src)) + '" alt="" loading="lazy" onerror="if(!this.dataset.r&&this.src.indexOf(\'/uploads/\')>0){this.dataset.r=1;this.src=\'' + RAW + '\'+new URL(this.src).pathname}">'; }
+  function img(src) { return '<img src="' + h(thumb(src)) + '" alt="" loading="lazy" onerror="if(!this.dataset.r&&this.src.indexOf(\'/uploads/\')>0){this.dataset.r=1;this.src=\'' + RAW + '\'+this.src.replace(/^https?:\\/\\/[^\\/]+/,\'\')}">'; }
   function stamp() {
     var d = new Date(), p = K.pad;
     return { folder: 'uploads/' + d.getFullYear() + '/' + p(d.getMonth() + 1) + '/',

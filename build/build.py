@@ -60,6 +60,7 @@ ARTS_COLLECTIONS = [
     ("classics", "Classics revisited", ""),
     ("abstract", "Abstract", ""),
     ("sketches", "Sketches", ""),
+    ("miscarts", "Miscarts", ""),
 ]
 ARTS_INTROS = {
     "palestine": "Pieces for Palestine and its people.",
@@ -72,6 +73,7 @@ ARTS_INTROS = {
     "classics": "Old masters, marble statues and famous paintings, each with a twist.",
     "abstract": "Shapes, colours and rhythm, with no story to tell.",
     "sketches": "Pencil lines, watercolours and quick street scenes.",
+    "miscarts": "A bit of everything: pieces that fit in no other collection.",
 }
 ARTS_HOWTO = "AI-generated from Karim's ideas, newest first. Tap any image to open it full screen, then swipe or use the arrows to browse."
 
