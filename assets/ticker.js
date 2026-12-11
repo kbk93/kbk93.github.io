@@ -28,10 +28,6 @@
     abstract: ['Arts · Abstract', '/arts/abstract/'],
     sketches: ['Arts · Sketches', '/arts/sketches/'],
     miscarts: ['Arts · Miscarts', '/arts/miscarts/'],
-    'insp-misc': ['Inspirations · Misc', '/arts/inspirations/misc/'],
-    'insp-social': ['Inspirations · Social', '/arts/inspirations/social/'],
-    'insp-artsy': ['Inspirations · Artsy', '/arts/inspirations/artsy/'],
-    'insp-it': ['Inspirations · IT', '/arts/inspirations/it/'],
     arts: ['Arts', '/arts/'],
     architecture: ['Caricatures · Architecture', '/caricatures/architecture/'],
     politics: ['Caricatures · Politics', '/caricatures/politics/'],
@@ -250,7 +246,7 @@
       out.forEach(function (x) { seen[x.link] = 1; });
       (r[3] || []).forEach(function (x) { if (!seen[x.link]) { seen[x.link] = 1; out.push(x); } });
       var since = Date.now() - NEW_DAYS * 86400000;
-      out = out.filter(function (x) { return x.t >= since && x.title; });
+      out = out.filter(function (x) { return x.t >= since && x.title && x.link.indexOf('/arts/inspirations/') !== 0; });  // Inspirations is private
       out.sort(function (a, b) { return b.t - a.t; });
       out = out.slice(0, MAX_NEW);
       keep('ticker:new', out);
