@@ -27,6 +27,8 @@
     ['patterns', 'Patterns &amp; tiles', ''], ['mediterranean', 'Mediterranean', ''], ['cubism', 'Cubism', ''],
     ['dada', 'Dada &amp; pop', ''], ['posters', 'Retro posters', ''], ['classics', 'Classics revisited', ''],
     ['abstract', 'Abstract', ''], ['sketches', 'Sketches', '']];
+  // INSPIRATIONS of build.py (images found online, not Karim's): gallery key, page slug, name
+  var INSP = [['insp-misc', 'misc', 'Misc'], ['insp-social', 'social', 'Social'], ['insp-artsy', 'artsy', 'Artsy'], ['insp-it', 'it', 'IT']];
   // BLOG_CATS of build.py: slug, name
   var BCATS = [['social', 'Social'], ['history', 'History'], ['it', 'IT'], ['politics', 'Politics'],
     ['architecture', 'Architecture'], ['financial', 'Financial'], ['islam', 'Islam'], ['misc', 'Misc']];
@@ -113,13 +115,15 @@
     slugs.forEach(function (s) {
       if (find(THEMES, s)) p.push('caricatures/' + s + '/index.html', 'caricatures/index.html');
       if (find(COLLS, s)) p.push('arts/' + s + '/index.html', 'arts/artworks/index.html');
+      var ins = find(INSP, s);
+      if (ins) p.push('arts/inspirations/' + ins[1] + '/index.html', 'arts/inspirations/index.html');
     });
     return uniq(p);
   }
   function itemsOf(g, s) { return (g[s] && g[s].items) || []; }
   function regenGal(g, slugs, pages) {
     uniq(slugs).forEach(function (s) {
-      var items = itemsOf(g, s), k = items.length, th = find(THEMES, s), co = find(COLLS, s), p, card, cov;
+      var items = itemsOf(g, s), k = items.length, th = find(THEMES, s), co = find(COLLS, s), ins = find(INSP, s), p, card, cov;
       if (th) {
         p = 'caricatures/' + s + '/index.html';
         pages[p] = rep(setBlock(pages[p], '<div class="grid">', items.map(cell).join('')),
@@ -142,12 +146,24 @@
           (k ? k + ' piece' + (k > 1 ? 's' : '') : 'Coming soon') + '</small></a>';
         pages['arts/artworks/index.html'] = rep(pages['arts/artworks/index.html'], cardRe('/arts/' + s + '/'), card, 'carte ' + co[1]);
       }
+      if (ins) {
+        p = 'arts/inspirations/' + ins[1] + '/index.html';
+        pages[p] = rep(setBlock(pages[p], '<div class="grid">', items.map(cell).join('')),
+          /<p class="eyebrow"><a href="\/arts\/inspirations\/">Inspirations<\/a> · [^<]*<\/p>/,
+          '<p class="eyebrow"><a href="/arts/inspirations/">Inspirations</a> · ' + ins[2] + (k > 1 ? ' · ' + k + ' images' : '') + '</p>');
+        cov = k ? '<img src="' + esc(coverSrc(items[0].src)) + '" alt="' + esc(ins[2]) + ' inspirations" loading="lazy">'
+          : '<span class="cover-empty">' + esc(ins[2]) + '</span>';
+        card = '<a class="theme" href="/arts/inspirations/' + ins[1] + '/">' + cov + '<h3>' + ins[2] + '</h3><small>' +
+          (k ? k + ' image' + (k > 1 ? 's' : '') : 'Coming soon') + '</small></a>';
+        pages['arts/inspirations/index.html'] = rep(pages['arts/inspirations/index.html'], cardRe('/arts/inspirations/' + ins[1] + '/'), card, 'carte ' + ins[2]);
+      }
     });
-    var np = 0, nc = 0;
+    var np = 0, nc = 0, ni = 0;
     COLLS.forEach(function (c) { np += itemsOf(g, c[0]).length; });
     THEMES.forEach(function (t) { nc += itemsOf(g, t[0]).length; });
-    pages['arts/index.html'] = rep(rep(pages['arts/index.html'], /\d+ pieces so far/, np + ' pieces so far'),
-      /\d+ caricatures so far/, nc + ' caricatures so far');
+    INSP.forEach(function (x) { ni += itemsOf(g, x[0]).length; });
+    pages['arts/index.html'] = rep(rep(rep(pages['arts/index.html'], /\d+ pieces so far/, np + ' pieces so far'),
+      /\d+ caricatures so far/, nc + ' caricatures so far'), /\d+ images so far/, ni + ' images so far');
   }
 
   // ---------- videos ----------
@@ -226,7 +242,7 @@
   function autoAlt(alt) { return !alt || /^AI-generated (artwork|caricature|image), idea by /.test(alt); }
 
   var pure = {
-    esc: esc, thumb: thumb, fdate: fdate, setBlock: setBlock, THEMES: THEMES, COLLS: COLLS, BCATS: BCATS, SECTIONS: SECTIONS,
+    esc: esc, thumb: thumb, fdate: fdate, setBlock: setBlock, THEMES: THEMES, COLLS: COLLS, INSP: INSP, BCATS: BCATS, SECTIONS: SECTIONS,
     galPaths: galPaths, regenGal: regenGal, videoPaths: videoPaths, regenVideos: regenVideos,
     postPaths: postPaths, regenPosts: regenPosts, fillShell: fillShell, used: used, cell: cell, listItem: listItem
   };
@@ -247,7 +263,11 @@
     K.msg('manMsg', kind, text);
     if (text && kind !== 'info') { var b = $('manMsg'); if (b.scrollIntoView) b.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
   }
-  function galName(s) { var t = find(THEMES, s); if (t) return t[1]; var c = find(COLLS, s); return c ? unesc(c[1]) : s; }
+  function galName(s) {
+    var t = find(THEMES, s); if (t) return t[1];
+    var c = find(COLLS, s); if (c) return unesc(c[1]);
+    var x = find(INSP, s); return x ? 'Inspirations · ' + x[2] : s;
+  }
   function isArt(s) { return !!find(COLLS, s); }
   function img(src) { return '<img src="' + h(thumb(src)) + '" alt="" loading="lazy" onerror="if(!this.dataset.r&&this.src.indexOf(\'/uploads/\')>0){this.dataset.r=1;this.src=\'' + RAW + '\'+new URL(this.src).pathname}">'; }
   function stamp() {
@@ -377,7 +397,9 @@
       '<div class="box"><p class="group">Caricatures</p><div class="chips">' +
       THEMES.map(function (t) { return chip(h(t[1]), itemsOf(g, t[0]).length, 'gal', t[0]); }).join('') +
       '</div><p class="group">Arts · collections</p><div class="chips">' +
-      COLLS.map(function (c) { return chip(c[1], itemsOf(g, c[0]).length, 'gal', c[0]); }).join('') + '</div></div>';
+      COLLS.map(function (c) { return chip(c[1], itemsOf(g, c[0]).length, 'gal', c[0]); }).join('') +
+      '</div><p class="group">Arts · inspirations (trouvées en ligne)</p><div class="chips">' +
+      INSP.map(function (x) { return chip(h(x[2]), itemsOf(g, x[0]).length, 'gal', x[0]); }).join('') + '</div></div>';
   }
   function imageGrid() {
     var items = itemsOf(D.galleries, S.gal), n = Object.keys(S.picked).length;
@@ -403,7 +425,8 @@
     var opt = function (s, n) { return s === S.gal ? '' : '<option value="' + s + '">' + n + '</option>'; };
     return '<select id="' + id + '"><option value="">Déplacer vers…</option><optgroup label="Caricatures">' +
       THEMES.map(function (t) { return opt(t[0], h(t[1])); }).join('') + '</optgroup><optgroup label="Arts">' +
-      COLLS.map(function (c) { return opt(c[0], c[1]); }).join('') + '</optgroup></select>';
+      COLLS.map(function (c) { return opt(c[0], c[1]); }).join('') + '</optgroup><optgroup label="Inspirations">' +
+      INSP.map(function (x) { return opt(x[0], h(x[2])); }).join('') + '</optgroup></select>';
   }
   var confirming = null;
   function confirmBtn(act, label, sure) {

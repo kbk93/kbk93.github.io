@@ -21,6 +21,19 @@ Sketches), chacune avec sa page `/arts/<slug>/`, listées dans `ARTS_COLLECTIONS
 `/admin/`, choisir une collection ajoute l'image dans sa page et met à jour sa
 carte sur la page Arts.
 
+## Inspirations (dans Arts)
+
+`/arts/inspirations/` regroupe des images trouvées en ligne, qui ne sont pas de
+Karim (ni générées par IA à partir de ses idées), en quatre catégories : Misc,
+Social, Artsy et IT, chacune avec sa page `/arts/inspirations/<slug>/`, listées
+dans `INSPIRATIONS` de `build/build.py`. Leurs galeries s'appellent
+`insp-<slug>` dans `galleries.json` (pour ne pas se mélanger avec les thèmes de
+caricatures Misc, Social et IT). Chaque page rappelle que les droits restent à
+leurs auteurs, et le pied de page le précise aussi. Dans `/admin/`, les
+catégories « Inspirations · … » publient ces images (texte alt : « Inspiration
+found online, not by Karim Ben Khalifa »), et « Modifier / Supprimer » les range
+dans un groupe à part.
+
 ## Modifier / Supprimer (depuis le téléphone)
 
 Dans `/admin/`, le bouton « Modifier / Supprimer » (code dans `admin/manage.js`)
