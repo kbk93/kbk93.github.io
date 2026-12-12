@@ -254,3 +254,13 @@ ni texte, ni titre, ni barre de progression : seulement les images.
 Tout est fait par `assets/latest.js` dans le navigateur du visiteur, à partir de
 `build/data/galleries.json` (la date est lue dans le nom du fichier) : les images
 publiées depuis `/admin/` y apparaissent toutes seules. Rien n'est stocké en plus.
+
+## Lisicafé (/lisicafe/, dans Fun)
+
+Lit les vidéos de la chaîne Telegram publique `t.me/lisicafe` dans le navigateur du
+visiteur (`assets/lisicafe.js`) : l'aperçu public `t.me/s/lisicafe` est lu via un
+relais gratuit (allorigins, corsproxy, codetabs), les vidéos sont listées de la plus
+récente à la plus ancienne et jouées dans un lecteur sur la page, sans compte ni appli.
+Flèches, swipe, flèches du clavier, miniatures, enchaînement automatique (désactivable).
+Les vidéos plus anciennes se chargent en remontant la liste. Les vidéos trop lourdes
+pour Telegram hors appli affichent un lien. Rien n'est stocké dans le dépôt.
