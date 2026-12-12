@@ -18,6 +18,7 @@ SHOP_V = hashlib.md5(open(os.path.join(ROOT, "assets", "shopping.js"), "rb").rea
 PLAY_V = hashlib.md5(open(os.path.join(ROOT, "assets", "play.js"), "rb").read()).hexdigest()[:8]
 QS_V = hashlib.md5(open(os.path.join(ROOT, "assets", "quran-story.js"), "rb").read()).hexdigest()[:8]
 LIT_V = hashlib.md5(open(os.path.join(ROOT, "assets", "lit-story.js"), "rb").read()).hexdigest()[:8]
+LATEST_V = hashlib.md5(open(os.path.join(ROOT, "assets", "latest.js"), "rb").read()).hexdigest()[:8]
 TAFSIR_V = hashlib.md5(open(os.path.join(ROOT, "assets", "tafsir.js"), "rb").read()).hexdigest()[:8]
 JS_V = hashlib.md5(open(os.path.join(ROOT, "assets", "site.js"), "rb").read()).hexdigest()[:8]
 CSS_V = hashlib.md5(open(os.path.join(ROOT, "assets", "style.css"), "rb").read()).hexdigest()[:8]
@@ -504,6 +505,18 @@ def main():
 <h1>Karim's corner</h1>
 <p class="lead">This is Karim Ben Khalifa's site: his arts, caricatures, videos and articles, plus a few games and tools. Pick a theme.</p>
 """)}
+<section id="latest" class="latest" aria-roledescription="carousel" aria-label="Latest images">
+<div class="latest-head"><p class="eyebrow"><span{tr("Latest images", "Dernières images", "أحدث الصور")}</span></p><span class="latest-count notranslate" translate="no"></span></div>
+<div class="latest-frame">
+<div class="latest-bars"></div>
+<div class="latest-stage"><span class="latest-wait"></span></div>
+<button class="latest-nav latest-prev" type="button" aria-label="Previous">&#8249;</button>
+<button class="latest-nav latest-next" type="button" aria-label="Next">&#8250;</button>
+<button class="latest-pause" type="button" aria-label="Pause" aria-pressed="false"><span class="i-pause">&#10073;&#10073;</span><span class="i-play">&#9654;</span></button>
+</div>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><filter id="kbk-green" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0 0 0 1 0"/><feComponentTransfer><feFuncR type="table" tableValues="0.04 0.18 0.55 0.93"/><feFuncG type="table" tableValues="0.13 0.42 0.78 0.97"/><feFuncB type="table" tableValues="0.08 0.26 0.56 0.92"/></feComponentTransfer></filter></svg>
+</section>
+<script src="/assets/latest.js?v={LATEST_V}" defer></script>
 <div class="cards hubs">
 {"".join(hub_card(s) for s in HUBS)}
 <div class="card hub-card"><h3 lang="ar"><a class="card-title" href="/alhamdulillah/">{DEEN_NAME}</a></h3><p class="inside"><span lang="ar">مقالات · تفسير القرآن · القرآن حكاية</span></p><p>Writing about our deen, a tafsir of the Quran and the Quran told as a story, as a thank-you to Allah for His mercy.</p>

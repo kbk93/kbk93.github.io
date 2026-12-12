@@ -241,3 +241,16 @@ voix de la langue (France, Arabie saoudite, États-Unis en priorité). Bouton vi
 et un toucher sur un paragraphe pendant la lecture y fait sauter la voix. La liste de
 lectures et les crédits de fin ne sont pas lus. Code : `assets/listen.js`, chargé par
 `assets/site.js` sur les pages d'article seulement. Rien n'est stocké dans le dépôt.
+
+## Dernières images (accueil)
+
+Sur l'accueil, sous l'image d'en-tête et avant les cartes des thèmes, un cadre
+16:9 fait défiler les 20 dernières images du site (Arts et Caricatures, sans
+Inspirations), 5 secondes chacune, avec un fondu. Les images sont passées en
+niveaux de vert par un filtre SVG (`#kbk-green`), sur un fond flou de la même
+image, pour que les images carrées ne soient pas coupées. Toucher une image
+ouvre sa galerie à l'adresse `…/#img=<nom du fichier>`, et `assets/site.js` l'ouvre
+en plein écran. Barres de progression en haut, pause, flèches, balayage au doigt.
+Tout est fait par `assets/latest.js` dans le navigateur du visiteur, à partir de
+`build/data/galleries.json` (la date est lue dans le nom du fichier) : les images
+publiées depuis `/admin/` y apparaissent toutes seules. Rien n'est stocké en plus.
