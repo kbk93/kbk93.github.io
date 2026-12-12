@@ -1,7 +1,7 @@
 // Home page: the 20 latest images of the site, one after another in a 16:9 frame.
 // Each image stays 5 seconds, then fades into the next. Everything is in shades
-// of green (an SVG duotone filter), and tapping an image opens it in its gallery
-// (link /caricatures/<theme>/#img=<file>, opened full screen by assets/site.js).
+// of green (an SVG duotone filter) and fills the whole frame.
+// Nothing in it can be clicked: no link, no button.
 // The list is worked out in the visitor's browser from build/data/galleries.json,
 // kept up to date by /admin/: new images show up by themselves. Inspirations
 // (private, not by Karim) are left out. Nothing is stored, Claude is not involved.
@@ -35,9 +35,9 @@
     junk: ['cari', 'Junk', '/caricatures/junk/']
   };
   var WORDS = {
-    en: { arts: 'Arts', cari: 'Caricatures', open: 'Open', pause: 'Pause', play: 'Play', prev: 'Previous', next: 'Next' },
-    fr: { arts: 'Arts', cari: 'Caricatures', open: 'Voir', pause: 'Pause', play: 'Lecture', prev: 'Précédente', next: 'Suivante' },
-    ar: { arts: 'فنون', cari: 'كاريكاتير', open: 'افتح', pause: 'إيقاف', play: 'تشغيل', prev: 'السابقة', next: 'التالية' }
+    en: { arts: 'Arts', cari: 'Caricatures', },
+    fr: { arts: 'Arts', cari: 'Caricatures', },
+    ar: { arts: 'فنون', cari: 'كاريكاتير', }
   };
   function lang() {
     try { var v = localStorage.getItem('kbk-lang'); if (WORDS[v]) return v; } catch (e) {}
@@ -92,31 +92,24 @@
     var slides = list.map(function (x, n) {
       var it = x.it, w = x.where;
       var where = W[w[0]] + (w[1] ? ' · ' + w[1] : '');
-      var a = document.createElement('a');
+      var a = document.createElement('div');
       a.className = 'latest-slide';
-      a.href = w[2] + '#img=' + encodeURIComponent(fileKey(it.src));
       a.setAttribute('aria-hidden', n ? 'true' : 'false');
-      a.tabIndex = n ? -1 : 0;
       a.innerHTML =
         '<span class="latest-bg" data-src="' + esc(big(it.src)) + '"></span>' +
         '<img alt="' + esc(it.alt || it.title || '') + '" decoding="async">' +
         '<span class="latest-cap"><span class="latest-where notranslate" translate="no">' + esc(where) + '</span>' +
-        (it.title ? '<span class="latest-title">' + esc(it.title) + '</span>' : '') +
-        '<span class="latest-open notranslate" translate="no">' + esc(W.open) + ' &#8599;</span></span>';
+        (it.title ? '<span class="latest-title">' + esc(it.title) + '</span>' : '') + '</span>';
       stage.appendChild(a);
-      var b = document.createElement('button');
-      b.type = 'button';
+      var b = document.createElement('span');
       b.className = 'latest-bar';
-      b.setAttribute('aria-label', (n + 1) + ' / ' + list.length);
       b.innerHTML = '<i></i>';
-      b.addEventListener('click', function () { go(n, true); });
       bars.appendChild(b);
       return a;
     });
     var dots = bars.children;
     var count = box.querySelector('.latest-count');
-    var pauseBtn = box.querySelector('.latest-pause');
-    var current = -1, timer = null, paused = false, hover = false;
+    var current = -1, timer = null;
 
     function load(n) {
       var s = slides[(n + slides.length) % slides.length];
@@ -126,14 +119,13 @@
         bg.style.backgroundImage = 'url("' + bg.getAttribute('data-src') + '")';
       }
     }
-    function go(n, byHand) {
+    function go(n) {
       n = (n + slides.length) % slides.length;
       load(n); load(n + 1);
       slides.forEach(function (s, i) {
         var on = i === n;
         s.classList.toggle('on', on);
         s.setAttribute('aria-hidden', on ? 'false' : 'true');
-        s.tabIndex = on ? 0 : -1;
         dots[i].classList.toggle('done', i < n);
         dots[i].classList.remove('run');
       });
@@ -142,44 +134,15 @@
       current = n;
       count.textContent = (n + 1) + ' / ' + slides.length;
       schedule();
-      if (byHand) box.classList.add('touched');
     }
     function schedule() {
       clearTimeout(timer);
-      var stop = paused || hover || document.hidden;
+      var stop = document.hidden;
       box.classList.toggle('paused', stop);
       if (!stop) timer = setTimeout(function () { go(current + 1); }, STAY);
     }
 
-    box.querySelector('.latest-prev').addEventListener('click', function () { go(current - 1, true); });
-    box.querySelector('.latest-next').addEventListener('click', function () { go(current + 1, true); });
-    pauseBtn.addEventListener('click', function () {
-      paused = !paused;
-      pauseBtn.setAttribute('aria-pressed', paused ? 'true' : 'false');
-      pauseBtn.setAttribute('aria-label', paused ? W.play : W.pause);
-      go(current);
-    });
-    pauseBtn.setAttribute('aria-label', W.pause);
-    box.querySelector('.latest-prev').setAttribute('aria-label', W.prev);
-    box.querySelector('.latest-next').setAttribute('aria-label', W.next);
-    stage.addEventListener('mouseenter', function () { hover = true; go(current); });
-    stage.addEventListener('mouseleave', function () { hover = false; go(current); });
     document.addEventListener('visibilitychange', function () { go(current); });
-
-    // Swipe on phones
-    var x0 = null, y0 = null, swiped = false;
-    stage.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; swiped = false; }, { passive: true });
-    stage.addEventListener('touchend', function (e) {
-      if (x0 === null) return;
-      var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
-      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
-        swiped = true;
-        var rtl = document.documentElement.dir === 'rtl';
-        go(current + ((dx < 0) !== rtl ? 1 : -1), true);
-      }
-      x0 = null;
-    });
-    stage.addEventListener('click', function (e) { if (swiped) { e.preventDefault(); swiped = false; } }, true);
 
     box.classList.add('ready');
     go(0);
