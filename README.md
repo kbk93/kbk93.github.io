@@ -244,7 +244,7 @@ lectures et les crédits de fin ne sont pas lus. Code : `assets/listen.js`, char
 
 ## Dernières images (accueil)
 
-Sur l'accueil, sous l'image d'en-tête et avant les cartes des thèmes, un cadre
+Sur l'accueil, juste sous le titre « Karim's corner » et avant le texte d'accueil, un cadre
 16:9 fait défiler les 20 dernières images du site (Arts et Caricatures, sans
 Inspirations), 2 secondes chacune, avec un fondu. Les images sont passées en
 niveaux de vert par un filtre SVG (`#kbk-green`) et remplissent tout le cadre
