@@ -246,3 +246,16 @@ clés. Les récits et l'endroit où l'on s'est arrêté restent dans le navigate
 visiteur (localStorage), rien n'est stocké dans le dépôt. Adresse
 `#18` pour une sourate, `#18:30` pour commencer à la aya 30. Tout est dans
 `assets/quran-story.js`, la page est générée par `build/build.py` (`DEEN_SUBS`).
+
+## Bouton « Écouter » sur les articles
+
+Chaque article (Articles et و الحمد لله, y compris ceux publiés plus tard depuis
+`/admin/`) a en bas de l'écran un bouton « ▶ Listen / Écouter / استمع », comme dans
+القرآن حكاية. La voix du navigateur lit l'article du titre au dernier paragraphe sans
+s'arrêter, surligne le paragraphe lu et fait défiler la page avec la voix. Elle lit le
+texte tel qu'il est à l'écran : après EN / FR / عربي, elle lit la traduction avec la
+voix de la langue (France, Arabie saoudite, États-Unis en priorité). Bouton vitesse
+(1×, 1,25×, 1,5×, 0,8×, gardée dans le navigateur), pause qui garde la place, stop,
+et un toucher sur un paragraphe pendant la lecture y fait sauter la voix. La liste de
+lectures et les crédits de fin ne sont pas lus. Code : `assets/listen.js`, chargé par
+`assets/site.js` sur les pages d'article seulement. Rien n'est stocké dans le dépôt.
