@@ -176,9 +176,12 @@ Sous le bandeau défilant, un second bandeau affiche un dhikr à la fois (liste 
 
 ## Literature (/literature/, dans Read)
 
-`/literature/` est une bibliothèque de grands romans, rangés en étagères (pour
-l'instant : 10 classiques russes). Chaque roman a sa page `/literature/<slug>/`
-et se lit comme un livre, avec les mêmes mécanismes que القرآن حكاية : le roman
+`/literature/` est une bibliothèque de grands romans, rangée en trois niveaux :
+une carte par pays (petit drapeau dans le coin, pour l'instant : Littérature russe),
+puis `/literature/<pays>/` avec une carte par écrivain (dates, courte bio), puis
+`/literature/<pays>/<écrivain>/` avec la liste de ses œuvres. Chaque roman a sa page
+`/literature/<pays>/<écrivain>/<slug>/` (les anciennes adresses `/literature/<slug>/`
+renvoient vers la nouvelle, `#partie` compris) et se lit comme un livre, avec les mêmes mécanismes que القرآن حكاية : le roman
 est découpé en ses propres parties (parties, livres, chapitres…), et pour chaque
 partie une IA (Puter.js) raconte en détail ce qui s'y passe, comme un seul récit
 continu, facile à suivre pour un ado de 16 ans. Les parties s'enchaînent sans
@@ -190,10 +193,12 @@ de l'intrigue de Wikipédia anglais (API publique), gardé dans le navigateur.
 Récits et marque-pages restent dans le navigateur du visiteur (localStorage),
 rien n'est stocké dans le dépôt. Langue : celle choisie avec EN / FR / عربي.
 
-Les livres sont dans `build/data/literature.json` (titre, auteur et accroche en
+Les livres sont dans `build/data/literature.json` : une « étagère » par pays
+(`name`, `flag` = couleurs des bandes horizontales du drapeau, `pitch`, `authors` avec
+`slug`, nom, dates `life` et `bio`), puis ses livres (titre, auteur, `author_slug`, accroche en
 EN / FR / AR, année, article Wikipédia, liste des parties : `P3` partie 3, `B5`
 livre 5, `C7` chapitre 7, `C1-4` chapitres 1 à 4, `V1P2` tome 1 partie 2, `E`
-épilogue, ou un nom en trois langues). Pour ajouter un livre ou une étagère :
+épilogue, ou un nom en trois langues). Pour ajouter un livre, un écrivain ou un pays :
 modifier ce fichier puis relancer `python3 build/build.py`. Le lecteur est
 `assets/lit-story.js`.
 

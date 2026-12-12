@@ -787,38 +787,96 @@ def main():
     # Literature: one page per novel, read like a book. Each part is retold live by an
     # AI (Puter.js) in the visitor's browser (assets/lit-story.js), the same way as
     # القرآن حكاية. Books and their parts: build/data/literature.json. Nothing stored here.
-    def lit_cover(b):
-        return (f'<span class="cover-empty lit-cover"><b{tr(*b["title"])}</b>'
-                f'<small{tr(*b["author"])}</small></span>')
+    def lit_cover(title, sub):
+        return (f'<span class="cover-empty lit-cover"><b{tr(*title)}</b>'
+                f'<small{tr(*sub)}</small></span>')
 
-    shelves = ""
+    def lit_flag(colors):
+        # Small flag in the corner of a country card: horizontal stripes, drawn in SVG
+        # (flag emojis don't show on Windows).
+        h = 20 / len(colors)
+        rects = "".join(f'<rect y="{i * h:g}" width="30" height="{h:g}" fill="{c}"/>' for i, c in enumerate(colors))
+        return f'<svg class="lit-flag" viewBox="0 0 30 20" width="30" height="20" aria-hidden="true">{rects}</svg>'
+
+    def lit_crumbs(*links):
+        # Eyebrow path: Literature · Russian literature · Author
+        out = [f'<a href="/literature/"><span{tr("Literature", "Littérature", "أدب")}</span></a>']
+        out += [f'<a href="{h}"><span{tr(*n)}</span></a>' if h else f'<span{tr(*n)}</span>' for h, n in links]
+        return '<p class="eyebrow lit-path">' + " · ".join(out) + "</p>"
+
+    def n_word(n, en, fr, ar):
+        return (f"{n} {en}{'s' if n > 1 else ''}", f"{n} {fr}{'s' if n > 1 else ''}", f"{n} {ar}")
+
+    LIT_TAIL = "Great novels told as easy, detailed stories, part after part, with a read-aloud button."
+
+    # 1. /literature/: one card per country, with its small flag
+    countries = ""
     for sh in lit["shelves"]:
-        cards = "".join(
-            f'<a class="theme" href="/literature/{b["slug"]}/">{lit_cover(b)}'
-            f'<h3><span{tr(*b["title"])}</span></h3><p class="caption"{tr(*b["pitch"])}</p>'
-            f'<small><span{tr(*b["author"])}</span> · {b["year"]}</small></a>'
-            for b in sh["books"])
-        shelves += (f'<section class="lit-shelf"><h2><span{tr(*sh["name"])}</span></h2>'
-                    f'<div class="themes">{cards}</div></section>')
+        nb, na = len(sh["books"]), len(sh["authors"])
+        countries += (f'<a class="theme lit-country" href="/literature/{sh["slug"]}/">'
+                      f'<span class="lit-cover-wrap">{lit_cover(sh["name"], n_word(na, "writer", "écrivain", "كتّاب"))}{lit_flag(sh["flag"])}</span>'
+                      f'<h3><span{tr(*sh["name"])}</span></h3><p class="caption"{tr(*sh["pitch"], dir_=True)}</p>'
+                      f'<small><span{tr(*n_word(nb, "book", "livre", "كتب"))}</span></small></a>')
     page("literature", "Literature", f"""<div class="wrap lit">
 {page_head_open("literature")}<p class="eyebrow">Literature · {n_books} books</p>
 <h1><span{tr("Literature", "Littérature", "أدب")}</span></h1>
-<p class="lead"{tr("Great novels read like a book: each one told part after part, in detail, as one easy story, with a button to listen to it. Pick a book.",
-                   "De grands romans qui se lisent comme un livre : chacun raconté partie après partie, en détail, comme une seule histoire facile à suivre, avec un bouton pour l’écouter. Choisissez un livre.",
-                   "روايات عظيمة تُقرأ ككتاب: كل رواية تُروى قسمًا بعد قسم، بالتفصيل، كحكاية واحدة سهلة، مع زرّ للاستماع إليها. اختر كتابًا.", dir_=True)}</p></div></header>
-{shelves}
-</div>""", "literature", "Great novels told as easy, detailed stories, part after part: Dostoevsky, Tolstoy, Gogol, Pushkin and more.", back=True)
+<p class="lead"{tr("Great novels read like a book, sorted by country, then by writer. Each one is told part after part, in detail, as one easy story, with a button to listen to it.",
+                   "De grands romans qui se lisent comme un livre, rangés par pays, puis par écrivain. Chacun est raconté partie après partie, en détail, comme une seule histoire facile à suivre, avec un bouton pour l’écouter.",
+                   "روايات عظيمة تُقرأ ككتاب، مرتّبة حسب البلد ثم حسب الكاتب. كل رواية تُروى قسمًا بعد قسم، بالتفصيل، كحكاية واحدة سهلة، مع زرّ للاستماع إليها.", dir_=True)}</p></div></header>
+<div class="themes">{countries}</div>
+</div>""", "literature", LIT_TAIL + " Sorted by country and writer: Dostoevsky, Tolstoy, Gogol, Pushkin and more.", back=True)
 
-    books = [b for sh in lit["shelves"] for b in sh["books"]]
-    for i, b in enumerate(books):
-        def mini(x):
-            return {"slug": x["slug"], "title": x["title"]} if x else None
-        data = json.dumps({"book": {k: b[k] for k in ("slug", "title", "author", "year", "wiki", "parts")},
-                           "prev": mini(books[i - 1] if i > 0 else None),
-                           "next": mini(books[i + 1] if i + 1 < len(books) else None)},
-                          ensure_ascii=False).replace("</", "<\\/")
-        page(f"literature/{b['slug']}", f"{b['title'][0]} – Literature", f"""<div class="wrap narrow lit">
-<p class="eyebrow"><a href="/literature/"><span{tr("Literature", "Littérature", "أدب")}</span></a> · <span{tr(*b["author"])}</span></p>
+    def book_url(sh, b):
+        return f'/literature/{sh["slug"]}/{b["author_slug"]}/{b["slug"]}/'
+
+    for sh in lit["shelves"]:
+        authors = [dict(a, books=sorted((b for b in sh["books"] if b["author_slug"] == a["slug"]), key=lambda b: b["year"]))
+                   for a in sh["authors"]]
+        authors = [a for a in authors if a["books"]]
+        here = f'/literature/{sh["slug"]}/'
+
+        # 2. Country page: one card per writer
+        cards = "".join(
+            f'<a class="theme" href="{here}{a["slug"]}/">{lit_cover(a["name"], (a["life"],) * 3)}'
+            f'<h3><span{tr(*a["name"])}</span></h3><p class="caption"{tr(*a["bio"], dir_=True)}</p>'
+            f'<small><span{tr(*n_word(len(a["books"]), "book", "livre", "كتب"))}</span></small></a>'
+            for a in authors)
+        page(f"literature/{sh['slug']}", f"{sh['name'][0]} – Literature", f"""<div class="wrap lit">
+<header class="page-head no-cover"><div>{lit_crumbs()}
+<h1 class="lit-h1">{lit_flag(sh["flag"])}<span{tr(*sh["name"])}</span></h1>
+<p class="lead"{tr(*sh["pitch"], dir_=True)}</p></div></header>
+<div class="themes">{cards}</div>
+</div>""", "literature", f"{sh['name'][0]}: the writers and their great novels, told as easy stories.", back=True)
+
+        # 3. Writer page: the list of his works
+        order = [(a, b) for a in authors for b in a["books"]]
+        for a in authors:
+            items = "".join(
+                f'<div class="post-item noimg lit-work"><div>'
+                f'<h2><a href="{book_url(sh, b)}"><span{tr(*b["title"])}</span></a></h2>'
+                f'<span class="date">{b["year"]} · <span{tr(*n_word(len(b["parts"]), "part", "partie", "أقسام"))}</span></span>'
+                f'<span class="read-more"{tr("Read the story", "Lire le récit", "اقرأ الحكاية")}</span></div></div>'
+                for b in a["books"])
+            page(f"literature/{sh['slug']}/{a['slug']}", f"{a['name'][0]} – Literature", f"""<div class="wrap narrow lit">
+<header class="page-head no-cover"><div>{lit_crumbs((here, sh["name"]))}
+<h1><span{tr(*a["name"])}</span></h1>
+<p class="lit-life">{a["life"]}</p>
+<p class="lead"{tr(*a["bio"], dir_=True)}</p></div></header>
+<div class="post-list">{items}</div>
+<div class="more"><a class="btn outline" href="{here}"><span{tr("← All the writers", "← Tous les écrivains", "→ كل الكتّاب")}</span></a></div>
+</div>""", "literature", f"{a['name'][0]} ({a['life']}): his novels, each told as an easy, detailed story.", back=True)
+
+        # 4. Book page: the story, read like a book (assets/lit-story.js)
+        for i, (a, b) in enumerate(order):
+            def mini(x):
+                return {"slug": x[1]["slug"], "title": x[1]["title"], "url": book_url(sh, x[1])} if x else None
+            data = json.dumps({"book": {k: b[k] for k in ("slug", "title", "author", "year", "wiki", "parts")},
+                               "prev": mini(order[i - 1] if i > 0 else None),
+                               "next": mini(order[i + 1] if i + 1 < len(order) else None)},
+                              ensure_ascii=False).replace("</", "<\\/")
+            aurl = f"{here}{a['slug']}/"
+            page(book_url(sh, b).strip("/"), f"{b['title'][0]} – Literature", f"""<div class="wrap narrow lit">
+{lit_crumbs((here, sh["name"]), (aurl, a["name"]))}
 <h1><span{tr(*b["title"])}</span></h1>
 <p class="lead"{tr(*b["pitch"], dir_=True)}</p>
 <div id="lit-app" class="quran-story lit-story"><p class="qs-muted"{tr("Loading…", "Chargement…", "جارٍ التحميل…")}</p></div>
@@ -827,8 +885,19 @@ def main():
                           "Rappel de l’intrigue : Wikipédia. Le récit est écrit en direct par une IA (Puter) et gardé seulement dans votre navigateur ; rien n’est stocké sur ce site.",
                           "ملخّص الأحداث للتذكير: ويكيبيديا. الحكاية يكتبها ذكاء اصطناعي (Puter) مباشرة وتُحفظ في متصفحك فقط، ولا يُخزَّن شيء في هذا الموقع.", dir_=True)}</p>
 <script src="/assets/lit-story.js?v={LIT_V}" defer></script>
-<div class="more"><a class="btn outline" href="/literature/"><span{tr("← All the books", "← Tous les livres", "→ كل الكتب")}</span></a></div>
-</div>""", f"literature/{b['slug']}", f"{b['title'][0]} by {b['author'][0]} ({b['year']}), told part after part as an easy, detailed story you can read or listen to.", back=True)
+<div class="more"><a class="btn outline" href="{aurl}"><span{tr("← " + a["name"][0], "← " + a["name"][1], "→ " + a["name"][2])}</span></a></div>
+</div>""", "literature", f"{b['title'][0]} by {b['author'][0]} ({b['year']}), told part after part as an easy, detailed story you can read or listen to.", back=True)
+
+            # Old address /literature/<book>/ sends to the new one (links and bookmarks keep working)
+            old = os.path.join(ROOT, "literature", b["slug"], "index.html")
+            os.makedirs(os.path.dirname(old), exist_ok=True)
+            with open(old, "w", encoding="utf-8") as f:
+                u = book_url(sh, b)
+                f.write(f'<!DOCTYPE html><html><head><meta charset="utf-8"><title>{e(b["title"][0])}</title>'
+                        f'<meta name="robots" content="noindex"><link rel="canonical" href="{u}">'
+                        f'<script>location.replace("{u}" + location.hash)</script>'
+                        f'<meta http-equiv="refresh" content="0; url={u}"></head>'
+                        f'<body><a href="{u}">{e(b["title"][0])}</a></body></html>\n')
 
     # News: hub with one card per domain, then one page per domain
     def sources(feeds):

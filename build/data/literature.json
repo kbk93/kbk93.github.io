@@ -2,124 +2,465 @@
  "shelves": [
   {
    "slug": "russian",
-   "name": ["Russian classics", "Classiques russes", "روائع الأدب الروسي"],
-   "books": [
+   "name": [
+    "Russian literature",
+    "Littérature russe",
+    "الأدب الروسي"
+   ],
+   "flag": [
+    "#ffffff",
+    "#0039a6",
+    "#d52b1e"
+   ],
+   "pitch": [
+    "The great Russian novels of the 19th and 20th centuries: love, faith, guilt and war, told by the masters.",
+    "Les grands romans russes des XIXe et XXe siècles : l’amour, la foi, la culpabilité et la guerre, racontés par les maîtres.",
+    "روائع الرواية الروسية في القرنين التاسع عشر والعشرين: الحب والإيمان والذنب والحرب، بأقلام كبار الكتّاب."
+   ],
+   "authors": [
     {
-     "slug": "crime-and-punishment",
-     "title": ["Crime and Punishment", "Crime et Châtiment", "الجريمة والعقاب"],
-     "author": ["Fyodor Dostoevsky", "Fiodor Dostoïevski", "فيودور دوستويفسكي"],
-     "year": 1866,
-     "wiki": "Crime_and_Punishment",
-     "pitch": ["A poor student in Saint Petersburg kills an old pawnbroker to prove he is above the rules. Then his conscience starts to work on him.",
-               "Un étudiant pauvre de Saint-Pétersbourg tue une vieille usurière pour se prouver qu’il est au-dessus des règles. Puis sa conscience se met au travail.",
-               "طالب فقير في سانت بطرسبورغ يقتل مُرابية عجوزًا ليثبت لنفسه أنه فوق القوانين، ثم يبدأ ضميره في مطاردته."],
-     "parts": ["P1", "P2", "P3", "P4", "P5", "P6", "E"]
-    },
-    {
-     "slug": "war-and-peace",
-     "title": ["War and Peace", "Guerre et Paix", "الحرب والسلم"],
-     "author": ["Leo Tolstoy", "Léon Tolstoï", "ليو تولستوي"],
-     "year": 1869,
-     "wiki": "War_and_Peace",
-     "pitch": ["Russia against Napoleon, from 1805 to 1812, seen through a few noble families who love, lose, go to war and grow up.",
-               "La Russie face à Napoléon, de 1805 à 1812, vue à travers quelques familles nobles qui aiment, perdent, partent à la guerre et grandissent.",
-               "روسيا في مواجهة نابليون من 1805 إلى 1812، من خلال عائلات نبيلة تحبّ وتخسر وتذهب إلى الحرب وتنضج."],
-     "parts": ["V1P1", "V1P2", "V1P3", "V2P1", "V2P2", "V2P3", "V2P4", "V2P5", "V3P1", "V3P2", "V3P3", "V4P1", "V4P2", "V4P3", "V4P4", "E1", "E2"]
-    },
-    {
-     "slug": "anna-karenina",
-     "title": ["Anna Karenina", "Anna Karénine", "آنا كارنينا"],
-     "author": ["Leo Tolstoy", "Léon Tolstoï", "ليو تولستوي"],
-     "year": 1878,
-     "wiki": "Anna_Karenina",
-     "pitch": ["A married woman falls for a young officer and pays for it with her place in society. Beside her, Levin looks for a simple, honest life.",
-               "Une femme mariée tombe amoureuse d’un jeune officier et le paie de sa place dans la société. À côté d’elle, Levine cherche une vie simple et honnête.",
-               "امرأة متزوجة تقع في حب ضابط شاب فتدفع ثمن ذلك مكانتها في المجتمع، وإلى جانبها ليفين يبحث عن حياة بسيطة وصادقة."],
-     "parts": ["P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8"]
-    },
-    {
-     "slug": "the-brothers-karamazov",
-     "title": ["The Brothers Karamazov", "Les Frères Karamazov", "الإخوة كارامازوف"],
-     "author": ["Fyodor Dostoevsky", "Fiodor Dostoïevski", "فيودور دوستويفسكي"],
-     "year": 1880,
-     "wiki": "The_Brothers_Karamazov",
-     "pitch": ["Three brothers, a hated father and a murder. Faith, doubt, money and jealousy collide in a small Russian town.",
-               "Trois frères, un père détesté et un meurtre. La foi, le doute, l’argent et la jalousie s’entrechoquent dans une petite ville russe.",
-               "ثلاثة إخوة وأب مكروه وجريمة قتل. الإيمان والشك والمال والغيرة تتصادم في بلدة روسية صغيرة."],
-     "parts": ["B1", "B2", "B3", "B4", "B5", "B6", "B7", "B8", "B9", "B10", "B11", "B12", "E"]
-    },
-    {
-     "slug": "the-idiot",
-     "title": ["The Idiot", "L’Idiot", "الأبله"],
-     "author": ["Fyodor Dostoevsky", "Fiodor Dostoïevski", "فيودور دوستويفسكي"],
-     "year": 1869,
-     "wiki": "The_Idiot",
-     "pitch": ["Prince Myshkin is kind, honest and naive. Back in Saint Petersburg, he lands among people who live for money and pride.",
-               "Le prince Mychkine est bon, honnête et naïf. De retour à Saint-Pétersbourg, il tombe au milieu de gens qui vivent pour l’argent et l’orgueil.",
-               "الأمير ميشكين طيّب وصادق وساذج، يعود إلى سانت بطرسبورغ فيجد نفسه بين أناس يعيشون للمال والكبرياء."],
-     "parts": ["P1", "P2", "P3", "P4"]
-    },
-    {
-     "slug": "dead-souls",
-     "title": ["Dead Souls", "Les Âmes mortes", "الأرواح الميتة"],
-     "author": ["Nikolai Gogol", "Nicolas Gogol", "نيكولاي غوغول"],
-     "year": 1842,
-     "wiki": "Dead_Souls",
-     "pitch": ["Chichikov travels from estate to estate buying dead serfs, still alive on paper. A funny and biting portrait of provincial Russia.",
-               "Tchitchikov va de domaine en domaine pour acheter des serfs morts, encore vivants sur le papier. Un portrait drôle et mordant de la Russie de province.",
-               "تشيتشيكوف يتنقّل بين الضِّياع ليشتري أقنانًا ماتوا لكنهم ما زالوا أحياء على الورق. صورة ساخرة ولاذعة لريف روسيا."],
-     "parts": ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9", "C10", "C11"]
-    },
-    {
-     "slug": "eugene-onegin",
-     "title": ["Eugene Onegin", "Eugène Onéguine", "يفغيني أونيغين"],
-     "author": ["Alexander Pushkin", "Alexandre Pouchkine", "ألكسندر بوشكين"],
-     "year": 1833,
-     "wiki": "Eugene_Onegin",
-     "pitch": ["A bored young dandy turns down the love of Tatyana, a country girl. Years later, he meets her again. A novel written in verse.",
-               "Un jeune dandy qui s’ennuie repousse l’amour de Tatiana, une fille de la campagne. Des années plus tard, il la retrouve. Un roman écrit en vers.",
-               "شاب متأنّق يملّ كل شيء يرفض حبّ تاتيانا، فتاة من الريف، ثم يلتقيها بعد سنوات. رواية مكتوبة شعرًا."],
-     "parts": ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8"]
-    },
-    {
-     "slug": "fathers-and-sons",
-     "title": ["Fathers and Sons", "Pères et Fils", "الآباء والبنون"],
-     "author": ["Ivan Turgenev", "Ivan Tourgueniev", "إيفان تورغينيف"],
-     "year": 1862,
-     "wiki": "Fathers_and_Sons_(novel)",
-     "pitch": ["Bazarov, a young doctor who believes in nothing but science, spends a summer with the parents of a friend. Two generations clash.",
-               "Bazarov, jeune médecin qui ne croit qu’en la science, passe un été chez les parents d’un ami. Deux générations s’affrontent.",
-               "بازاروف طبيب شاب لا يؤمن إلا بالعلم، يقضي صيفًا عند أهل صديقه، فيصطدم جيلان."],
-     "parts": ["C1-4", "C5-8", "C9-12", "C13-16", "C17-20", "C21-24", "C25-28"]
-    },
-    {
-     "slug": "a-hero-of-our-time",
-     "title": ["A Hero of Our Time", "Un héros de notre temps", "بطل من هذا الزمان"],
-     "author": ["Mikhail Lermontov", "Mikhaïl Lermontov", "ميخائيل ليرمونتوف"],
-     "year": 1840,
-     "wiki": "A_Hero_of_Our_Time",
-     "pitch": ["Five stories set in the Caucasus around Pechorin, a brilliant young officer who plays with other people’s lives because he is bored.",
-               "Cinq récits dans le Caucase autour de Petchorine, jeune officier brillant qui joue avec la vie des autres parce qu’il s’ennuie.",
-               "خمس حكايات في القوقاز حول بيتشورين، ضابط شاب لامع يعبث بحياة الآخرين لأنه يشعر بالملل."],
-     "parts": [
-      ["Bela", "Bela", "بيلا"],
-      ["Maksim Maksimych", "Maxime Maximytch", "مكسيم مكسيمتش"],
-      ["Taman", "Taman", "تامان"],
-      ["Princess Mary (1)", "La Princesse Mary (1)", "الأميرة ماري (١)"],
-      ["Princess Mary (2)", "La Princesse Mary (2)", "الأميرة ماري (٢)"],
-      ["The Fatalist", "Le Fataliste", "القدري"]
+     "slug": "pushkin",
+     "name": [
+      "Alexander Pushkin",
+      "Alexandre Pouchkine",
+      "ألكسندر بوشكين"
+     ],
+     "life": "1799–1837",
+     "bio": [
+      "The father of modern Russian literature. Poet, playwright and storyteller, killed in a duel at 37.",
+      "Le père de la littérature russe moderne. Poète, dramaturge et conteur, tué en duel à 37 ans.",
+      "أبو الأدب الروسي الحديث. شاعر وكاتب مسرحي وقاصّ، قُتل في مبارزة وهو في السابعة والثلاثين."
      ]
     },
     {
+     "slug": "lermontov",
+     "name": [
+      "Mikhail Lermontov",
+      "Mikhaïl Lermontov",
+      "ميخائيل ليرمونتوف"
+     ],
+     "life": "1814–1841",
+     "bio": [
+      "A romantic poet and officer, exiled to the Caucasus, who wrote the first great Russian psychological novel. Killed in a duel at 26.",
+      "Poète romantique et officier, exilé au Caucase, auteur du premier grand roman psychologique russe. Tué en duel à 26 ans.",
+      "شاعر رومانسي وضابط نُفي إلى القوقاز، كتب أول رواية نفسية روسية كبيرة، وقُتل في مبارزة في السادسة والعشرين."
+     ]
+    },
+    {
+     "slug": "gogol",
+     "name": [
+      "Nikolai Gogol",
+      "Nicolas Gogol",
+      "نيكولاي غوغول"
+     ],
+     "life": "1809–1852",
+     "bio": [
+      "Born in Ukraine, a master of satire and the strange. He laughed at Russia’s officials and landowners.",
+      "Né en Ukraine, maître de la satire et de l’étrange. Il s’est moqué des fonctionnaires et des propriétaires russes.",
+      "وُلد في أوكرانيا، وكان سيّد السخرية والغرابة، سخر من موظفي روسيا وملّاك أراضيها."
+     ]
+    },
+    {
+     "slug": "turgenev",
+     "name": [
+      "Ivan Turgenev",
+      "Ivan Tourgueniev",
+      "إيفان تورغينيف"
+     ],
+     "life": "1818–1883",
+     "bio": [
+      "A calm, elegant writer who lived much of his life in France and painted the clash between old and young Russia.",
+      "Un écrivain calme et élégant, qui a vécu longtemps en France et a peint le choc entre la vieille et la jeune Russie.",
+      "كاتب هادئ وأنيق عاش طويلًا في فرنسا، ورسم الصدام بين روسيا القديمة وروسيا الشابة."
+     ]
+    },
+    {
+     "slug": "dostoevsky",
+     "name": [
+      "Fyodor Dostoevsky",
+      "Fiodor Dostoïevski",
+      "فيودور دوستويفسكي"
+     ],
+     "life": "1821–1881",
+     "bio": [
+      "Sentenced to death, then sent to Siberia instead. His novels dig into guilt, faith, freedom and the dark side of the mind.",
+      "Condamné à mort, puis envoyé en Sibérie à la place. Ses romans fouillent la culpabilité, la foi, la liberté et la part sombre de l’esprit.",
+      "حُكم عليه بالإعدام ثم أُرسل إلى سيبيريا بدلًا من ذلك. تغوص رواياته في الذنب والإيمان والحرية والجانب المظلم من النفس."
+     ]
+    },
+    {
+     "slug": "tolstoy",
+     "name": [
+      "Leo Tolstoy",
+      "Léon Tolstoï",
+      "ليو تولستوي"
+     ],
+     "life": "1828–1910",
+     "bio": [
+      "A count who fought in the Crimean War, then gave up his wealth to live simply. He wrote two of the biggest novels ever.",
+      "Un comte qui a fait la guerre de Crimée, puis a renoncé à sa fortune pour vivre simplement. Il a écrit deux des plus grands romans de tous les temps.",
+      "كونت قاتل في حرب القرم ثم تخلّى عن ثروته ليعيش ببساطة، وكتب اثنتين من أعظم الروايات على الإطلاق."
+     ]
+    },
+    {
+     "slug": "bulgakov",
+     "name": [
+      "Mikhail Bulgakov",
+      "Mikhaïl Boulgakov",
+      "ميخائيل بولغاكوف"
+     ],
+     "life": "1891–1940",
+     "bio": [
+      "A doctor turned writer, censored under Stalin. His masterpiece was only published 26 years after his death.",
+      "Médecin devenu écrivain, censuré sous Staline. Son chef-d’œuvre n’a été publié que 26 ans après sa mort.",
+      "طبيب صار كاتبًا، وفُرضت عليه الرقابة في عهد ستالين، ولم تُنشر تحفته إلا بعد وفاته بستة وعشرين عامًا."
+     ]
+    }
+   ],
+   "books": [
+    {
+     "slug": "crime-and-punishment",
+     "title": [
+      "Crime and Punishment",
+      "Crime et Châtiment",
+      "الجريمة والعقاب"
+     ],
+     "author": [
+      "Fyodor Dostoevsky",
+      "Fiodor Dostoïevski",
+      "فيودور دوستويفسكي"
+     ],
+     "year": 1866,
+     "wiki": "Crime_and_Punishment",
+     "pitch": [
+      "A poor student in Saint Petersburg kills an old pawnbroker to prove he is above the rules. Then his conscience starts to work on him.",
+      "Un étudiant pauvre de Saint-Pétersbourg tue une vieille usurière pour se prouver qu’il est au-dessus des règles. Puis sa conscience se met au travail.",
+      "طالب فقير في سانت بطرسبورغ يقتل مُرابية عجوزًا ليثبت لنفسه أنه فوق القوانين، ثم يبدأ ضميره في مطاردته."
+     ],
+     "parts": [
+      "P1",
+      "P2",
+      "P3",
+      "P4",
+      "P5",
+      "P6",
+      "E"
+     ],
+     "author_slug": "dostoevsky"
+    },
+    {
+     "slug": "war-and-peace",
+     "title": [
+      "War and Peace",
+      "Guerre et Paix",
+      "الحرب والسلم"
+     ],
+     "author": [
+      "Leo Tolstoy",
+      "Léon Tolstoï",
+      "ليو تولستوي"
+     ],
+     "year": 1869,
+     "wiki": "War_and_Peace",
+     "pitch": [
+      "Russia against Napoleon, from 1805 to 1812, seen through a few noble families who love, lose, go to war and grow up.",
+      "La Russie face à Napoléon, de 1805 à 1812, vue à travers quelques familles nobles qui aiment, perdent, partent à la guerre et grandissent.",
+      "روسيا في مواجهة نابليون من 1805 إلى 1812، من خلال عائلات نبيلة تحبّ وتخسر وتذهب إلى الحرب وتنضج."
+     ],
+     "parts": [
+      "V1P1",
+      "V1P2",
+      "V1P3",
+      "V2P1",
+      "V2P2",
+      "V2P3",
+      "V2P4",
+      "V2P5",
+      "V3P1",
+      "V3P2",
+      "V3P3",
+      "V4P1",
+      "V4P2",
+      "V4P3",
+      "V4P4",
+      "E1",
+      "E2"
+     ],
+     "author_slug": "tolstoy"
+    },
+    {
+     "slug": "anna-karenina",
+     "title": [
+      "Anna Karenina",
+      "Anna Karénine",
+      "آنا كارنينا"
+     ],
+     "author": [
+      "Leo Tolstoy",
+      "Léon Tolstoï",
+      "ليو تولستوي"
+     ],
+     "year": 1878,
+     "wiki": "Anna_Karenina",
+     "pitch": [
+      "A married woman falls for a young officer and pays for it with her place in society. Beside her, Levin looks for a simple, honest life.",
+      "Une femme mariée tombe amoureuse d’un jeune officier et le paie de sa place dans la société. À côté d’elle, Levine cherche une vie simple et honnête.",
+      "امرأة متزوجة تقع في حب ضابط شاب فتدفع ثمن ذلك مكانتها في المجتمع، وإلى جانبها ليفين يبحث عن حياة بسيطة وصادقة."
+     ],
+     "parts": [
+      "P1",
+      "P2",
+      "P3",
+      "P4",
+      "P5",
+      "P6",
+      "P7",
+      "P8"
+     ],
+     "author_slug": "tolstoy"
+    },
+    {
+     "slug": "the-brothers-karamazov",
+     "title": [
+      "The Brothers Karamazov",
+      "Les Frères Karamazov",
+      "الإخوة كارامازوف"
+     ],
+     "author": [
+      "Fyodor Dostoevsky",
+      "Fiodor Dostoïevski",
+      "فيودور دوستويفسكي"
+     ],
+     "year": 1880,
+     "wiki": "The_Brothers_Karamazov",
+     "pitch": [
+      "Three brothers, a hated father and a murder. Faith, doubt, money and jealousy collide in a small Russian town.",
+      "Trois frères, un père détesté et un meurtre. La foi, le doute, l’argent et la jalousie s’entrechoquent dans une petite ville russe.",
+      "ثلاثة إخوة وأب مكروه وجريمة قتل. الإيمان والشك والمال والغيرة تتصادم في بلدة روسية صغيرة."
+     ],
+     "parts": [
+      "B1",
+      "B2",
+      "B3",
+      "B4",
+      "B5",
+      "B6",
+      "B7",
+      "B8",
+      "B9",
+      "B10",
+      "B11",
+      "B12",
+      "E"
+     ],
+     "author_slug": "dostoevsky"
+    },
+    {
+     "slug": "the-idiot",
+     "title": [
+      "The Idiot",
+      "L’Idiot",
+      "الأبله"
+     ],
+     "author": [
+      "Fyodor Dostoevsky",
+      "Fiodor Dostoïevski",
+      "فيودور دوستويفسكي"
+     ],
+     "year": 1869,
+     "wiki": "The_Idiot",
+     "pitch": [
+      "Prince Myshkin is kind, honest and naive. Back in Saint Petersburg, he lands among people who live for money and pride.",
+      "Le prince Mychkine est bon, honnête et naïf. De retour à Saint-Pétersbourg, il tombe au milieu de gens qui vivent pour l’argent et l’orgueil.",
+      "الأمير ميشكين طيّب وصادق وساذج، يعود إلى سانت بطرسبورغ فيجد نفسه بين أناس يعيشون للمال والكبرياء."
+     ],
+     "parts": [
+      "P1",
+      "P2",
+      "P3",
+      "P4"
+     ],
+     "author_slug": "dostoevsky"
+    },
+    {
+     "slug": "dead-souls",
+     "title": [
+      "Dead Souls",
+      "Les Âmes mortes",
+      "الأرواح الميتة"
+     ],
+     "author": [
+      "Nikolai Gogol",
+      "Nicolas Gogol",
+      "نيكولاي غوغول"
+     ],
+     "year": 1842,
+     "wiki": "Dead_Souls",
+     "pitch": [
+      "Chichikov travels from estate to estate buying dead serfs, still alive on paper. A funny and biting portrait of provincial Russia.",
+      "Tchitchikov va de domaine en domaine pour acheter des serfs morts, encore vivants sur le papier. Un portrait drôle et mordant de la Russie de province.",
+      "تشيتشيكوف يتنقّل بين الضِّياع ليشتري أقنانًا ماتوا لكنهم ما زالوا أحياء على الورق. صورة ساخرة ولاذعة لريف روسيا."
+     ],
+     "parts": [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6",
+      "C7",
+      "C8",
+      "C9",
+      "C10",
+      "C11"
+     ],
+     "author_slug": "gogol"
+    },
+    {
+     "slug": "eugene-onegin",
+     "title": [
+      "Eugene Onegin",
+      "Eugène Onéguine",
+      "يفغيني أونيغين"
+     ],
+     "author": [
+      "Alexander Pushkin",
+      "Alexandre Pouchkine",
+      "ألكسندر بوشكين"
+     ],
+     "year": 1833,
+     "wiki": "Eugene_Onegin",
+     "pitch": [
+      "A bored young dandy turns down the love of Tatyana, a country girl. Years later, he meets her again. A novel written in verse.",
+      "Un jeune dandy qui s’ennuie repousse l’amour de Tatiana, une fille de la campagne. Des années plus tard, il la retrouve. Un roman écrit en vers.",
+      "شاب متأنّق يملّ كل شيء يرفض حبّ تاتيانا، فتاة من الريف، ثم يلتقيها بعد سنوات. رواية مكتوبة شعرًا."
+     ],
+     "parts": [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6",
+      "C7",
+      "C8"
+     ],
+     "author_slug": "pushkin"
+    },
+    {
+     "slug": "fathers-and-sons",
+     "title": [
+      "Fathers and Sons",
+      "Pères et Fils",
+      "الآباء والبنون"
+     ],
+     "author": [
+      "Ivan Turgenev",
+      "Ivan Tourgueniev",
+      "إيفان تورغينيف"
+     ],
+     "year": 1862,
+     "wiki": "Fathers_and_Sons_(novel)",
+     "pitch": [
+      "Bazarov, a young doctor who believes in nothing but science, spends a summer with the parents of a friend. Two generations clash.",
+      "Bazarov, jeune médecin qui ne croit qu’en la science, passe un été chez les parents d’un ami. Deux générations s’affrontent.",
+      "بازاروف طبيب شاب لا يؤمن إلا بالعلم، يقضي صيفًا عند أهل صديقه، فيصطدم جيلان."
+     ],
+     "parts": [
+      "C1-4",
+      "C5-8",
+      "C9-12",
+      "C13-16",
+      "C17-20",
+      "C21-24",
+      "C25-28"
+     ],
+     "author_slug": "turgenev"
+    },
+    {
+     "slug": "a-hero-of-our-time",
+     "title": [
+      "A Hero of Our Time",
+      "Un héros de notre temps",
+      "بطل من هذا الزمان"
+     ],
+     "author": [
+      "Mikhail Lermontov",
+      "Mikhaïl Lermontov",
+      "ميخائيل ليرمونتوف"
+     ],
+     "year": 1840,
+     "wiki": "A_Hero_of_Our_Time",
+     "pitch": [
+      "Five stories set in the Caucasus around Pechorin, a brilliant young officer who plays with other people’s lives because he is bored.",
+      "Cinq récits dans le Caucase autour de Petchorine, jeune officier brillant qui joue avec la vie des autres parce qu’il s’ennuie.",
+      "خمس حكايات في القوقاز حول بيتشورين، ضابط شاب لامع يعبث بحياة الآخرين لأنه يشعر بالملل."
+     ],
+     "parts": [
+      [
+       "Bela",
+       "Bela",
+       "بيلا"
+      ],
+      [
+       "Maksim Maksimych",
+       "Maxime Maximytch",
+       "مكسيم مكسيمتش"
+      ],
+      [
+       "Taman",
+       "Taman",
+       "تامان"
+      ],
+      [
+       "Princess Mary (1)",
+       "La Princesse Mary (1)",
+       "الأميرة ماري (١)"
+      ],
+      [
+       "Princess Mary (2)",
+       "La Princesse Mary (2)",
+       "الأميرة ماري (٢)"
+      ],
+      [
+       "The Fatalist",
+       "Le Fataliste",
+       "القدري"
+      ]
+     ],
+     "author_slug": "lermontov"
+    },
+    {
      "slug": "the-master-and-margarita",
-     "title": ["The Master and Margarita", "Le Maître et Marguerite", "المعلّم ومارغريتا"],
-     "author": ["Mikhail Bulgakov", "Mikhaïl Boulgakov", "ميخائيل بولغاكوف"],
+     "title": [
+      "The Master and Margarita",
+      "Le Maître et Marguerite",
+      "المعلّم ومارغريتا"
+     ],
+     "author": [
+      "Mikhail Bulgakov",
+      "Mikhaïl Boulgakov",
+      "ميخائيل بولغاكوف"
+     ],
      "year": 1967,
      "wiki": "The_Master_and_Margarita",
-     "pitch": ["A mysterious foreign professor and his strange gang turn 1930s Moscow upside down, while a writer and the woman he loves look for each other.",
-               "Un mystérieux professeur étranger et sa drôle de bande mettent le Moscou des années 1930 sens dessus dessous, pendant qu’un écrivain et la femme qu’il aime se cherchent.",
-               "أستاذ أجنبي غامض وعصابته الغريبة يقلبون موسكو الثلاثينيات رأسًا على عقب، بينما يبحث كاتب والمرأة التي يحبّها أحدهما عن الآخر."],
-     "parts": ["C1-4", "C5-8", "C9-13", "C14-18", "C19-22", "C23-26", "C27-30", "C31-32", "E"]
+     "pitch": [
+      "A mysterious foreign professor and his strange gang turn 1930s Moscow upside down, while a writer and the woman he loves look for each other.",
+      "Un mystérieux professeur étranger et sa drôle de bande mettent le Moscou des années 1930 sens dessus dessous, pendant qu’un écrivain et la femme qu’il aime se cherchent.",
+      "أستاذ أجنبي غامض وعصابته الغريبة يقلبون موسكو الثلاثينيات رأسًا على عقب، بينما يبحث كاتب والمرأة التي يحبّها أحدهما عن الآخر."
+     ],
+     "parts": [
+      "C1-4",
+      "C5-8",
+      "C9-13",
+      "C14-18",
+      "C19-22",
+      "C23-26",
+      "C27-30",
+      "C31-32",
+      "E"
+     ],
+     "author_slug": "bulgakov"
     }
    ]
   }

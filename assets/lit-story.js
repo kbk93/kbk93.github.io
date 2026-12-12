@@ -1,4 +1,4 @@
-// Literature: one page per novel (/literature/<slug>/), read like a book, the same
+// Literature: one page per novel (/literature/<country>/<writer>/<slug>/), read like a book, the same
 // way as القرآن حكاية (assets/quran-story.js): the novel is cut into its own parts
 // (parts, books, chapters…), and for each part an AI retells what happens there as
 // one detailed, flowing story, easy for a 16-year-old to follow. The parts follow
@@ -193,9 +193,9 @@
     sel.addEventListener('change', function () { reader(+sel.value, true); });
 
     var nav = el('div', 'qs-nav');
-    if (D.prev) { var p = el('a', 'qs-step', t('prev') + ' · ' + tx(D.prev.title)); p.href = '/literature/' + D.prev.slug + '/'; nav.appendChild(p); }
+    if (D.prev) { var p = el('a', 'qs-step', t('prev') + ' · ' + tx(D.prev.title)); p.href = D.prev.url || '/literature/' + D.prev.slug + '/'; nav.appendChild(p); }
     else nav.appendChild(el('span'));
-    if (D.next) { var x = el('a', 'qs-step next', t('next') + ' · ' + tx(D.next.title)); x.href = '/literature/' + D.next.slug + '/'; nav.appendChild(x); }
+    if (D.next) { var x = el('a', 'qs-step next', t('next') + ' · ' + tx(D.next.title)); x.href = D.next.url || '/literature/' + D.next.slug + '/'; nav.appendChild(x); }
 
     // First screen: start, or continue where the reader stopped
     var bm = bmGet();
