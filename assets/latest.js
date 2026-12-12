@@ -1,6 +1,6 @@
-// Home page: the 20 latest images of the site, one after another in a 16:9 frame.
-// Each image stays 2 seconds, then fades into the next. Everything is in shades
-// of green (an SVG duotone filter) and fills the whole frame.
+// Home page: the 20 latest images of the site, in a 16:9 frame, stacked one
+// under the other and climbing slowly without ever stopping. Everything is in
+// shades of green (an SVG duotone filter).
 // Nothing in it can be clicked: no link, no button.
 // The list is worked out in the visitor's browser from build/data/galleries.json,
 // kept up to date by /admin/: new images show up by themselves. Inspirations
@@ -9,7 +9,7 @@
   var box = document.getElementById('latest');
   if (!box) return;
 
-  var COUNT = 20, STAY = 2000;
+  var COUNT = 20, SPEED_S = 6;
 
   var GALLERIES = {
     palestine: ['arts', 'Palestine', '/arts/palestine/'],
@@ -80,57 +80,38 @@
     })
     .catch(function () { box.hidden = true; });
 
-  function big(src) {
-    return src.indexOf('/uploads/') === 0 ? src : src + (src.indexOf('?') < 0 ? '?w=1280' : '');
+  // Small screens get the ready-made 480 px thumbnail, bigger ones the full image
+  function pick(src, w) {
+    if (src.indexOf('/uploads/') === 0) return w <= 520 ? src.replace(/\.[a-z0-9]+$/i, '-thumb.jpg') : src;
+    return src + (src.indexOf('?') < 0 ? '?w=' + (w <= 520 ? 600 : 1280) : '');
   }
 
+  // The images sit one under the other, full width, and the strip never stops
+  // climbing; the list is written twice so the loop has no seam.
   function build(list) {
     var stage = box.querySelector('.latest-stage');
+    var need = stage.clientWidth * (window.devicePixelRatio || 1);
+    var strip = document.createElement('div');
+    strip.className = 'latest-strip';
+    var html = list.map(function (x) {
+      return '<img src="' + esc(pick(x.it.src, need)) + '" alt="' + esc(x.it.alt || x.it.title || '') + '" decoding="async" draggable="false">';
+    }).join('');
+    strip.innerHTML = html + html.replace(/<img /g, '<img aria-hidden="true" ');
     stage.innerHTML = '';
-    var slides = list.map(function (x, n) {
-      var it = x.it;
-      var a = document.createElement('div');
-      a.className = 'latest-slide';
-      a.setAttribute('aria-hidden', n ? 'true' : 'false');
-      a.innerHTML =
-        '<span class="latest-bg" data-src="' + esc(big(it.src)) + '"></span>' +
-        '<img alt="' + esc(it.alt || it.title || '') + '" decoding="async">';
-      stage.appendChild(a);
-      return a;
-    });
-    var current = -1, timer = null;
-
-    function load(n) {
-      var s = slides[(n + slides.length) % slides.length];
-      var img = s.querySelector('img'), bg = s.querySelector('.latest-bg');
-      if (!img.getAttribute('src')) {
-        img.src = bg.getAttribute('data-src');
-        bg.style.backgroundImage = 'url("' + bg.getAttribute('data-src') + '")';
-      }
-    }
-    function go(n) {
-      n = (n + slides.length) % slides.length;
-      load(n); load(n + 1); load(n + 2); load(n + 3);   // 1 s per image: fetch a few ahead
-      slides.forEach(function (s, i) {
-        var on = i === n;
-        // the one leaving keeps gliding while it fades out
-        s.classList.toggle('was', i === current && !on);
-        s.classList.toggle('on', on);
-        s.setAttribute('aria-hidden', on ? 'false' : 'true');
-      });
-      current = n;
-      schedule();
-    }
-    function schedule() {
-      clearTimeout(timer);
-      var stop = document.hidden;
-      box.classList.toggle('paused', stop);
-      if (!stop) timer = setTimeout(function () { go(current + 1); }, STAY);
-    }
-
-    document.addEventListener('visibilitychange', function () { go(current); });
-
+    stage.appendChild(strip);
     box.classList.add('ready');
-    go(0);
+
+    var y = 0, last = 0;
+    function step(t) {
+      var dt = last ? Math.min(t - last, 100) : 0;
+      last = t;
+      var half = strip.scrollHeight / 2;
+      var speed = stage.clientWidth / SPEED_S;     // one square image every SPEED_S seconds
+      y += speed * dt / 1000;
+      if (half && y >= half) y -= half;
+      strip.style.transform = 'translate3d(0,' + (-y).toFixed(2) + 'px,0)';
+      requestAnimationFrame(step);
+    }
+    if (!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) requestAnimationFrame(step);
   }
 })();
