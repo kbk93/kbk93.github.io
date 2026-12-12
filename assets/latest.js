@@ -1,5 +1,5 @@
 // Home page: the 20 latest images of the site, one after another in a 16:9 frame.
-// Each image stays 5 seconds, then fades into the next. Everything is in shades
+// Each image stays 2 seconds, then fades into the next. Everything is in shades
 // of green (an SVG duotone filter) and fills the whole frame.
 // Nothing in it can be clicked: no link, no button.
 // The list is worked out in the visitor's browser from build/data/galleries.json,
@@ -9,7 +9,7 @@
   var box = document.getElementById('latest');
   if (!box) return;
 
-  var COUNT = 20, STAY = 5000;
+  var COUNT = 20, STAY = 2000;
 
   var GALLERIES = {
     palestine: ['arts', 'Palestine', '/arts/palestine/'],
