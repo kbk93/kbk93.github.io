@@ -247,8 +247,8 @@ lectures et les crédits de fin ne sont pas lus. Code : `assets/listen.js`, char
 Sur l'accueil, sous l'image d'en-tête et avant les cartes des thèmes, un cadre
 16:9 fait défiler les 20 dernières images du site (Arts et Caricatures, sans
 Inspirations), 5 secondes chacune, avec un fondu. Les images sont passées en
-niveaux de vert par un filtre SVG (`#kbk-green`), sur un fond flou de la même
-image, pour que les images carrées ne soient pas coupées. Toucher une image
+niveaux de vert par un filtre SVG (`#kbk-green`) et remplissent tout le cadre
+(recadrées, centrées un peu vers le haut). Toucher une image
 ouvre sa galerie à l'adresse `…/#img=<nom du fichier>`, et `assets/site.js` l'ouvre
 en plein écran. Barres de progression en haut, pause, flèches, balayage au doigt.
 Tout est fait par `assets/latest.js` dans le navigateur du visiteur, à partir de
