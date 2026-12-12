@@ -134,7 +134,7 @@ la tranche en cours (localStorage) pour qu'ils ne changent pas au rechargement.
 
 ## Horloges de la page Random
 
-La bannière de `/random/` montre les heures de Tunis, Paris et New York (liste `CLOCKS` de `build/build.py`), calculées par `assets/clocks.js` avec l'horloge de l'appareil du visiteur et les fuseaux IANA (heure d'été comprise). Le cadran passe en sombre la nuit.
+La bannière de `/random/` montre seulement l'heure de Tunis (liste `CLOCKS` de `build/build.py`), calculées par `assets/clocks.js` avec l'horloge de l'appareil du visiteur et les fuseaux IANA (heure d'été comprise). Le cadran passe en sombre la nuit.
 
 ## Vidéos (YouTube)
 
@@ -147,24 +147,6 @@ Les vidéos sont dans `build/data/videos.json` (`id`, `title`, `short`, `date`).
 Dans `/admin/`, l'onglet « Vidéo » : coller le lien, le titre YouTube se remplit
 tout seul (via noembed.com) quand c'est possible, puis publier. L'admin ajoute la
 vidéo en tête de `videos.json` et sa carte en haut de `videos/index.html`.
-
-## Can you? (jeux de réflexion)
-
-La page `/can-you/` propose 10 jeux, chacun s'ouvre sous la liste : Quiz (Open Trivia DB,
-choix du thème et du niveau), Riddles (devinettes classiques écrites dans le script, avec
-indice), Number sequences (suites façon test de QI, générées, règle expliquée), Mental math
-(60 secondes, astuce de calcul à la fin), Five letters (mot anglais en 6 essais, définition
-via Free Dictionary), Sudoku (grille générée à solution unique, 3 niveaux), Memory (type
-Simon, lumières et notes), Sliding puzzle (taquin 3×3 ou 4×4), Tower of Hanoi (3 à 7
-disques, explication de la récursivité) et Flags & capitals (REST Countries).
-
-Tout est dans `assets/can-you.js` et tourne dans le navigateur du visiteur : rien n'est
-stocké, rien à mettre à jour. L'adresse garde le jeu ouvert (`/can-you/#sudoku`).
-`/jump/` (ancienne page) redirige vers `/can-you/`.
-
-## Talk now (chat avec une IA)
-
-La page `/talk-now/` permet de discuter gratuitement avec une IA via Puter.js (pas de clé, pas de serveur, rien n'est stocké sur le site). Chaque nouvelle conversation passe à l'IA suivante de la liste `MODELS` dans `assets/talk.js` (GPT, Claude, Gemini, Llama) ; si une IA plante, la page change d'IA toute seule. Le visiteur se connecte à Puter avant de discuter (anti-robots), avec en plus des limites (800 caractères, 3 s entre deux messages, 30 messages par conversation) et un champ piège. Karim reçoit deux sortes d'e-mails (karim@benkhalifa.tn, copie Gmail, via FormSubmit) : un quand quelqu'un se connecte au chat, et un par conversation avec le texte complet, tel quel, envoyé quand elle se termine (nouvelle conversation, IA en panne, limite atteinte, ou page fermée). Pas de résumé. Protections (toutes dans le navigateur, il n'y a pas de serveur) : connexion Puter après un vrai geste humain sur la page, navigateurs automatisés refusés, champ piège, limites (800 caractères, 4 s entre deux messages, 30 messages par conversation, 10 conversations, 120 messages et 15 e-mails par jour et par navigateur), filtre anti-spam (trop de liens, même message répété, touches tapées au hasard), et consignes à l'IA contre arnaques et demandes de données. Les tentatives bloquées apparaissent dans l'e-mail (« alertes »). Rien n'est stocké dans le dépôt. La page est générée par `build/build.py` ; `talk-now.html` à la racine redirige vers `/talk-now/`.
 
 ## Bandeau défilant (style chaîne d'info)
 
