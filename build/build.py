@@ -506,9 +506,7 @@ def main():
 <p class="lead">This is Karim Ben Khalifa's site: his arts, caricatures, videos and articles, plus a few games and tools. Pick a theme.</p>
 """)}
 <section id="latest" class="latest" aria-roledescription="carousel" aria-label="Latest images">
-<div class="latest-head"><p class="eyebrow"><span{tr("Latest images", "Dernières images", "أحدث الصور")}</span></p><span class="latest-count notranslate" translate="no"></span></div>
 <div class="latest-frame">
-<div class="latest-bars"></div>
 <div class="latest-stage"><span class="latest-wait"></span></div>
 </div>
 <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><filter id="kbk-green" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0 0 0 1 0"/><feComponentTransfer><feFuncR type="table" tableValues="0.04 0.18 0.55 0.93"/><feFuncG type="table" tableValues="0.13 0.42 0.78 0.97"/><feFuncB type="table" tableValues="0.08 0.26 0.56 0.92"/></feComponentTransfer></filter></svg>

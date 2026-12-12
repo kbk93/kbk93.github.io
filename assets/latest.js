@@ -86,29 +86,18 @@
 
   function build(list) {
     var stage = box.querySelector('.latest-stage');
-    var bars = box.querySelector('.latest-bars');
     stage.innerHTML = '';
-    bars.innerHTML = '';
     var slides = list.map(function (x, n) {
-      var it = x.it, w = x.where;
-      var where = W[w[0]] + (w[1] ? ' · ' + w[1] : '');
+      var it = x.it;
       var a = document.createElement('div');
       a.className = 'latest-slide';
       a.setAttribute('aria-hidden', n ? 'true' : 'false');
       a.innerHTML =
         '<span class="latest-bg" data-src="' + esc(big(it.src)) + '"></span>' +
-        '<img alt="' + esc(it.alt || it.title || '') + '" decoding="async">' +
-        '<span class="latest-cap"><span class="latest-where notranslate" translate="no">' + esc(where) + '</span>' +
-        (it.title ? '<span class="latest-title">' + esc(it.title) + '</span>' : '') + '</span>';
+        '<img alt="' + esc(it.alt || it.title || '') + '" decoding="async">';
       stage.appendChild(a);
-      var b = document.createElement('span');
-      b.className = 'latest-bar';
-      b.innerHTML = '<i></i>';
-      bars.appendChild(b);
       return a;
     });
-    var dots = bars.children;
-    var count = box.querySelector('.latest-count');
     var current = -1, timer = null;
 
     function load(n) {
@@ -126,13 +115,8 @@
         var on = i === n;
         s.classList.toggle('on', on);
         s.setAttribute('aria-hidden', on ? 'false' : 'true');
-        dots[i].classList.toggle('done', i < n);
-        dots[i].classList.remove('run');
       });
-      void dots[n].offsetWidth;          // restart the progress animation
-      dots[n].classList.add('run');
       current = n;
-      count.textContent = (n + 1) + ' / ' + slides.length;
       schedule();
     }
     function schedule() {
