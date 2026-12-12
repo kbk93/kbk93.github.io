@@ -50,7 +50,7 @@ function blank() {
   const cats = {};
   [['Perso','#7c4dff'],['Travail','#0088d1'],['Famille','#e8365d'],['Anniversaires','#f2a900'],['Fêtes','#1f9d6b']]
     .forEach(([name,color],i) => { const id = 'c' + i; cats[id] = {id, name, color, order:i, updated:t}; });
-  return {events:{}, cats, settings:{theme:'auto', sort:'near', view:'cards', showArch:false, cat:'all', notif:false, account:null, lastSync:0}};
+  return {events:{}, cats, settings:{theme:'auto', sort:'near', view:'cards', k:4, showArch:false, cat:'all', notif:false, account:null, lastSync:0}};
 }
 function load() {
   try { S = JSON.parse(localStorage.getItem(LS)) || blank(); } catch { S = blank(); }
@@ -113,20 +113,18 @@ function info(ev) {
   return {t, base, occ, days, abs: Math.abs(days), mode, nth, pct};
 }
 function countLabel(ev, I) {
-  const f = ev.format || 'days', n = I.abs;
-  if (I.mode === 'today') return {big:'Jour J', unit: I.nth ? `${I.nth}${I.nth===1?'er':'e'} anniversaire` : "C'est aujourd'hui"};
-  const tail = I.mode === 'until' ? 'restants' : 'écoulés';
-  if (f === 'weeks' && n >= 7) { const w = Math.floor(n/7), r = n%7; return {big: w, unit: `${w>1?'semaines':'semaine'}${r ? ` et ${plural(r,'jour')}` : ''}<br>${tail}`}; }
-  if (f === 'ymd' && n >= 30) {
-    const [a,b] = I.mode === 'until' ? [I.t, I.occ] : [I.occ, I.t]; const r = diffYMD(a, b);
-    if (r.y) return {big: r.y, unit: `${r.y>1?'ans':'an'}${r.m?` ${r.m} mois`:''}${r.d?` ${plural(r.d,'j','j')}`:''}<br>${tail}`};
-    return {big: r.m, unit: `mois${r.d?` et ${plural(r.d,'jour')}`:''}<br>${tail}`};
-  }
-  if (f === 'hours') return {big: (n*24).toLocaleString('fr-FR'), unit:`heures<br>${tail}`};
-  if (n === 1) return {big: 1, unit: I.mode === 'until' ? 'jour<br>c\'est demain' : 'jour<br>c\'était hier'};
-  return {big: n.toLocaleString('fr-FR'), unit: `jours<br>${tail}`};
+  if (I.mode === 'today') return {html:'<b>Jour J</b>', unit: I.nth ? `${I.nth}${I.nth===1?'er':'e'} anniversaire` : "C'est aujourd'hui", text:'Jour J'};
+  const [a, b] = I.mode === 'until' ? [I.t, I.occ] : [I.occ, I.t], r = diffYMD(a, b);
+  const parts = [];
+  if (r.y) parts.push([r.y, r.y > 1 ? 'ans' : 'an']);
+  if (r.m) parts.push([r.m, 'mois']);
+  if (r.d) parts.push([r.d, r.d > 1 ? 'jours' : 'jour']);
+  const join = arr => arr.length > 1 ? arr.slice(0, -1).join(', ') + ' et ' + arr[arr.length-1] : arr[0];
+  const html = join(parts.map(([n, w]) => `<b>${n}</b> ${w}`)), text = join(parts.map(([n, w]) => `${n} ${w}`));
+  const tail = I.mode === 'until' ? (parts.length === 1 && r.d === 1 && !r.y && !r.m ? "c'est demain" : 'restants') : (I.abs === 1 ? "c'était hier" : 'écoulés');
+  const unit = tail + (I.abs >= 30 ? ` · ${I.abs.toLocaleString('fr-FR')} jours au total` : '');
+  return {html, unit, text: text + ' ' + tail};
 }
-
 /* ---------- rendu ---------- */
 function filtered() {
   const q = $('#q').value.trim().toLowerCase(), c = S.settings.cat;
@@ -151,7 +149,7 @@ function card(e, I) {
     <div class="hd">${svg(IC[e.icon] || IC.star)}<span>${esc(c?.name || 'Sans catégorie')}</span>
       <span class="tags">${e.pinned?svg(UI.pin):''}${e.repeat&&e.repeat!=='none'?svg(UI.rep):''}${e.reminders?.length?svg(UI.bell):''}</span></div>
     <div class="mid"><div class="tt">${esc(e.title)}</div><div class="meta">${esc(when)}${I.nth?` · ${I.nth} ${I.nth>1?'ans':'an'}`:''}</div></div>
-    <div class="row"><div class="big num">${L.big}</div><div class="unit">${L.unit}</div></div>
+    <div class="row"><div class="ymd">${L.html}</div><div class="unit">${esc(L.unit)}</div></div>
     ${I.pct !== null ? `<div class="pg"><i style="width:${I.pct.toFixed(1)}%"></i></div>` : ''}
   </button>`;
 }
@@ -172,6 +170,7 @@ function upcomingReminders(limit = 4) {
 function render() {
   document.documentElement.dataset.theme = S.settings.theme === 'auto' ? '' : S.settings.theme;
   if (S.settings.theme === 'auto') delete document.documentElement.dataset.theme;
+  document.documentElement.style.setProperty('--k', S.settings.k || 4);
   renderChips();
   const list = sortList(filtered());
   const m = $('#main');
@@ -192,6 +191,8 @@ function render() {
       <select id="sortSel" aria-label="Trier">
         ${[['near','Les plus proches'],['date','Par date'],['name','Par nom'],['created','Ajout récent']].map(([v,l]) => `<option value="${v}"${S.settings.sort===v?' selected':''}>${l}</option>`).join('')}
       </select><span class="sp"></span>
+      <button class="ib" data-act="fs-" aria-label="Texte plus petit">A−</button>
+      <button class="ib" data-act="fs+" aria-label="Texte plus grand">A+</button>
       <button class="ib" data-act="view" aria-label="Changer l'affichage">${svg(S.settings.view==='list'?UI.grid:UI.rows)}</button>
     </div>
     ${pins.length ? `<div class="sec"><h2>Épinglés</h2></div><div class="pins">${pins.map(([e,I]) => card(e,I)).join('')}</div>` : ''}
@@ -236,7 +237,7 @@ function detail(id) {
   openSheet(`
     <div class="hero${e.photo?' ph':''}" ${heroStyle}>
       <div class="tt">${esc(e.title)}</div>
-      <div class="big num">${L.big}</div><div class="unit">${L.unit.replace('<br>',' ')}</div>
+      <div class="ymd">${L.html}</div><div class="unit">${esc(L.unit)}</div>
       <div class="meta">${esc(fmtLong.format(I.occ))}${e.time?' à '+esc(e.time):''} · ${esc(c?.name||'Sans catégorie')}${e.repeat&&e.repeat!=='none'?' · '+({yearly:'chaque année',monthly:'chaque mois',weekly:'chaque semaine'}[e.repeat]):''}</div>
     </div>
     <div class="facts">
@@ -292,8 +293,6 @@ function edit(id, preset) {
       <label class="f">Rappels</label>
       <div class="seg" id="rems">${REMS.map(([v,l]) => `<button type="button" data-r="${v}" class="${draft.reminders.includes(v)?'on':''}">${l}</button>`).join('')}</div>
       <div class="two" style="margin-top:8px"><div><label class="f" for="fRemT" style="margin-top:4px">Heure des rappels</label><input class="in" type="time" id="fRemT" value="${esc(draft.remTime||'09:00')}"></div><div></div></div>
-      <label class="f">Affichage du compteur</label>
-      <div class="seg" data-k="format">${[['days','Jours'],['weeks','Semaines'],['ymd','Ans / mois'],['hours','Heures']].map(([v,l]) => `<button type="button" data-v="${v}" class="${draft.format===v?'on':''}">${l}</button>`).join('')}</div>
       <label class="f">Couleur</label>
       <div class="sw" id="sw"><button type="button" data-c="" style="--c:conic-gradient(#ff5a3c,#7c4dff,#0088d1,#1f9d6b,#f2a900,#ff5a3c)" class="${!draft.color?'on':''}" aria-label="Couleur de la catégorie"></button>${COLORS.map(c => `<button type="button" data-c="${c}" style="--c:${c}" class="${draft.color===c?'on':''}" aria-label="Couleur ${c}"></button>`).join('')}</div>
       <label class="f">Icône</label>
@@ -362,6 +361,7 @@ function act(a, id, el) {
     case 'new': return edit();
     case 'close': return closeSheet();
     case 'edit': return edit(id);
+    case 'fs-': case 'fs+': { const k = Math.min(4, Math.max(1, (S.settings.k || 4) + (a === 'fs+' ? .5 : -.5))); S.settings.k = k; persist(); render(); return toast(`Taille du texte : ×${String(k).replace('.', ',')}`); }
     case 'view': S.settings.view = S.settings.view === 'list' ? 'cards' : 'list'; persist(); return render();
     case 'pin': e.pinned = !e.pinned; touch('e', e); return detail(id);
     case 'arch': e.archived = !e.archived; touch('e', e); closeSheet(); return toast(e.archived ? 'Archivé' : 'Sorti des archives');
@@ -370,7 +370,7 @@ function act(a, id, el) {
     case 'ics': return download(`${slug(e.title)}.ics`, ics([e]), 'text/calendar');
     case 'icsall': return download('compteur.ics', ics(evs().filter(x => !x.archived)), 'text/calendar');
     case 'share': {
-      const I = info(e), L = countLabel(e, I), txt = `${e.title} : ${String(L.big)} ${L.unit.replace('<br>',' ')} (${fmtLong.format(I.occ)})`;
+      const I = info(e), L = countLabel(e, I), txt = `${e.title} : ${L.text} (${fmtLong.format(I.occ)})`;
       if (navigator.share) navigator.share({title:e.title, text:txt}).catch(()=>{});
       else navigator.clipboard?.writeText(txt).then(() => toast('Texte copié'));
       return;
