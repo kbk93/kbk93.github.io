@@ -472,7 +472,7 @@ def main():
         "videos": ("/videos/", "Videos", f"Karim's YouTube videos, made with AI. Watch them right here. {len(videos)} videos so far.", "Watch the videos"),
         "inspirations": ("/arts/inspirations/", "Inspirations", f"Not Karim's work: images found online that inspire him, in {len(INSPIRATIONS)} categories. {n_insp} images so far.", "See the inspirations"),
         "articles": ("/articles/", "Articles", f"Articles on society, history, IT, politics, money and Islam, written by AI from Karim's ideas. {n_posts} articles so far.", "Read the articles"),
-        "literature": ("/literature/", "Literature", f"Great novels told as easy, detailed stories, part after part, with a read-aloud button. {n_books} books so far, starting with the Russian classics.", "Open the library"),
+        "literature": ("/literature/", "Literature", f"Great novels told as easy, detailed stories, part after part, with a read-aloud button. {n_books} books so far, Russian and Arabic, sorted by country and writer.", "Open the library"),
         "news": ("/news/", "News", f"Live headlines on politics, tech and more, from {sum(len(f) for *_, f in NEWS)} news sites.", "Read the news"),
         "random": ("/random/", "Random", "A beautiful image or artwork, videos, a headline, an article, and something scary after dark. New picks every 5 minutes.", "Try your luck"),
         "play": ("/play/", "Play!", "Chess, tic-tac-toe, pool or penalties, against the computer or a friend, right here on the page.", "Pick a game"),
@@ -794,9 +794,20 @@ def main():
     def lit_flag(colors):
         # Small flag in the corner of a country card: horizontal stripes, drawn in SVG
         # (flag emojis don't show on Windows).
+        # A dict adds a triangle at the hoist, e.g. the pan-Arab flag.
+        tri = colors.get("triangle") if isinstance(colors, dict) else None
+        colors = colors["stripes"] if isinstance(colors, dict) else colors
         h = 20 / len(colors)
         rects = "".join(f'<rect y="{i * h:g}" width="30" height="{h:g}" fill="{c}"/>' for i, c in enumerate(colors))
+        if tri:
+            rects += f'<path d="M0 0L13 10L0 20Z" fill="{tri}"/>'
         return f'<svg class="lit-flag" viewBox="0 0 30 20" width="30" height="20" aria-hidden="true">{rects}</svg>'
+
+    def when(b):
+        return f'<span{tr(*b["when"])}</span>' if b.get("when") else str(b["year"])
+
+    def life(a):
+        return tuple(a.get("life_t") or (a["life"],) * 3)
 
     def lit_crumbs(*links):
         # Eyebrow path: Literature · Russian literature · Author
@@ -824,7 +835,7 @@ def main():
                    "De grands romans qui se lisent comme un livre, rangés par pays, puis par écrivain. Chacun est raconté partie après partie, en détail, comme une seule histoire facile à suivre, avec un bouton pour l’écouter.",
                    "روايات عظيمة تُقرأ ككتاب، مرتّبة حسب البلد ثم حسب الكاتب. كل رواية تُروى قسمًا بعد قسم، بالتفصيل، كحكاية واحدة سهلة، مع زرّ للاستماع إليها.", dir_=True)}</p></div></header>
 <div class="themes">{countries}</div>
-</div>""", "literature", LIT_TAIL + " Sorted by country and writer: Dostoevsky, Tolstoy, Gogol, Pushkin and more.", back=True)
+</div>""", "literature", LIT_TAIL + " Sorted by country and writer: Dostoevsky, Tolstoy, Mahfouz, Kanafani, Gibran and more.", back=True)
 
     def book_url(sh, b):
         return f'/literature/{sh["slug"]}/{b["author_slug"]}/{b["slug"]}/'
@@ -837,7 +848,7 @@ def main():
 
         # 2. Country page: one card per writer
         cards = "".join(
-            f'<a class="theme" href="{here}{a["slug"]}/">{lit_cover(a["name"], (a["life"],) * 3)}'
+            f'<a class="theme" href="{here}{a["slug"]}/">{lit_cover(a["name"], life(a))}'
             f'<h3><span{tr(*a["name"])}</span></h3><p class="caption"{tr(*a["bio"], dir_=True)}</p>'
             f'<small><span{tr(*n_word(len(a["books"]), "book", "livre", "كتب"))}</span></small></a>'
             for a in authors)
@@ -854,13 +865,13 @@ def main():
             items = "".join(
                 f'<div class="post-item noimg lit-work"><div>'
                 f'<h2><a href="{book_url(sh, b)}"><span{tr(*b["title"])}</span></a></h2>'
-                f'<span class="date">{b["year"]} · <span{tr(*n_word(len(b["parts"]), "part", "partie", "أقسام"))}</span></span>'
+                f'<span class="date">{when(b)} · <span{tr(*n_word(len(b["parts"]), "part", "partie", "أقسام"))}</span></span>'
                 f'<span class="read-more"{tr("Read the story", "Lire le récit", "اقرأ الحكاية")}</span></div></div>'
                 for b in a["books"])
             page(f"literature/{sh['slug']}/{a['slug']}", f"{a['name'][0]} – Literature", f"""<div class="wrap narrow lit">
 <header class="page-head no-cover"><div>{lit_crumbs((here, sh["name"]))}
 <h1><span{tr(*a["name"])}</span></h1>
-<p class="lit-life">{a["life"]}</p>
+<p class="lit-life"><span{tr(*life(a))}</span></p>
 <p class="lead"{tr(*a["bio"], dir_=True)}</p></div></header>
 <div class="post-list">{items}</div>
 <div class="more"><a class="btn outline" href="{here}"><span{tr("← All the writers", "← Tous les écrivains", "→ كل الكتّاب")}</span></a></div>
@@ -870,7 +881,10 @@ def main():
         for i, (a, b) in enumerate(order):
             def mini(x):
                 return {"slug": x[1]["slug"], "title": x[1]["title"], "url": book_url(sh, x[1])} if x else None
-            data = json.dumps({"book": {k: b[k] for k in ("slug", "title", "author", "year", "wiki", "parts")},
+            info = {k: b[k] for k in ("slug", "title", "author", "year", "wiki", "parts", "when", "kind", "hint") if k in b}
+            if sh.get("hint") and "hint" not in info:
+                info["hint"] = sh["hint"]
+            data = json.dumps({"book": info,
                                "prev": mini(order[i - 1] if i > 0 else None),
                                "next": mini(order[i + 1] if i + 1 < len(order) else None)},
                               ensure_ascii=False).replace("</", "<\\/")
@@ -888,7 +902,10 @@ def main():
 <div class="more"><a class="btn outline" href="{aurl}"><span{tr("← " + a["name"][0], "← " + a["name"][1], "→ " + a["name"][2])}</span></a></div>
 </div>""", "literature", f"{b['title'][0]} by {b['author'][0]} ({b['year']}), told part after part as an easy, detailed story you can read or listen to.", back=True)
 
-            # Old address /literature/<book>/ sends to the new one (links and bookmarks keep working)
+            # Old address /literature/<book>/ sends to the new one (links and bookmarks keep working).
+            # Only the first books (Russian) ever had such an address.
+            if sh["slug"] != "russian":
+                continue
             old = os.path.join(ROOT, "literature", b["slug"], "index.html")
             os.makedirs(os.path.dirname(old), exist_ok=True)
             with open(old, "w", encoding="utf-8") as f:
