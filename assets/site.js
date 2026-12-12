@@ -318,3 +318,12 @@
   s.defer = true;
   document.body.appendChild(s);
 })();
+
+// Text inside the images translated into the language picked (assets/img-translate.js)
+(function () {
+  if (!document.querySelector('main img')) return;
+  var s = document.createElement('script');
+  s.src = '/assets/img-translate.js?v=20261212';
+  s.defer = true;
+  document.body.appendChild(s);
+})();
