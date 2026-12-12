@@ -166,7 +166,7 @@
     dirOf(box);
 
     var head = el('div', 'qs-head');
-    head.appendChild(el('p', 'qs-meta', tx(B.author) + ' · ' + num(B.year) + ' · ' + num(N) + ' ' + t('parts')));
+    head.appendChild(el('p', 'qs-meta', tx(B.author) + ' · ' + (B.when ? tx(B.when) : num(B.year)) + ' · ' + num(N) + ' ' + t('parts')));
     var prog = el('div', 'qs-prog');
     var progBar = el('i');
     prog.appendChild(progBar);
@@ -533,8 +533,8 @@
     }
     var outline = B.parts.map(function (c, i) { return (i + 1) + '. ' + partName(c, 'en'); }).join(' | ');
     var prompt =
-      'You are writing a book that retells the classic novel ' + bookLine() + ' to a 16-year-old reader, as a detailed, flowing story: fun to read, lively and very easy to understand.\n' +
-      'Style: simple everyday words and short sentences; explain in a few simple words any difficult word, old custom, Russian title or name form (patronymics, nicknames), or bit of history the reader needs; make the reader see the scenes (what happens, who speaks, what they feel and think); you may talk to the reader directly now and then ("imagine…", "picture this…"). Warm and clear, no slang, no emojis.\n' +
+      'You are writing a book that retells the classic ' + (B.kind || 'novel') + ' ' + bookLine() + ' to a 16-year-old reader, as a detailed, flowing story: fun to read, lively and very easy to understand.\n' +
+      'Style: simple everyday words and short sentences; explain in a few simple words any difficult word, old custom, ' + (B.hint || 'Russian title or name form (patronymics, nicknames)') + ', or bit of history the reader needs; make the reader see the scenes (what happens, who speaks, what they feel and think); you may talk to the reader directly now and then ("imagine…", "picture this…"). Warm and clear, no slang, no emojis.\n' +
       'Book language: ' + LNAME[L] + '. Write character names in the usual way for that language.\n' +
       'The novel is cut into ' + N + ' parts: ' + outline + '.\n' +
       'Now write part ' + (p + 1) + ' of ' + N + ' only: "' + partName(B.parts[p], 'en') + '" of the novel' + (p === 0 ? ' (the beginning: introduce the setting and the main characters as they appear)' : '') + (p === N - 1 ? ' (the very end of the novel)' : '') + '.\n' + before +

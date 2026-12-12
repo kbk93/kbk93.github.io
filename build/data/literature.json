@@ -463,6 +463,763 @@
      "author_slug": "bulgakov"
     }
    ]
+  },
+  {
+   "slug": "arabic",
+   "name": [
+    "Arabic literature",
+    "Littérature arabe",
+    "الأدب العربي"
+   ],
+   "flag": {
+    "stripes": [
+     "#000000",
+     "#007a3d",
+     "#ffffff"
+    ],
+    "triangle": "#ce1126"
+   },
+   "hint": "Arabic name form (ibn, abu, nicknames), Arab or Islamic custom, Arabic word",
+   "pitch": [
+    "From the fables and tales of Baghdad’s golden age to today’s novels from Cairo, Khartoum, Palestine, Iraq and the Gulf.",
+    "Des fables et des contes de l’âge d’or de Bagdad jusqu’aux romans d’aujourd’hui, du Caire, de Khartoum, de Palestine, d’Irak et du Golfe.",
+    "من حكايات العصر الذهبي في بغداد وأمثاله إلى روايات اليوم من القاهرة والخرطوم وفلسطين والعراق والخليج."
+   ],
+   "authors": [
+    {
+     "slug": "ibn-al-muqaffa",
+     "name": [
+      "Ibn al-Muqaffa",
+      "Ibn al-Muqaffa",
+      "ابن المقفّع"
+     ],
+     "life": "c. 724–759",
+     "bio": [
+      "A Persian-born secretary at the court of Baghdad’s caliphs, he wrote some of the first great prose in Arabic. Executed young for speaking too freely.",
+      "Secrétaire d’origine perse à la cour des califes, il a écrit l’une des premières grandes proses en arabe. Exécuté jeune pour avoir parlé trop librement.",
+      "كاتب من أصل فارسي في بلاط الخلفاء، من أوائل من كتبوا نثرًا عربيًا رفيعًا، وقُتل شابًّا لأنه تكلّم بحرية أكثر مما يُحتمل."
+     ],
+     "life_t": [
+      "c. 724–759",
+      "v. 724–759",
+      "نحو 724–759"
+     ]
+    },
+    {
+     "slug": "anonymous",
+     "name": [
+      "Anonymous storytellers",
+      "Conteurs anonymes",
+      "رواة مجهولون"
+     ],
+     "life": "9th–14th c.",
+     "bio": [
+      "Nobody wrote it alone. Tales from India, Persia, Baghdad and Cairo, told and retold for centuries before they were written down.",
+      "Personne ne l’a écrit seul. Des contes venus d’Inde, de Perse, de Bagdad et du Caire, racontés et racontés encore pendant des siècles avant d’être écrits.",
+      "لم يكتبه شخص واحد. حكايات من الهند وفارس وبغداد والقاهرة، تناقلها الرواة قرونًا قبل أن تُدوَّن."
+     ],
+     "life_t": [
+      "9th–14th c.",
+      "IXe–XIVe s.",
+      "القرن 9–14"
+     ]
+    },
+    {
+     "slug": "ibn-tufayl",
+     "name": [
+      "Ibn Tufayl",
+      "Ibn Tufayl",
+      "ابن طُفيل"
+     ],
+     "life": "c. 1105–1185",
+     "bio": [
+      "A doctor, philosopher and court vizier in Al-Andalus and Marrakesh. His one book travelled all the way to Europe and inspired Robinson Crusoe.",
+      "Médecin, philosophe et vizir en Andalousie et à Marrakech. Son unique livre a voyagé jusqu’en Europe et a inspiré Robinson Crusoé.",
+      "طبيب وفيلسوف ووزير في الأندلس ومراكش. كتابه الوحيد وصل إلى أوروبا وألهم رواية روبنسون كروزو."
+     ],
+     "life_t": [
+      "c. 1105–1185",
+      "v. 1105–1185",
+      "نحو 1105–1185"
+     ]
+    },
+    {
+     "slug": "gibran",
+     "name": [
+      "Kahlil Gibran",
+      "Khalil Gibran",
+      "جبران خليل جبران"
+     ],
+     "life": "1883–1931",
+     "bio": [
+      "Born in the mountains of Lebanon, he grew up poor in Boston. Poet and painter, he wrote in Arabic and English and is still read all over the world.",
+      "Né dans les montagnes du Liban, il a grandi pauvre à Boston. Poète et peintre, il a écrit en arabe et en anglais, et on le lit encore partout dans le monde.",
+      "وُلد في جبال لبنان ونشأ فقيرًا في بوسطن. شاعر ورسّام كتب بالعربية والإنجليزية، وما زال يُقرأ في العالم كله."
+     ],
+     "life_t": [
+      "1883–1931",
+      "1883–1931",
+      "1883–1931"
+     ]
+    },
+    {
+     "slug": "mahfouz",
+     "name": [
+      "Naguib Mahfouz",
+      "Naguib Mahfouz",
+      "نجيب محفوظ"
+     ],
+     "life": "1911–2006",
+     "bio": [
+      "The novelist of Cairo and the first Arab writer to win the Nobel Prize, in 1988. His alleys and families are the Egypt of the 20th century.",
+      "Le romancier du Caire, premier écrivain arabe prix Nobel, en 1988. Ses ruelles et ses familles, c’est l’Égypte du XXe siècle.",
+      "روائي القاهرة وأول كاتب عربي يفوز بجائزة نوبل سنة 1988. حاراته وعائلاته هي مصر القرن العشرين."
+     ],
+     "life_t": [
+      "1911–2006",
+      "1911–2006",
+      "1911–2006"
+     ]
+    },
+    {
+     "slug": "tayeb-salih",
+     "name": [
+      "Tayeb Salih",
+      "Tayeb Salih",
+      "الطيب صالح"
+     ],
+     "life": "1929–2009",
+     "bio": [
+      "A Sudanese writer who worked for the BBC in London. He wrote few books, but one of them is often called the greatest Arabic novel.",
+      "Écrivain soudanais qui a travaillé à la BBC à Londres. Il a écrit peu de livres, mais l’un d’eux est souvent appelé le plus grand roman arabe.",
+      "كاتب سوداني عمل في هيئة الإذاعة البريطانية بلندن. كتب قليلًا، لكن إحدى رواياته تُعدّ كثيرًا أعظم رواية عربية."
+     ],
+     "life_t": [
+      "1929–2009",
+      "1929–2009",
+      "1929–2009"
+     ]
+    },
+    {
+     "slug": "munif",
+     "name": [
+      "Abdul Rahman Munif",
+      "Abdul Rahman Munif",
+      "عبد الرحمن منيف"
+     ],
+     "life": "1933–2004",
+     "bio": [
+      "An oil economist stripped of his Saudi nationality. He told how oil turned the lives of desert people upside down.",
+      "Économiste du pétrole, déchu de sa nationalité saoudienne. Il a raconté comment le pétrole a bouleversé la vie des gens du désert.",
+      "خبير في اقتصاد النفط سُحبت منه جنسيته السعودية، روى كيف قلب النفط حياة أهل الصحراء رأسًا على عقب."
+     ],
+     "life_t": [
+      "1933–2004",
+      "1933–2004",
+      "1933–2004"
+     ]
+    },
+    {
+     "slug": "kanafani",
+     "name": [
+      "Ghassan Kanafani",
+      "Ghassan Kanafani",
+      "غسان كنفاني"
+     ],
+     "life": "1936–1972",
+     "bio": [
+      "Driven out of Acre as a child in 1948, he became the voice of Palestinian exile. Killed in Beirut by a car bomb at 36.",
+      "Chassé d’Acre enfant en 1948, il est devenu la voix de l’exil palestinien. Tué à Beyrouth par une voiture piégée à 36 ans.",
+      "هُجّر من عكا طفلًا سنة 1948، فصار صوت المنفى الفلسطيني، واغتيل في بيروت بسيارة مفخخة وهو في السادسة والثلاثين."
+     ],
+     "life_t": [
+      "1936–1972",
+      "1936–1972",
+      "1936–1972"
+     ]
+    },
+    {
+     "slug": "saadawi",
+     "name": [
+      "Ahmed Saadawi",
+      "Ahmed Saadawi",
+      "أحمد سعداوي"
+     ],
+     "life": "born 1973",
+     "bio": [
+      "An Iraqi novelist and journalist from Baghdad. He writes about his city during the war, with dark humour and a touch of the fantastic.",
+      "Romancier et journaliste irakien de Bagdad. Il écrit sur sa ville pendant la guerre, avec un humour noir et une pointe de fantastique.",
+      "روائي وصحفي عراقي من بغداد، يكتب عن مدينته في زمن الحرب بسخرية سوداء ولمسة من الخيال."
+     ],
+     "life_t": [
+      "born 1973",
+      "né en 1973",
+      "وُلد 1973"
+     ]
+    },
+    {
+     "slug": "alsanousi",
+     "name": [
+      "Saud Alsanousi",
+      "Saoud Alsanoussi",
+      "سعود السنعوسي"
+     ],
+     "life": "born 1981",
+     "bio": [
+      "A young Kuwaiti novelist. He looks at what Gulf societies prefer not to see: the foreign workers, the children of mixed families.",
+      "Jeune romancier koweïtien. Il regarde ce que les sociétés du Golfe préfèrent ne pas voir : les travailleurs étrangers, les enfants des familles mixtes.",
+      "روائي كويتي شاب ينظر إلى ما تفضّل مجتمعات الخليج ألّا تراه: العمّال الأجانب وأبناء العائلات المختلطة."
+     ],
+     "life_t": [
+      "born 1981",
+      "né en 1981",
+      "وُلد 1981"
+     ]
+    }
+   ],
+   "books": [
+    {
+     "slug": "kalila-and-dimna",
+     "title": [
+      "Kalila and Dimna",
+      "Kalila et Dimna",
+      "كليلة ودمنة"
+     ],
+     "author": [
+      "Ibn al-Muqaffa",
+      "Ibn al-Muqaffa",
+      "ابن المقفّع"
+     ],
+     "author_slug": "ibn-al-muqaffa",
+     "year": 750,
+     "when": [
+      "c. 750",
+      "vers 750",
+      "نحو 750"
+     ],
+     "wiki": "Kalila_and_Dimna",
+     "kind": "book of fables",
+     "pitch": [
+      "A wise man teaches a king how to rule through animal fables. Two jackals, Kalila and Dimna, start it all with a plot at the lion’s court.",
+      "Un sage apprend à un roi l’art de gouverner par des fables d’animaux. Deux chacals, Kalila et Dimna, ouvrent le bal avec un complot à la cour du lion.",
+      "حكيم يعلّم ملكًا فنّ الحكم بحكايات على ألسنة الحيوان، ويبدأ كل شيء بابنَي آوى كليلة ودمنة ومكيدتهما في بلاط الأسد."
+     ],
+     "parts": [
+      [
+       "The king and the wise man",
+       "Le roi et le sage",
+       "الملك دبشليم والفيلسوف بيدبا"
+      ],
+      [
+       "The lion and the ox",
+       "Le lion et le bœuf",
+       "الأسد والثور"
+      ],
+      [
+       "The trial of Dimna",
+       "Le procès de Dimna",
+       "الفحص عن أمر دمنة"
+      ],
+      [
+       "The ring-dove",
+       "La colombe au collier",
+       "الحمامة المطوّقة"
+      ],
+      [
+       "The owls and the crows",
+       "Les hiboux et les corbeaux",
+       "البوم والغربان"
+      ],
+      [
+       "The monkey and the tortoise",
+       "Le singe et la tortue",
+       "القرد والغيلم"
+      ],
+      [
+       "The hermit and the weasel",
+       "L’ermite et la belette",
+       "الناسك وابن عرس"
+      ],
+      [
+       "The rat and the cat",
+       "Le rat et le chat",
+       "الجرذ والسنّور"
+      ]
+     ]
+    },
+    {
+     "slug": "one-thousand-and-one-nights",
+     "title": [
+      "One Thousand and One Nights",
+      "Les Mille et Une Nuits",
+      "ألف ليلة وليلة"
+     ],
+     "author": [
+      "Anonymous storytellers",
+      "Conteurs anonymes",
+      "رواة مجهولون"
+     ],
+     "author_slug": "anonymous",
+     "year": 900,
+     "when": [
+      "9th–14th c.",
+      "IXe–XIVe s.",
+      "القرن 9–14"
+     ],
+     "wiki": "One_Thousand_and_One_Nights",
+     "kind": "collection of tales",
+     "pitch": [
+      "To stop a king who kills a new wife every morning, Scheherazade tells him a story each night and always stops at the best moment.",
+      "Pour arrêter un roi qui tue une nouvelle épouse chaque matin, Shéhérazade lui raconte une histoire chaque nuit et s’arrête toujours au meilleur moment.",
+      "لتوقف ملكًا يقتل زوجة جديدة كل صباح، تحكي له شهرزاد كل ليلة حكاية، وتسكت دائمًا عند أجمل لحظة."
+     ],
+     "parts": [
+      [
+       "Shahryar and Scheherazade",
+       "Shahryar et Shéhérazade",
+       "شهريار وشهرزاد"
+      ],
+      [
+       "The merchant and the jinni",
+       "Le marchand et le djinn",
+       "التاجر والعفريت"
+      ],
+      [
+       "The fisherman and the jinni",
+       "Le pêcheur et le djinn",
+       "الصياد والعفريت"
+      ],
+      [
+       "The porter and the three ladies",
+       "Le portefaix et les trois dames",
+       "الحمّال والبنات الثلاث"
+      ],
+      [
+       "The hunchback",
+       "Le bossu",
+       "الأحدب"
+      ],
+      [
+       "Sinbad the sailor (1)",
+       "Sindbad le marin (1)",
+       "السندباد البحري (١)"
+      ],
+      [
+       "Sinbad the sailor (2)",
+       "Sindbad le marin (2)",
+       "السندباد البحري (٢)"
+      ],
+      [
+       "Aladdin and the lamp",
+       "Aladin et la lampe",
+       "علاء الدين والمصباح"
+      ],
+      [
+       "Ali Baba and the forty thieves",
+       "Ali Baba et les quarante voleurs",
+       "علي بابا والأربعون لصًّا"
+      ],
+      [
+       "The thousand and first night",
+       "La mille et unième nuit",
+       "الليلة الحادية بعد الألف"
+      ]
+     ]
+    },
+    {
+     "slug": "hayy-ibn-yaqdhan",
+     "title": [
+      "Hayy ibn Yaqdhan",
+      "Hayy ibn Yaqdhan",
+      "حيّ بن يقظان"
+     ],
+     "author": [
+      "Ibn Tufayl",
+      "Ibn Tufayl",
+      "ابن طُفيل"
+     ],
+     "author_slug": "ibn-tufayl",
+     "year": 1160,
+     "when": [
+      "c. 1160",
+      "vers 1160",
+      "نحو 1160"
+     ],
+     "wiki": "Hayy_ibn_Yaqdhan",
+     "kind": "philosophical tale",
+     "pitch": [
+      "A baby grows up alone on a desert island, raised by a gazelle. With nothing but his mind, he discovers the world, then God.",
+      "Un bébé grandit seul sur une île déserte, élevé par une gazelle. Avec sa seule raison, il découvre le monde, puis Dieu.",
+      "طفل ينشأ وحيدًا في جزيرة خالية، تربّيه ظبية، وبعقله وحده يكتشف العالم ثم يهتدي إلى الله."
+     ],
+     "parts": [
+      [
+       "A baby and a gazelle",
+       "Un bébé et une gazelle",
+       "الطفل والظبية"
+      ],
+      [
+       "The death of the gazelle",
+       "La mort de la gazelle",
+       "موت الظبية"
+      ],
+      [
+       "Discovering the world",
+       "À la découverte du monde",
+       "اكتشاف العالم"
+      ],
+      [
+       "Looking for the Creator",
+       "À la recherche du Créateur",
+       "البحث عن الخالق"
+      ],
+      [
+       "Absal comes to the island",
+       "Absal arrive sur l’île",
+       "لقاء أبسال"
+      ],
+      [
+       "The inhabited island, and back",
+       "L’île habitée, et le retour",
+       "الجزيرة المأهولة والعودة"
+      ]
+     ]
+    },
+    {
+     "slug": "broken-wings",
+     "title": [
+      "Broken Wings",
+      "Les Ailes brisées",
+      "الأجنحة المتكسّرة"
+     ],
+     "author": [
+      "Kahlil Gibran",
+      "Khalil Gibran",
+      "جبران خليل جبران"
+     ],
+     "author_slug": "gibran",
+     "year": 1912,
+     "wiki": "Broken_Wings_(Gibran_novel)",
+     "kind": "poetic novel",
+     "pitch": [
+      "In Beirut, a young man falls in love with Selma. But a powerful bishop has already chosen her husband: his nephew, for her father’s money.",
+      "À Beyrouth, un jeune homme tombe amoureux de Selma. Mais un évêque puissant a déjà choisi son mari : son neveu, pour la fortune du père.",
+      "في بيروت يقع شاب في حب سلمى، لكن مطرانًا نافذًا اختار لها زوجًا: ابن أخيه، طمعًا في مال أبيها."
+     ],
+     "parts": [
+      "C1-3",
+      "C4-5",
+      "C6-7",
+      "C8-10"
+     ]
+    },
+    {
+     "slug": "midaq-alley",
+     "title": [
+      "Midaq Alley",
+      "Passage des miracles",
+      "زقاق المدق"
+     ],
+     "author": [
+      "Naguib Mahfouz",
+      "Naguib Mahfouz",
+      "نجيب محفوظ"
+     ],
+     "author_slug": "mahfouz",
+     "year": 1947,
+     "wiki": "Midaq_Alley",
+     "pitch": [
+      "A small alley in old Cairo during the Second World War. Hamida, beautiful and ambitious, dreams of getting out, whatever the price.",
+      "Une petite ruelle du vieux Caire pendant la Seconde Guerre mondiale. Hamida, belle et ambitieuse, rêve d’en sortir, quel qu’en soit le prix.",
+      "زقاق صغير في القاهرة القديمة أثناء الحرب العالمية الثانية، وحميدة الجميلة الطموحة تحلم بالخروج منه مهما كان الثمن."
+     ],
+     "parts": [
+      "C1-6",
+      "C7-12",
+      "C13-18",
+      "C19-24",
+      "C25-30",
+      "C31-34"
+     ]
+    },
+    {
+     "slug": "palace-walk",
+     "title": [
+      "Palace Walk",
+      "Impasse des deux palais",
+      "بين القصرين"
+     ],
+     "author": [
+      "Naguib Mahfouz",
+      "Naguib Mahfouz",
+      "نجيب محفوظ"
+     ],
+     "author_slug": "mahfouz",
+     "year": 1956,
+     "wiki": "Palace_Walk",
+     "pitch": [
+      "Cairo, 1917–1919. Al-Sayyid Ahmad rules his family with an iron hand at home, and lives a merry life outside. Then the revolution comes.",
+      "Le Caire, 1917-1919. Al-Sayyid Ahmad tient sa famille d’une main de fer à la maison et mène joyeuse vie dehors. Puis la révolution arrive.",
+      "القاهرة 1917–1919. السيد أحمد عبد الجواد يحكم بيته بيد من حديد ويعيش خارجه حياة اللهو، ثم تأتي الثورة."
+     ],
+     "parts": [
+      "C1-9",
+      "C10-18",
+      "C19-27",
+      "C28-36",
+      "C37-45",
+      "C46-54",
+      "C55-63",
+      "C64-71"
+     ]
+    },
+    {
+     "slug": "the-thief-and-the-dogs",
+     "title": [
+      "The Thief and the Dogs",
+      "Le Voleur et les Chiens",
+      "اللص والكلاب"
+     ],
+     "author": [
+      "Naguib Mahfouz",
+      "Naguib Mahfouz",
+      "نجيب محفوظ"
+     ],
+     "author_slug": "mahfouz",
+     "year": 1961,
+     "wiki": "The_Thief_and_the_Dogs",
+     "pitch": [
+      "Said Mahran gets out of prison and wants revenge on everyone who betrayed him: his wife, his friend, his old mentor.",
+      "Saïd Mahrane sort de prison et veut se venger de tous ceux qui l’ont trahi : sa femme, son ami, son ancien maître.",
+      "سعيد مهران يخرج من السجن ويريد الانتقام من كل من خانه: زوجته وصديقه وأستاذه القديم."
+     ],
+     "parts": [
+      "C1-3",
+      "C4-6",
+      "C7-9",
+      "C10-12",
+      "C13-15",
+      "C16-18"
+     ]
+    },
+    {
+     "slug": "season-of-migration-to-the-north",
+     "title": [
+      "Season of Migration to the North",
+      "Saison de la migration vers le nord",
+      "موسم الهجرة إلى الشمال"
+     ],
+     "author": [
+      "Tayeb Salih",
+      "Tayeb Salih",
+      "الطيب صالح"
+     ],
+     "author_slug": "tayeb-salih",
+     "year": 1966,
+     "wiki": "Season_of_Migration_to_the_North",
+     "pitch": [
+      "Back in his village on the Nile, a young man meets the mysterious Mustafa Saeed, who once lived a dark and brilliant life in London.",
+      "De retour dans son village au bord du Nil, un jeune homme rencontre le mystérieux Moustafa Saïd, qui a mené autrefois à Londres une vie brillante et sombre.",
+      "يعود شاب إلى قريته على النيل فيلتقي مصطفى سعيد الغامض، الذي عاش في لندن حياة لامعة ومظلمة."
+     ],
+     "parts": [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6",
+      "C7",
+      "C8",
+      "C9",
+      "C10"
+     ]
+    },
+    {
+     "slug": "men-in-the-sun",
+     "title": [
+      "Men in the Sun",
+      "Des hommes dans le soleil",
+      "رجال في الشمس"
+     ],
+     "author": [
+      "Ghassan Kanafani",
+      "Ghassan Kanafani",
+      "غسان كنفاني"
+     ],
+     "author_slug": "kanafani",
+     "year": 1963,
+     "wiki": "Men_in_the_Sun",
+     "kind": "novella",
+     "pitch": [
+      "Three Palestinian refugees try to reach Kuwait hidden in the empty water tank of a lorry, under the desert sun.",
+      "Trois réfugiés palestiniens tentent de gagner le Koweït cachés dans la citerne vide d’un camion, sous le soleil du désert.",
+      "ثلاثة لاجئين فلسطينيين يحاولون الوصول إلى الكويت مختبئين في خزان ماء فارغ لشاحنة، تحت شمس الصحراء."
+     ],
+     "parts": [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6",
+      "C7"
+     ]
+    },
+    {
+     "slug": "returning-to-haifa",
+     "title": [
+      "Returning to Haifa",
+      "Retour à Haïfa",
+      "عائد إلى حيفا"
+     ],
+     "author": [
+      "Ghassan Kanafani",
+      "Ghassan Kanafani",
+      "غسان كنفاني"
+     ],
+     "author_slug": "kanafani",
+     "year": 1969,
+     "wiki": "Returning_to_Haifa",
+     "kind": "novella",
+     "pitch": [
+      "In 1967, Said and Safiyya go back to their house in Haifa for the first time since 1948. They had to leave their baby son behind.",
+      "En 1967, Saïd et Safiyya retournent pour la première fois depuis 1948 dans leur maison de Haïfa. Ils avaient dû y laisser leur bébé.",
+      "سنة 1967 يعود سعيد وصفية لأول مرة منذ 1948 إلى بيتهما في حيفا، حيث اضطرّا إلى ترك طفلهما الرضيع."
+     ],
+     "parts": [
+      [
+       "The road to Haifa",
+       "La route de Haïfa",
+       "الطريق إلى حيفا"
+      ],
+      [
+       "The day of 1948",
+       "Le jour de 1948",
+       "يوم 1948"
+      ],
+      [
+       "The house and Miriam",
+       "La maison et Miriam",
+       "البيت وميريام"
+      ],
+      [
+       "Dov",
+       "Dov",
+       "دوف"
+      ]
+     ]
+    },
+    {
+     "slug": "cities-of-salt",
+     "title": [
+      "Cities of Salt",
+      "Villes de sel",
+      "مدن الملح"
+     ],
+     "author": [
+      "Abdul Rahman Munif",
+      "Abdul Rahman Munif",
+      "عبد الرحمن منيف"
+     ],
+     "author_slug": "munif",
+     "year": 1984,
+     "wiki": "Cities_of_Salt",
+     "pitch": [
+      "An oasis in the Arabian desert, until the Americans come looking for oil. The trees are cut, the people moved, and a new city is born.",
+      "Une oasis du désert d’Arabie, jusqu’à ce que les Américains viennent chercher du pétrole. Les arbres sont coupés, les gens déplacés, et une ville nouvelle naît.",
+      "واحة في صحراء الجزيرة العربية، حتى يأتي الأمريكيون بحثًا عن النفط: تُقطع الأشجار ويُرحَّل الناس وتولد مدينة جديدة."
+     ],
+     "parts": [
+      [
+       "Wadi al-Uyoun",
+       "Wadi al-Ouyoun",
+       "وادي العيون"
+      ],
+      [
+       "The strangers arrive",
+       "L’arrivée des étrangers",
+       "وصول الغرباء"
+      ],
+      [
+       "The end of the wadi",
+       "La fin du wadi",
+       "نهاية الوادي"
+      ],
+      [
+       "Harran, the new city",
+       "Harran, la ville nouvelle",
+       "حرّان، المدينة الجديدة"
+      ],
+      [
+       "The workers’ camp",
+       "Le camp des ouvriers",
+       "معسكر العمّال"
+      ],
+      [
+       "Anger in Harran",
+       "La colère à Harran",
+       "الغضب في حرّان"
+      ]
+     ]
+    },
+    {
+     "slug": "the-bamboo-stalk",
+     "title": [
+      "The Bamboo Stalk",
+      "Le Tronc de bambou",
+      "ساق البامبو"
+     ],
+     "author": [
+      "Saud Alsanousi",
+      "Saoud Alsanoussi",
+      "سعود السنعوسي"
+     ],
+     "author_slug": "alsanousi",
+     "year": 2012,
+     "wiki": "The_Bamboo_Stalk",
+     "pitch": [
+      "José is the son of a Kuwaiti man and a Filipino maid. Raised in Manila, he goes to Kuwait to find his father’s family, and his place.",
+      "José est le fils d’un Koweïtien et d’une domestique philippine. Élevé à Manille, il part au Koweït retrouver la famille de son père, et sa place.",
+      "خوسيه ابن رجل كويتي وخادمة فلبينية، نشأ في مانيلا ثم ذهب إلى الكويت يبحث عن عائلة أبيه وعن مكانه."
+     ],
+     "parts": [
+      "P1",
+      "P2",
+      "P3",
+      "P4",
+      "P5"
+     ]
+    },
+    {
+     "slug": "frankenstein-in-baghdad",
+     "title": [
+      "Frankenstein in Baghdad",
+      "Frankenstein à Bagdad",
+      "فرانكشتاين في بغداد"
+     ],
+     "author": [
+      "Ahmed Saadawi",
+      "Ahmed Saadawi",
+      "أحمد سعداوي"
+     ],
+     "author_slug": "saadawi",
+     "year": 2013,
+     "wiki": "Frankenstein_in_Baghdad",
+     "pitch": [
+      "Baghdad, 2005. A junk dealer sews together body parts of bomb victims. The creature wakes up and goes out to avenge them.",
+      "Bagdad, 2005. Un brocanteur coud ensemble des morceaux de victimes d’attentats. La créature se réveille et part les venger.",
+      "بغداد 2005. بائع خردة يخيط أشلاء ضحايا التفجيرات، فتنهض الجثة وتخرج للانتقام لهم."
+     ],
+     "parts": [
+      "C1-4",
+      "C5-8",
+      "C9-12",
+      "C13-16",
+      "C17-19"
+     ]
+    }
+   ]
   }
  ]
 }
