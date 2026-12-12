@@ -939,3 +939,4 @@ article .ls-speaking { background: #fff3c4; border-radius: 4px; box-shadow: 0 0 
   .latest-slide img, .latest-slide.on img { transform: none; transition: none; }
   .latest-slide.on .latest-cap > * { animation: none; }
 }
+.page-head .latest { margin: 4px 0 18px; }

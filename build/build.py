@@ -499,19 +499,21 @@ def main():
                 f'<p class="inside">{inside}</p><p>{HUB_TEXT[s][0]}</p>\n'
                 f'<div class="btns"><a class="btn" href="/{s}/">{HUB_TEXT[s][1]}</a></div></div>')
 
-    # Home: one card per theme
-    page("", "", f"""<div class="wrap">
-{page_head("home", """<p class="eyebrow">Arts · Read · Fun · Services</p>
-<h1>Karim's corner</h1>
-<p class="lead">This is Karim Ben Khalifa's site: his arts, caricatures, videos and articles, plus a few games and tools. Pick a theme.</p>
-""")}
-<section id="latest" class="latest" aria-roledescription="carousel" aria-label="Latest images">
+    LATEST_BLOCK = f"""<section id="latest" class="latest" aria-roledescription="carousel" aria-label="Latest images">
 <div class="latest-frame">
 <div class="latest-stage"><span class="latest-wait"></span></div>
 </div>
 <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><filter id="kbk-green" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0 0 0 1 0"/><feComponentTransfer><feFuncR type="table" tableValues="0.04 0.18 0.55 0.93"/><feFuncG type="table" tableValues="0.13 0.42 0.78 0.97"/><feFuncB type="table" tableValues="0.08 0.26 0.56 0.92"/></feComponentTransfer></filter></svg>
 </section>
 <script src="/assets/latest.js?v={LATEST_V}" defer></script>
+"""
+
+    # Home: one card per theme
+    page("", "", f"""<div class="wrap">
+{page_head("home", """<p class="eyebrow">Arts · Read · Fun · Services</p>
+<h1>Karim's corner</h1>
+""" + LATEST_BLOCK + """<p class="lead">This is Karim Ben Khalifa's site: his arts, caricatures, videos and articles, plus a few games and tools. Pick a theme.</p>
+""")}
 <div class="cards hubs">
 {"".join(hub_card(s) for s in HUBS)}
 <div class="card hub-card"><h3 lang="ar"><a class="card-title" href="/alhamdulillah/">{DEEN_NAME}</a></h3><p class="inside"><span lang="ar">مقالات · تفسير القرآن · القرآن حكاية</span></p><p>Writing about our deen, a tafsir of the Quran and the Quran told as a story, as a thank-you to Allah for His mercy.</p>
