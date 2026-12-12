@@ -263,4 +263,4 @@ relais gratuit (allorigins, corsproxy, codetabs), les vidéos sont listées de l
 récente à la plus ancienne et jouées dans un lecteur sur la page, sans compte ni appli.
 Flèches, swipe, flèches du clavier, miniatures, enchaînement automatique (désactivable).
 Les vidéos plus anciennes se chargent en remontant la liste. Les vidéos trop lourdes
-pour Telegram hors appli affichent un lien. Rien n'est stocké dans le dépôt.
+pour être lues hors de l'appli Telegram sont retirées de la série (ni lecteur ni lien). Rien n'est stocké dans le dépôt.

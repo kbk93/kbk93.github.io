@@ -93,6 +93,8 @@
           var pm = /padding-top:\s*([\d.]+)%/.exec(wrap.getAttribute('style') || '');
           if (pm) ratio = +pm[1] / 100; // height / width
         }
+        // Too heavy for Telegram to serve outside its app: left out of the series
+        if (!v || !v.getAttribute('src')) return;
         var dur = p.querySelector('.message_video_duration');
         out.push({
           id: id, k: k, post: post,
