@@ -246,7 +246,7 @@ lectures et les crédits de fin ne sont pas lus. Code : `assets/listen.js`, char
 
 Sur l'accueil, juste sous le titre « Karim's corner » et avant le texte d'accueil, un cadre
 16:9 fait défiler les 20 dernières images du site (Arts et Caricatures, sans
-Inspirations), 1 seconde chacune, avec un fondu. Les images sont passées en
+Inspirations), 2 secondes chacune, avec un fondu ; chaque image glisse lentement vers le haut pendant tout ce temps, pour ne jamais paraître figée. Les images sont passées en
 niveaux de vert par un filtre SVG (`#kbk-green`) et remplissent tout le cadre
 (recadrées, centrées un peu vers le haut). Rien n'y est cliquable, et il n'y a
 ni texte, ni titre, ni barre de progression : seulement les images.
