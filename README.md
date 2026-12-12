@@ -246,7 +246,7 @@ lectures et les crédits de fin ne sont pas lus. Code : `assets/listen.js`, char
 
 Sur l'accueil, sous l'image d'en-tête et avant les cartes des thèmes, un cadre
 16:9 fait défiler les 20 dernières images du site (Arts et Caricatures, sans
-Inspirations), 5 secondes chacune, avec un fondu. Les images sont passées en
+Inspirations), 2 secondes chacune, avec un fondu. Les images sont passées en
 niveaux de vert par un filtre SVG (`#kbk-green`) et remplissent tout le cadre
 (recadrées, centrées un peu vers le haut). Rien n'y est cliquable (ni lien, ni
 pause, ni flèches) ; seules des barres de progression en haut montrent l'avancée.
