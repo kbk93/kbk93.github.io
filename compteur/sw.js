@@ -1,5 +1,5 @@
 /* Compteur — service worker : hors-ligne + rappels en arrière-plan */
-const V = 'compteur-v1';
+const V = 'compteur-v2';
 const SHELL = ['./', 'index.html', 'app.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/badge-96.png'];
 
 self.addEventListener('install', e => {
