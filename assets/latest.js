@@ -110,7 +110,7 @@
     }
     function go(n) {
       n = (n + slides.length) % slides.length;
-      load(n); load(n + 1);
+      load(n); load(n + 1); load(n + 2); load(n + 3);   // 1 s per image: fetch a few ahead
       slides.forEach(function (s, i) {
         var on = i === n;
         s.classList.toggle('on', on);
