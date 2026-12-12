@@ -510,9 +510,6 @@ def main():
 <div class="latest-frame">
 <div class="latest-bars"></div>
 <div class="latest-stage"><span class="latest-wait"></span></div>
-<button class="latest-nav latest-prev" type="button" aria-label="Previous">&#8249;</button>
-<button class="latest-nav latest-next" type="button" aria-label="Next">&#8250;</button>
-<button class="latest-pause" type="button" aria-label="Pause" aria-pressed="false"><span class="i-pause">&#10073;&#10073;</span><span class="i-play">&#9654;</span></button>
 </div>
 <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><filter id="kbk-green" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0 0 0 1 0"/><feComponentTransfer><feFuncR type="table" tableValues="0.04 0.18 0.55 0.93"/><feFuncG type="table" tableValues="0.13 0.42 0.78 0.97"/><feFuncB type="table" tableValues="0.08 0.26 0.56 0.92"/></feComponentTransfer></filter></svg>
 </section>
