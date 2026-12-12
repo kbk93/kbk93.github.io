@@ -52,6 +52,18 @@
   links.forEach(function (a, i) {
     a.addEventListener('click', function (e) { e.preventDefault(); open(i); });
   });
+  // Link from the home page's latest images: #img=<file name> opens that image
+  var want = /^#img=(.+)$/.exec(location.hash);
+  if (want) {
+    var key = decodeURIComponent(want[1]);
+    links.some(function (a, i) {
+      var f = (a.getAttribute('href') || '').split('/').pop().split('?')[0].replace(/\.[a-z0-9]+$/i, '');
+      if (f !== key) return false;
+      a.scrollIntoView({ block: 'center' });
+      open(i);
+      return true;
+    });
+  }
   lb.querySelector('.close').addEventListener('click', close);
   lb.querySelector('.prev').addEventListener('click', function (e) { e.stopPropagation(); show(current - 1); });
   lb.querySelector('.next').addEventListener('click', function (e) { e.stopPropagation(); show(current + 1); });
