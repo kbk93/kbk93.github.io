@@ -309,3 +309,12 @@
   s.defer = true;
   document.body.appendChild(s);
 })();
+
+// "Listen" button on every article: the browser reads it aloud (assets/listen.js)
+(function () {
+  if (!document.querySelector('.wrap.narrow > article')) return;
+  var s = document.createElement('script');
+  s.src = '/assets/listen.js?v=20261212';
+  s.defer = true;
+  document.body.appendChild(s);
+})();
