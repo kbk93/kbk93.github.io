@@ -941,3 +941,6 @@ article .ls-speaking { background: #fff3c4; border-radius: 4px; box-shadow: 0 0 
   .latest-slide.on .latest-cap > * { animation: none; }
 }
 .page-head .latest { margin: 4px 0 18px; }
+/* Latest images: one continuous strip climbing up (replaces the slides) */
+.latest-strip { position: absolute; top: 0; left: 0; right: 0; will-change: transform; }
+.latest-strip img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; filter: url(#kbk-green); pointer-events: none; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }

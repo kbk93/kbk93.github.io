@@ -245,10 +245,11 @@ lectures et les crédits de fin ne sont pas lus. Code : `assets/listen.js`, char
 ## Dernières images (accueil)
 
 Sur l'accueil, juste sous le titre « Karim's corner » et avant le texte d'accueil, un cadre
-16:9 fait défiler les 20 dernières images du site (Arts et Caricatures, sans
-Inspirations), 2 secondes chacune, avec un fondu ; chaque image glisse lentement vers le haut pendant tout ce temps, pour ne jamais paraître figée. Les images sont passées en
-niveaux de vert par un filtre SVG (`#kbk-green`) et remplissent tout le cadre
-(recadrées, centrées un peu vers le haut). Rien n'y est cliquable, et il n'y a
+16:9 fait monter les 20 dernières images du site (Arts et Caricatures, sans
+Inspirations), placées l'une sous l'autre en pleine largeur : la bande monte sans
+arrêt, lentement (une image toutes les 6 secondes, `SPEED_S`), sans pause, sans
+zoom ni fondu, et repart en boucle sans coupure. Les images sont passées en
+niveaux de vert par un filtre SVG (`#kbk-green`). Rien n'y est cliquable, et il n'y a
 ni texte, ni titre, ni barre de progression : seulement les images.
 Tout est fait par `assets/latest.js` dans le navigateur du visiteur, à partir de
 `build/data/galleries.json` (la date est lue dans le nom du fichier) : les images
