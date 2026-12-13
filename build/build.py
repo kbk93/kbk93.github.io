@@ -265,18 +265,47 @@ def page_html(path, title, body, active="", description="", back=False):
     return render(title, (crumb(active) if back else "") + body, active, description, head)
 
 
+# Changes made from /manage/ (the studio), kept as data so this script keeps them:
+#  - texts.json: texts changed by hand, { "*": [[old, new], …] for every page,
+#    "<path>/index.html": [[old, new], …] for one page }, applied to the finished HTML;
+#  - site.json: order of the themes, sections moved to another theme or taken off
+#    the site: { "order": [themes], "hubs": {theme: [sections]}, "removed": [sections] };
+#  - assets/custom.css: the design (colours, fonts, extra CSS), loaded after style.css.
+def _opt_json(name, default):
+    f = os.path.join(DATA, name)
+    return json.load(open(f, encoding="utf-8")) if os.path.exists(f) else default
+
+
+TEXTS = _opt_json("texts.json", {})
+SITE_CFG = _opt_json("site.json", {})
+_CUSTOM = os.path.join(ROOT, "assets", "custom.css")
+CUSTOM_V = hashlib.md5(open(_CUSTOM, "rb").read()).hexdigest()[:8] if os.path.exists(_CUSTOM) and os.path.getsize(_CUSTOM) else ""
+GONE_PREFIX, GONE_EXACT = [], []   # pages taken off the site (site.json "removed", empty themes)
+
+
+def gone(path):
+    return path in GONE_EXACT or any(path == g or path.startswith(g + "/") for g in GONE_PREFIX)
+
+
+def retext(doc, key):
+    for old, new in TEXTS.get(key, []):
+        if old:
+            doc = doc.replace(old, new)
+    return doc
+
+
 def write(path, doc):
+    if gone(path):
+        return
+    key = "404.html" if path == "404tmp" else (path + "/index.html").lstrip("/")
     out = os.path.join(ROOT, path, "index.html")
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:
-        f.write(doc)
+        f.write(retext(doc, key))
 
 
 def page(path, title, body, active="", description="", back=False):
-    out = os.path.join(ROOT, path, "index.html")
-    os.makedirs(os.path.dirname(out), exist_ok=True)
-    with open(out, "w", encoding="utf-8") as f:
-        f.write(page_html(path, title, body, active, description, back))
+    write(path, page_html(path, title, body, active, description, back))
 
 
 # Inspirations pages are password protected (assets/lock.js) and kept out of search engines.
@@ -288,6 +317,7 @@ def render(title, body, active="", description="", head=""):
     full_title = f"{title} – {SITE}" if title else f"{SITE} – {TAGLINE}"
     desc = description or "Karim Ben Khalifa's arts, caricatures and articles."
     year = datetime.date.today().year
+    custom = f'<link rel="stylesheet" href="/assets/custom.css?v={CUSTOM_V}">\n' if CUSTOM_V else ""
     doc = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -303,7 +333,7 @@ def render(title, body, active="", description="", head=""):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Amiri+Quran&family=Inter:wght@400;500;600&family=Labrada:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/style.css?v={CSS_V}">
-{head}</head>
+{custom}{head}</head>
 <body>
 <header class="site-header">
 <div class="wrap header-inner">
@@ -325,7 +355,7 @@ def render(title, body, active="", description="", head=""):
 </body>
 </html>
 """
-    return doc
+    return retext(doc, "*")
 
 
 def thumb(src):
@@ -457,6 +487,36 @@ def main():
         SEC[k] = (f'/{pg["hub"]}/{pg["slug"]}/', e(pg["title"]), _x(pg.get("summary", "")), PAGE_BTN)
         if k not in HUBS[pg["hub"]][1]:
             HUBS[pg["hub"]][1].append(k)
+
+    # Structure chosen in /manage/ (site.json): order of the themes, sections moved
+    # or taken off the site. Pages of a removed section are not written (and
+    # /manage/ deletes them); a theme left with no section disappears too.
+    SEC_PATHS = {k: [v[0].strip("/")] for k, v in SEC.items()}
+    SEC_PATHS["artworks"] = ["arts/artworks"] + [f"arts/{c}" for c, _, _ in ARTS_COLLECTIONS]
+    ALIASES = {"articles": ["blog"]}
+    removed = [k for k in SITE_CFG.get("removed", []) if k in SEC]
+    wanted = SITE_CFG.get("hubs", {})
+    placed = {k for lst in wanted.values() for k in lst}
+    for hub, (name, secs, keys) in list(HUBS.items()):
+        mine = [k for k in wanted.get(hub, []) if k in SEC] + [k for k in secs if k not in placed]
+        mine = [k for k in mine if k not in removed]
+        keys = tuple(x for x in keys if not any(x == k or x in ALIASES.get(k, []) for k in secs if k not in mine))
+        keys += tuple(x for k in mine if k not in secs for x in [k] + ALIASES.get(k, []))
+        HUBS[hub] = (name, mine, keys)
+    order = [h for h in SITE_CFG.get("order", []) if h in HUBS] + [h for h in HUBS if h not in SITE_CFG.get("order", [])]
+    for h in order:
+        HUBS[h] = HUBS.pop(h)
+    for k in removed:
+        GONE_PREFIX.extend(SEC_PATHS[k])
+    # Snapshot for /manage/ (Site › Structure): themes, their sections, what was taken off
+    with open(os.path.join(DATA, "structure.json"), "w", encoding="utf-8") as f:
+        json.dump({"hubs": [{"slug": h, "name": list(HUBS[h][0]), "secs": HUBS[h][1]} for h in HUBS],
+                   "removed": removed,
+                   "titles": {k: html.unescape(v[1]) for k, v in SEC.items()},
+                   "hrefs": {k: v[0] for k, v in SEC.items()}}, f, ensure_ascii=False, indent=1)
+    for h in [h for h in HUBS if not HUBS[h][1]]:
+        GONE_EXACT.append(h)
+        del HUBS[h]
 
     def sec_card(k):
         href, t, txt, btn = SEC[k]
@@ -650,10 +710,8 @@ def main():
         sec = p.setdefault("section", "blog")
         lists[sec].append(list_item(p))
         body = open(os.path.join(DATA, "posts", p["slug"] + ".html"), encoding="utf-8").read()
-        out = os.path.join(ROOT, SECTIONS[sec]["path"], p["slug"], "index.html")
-        os.makedirs(os.path.dirname(out), exist_ok=True)
-        with open(out, "w", encoding="utf-8") as f:
-            f.write(article(sec, p["title"], fdate(p["date"]), body, p.get("excerpt") or p["title"], p.get("category", "misc")))
+        write(f'{SECTIONS[sec]["path"]}/{p["slug"]}',
+              article(sec, p["title"], fdate(p["date"]), body, p.get("excerpt") or p["title"], p.get("category", "misc")))
 
     # Blog: one card per category, each opening its own page
     by_cat = {s: [p for p in posts if p["section"] == "blog" and p.get("category", "misc") == s] for s, _, _ in BLOG_CATS}
@@ -781,7 +839,7 @@ def main():
         write(f'{pg["hub"]}/{pg["slug"]}', free_page(pg["hub"], pg["slug"], e(pg["title"]), _x(pg.get("summary", "")), body))
 
     # Templates for /admin/, which writes new articles, categories and pages without
-    # running this script (build/data/shell.json). @@…@@ are filled in by admin/manage.js.
+    # running this script (build/data/shell.json). @@…@@ are filled in by manage/manage.js.
     P = "@@"
     shell = {k: article(k, P + "TITLE" + P, P + "DATE" + P, P + "BODY" + P, P + "DESC" + P,
                         P + "CAT" + P, P + "CATNAME" + P) for k in SECTIONS}

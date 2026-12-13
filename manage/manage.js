@@ -1,4 +1,4 @@
-/* /admin/manage.js — the « Modifier / Supprimer » part of /admin/.
+/* /manage/manage.js — the « Modifier / Supprimer » part of /manage/.
  *
  * Change, replace, move, reorder or delete images (caricature themes and Arts
  * collections), articles (Articles and و الحمد لله) and videos, from the phone.
@@ -63,6 +63,8 @@
     if (!re.test(html)) throw new Error('Page non reconnue (' + (what || re.source.slice(0, 40)) + ')');
     return html.replace(re, function () { return text; });
   }
+  // Same, but leaves the page alone when the text was rewritten by hand in /manage/ (counts, eyebrows)
+  function soft(html, re, text) { return re.test(html) ? html.replace(re, function () { return text; }) : html; }
   // Replace what is inside <div class="…"> … </div> (nested divs counted)
   function setBlock(html, open, inner) {
     var i = html.indexOf(open);
@@ -135,7 +137,7 @@
       var items = itemsOf(g, s), k = items.length, th = find(THEMES, s), co = find(COLLS, s), ins = find(INSP, s), p, card, cov;
       if (th) {
         p = 'caricatures/' + s + '/index.html';
-        pages[p] = rep(setBlock(pages[p], '<div class="grid">', items.map(cell).join('')),
+        pages[p] = soft(setBlock(pages[p], '<div class="grid">', items.map(cell).join('')),
           /<p class="eyebrow">Caricatures · [^<]*<\/p>/,
           '<p class="eyebrow">Caricatures · ' + th[1] + (k > 1 ? ' · ' + k + ' caricatures' : '') + '</p>');
         cov = k ? '<img src="' + esc(coverSrc(items[0].src)) + '" alt="' + th[1] + ' caricatures" loading="lazy">'
@@ -146,7 +148,7 @@
       }
       if (co) {
         p = 'arts/' + s + '/index.html';
-        pages[p] = rep(setBlock(pages[p], '<div class="grid">', items.map(cell).join('')),
+        pages[p] = soft(setBlock(pages[p], '<div class="grid">', items.map(cell).join('')),
           /<p class="eyebrow"><a href="\/arts\/artworks\/">Artworks<\/a> · [^<]*<\/p>/,
           '<p class="eyebrow"><a href="/arts/artworks/">Artworks</a> · ' + co[1] + (k > 1 ? ' · ' + k + ' pieces' : '') + '</p>');
         cov = k ? '<img src="' + esc(coverSrc(items[0].src)) + '" alt="' + co[1] + '" loading="lazy">'
@@ -157,7 +159,7 @@
       }
       if (ins) {
         p = 'arts/inspirations/' + ins[1] + '/index.html';
-        pages[p] = rep(setBlock(pages[p], '<div class="grid">', items.map(cell).join('')),
+        pages[p] = soft(setBlock(pages[p], '<div class="grid">', items.map(cell).join('')),
           /<p class="eyebrow"><a href="\/arts\/inspirations\/">Inspirations<\/a> · [^<]*<\/p>/,
           '<p class="eyebrow"><a href="/arts/inspirations/">Inspirations</a> · ' + ins[2] + (k > 1 ? ' · ' + k + ' images' : '') + '</p>');
         cov = k ? '<img src="' + esc(coverSrc(items[0].src)) + '" alt="' + ins[2] + ' inspirations" loading="lazy">'
@@ -171,7 +173,7 @@
     COLLS.forEach(function (c) { np += itemsOf(g, c[0]).length; });
     THEMES.forEach(function (t) { nc += itemsOf(g, t[0]).length; });
     INSP.forEach(function (x) { ni += itemsOf(g, x[0]).length; });
-    pages['arts/index.html'] = rep(rep(rep(pages['arts/index.html'], /\d+ pieces so far/, np + ' pieces so far'),
+    pages['arts/index.html'] = soft(soft(soft(pages['arts/index.html'], /\d+ pieces so far/, np + ' pieces so far'),
       /\d+ caricatures so far/, nc + ' caricatures so far'), /\d+ images so far/, ni + ' images so far');
   }
 
@@ -179,9 +181,9 @@
   function videoPaths() { return ['videos/index.html', 'arts/index.html']; }
   function regenVideos(videos, pages) {
     var n = videos.length;
-    pages['videos/index.html'] = rep(setBlock(pages['videos/index.html'], '<div class="videos">', videos.map(videoCard).join('')),
+    pages['videos/index.html'] = soft(setBlock(pages['videos/index.html'], '<div class="videos">', videos.map(videoCard).join('')),
       /<p class="eyebrow">Videos[^<]*<\/p>/, '<p class="eyebrow">Videos' + (n > 1 ? ' · ' + n + ' videos' : '') + '</p>');
-    pages['arts/index.html'] = rep(pages['arts/index.html'], /\d+ videos so far/, n + ' videos so far');
+    pages['arts/index.html'] = soft(pages['arts/index.html'], /\d+ videos so far/, n + ' videos so far');
   }
 
   // ---------- articles ----------
@@ -206,7 +208,7 @@
       var h = pages[path].split(BLOG_EMPTY + '<div class="post-list">').join('<div class="post-list">');
       h = setBlock(h, '<div class="post-list">', list.map(listItem).join(''));
       if (!k) h = h.replace('<div class="post-list">', BLOG_EMPTY + '<div class="post-list">');
-      pages[path] = rep(h, new RegExp('<p class="eyebrow"><a href="/articles/">Articles</a> · ' + reEsc(n) + '[^<]*</p>'),
+      pages[path] = soft(h, new RegExp('<p class="eyebrow"><a href="/articles/">Articles</a> · ' + reEsc(n) + '[^<]*</p>'),
         '<p class="eyebrow"><a href="/articles/">Articles</a> · ' + n + (k > 1 ? ' · ' + k + ' articles' : '') + '</p>');
       var imgs = list.map(postThumb).filter(Boolean);
       var cov = imgs.length ? '<img src="' + esc(imgs[0]) + '" alt="' + n + ' articles" loading="lazy">' : '<span class="cover-empty">' + n + '</span>';
@@ -217,7 +219,7 @@
       hub = hub.replace(m[0], function () { return card; });
     });
     pages['articles/index.html'] = hub;
-    pages['read/index.html'] = rep(pages['read/index.html'], /\d+ articles so far/, nBlog + ' articles so far');
+    pages['read/index.html'] = soft(pages['read/index.html'], /\d+ articles so far/, nBlog + ' articles so far');
 
     var deen = posts.filter(function (p) { return p.section === 'deen'; }), kd = deen.length, mq = 'alhamdulillah/maqalat/index.html';
     var h2 = pages[mq].split(DEEN_EMPTY + '<div class="post-list">').join('<div class="post-list">');
@@ -347,19 +349,19 @@
     var n;
     if (kind === 'car') {
       n = THEMES.length;
-      pages['caricatures/index.html'] = rep(pages['caricatures/index.html'], /<p class="eyebrow">Caricatures · \d+ themes<\/p>/, '<p class="eyebrow">Caricatures · ' + n + ' themes</p>');
-      pages['arts/index.html'] = rep(pages['arts/index.html'], /\d+ themes, from politics/, n + ' themes, from politics');
+      pages['caricatures/index.html'] = soft(pages['caricatures/index.html'], /<p class="eyebrow">Caricatures · \d+ themes<\/p>/, '<p class="eyebrow">Caricatures · ' + n + ' themes</p>');
+      pages['arts/index.html'] = soft(pages['arts/index.html'], /\d+ themes, from politics/, n + ' themes, from politics');
     } else if (kind === 'art') {
       n = COLLS.length;
-      pages['arts/artworks/index.html'] = rep(pages['arts/artworks/index.html'], /<p class="eyebrow">Artworks · \d+ collections<\/p>/, '<p class="eyebrow">Artworks · ' + n + ' collections</p>');
-      pages['arts/index.html'] = rep(pages['arts/index.html'], /\d+ collections of AI-generated/, n + ' collections of AI-generated');
+      pages['arts/artworks/index.html'] = soft(pages['arts/artworks/index.html'], /<p class="eyebrow">Artworks · \d+ collections<\/p>/, '<p class="eyebrow">Artworks · ' + n + ' collections</p>');
+      pages['arts/index.html'] = soft(pages['arts/index.html'], /\d+ collections of AI-generated/, n + ' collections of AI-generated');
     } else if (kind === 'insp') {
       n = INSP.length;
-      pages['arts/inspirations/index.html'] = rep(pages['arts/inspirations/index.html'], /<p class="eyebrow">Inspirations · \d+ categories<\/p>/, '<p class="eyebrow">Inspirations · ' + n + ' categories</p>');
-      pages['arts/index.html'] = rep(pages['arts/index.html'], /in \d+ categories\. /, 'in ' + n + ' categories. ');
+      pages['arts/inspirations/index.html'] = soft(pages['arts/inspirations/index.html'], /<p class="eyebrow">Inspirations · \d+ categories<\/p>/, '<p class="eyebrow">Inspirations · ' + n + ' categories</p>');
+      pages['arts/index.html'] = soft(pages['arts/index.html'], /in \d+ categories\. /, 'in ' + n + ' categories. ');
     } else if (kind === 'blog') {
       n = BCATS.length;
-      pages['articles/index.html'] = rep(pages['articles/index.html'], /<p class="eyebrow">Articles · \d+ categories<\/p>/, '<p class="eyebrow">Articles · ' + n + ' categories</p>');
+      pages['articles/index.html'] = soft(pages['articles/index.html'], /<p class="eyebrow">Articles · \d+ categories<\/p>/, '<p class="eyebrow">Articles · ' + n + ' categories</p>');
     }
   }
   function hubLine(home, hub, fn) {
@@ -370,7 +372,7 @@
   }
   function hubCount(html) {
     var k = (getBlock(html, '<div class="cards">').match(/<div class="card">/g) || []).length;
-    return rep(html, /<p class="eyebrow">\d+ sections<\/p>/, '<p class="eyebrow">' + k + ' sections</p>');
+    return soft(html, /<p class="eyebrow">\d+ sections<\/p>/, '<p class="eyebrow">' + k + ' sections</p>');
   }
   /* Apply a change to categories.json (cats), galleries.json (d.galleries) and the pages.
      op.add: { kind, name, intro } or { kind: 'page', hub, title, summary, body }

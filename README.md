@@ -4,9 +4,42 @@ Site statique de Karim Ben Khalifa.
 
 Le site est généré par `python3 build/build.py` à partir de `build/data/`.
 
+## Manage (/manage/) : le studio du site
+
+`/manage/` est la page privée où Karim fait tout le site sans passer par Claude
+(`/admin/` y renvoie). Invisible : liée nulle part, `noindex`, ignorée par le
+bandeau défilant, et inutile sans la clé GitHub et le mot de passe. Même
+connexion que l'ancien `/admin/` (clé chiffrée sur le téléphone).
+
+- Publier / Modifier : voir plus bas (`manage/index.html`, `manage/manage.js`).
+- Site (`manage/studio.js`) : ouvrir n'importe quelle page, toucher un texte ou une
+  image et le changer (textes en EN / FR / AR quand ils existent dans les trois
+  langues, sur cette page ou sur toutes) ; menu et structure (ordre des thèmes,
+  sections déplacées, retirées, remises) ; noms, phrases et ordre des catégories ;
+  reconstruction complète.
+- Design : couleurs, polices, taille du texte, arrondis, cadres des titres, CSS en
+  plus, avec aperçu en direct (`assets/custom.css`).
+- Fichiers : chaque fichier du dépôt : lire, modifier, envoyer, remplacer,
+  renommer, supprimer (dossiers compris). JSON vérifié avant l'envoi.
+- Historique : les 40 derniers changements ; annuler l'un d'eux, ou remettre tout le
+  site comme il était à un moment donné.
+- Réglages : mot de passe de Manage, clé GitHub, mot de passe d'Inspirations.
+
+Ce qui est changé dans Manage est gardé en données que lit `build/build.py`, donc
+rien n'est perdu quand le site est reconstruit :
+`build/data/texts.json` (textes réécrits : paires ancien → nouveau, `"*"` pour toutes
+les pages), `build/data/site.json` (ordre des thèmes, sections par thème, sections
+retirées), `build/data/categories.json`, `assets/custom.css`.
+`build/build.py` écrit aussi `build/data/structure.json` pour l'écran Structure.
+
+« Reconstruire » fait tourner `build/build.py` dans le navigateur (Pyodide, chargé
+depuis cdn.jsdelivr.net la première fois, environ 10 Mo), puis envoie en un seul
+commit uniquement les fichiers qui ont changé, et supprime les pages des sections
+retirées. Le résultat est exactement celui du script lancé à la main.
+
 ## Publier depuis le téléphone
 
-La page privée `/admin/` (non liée au menu, non indexée) permet d'ajouter des
+La page privée `/manage/` (ex-`/admin/`) (non liée au menu, non indexée) permet d'ajouter des
 images dans Arts ou dans un thème de caricatures. Elle redimensionne l'image sur
 le téléphone, puis envoie en un seul commit : l'image et sa miniature dans
 `uploads/`, `build/data/galleries.json` et les pages de galerie mises à jour.
@@ -29,7 +62,7 @@ Social, Artsy et IT, chacune avec sa page `/arts/inspirations/<slug>/`, listées
 dans `INSPIRATIONS` de `build/build.py`. Leurs galeries s'appellent
 `insp-<slug>` dans `galleries.json` (pour ne pas se mélanger avec les thèmes de
 caricatures Misc, Social et IT). Chaque page rappelle que les droits restent à
-leurs auteurs, et le pied de page le précise aussi. Dans `/admin/`, les
+leurs auteurs, et le pied de page le précise aussi. Dans `/manage/`, les
 catégories « Inspirations · … » publient ces images (texte alt : « Inspiration
 found online, not by Karim Ben Khalifa »), et « Modifier / Supprimer » les range
 dans un groupe à part.
@@ -44,7 +77,7 @@ dépôt et dans `uploads/` pour qui connaît leur adresse.
 
 ## Modifier / Supprimer (depuis le téléphone)
 
-Dans `/admin/`, le bouton « Modifier / Supprimer » (code dans `admin/manage.js`)
+Dans `/manage/`, le bouton « Modifier / Supprimer » (code dans `manage/manage.js`)
 change ce qui est déjà en ligne, rangé en trois onglets :
 
 - Images : choisir le thème ou la collection, puis toucher une image pour changer
@@ -66,9 +99,9 @@ ou remplacées qui ne servent plus nulle part sont retirées de `uploads/`.
 Toutes les catégories (thèmes de caricatures, collections d'Arts, catégories
 d'Inspirations et d'Articles) et les pages libres sont dans
 `build/data/categories.json`, que lisent `build/build.py`, `/admin/`,
-`admin/manage.js`, `assets/latest.js` et `assets/ticker.js`.
+`manage/manage.js`, `assets/latest.js` et `assets/ticker.js`.
 
-Dans `/admin/`, Publier › « Nouveau » crée une catégorie ou une page en un seul
+Dans `/manage/`, Publier › « Nouveau » crée une catégorie ou une page en un seul
 commit (message « Ajout : … », pour que le bandeau défilant l'annonce) : la page
 de la catégorie (modèles `cat:*` de `build/data/shell.json`), sa carte sur la page
 parente, les compteurs, les boutons « More … » des pages sœurs, et l'entrée vide
@@ -87,7 +120,7 @@ une page libre.
 
 ## Articles (Blog et و الحمد لله)
 
-Dans `/admin/`, l'onglet « Article » publie un article dans le Blog ou dans la
+Dans `/manage/`, l'onglet « Article » publie un article dans le Blog ou dans la
 page و الحمد لله (`/alhamdulillah/`). Le texte s'écrit simplement : ligne vide
 pour un nouveau paragraphe, `## ` pour un titre de partie, `> ` pour une
 citation ou un verset, `- ` pour une liste, `**gras**`, `*italique*`,
@@ -168,13 +201,13 @@ la vidéo sur place (lecteur youtube-nocookie, ajouté par `assets/site.js`). Le
 Shorts s'affichent en vertical.
 
 Les vidéos sont dans `build/data/videos.json` (`id`, `title`, `short`, `date`).
-Dans `/admin/`, l'onglet « Vidéo » : coller le lien, le titre YouTube se remplit
+Dans `/manage/`, l'onglet « Vidéo » : coller le lien, le titre YouTube se remplit
 tout seul (via noembed.com) quand c'est possible, puis publier. L'admin ajoute la
 vidéo en tête de `videos.json` et sa carte en haut de `videos/index.html`.
 
 ## Bandeau défilant (style chaîne d'info)
 
-Sous l'en-tête de chaque page, un bandeau fait défiler en boucle (55 pixels par seconde) : la date et l'heure de Tunisie, qui reviennent toutes les trois infos, les nouveautés du site (articles, vidéos et images ajoutés depuis moins de 3 semaines, 8 au plus) et des titres d'actualité (Al Jazeera, BBC, The Verge, mêmes relais et même cache que News). Tout est fait par `assets/ticker.js` dans le navigateur du visiteur, à partir de `build/data/posts.json`, `videos.json` et `galleries.json` : les nouveautés publiées depuis `/admin/` y apparaissent toutes seules (la date des images est lue dans leur nom de fichier). Rien n'est stocké en plus, aucune GitHub Action. Bouton pause à droite (le choix est gardé dans le navigateur), pause aussi au survol de la souris. Le script est chargé par `assets/site.js`. Les mots fixes (DIRECT, Nouveau sur le site, Actualités…) et l'horloge sont écrits par le script dans la langue choisie (EN / FR / عربي, lue dans `kbk-lang`) et protégés du traducteur ; les titres, eux, sont traduits par GTranslate. En arabe, le bandeau se lit et défile de droite à gauche.
+Sous l'en-tête de chaque page, un bandeau fait défiler en boucle (55 pixels par seconde) : la date et l'heure de Tunisie, qui reviennent toutes les trois infos, les nouveautés du site (articles, vidéos et images ajoutés depuis moins de 3 semaines, 8 au plus) et des titres d'actualité (Al Jazeera, BBC, The Verge, mêmes relais et même cache que News). Tout est fait par `assets/ticker.js` dans le navigateur du visiteur, à partir de `build/data/posts.json`, `videos.json` et `galleries.json` : les nouveautés publiées depuis `/manage/` y apparaissent toutes seules (la date des images est lue dans leur nom de fichier). Rien n'est stocké en plus, aucune GitHub Action. Bouton pause à droite (le choix est gardé dans le navigateur), pause aussi au survol de la souris. Le script est chargé par `assets/site.js`. Les mots fixes (DIRECT, Nouveau sur le site, Actualités…) et l'horloge sont écrits par le script dans la langue choisie (EN / FR / عربي, lue dans `kbk-lang`) et protégés du traducteur ; les titres, eux, sont traduits par GTranslate. En arabe, le bandeau se lit et défile de droite à gauche.
 
 ## Bandeau des adhkar
 
@@ -277,7 +310,7 @@ niveaux de vert par un filtre SVG (`#kbk-green`). Rien n'y est cliquable, et il 
 ni texte, ni titre, ni barre de progression : seulement les images.
 Tout est fait par `assets/latest.js` dans le navigateur du visiteur, à partir de
 `build/data/galleries.json` (la date est lue dans le nom du fichier) : les images
-publiées depuis `/admin/` y apparaissent toutes seules. Rien n'est stocké en plus.
+publiées depuis `/manage/` y apparaissent toutes seules. Rien n'est stocké en plus.
 
 ## Lisicafé (/lisicafe/, dans Fun)
 
