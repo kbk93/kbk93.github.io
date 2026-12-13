@@ -182,7 +182,7 @@
       return Promise.all(todo.map(function (x) {
         return api('/commits/' + x.sha).then(function (d) {
           known[x.sha] = (d.files || []).filter(function (f) {
-            return f.status === 'added' && /\/index\.html$/.test(f.filename) && !/^(admin|build|assets|uploads)\//.test(f.filename);
+            return f.status === 'added' && /\/index\.html$/.test(f.filename) && !/^(admin|manage|build|assets|uploads)\//.test(f.filename);
           }).map(function (f) { return f.filename; });
         }).catch(function () {});
       })).then(function () {
