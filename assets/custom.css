@@ -1,7 +1,8 @@
 /* Design chosen in /manage/ › Design. Loaded after style.css on every page. */
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&display=swap');
-/* kbk-design {"vars":{},"title":"Montserrat","text":"Inter","size":17,"radius":14,"frames":true} */
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&family=Source+Sans+3:wght@400;600&display=swap');
+/* kbk-design {"vars":{},"title":"Montserrat","text":"Source Sans 3","size":17,"radius":14,"frames":true} */
 :root {
   --serif: "Montserrat", Georgia, serif;
+  --sans: "Source Sans 3", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 /* kbk-extra */
