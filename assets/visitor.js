@@ -200,6 +200,7 @@
     });
   }
   function showOnMap(lat, lon, radius, zoom, label) {
+    if (!mapEl) { marker = true; return Promise.resolve(); }
     return loadLeaflet().then(function () {
       if (!map) {
         mapEl.innerHTML = '';
@@ -248,7 +249,7 @@
       btn.disabled = false;
       btn.textContent = '📍 Show my exact spot';
       accEl.textContent = err.code === 1
-        ? 'You said no to sharing your position, so the map stays approximate. You can change that in your browser\'s site settings.'
+        ? 'You said no to sharing your position, so your place stays approximate. You can change that in your browser\'s site settings.'
         : 'Your device couldn\'t find its position. Try again outside or with location turned on.';
     }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
   }
@@ -302,8 +303,7 @@
     set('ip', 'IP address', 'Couldn\'t be read', 'An ad blocker or a VPN can hide it');
     ['isp', 'country', 'region', 'city'].forEach(function (k) { rows[k] && (rows[k].querySelector('dd').textContent = '—'); });
     if (!marker) {
-      mapEl.innerHTML = '<p class="rnd-wait">Your place couldn\'t be found from your internet address. Tap “Show my exact spot” below.</p>';
-      accEl.textContent = '';
+      accEl.textContent = 'Your place couldn\'t be found from your internet address. Tap “Show my exact spot”.';
     }
   });
 

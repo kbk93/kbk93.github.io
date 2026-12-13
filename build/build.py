@@ -1059,10 +1059,9 @@ def main():
 <header><p class="eyebrow">You, right now</p><h2 id="you-h">Where you're reading this from</h2>
 <p>What your browser tells any website about you, worked out right here and shown to you only.</p></header>
 <div class="you-online"><span class="you-dot" aria-hidden="true"></span><b id="you-online" translate="no">…</b> <span class="you-online-txt">counting visitors…</span></div>
-<div class="you-map" id="you-map"><p class="rnd-wait">Locating…</p></div>
 <div class="you-mapbar"><span id="you-acc">Looking for your place…</span><button type="button" class="btn outline" id="you-precise">📍 Show my exact spot</button></div>
 <dl class="you-list" id="you-list"></dl>
-<p class="you-note">Your place comes first from your internet address (IP), which usually gives the city. For the exact spot, the button asks your browser, and your browser asks you first: no website can know it without your yes. Nothing here is saved or sent to this site. The IP and place are looked up by free services (GeoJS, ipwho.is or ipapi.co), the map comes from OpenStreetMap, and the visitor count only uses an anonymous random number.</p>
+<p class="you-note">Your place comes first from your internet address (IP), which usually gives the city. For the exact spot, the button asks your browser, and your browser asks you first: no website can know it without your yes. Nothing here is saved or sent to this site. The IP and place are looked up by free services (GeoJS, ipwho.is or ipapi.co), the exact address comes from OpenStreetMap, and the visitor count only uses an anonymous random number.</p>
 </section>"""
 
     page("random", "Random", f"""<div class="wrap">
