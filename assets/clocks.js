@@ -11,6 +11,22 @@
     ['Casablanca', 'Africa/Casablanca'], ['Algiers', 'Africa/Algiers'], ['New Delhi', 'Asia/Kolkata'], ['Singapore', 'Asia/Singapore'],
     ['Mexico City', 'America/Mexico_City'], ['Johannesburg', 'Africa/Johannesburg']];
   var randomBox = document.getElementById('clocks-random');
+
+  // The visitor's own clock: data-tz="local" becomes the time zone of their device.
+  Array.prototype.forEach.call(document.querySelectorAll('.clock[data-tz="local"]'), function (el) {
+    var tz = '';
+    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+    if (!tz) { el.parentNode.removeChild(el); return; }
+    el.setAttribute('data-tz', tz);
+    var place = tz.split('/').pop().replace(/_/g, ' ');
+    var city = el.querySelector('.clock-city');
+    city.textContent = 'Your time';
+    var sub = document.createElement('div');
+    sub.className = 'clock-where';
+    sub.textContent = place;
+    city.parentNode.insertBefore(sub, city.nextSibling);
+    el.querySelector('svg').setAttribute('aria-label', 'Clock: your time (' + place + ')');
+  });
   var items = [];
   var lastSlot = -1;
 
