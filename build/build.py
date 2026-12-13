@@ -25,6 +25,9 @@ LIT_V = hashlib.md5(open(os.path.join(ROOT, "assets", "lit-story.js"), "rb").rea
 LATEST_V = hashlib.md5(open(os.path.join(ROOT, "assets", "latest.js"), "rb").read()).hexdigest()[:8]
 TAFSIR_V = hashlib.md5(open(os.path.join(ROOT, "assets", "tafsir.js"), "rb").read()).hexdigest()[:8]
 JS_V = hashlib.md5(open(os.path.join(ROOT, "assets", "site.js"), "rb").read()).hexdigest()[:8]
+CLOCKS_V = hashlib.md5(open(os.path.join(ROOT, "assets", "clocks.js"), "rb").read()).hexdigest()[:8]
+VISITOR_V = hashlib.md5(open(os.path.join(ROOT, "assets", "visitor.js"), "rb").read()).hexdigest()[:8]
+ONLINE_V = hashlib.md5(open(os.path.join(ROOT, "assets", "online.js"), "rb").read()).hexdigest()[:8]
 CSS_V = hashlib.md5(open(os.path.join(ROOT, "assets", "style.css"), "rb").read()).hexdigest()[:8]
 WP = "https://benkhalifas.wordpress.com/wp-content/uploads/2026/11/"
 
@@ -353,6 +356,7 @@ def render(title, body, active="", description="", head=""):
 </div>
 </footer>
 <script src="/assets/site.js?v={JS_V}" defer></script>
+<script src="/assets/online.js?v={ONLINE_V}" defer></script>
 </body>
 </html>
 """
@@ -1046,12 +1050,27 @@ def main():
 
     (tn_l, tn_z), = CLOCKS
     clocks_html = f'<div class="clocks-row main">{clock_face(tn_l, tn_z, " big")}</div>'
+    # Under Tunis: the same clock at the visitor's own time (assets/clocks.js reads their time zone).
+    clocks_html += f'<div class="clocks-row main you-clock">{clock_face("Your time", "local", " big")}</div>'
+
+    # "You, right now": map of where the visitor is and what their browser tells
+    # (assets/visitor.js), and how many people are on the site (assets/online.js).
+    you_html = """<section class="you" id="you" aria-labelledby="you-h">
+<header><p class="eyebrow">You, right now</p><h2 id="you-h">Where you're reading this from</h2>
+<p>What your browser tells any website about you, worked out right here and shown to you only.</p></header>
+<div class="you-online"><span class="you-dot" aria-hidden="true"></span><b id="you-online" translate="no">…</b> <span class="you-online-txt">counting visitors…</span></div>
+<div class="you-map" id="you-map"><p class="rnd-wait">Locating…</p></div>
+<div class="you-mapbar"><span id="you-acc">Looking for your place…</span><button type="button" class="btn outline" id="you-precise">📍 Show my exact spot</button></div>
+<dl class="you-list" id="you-list"></dl>
+<p class="you-note">Your place comes first from your internet address (IP), which usually gives the city. For the exact spot, the button asks your browser, and your browser asks you first: no website can know it without your yes. Nothing here is saved or sent to this site. The IP and place are looked up by free services (GeoJS, ipwho.is or ipapi.co), the map comes from OpenStreetMap, and the visitor count only uses an anonymous random number.</p>
+</section>"""
 
     page("random", "Random", f"""<div class="wrap">
 <header class="rnd-banner"><p class="eyebrow">Random · new picks every 5 minutes</p>
 <h1>Random</h1>
 <p class="lead">A beautiful image or artwork, a video on Palestine or Islam, a video on AI or the news, a headline, an article to learn something, and further down a scary picture with a scary story, picked at random and shown right here on the page. Every 5 minutes, there's a new draw.</p>
 <div class="clocks">{clocks_html}</div></header>
+{you_html}
 <div class="rnd-clock" id="random" data-feeds="{e(feeds)}">
 <span>Draw <b id="rnd-draw">…</b></span>
 <span>Next draw in <b id="rnd-left">…</b> <small>(at <span id="rnd-at">…</span>, your time)</small></span>
@@ -1086,7 +1105,8 @@ def main():
 <p>Content is in English; the EN / FR / عربي buttons at the top translate the page.</p>
 </section>
 </div>
-<script src="/assets/clocks.js" defer></script>
+<script src="/assets/clocks.js?v={CLOCKS_V}" defer></script>
+<script src="/assets/visitor.js?v={VISITOR_V}" defer></script>
 <script src="/assets/random.js" defer></script>""".replace("{articles}", str(ARTICLES_COUNT)), "random",
          "A beautiful image or artwork, a video on Palestine, Islam, AI or the news, a headline, a Wikipedia article and a scary story, picked at random every 5 minutes.", back=True)
 

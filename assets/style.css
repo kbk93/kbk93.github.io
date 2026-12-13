@@ -1033,3 +1033,30 @@ article .ls-speaking { background: #fff3c4; border-radius: 4px; box-shadow: 0 0 
   .lisi-bar, .lisi-info { margin-left: 0; margin-right: 0; }
   .lisi-thumb { width: 74px; }
 }
+
+/* Random: the visitor's own clock under Tunis, then "You, right now" */
+.clocks-row.you-clock .clock { border-top: 1px dashed rgba(255, 255, 255, .28); padding-top: clamp(12px, 3vw, 20px); }
+.clock-where { font-size: clamp(.8rem, 2.8vw, .95rem); color: #d6ecde; letter-spacing: .04em; margin-top: -2px; }
+.you { margin-top: clamp(26px, 5vw, 40px); background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: clamp(18px, 4vw, 32px); }
+.you > header p:last-child { color: var(--muted); margin-top: 0; }
+.you-online { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: #eef6f1; color: var(--green-dark); font-size: .95rem; margin-bottom: 16px; }
+.you-online b { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.you-dot { width: 10px; height: 10px; border-radius: 50%; background: #b9c4bd; flex: none; }
+.you-online.live .you-dot { background: #2fb36a; box-shadow: 0 0 0 0 rgba(47, 179, 106, .6); animation: you-pulse 1.8s infinite; }
+@keyframes you-pulse { 0% { box-shadow: 0 0 0 0 rgba(47, 179, 106, .55); } 70% { box-shadow: 0 0 0 10px rgba(47, 179, 106, 0); } 100% { box-shadow: 0 0 0 0 rgba(47, 179, 106, 0); } }
+.you-map { position: relative; z-index: 0; height: clamp(260px, 55vw, 420px); border-radius: var(--radius); overflow: hidden; background: #eef1ee; border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; }
+.you-map > p { padding: 0 20px; text-align: center; }
+.you-map.leaflet-container { display: block; }
+.you-mapbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 12px 0 18px; font-size: .9rem; color: var(--muted); }
+.you-mapbar .btn { flex: none; }
+.you-pin span { display: block; width: 22px; height: 22px; border-radius: 50%; background: var(--green); border: 3px solid #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, .35); }
+.you-list { margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 0 28px; }
+.you-row { display: grid; grid-template-columns: 9.5em 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.you-row dt { color: var(--muted); font-size: .88rem; padding-top: 2px; }
+.you-row dd { margin: 0; font-weight: 500; overflow-wrap: anywhere; }
+.you-row dd small { display: block; font-weight: 400; color: var(--muted); font-size: .8rem; margin-top: 2px; }
+.you-row[data-k="time"], .you-row[data-k="address"] { grid-column: 1 / -1; }
+.you-note { font-size: .82rem; color: var(--muted); margin: 18px 0 0; }
+@media (max-width: 520px) { .you-row { grid-template-columns: 8.2em 1fr; gap: 10px; } }
+@media (max-width: 380px) { .you-row { grid-template-columns: 1fr; gap: 2px; } }
+[dir="rtl"] .you-row dd { text-align: right; }
