@@ -13,7 +13,8 @@
 //
 // Protections (all in the visitor's browser): Puter sign-in, automated browsers refused,
 // hidden "honeypot" field, limits per message / conversation / day, spam filter, and the
-// AI talks about anything (no taboo); its answers are read aloud automatically.
+// AI talks about anything (no taboo). Answers are read aloud (OpenAI voices through Puter,
+// the device's voice if that fails); the visitor can speak (🎤) or hold a live spoken dialogue (📞).
 (() => {
   // AI families in rotation: a new conversation = the next family. For each, the live
   // list from Puter is searched with "match"; "ids" are tried if that list can't be read.
@@ -217,6 +218,7 @@
     const fields = { resume, ia: c.ai, fin: why, duree: mins(c),
                      messages_du_visiteur: String(said.filter(m => m.role === "user").length),
                      langue_du_navigateur: navigator.language || "?" };
+    if (c.spoken) fields.messages_dits_a_voix = String(c.spoken) + (c.live ? " (dialogue en direct)" : "");
     if (c.flags.length) fields.alertes = c.flags.join(" · ");
     mail("résumé " + c.label + " · " + c.ai + (c.cont ? " (suite)" : ""), fields, leaving);
   }
@@ -230,68 +232,6 @@
     if (recent.filter(t => t === norm).length >= 2) return "You already sent that message.";
     recent.push(norm); recent = recent.slice(-6);
     return "";
-  }
-
-  // ---------- read the answers out loud (the browser's own voice, nothing sent anywhere) ----------
-  const synth = window.speechSynthesis;
-  let speakOn = true;
-  try { speakOn = localStorage.getItem("talknow-voice") !== "off"; } catch (e) {}
-  function langOf(txt) {
-    const ar = (txt.match(/[\u0600-\u06FF]/g) || []).length;
-    const lat = (txt.match(/[A-Za-z\u00C0-\u017F]/g) || []).length;
-    if (ar > lat) return "ar";
-    const fr = (txt.match(/\b(le|la|les|des|est|une|et|je|tu|vous|pas|que|qui|pour|avec|dans|c'est|salut|bonjour|merci|oui|non)\b|ça|[éèêàùç]/gi) || []).length;
-    const en = (txt.match(/\b(the|is|and|you|are|of|to|it|that|this|with|for|not|what)\b/gi) || []).length;
-    if (fr === en) { const n = (navigator.language || "en").slice(0, 2); return ["ar", "fr"].includes(n) ? n : "en"; }
-    return fr > en ? "fr" : "en";
-  }
-  function voiceFor(L) {
-    const LC = { ar: "ar-sa", fr: "fr-fr", en: "en-us" }[L];
-    const vs = synth.getVoices();
-    const code = v => (v.lang || "").toLowerCase().replace("_", "-");
-    const best = list => list.filter(v => /google|natural|neural|premium|enhanced/i.test(v.name))[0] || list[0] || null;
-    const exact = vs.filter(v => code(v) === LC);
-    if (exact.length) return best(exact);
-    let mine = vs.filter(v => code(v).indexOf(L) === 0);
-    if (L === "fr") { const nc = mine.filter(v => code(v) !== "fr-ca"); if (nc.length) mine = nc; }
-    return best(mine);
-  }
-  function speak(text) {
-    if (!synth || !speakOn) return;
-    synth.cancel();
-    const clean = text.replace(/```[\s\S]*?```/g, " ").replace(/https?:\/\/\S+/g, " ").replace(/[*#_`>|~]/g, " ").replace(/\s+/g, " ").trim();
-    if (!clean) return;
-    const L = langOf(clean), v = voiceFor(L);
-    // short pieces: some phones stop reading after ~15 s of a single utterance
-    const parts = clean.match(/[^.!?؟…\n]{1,220}[.!?؟…]*\s*/g) || [clean];
-    parts.forEach(t => {
-      const u = new SpeechSynthesisUtterance(t);
-      u.lang = v ? v.lang.replace("_", "-") : { ar: "ar-SA", fr: "fr-FR", en: "en-US" }[L];
-      if (v) u.voice = v;
-      synth.speak(u);
-    });
-  }
-  function unlockVoice() {             // phones only allow speech after a tap: say nothing, once, during a tap
-    if (!synth || unlockVoice.done) return;
-    unlockVoice.done = true;
-    try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; synth.speak(u); } catch (e) {}
-  }
-  function showVoice() {
-    const b = $("voice"); if (!b) return;
-    b.textContent = speakOn ? "🔊" : "🔇";
-    b.setAttribute("aria-label", speakOn ? "Voice on: tap to mute" : "Voice off: tap to hear the answers");
-    b.setAttribute("aria-pressed", String(speakOn));
-  }
-  if (synth && synth.getVoices().length === 0 && "onvoiceschanged" in synth) synth.onvoiceschanged = () => {};
-  if ($("voice")) {
-    if (!synth) $("voice").hidden = true;
-    showVoice();
-    $("voice").addEventListener("click", () => {
-      speakOn = !speakOn;
-      try { localStorage.setItem("talknow-voice", speakOn ? "on" : "off"); } catch (e) {}
-      if (!speakOn) synth.cancel(); else unlockVoice();
-      showVoice();
-    });
   }
 
   // ---------- chat ----------
@@ -410,50 +350,331 @@
   window.addEventListener("pageshow", ev => { if (ev.persisted && !conv) prepare(); });
   prepare();
 
-  $("newchat").addEventListener("click", () => { if (synth) synth.cancel(); if (!busy && models) newConversation(); });
+  $("newchat").addEventListener("click", () => { if (live) stopLive(); stopSpeaking(); if (!busy && models) newConversation(); });
 
   input.addEventListener("input", () => { $("count").textContent = input.value.length + " / " + LIMITS.maxChars; });
   input.addEventListener("keydown", e => {
     if (e.key === "Enter" && !e.shiftKey && !matchMedia("(pointer: coarse)").matches) { e.preventDefault(); $("form").requestSubmit(); }
   });
 
-  $("form").addEventListener("submit", async e => {
-    e.preventDefault();
-    if (busy) return;
+  // One message from the visitor, typed or spoken.
+  async function sendText(raw, how) {
+    if (busy) return false;
     if (!conv || conv.closed) {                                  // came back after leaving: carry on
-      if (!models) return;
+      if (!models) return false;
       newConversation(null, true);
-      if (!conv) return;
+      if (!conv) return false;
     }
-    if ($("website").value) { conv.flags.push("champ piège rempli (robot probable)"); return; }
-    const text = input.value.trim().slice(0, LIMITS.maxChars);
-    if (!text) return;
+    if ($("website").value) { conv.flags.push("champ piège rempli (robot probable)"); return false; }
+    const text = raw.trim().slice(0, LIMITS.maxChars);
+    if (!text) return false;
     const t = Date.now();
-    if (t - lastSent < LIMITS.minGapMs) { add("Slow down a little 🙂", "info"); return; }
+    if (t - lastSent < LIMITS.minGapMs) { add("Slow down a little 🙂", "info"); return false; }
     const spam = spamReason(text);
-    if (spam) { conv.flags.push("message bloqué : " + spam); add(spam, "info"); return; }
+    if (spam) { conv.flags.push("message bloqué : " + spam); add(spam, "info"); return false; }
     if (over("msg")) {
       stopChat("That's enough messages for today. Come back tomorrow 🙂");
       endConversation(conv, "Limite de messages du jour atteinte");
-      return;
+      return false;
     }
     if (turns >= LIMITS.maxTurns) {
       stopChat("This conversation is over. Tap “New conversation” to talk to another AI.");
       endConversation(conv, "Limite de " + LIMITS.maxTurns + " messages atteinte");
-      return;
+      return false;
     }
-    unlockVoice(); if (synth) synth.cancel();
+    unlockVoice(); stopSpeaking();
+    if (how) conv.spoken = (conv.spoken || 0) + 1;
     lastSent = t; turns++; bump("msg"); busy = true; send.disabled = true;
-    input.value = ""; $("count").textContent = "0 / " + LIMITS.maxChars;
-    add(text, "me");
+    if (!how) { input.value = ""; $("count").textContent = "0 / " + LIMITS.maxChars; }
+    add((how ? "🎤 " : "") + text, "me");
     history.push({ role: "user", content: text });
     const ok = await ask();
     if (!ok) {
       history.pop(); turns--;
-      input.value = text; $("count").textContent = text.length + " / " + LIMITS.maxChars;
-      add(puter.auth.isSignedIn() ? "No AI could answer just now. Your message is back in the box: tap Send again in a moment."
+      if (!how) { input.value = text; $("count").textContent = text.length + " / " + LIMITS.maxChars; }
+      add(puter.auth.isSignedIn() ? (how ? "No AI could answer just now. Say it again in a moment." : "No AI could answer just now. Your message is back in the box: tap Send again in a moment.")
                                   : "You were signed out of Puter. Reload the page to sign in again.", "info");
     }
-    busy = false; send.disabled = false; input.focus();
+    busy = false; send.disabled = false;
+    if (!how) input.focus();
+    return ok;
+  }
+
+  $("form").addEventListener("submit", e => { e.preventDefault(); sendText(input.value, ""); });
+
+  // ---------- voices: answers read out loud ----------
+  // Good voices first: OpenAI's voices through Puter (natural, speak Arabic, French and English).
+  // If that fails, the device's own voice. Nothing is stored anywhere.
+  const synth = window.speechSynthesis;
+  const VOICES = { marin: "Marin", cedar: "Cedar", coral: "Coral", onyx: "Onyx", device: "Device voice" };
+  let speakOn = true, voiceName = "marin";
+  try { speakOn = localStorage.getItem("talknow-voice") !== "off";
+        const v = localStorage.getItem("talknow-voicename"); if (VOICES[v]) voiceName = v; } catch (e) {}
+  const player = new Audio();          // one player, unlocked by a tap, so phones let it play later
+  player.preload = "auto";
+  let speakToken = 0, speaking = Promise.resolve();
+
+  function langOf(txt) {
+    const ar = (txt.match(/[؀-ۿ]/g) || []).length;
+    const lat = (txt.match(/[A-Za-zÀ-ſ]/g) || []).length;
+    if (ar > lat) return "ar";
+    const fr = (txt.match(/\b(le|la|les|des|est|une|et|je|tu|vous|pas|que|qui|pour|avec|dans|c'est|salut|bonjour|merci|oui|non)\b|ça|[éèêàùç]/gi) || []).length;
+    const en = (txt.match(/\b(the|is|and|you|are|of|to|it|that|this|with|for|not|what)\b/gi) || []).length;
+    if (fr === en) { const n = (navigator.language || "en").slice(0, 2); return ["ar", "fr"].includes(n) ? n : "en"; }
+    return fr > en ? "fr" : "en";
+  }
+  function deviceVoice(L) {
+    if (!synth) return null;
+    const LC = { ar: "ar-sa", fr: "fr-fr", en: "en-us" }[L];
+    const vs = synth.getVoices();
+    const code = v => (v.lang || "").toLowerCase().replace("_", "-");
+    const best = list => list.filter(v => /google|natural|neural|premium|enhanced/i.test(v.name))[0] || list[0] || null;
+    const exact = vs.filter(v => code(v) === LC);
+    if (exact.length) return best(exact);
+    let mine = vs.filter(v => code(v).indexOf(L) === 0);
+    if (L === "fr") { const nc = mine.filter(v => code(v) !== "fr-ca"); if (nc.length) mine = nc; }
+    return best(mine);
+  }
+  // Pieces of about 400 characters, cut at the end of a sentence: the first one starts quickly.
+  function pieces(text, max) {
+    const out = []; let cur = "";
+    (text.match(/[^.!?؟…\n]+[.!?؟…]*\s*/g) || [text]).forEach(s => {
+      if ((cur + s).length > max && cur) { out.push(cur.trim()); cur = ""; }
+      cur += s;
+      while (cur.length > max) { out.push(cur.slice(0, max)); cur = cur.slice(max); }
+    });
+    if (cur.trim()) out.push(cur.trim());
+    return out;
+  }
+  function sayDevice(text, my) {
+    return new Promise(res => {
+      if (!synth) return res();
+      const L = langOf(text), v = deviceVoice(L);
+      const parts = pieces(text, 220);
+      let k = 0;
+      (function one() {
+        if (my !== speakToken || k >= parts.length) return res();
+        const u = new SpeechSynthesisUtterance(parts[k++]);
+        u.lang = v ? v.lang.replace("_", "-") : { ar: "ar-SA", fr: "fr-FR", en: "en-US" }[L];
+        if (v) u.voice = v;
+        u.onend = one; u.onerror = () => res();
+        synth.speak(u);
+      })();
+    });
+  }
+  function ttsUrl(text) {             // one piece → an audio address, from Puter's OpenAI voices
+    return timeout(puter.ai.txt2speech(text, { provider: "openai", model: "gpt-4o-mini-tts", voice: voiceName }), 20000)
+      .then(a => { if (!a || !a.src) throw new Error("no audio"); return a.src; });
+  }
+  function playUrl(src, my) {
+    return new Promise(res => {
+      if (my !== speakToken) return res(false);
+      player.onended = () => res(true);
+      player.onerror = () => res(false);
+      player.src = src;
+      const p = player.play();
+      if (p && p.catch) p.catch(() => res(false));
+    });
+  }
+  async function sayGood(text, my) {
+    const parts = pieces(text, 400);
+    let next = ttsUrl(parts[0]);
+    for (let k = 0; k < parts.length; k++) {
+      let src;
+      try { src = await next; } catch (e) { return sayDevice(parts.slice(k).join(" "), my); }
+      if (my !== speakToken) return;
+      if (k + 1 < parts.length) { next = ttsUrl(parts[k + 1]); next.catch(() => {}); }   // prepare the next piece while this one plays
+      const ok = await playUrl(src, my);
+      if (!ok) { if (my !== speakToken) return; return sayDevice(parts.slice(k).join(" "), my); }
+    }
+  }
+  function stopSpeaking() {
+    speakToken++;
+    try { player.pause(); } catch (e) {}
+    if (synth) synth.cancel();
+  }
+  function speak(text) {
+    stopSpeaking();
+    if (!speakOn) return (speaking = Promise.resolve());
+    const clean = text.replace(/```[\s\S]*?```/g, " ").replace(/https?:\/\/\S+/g, " ").replace(/[*#_`>|~]/g, " ").replace(/\s+/g, " ").trim();
+    if (!clean) return (speaking = Promise.resolve());
+    const my = speakToken;
+    speaking = (voiceName === "device" ? sayDevice(clean, my) : sayGood(clean, my)).catch(() => {});
+    return speaking;
+  }
+  function unlockVoice() {             // phones only allow sound after a tap: play silence once, during a tap
+    if (unlockVoice.done) return;
+    unlockVoice.done = true;
+    try { player.src = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA="; const p = player.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+    try { if (synth) { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; synth.speak(u); } } catch (e) {}
+  }
+  function showVoice() {
+    const b = $("voice"); if (!b) return;
+    b.textContent = speakOn ? "🔊" : "🔇";
+    b.setAttribute("aria-label", speakOn ? "Voice on: tap to mute" : "Voice off: tap to hear the answers");
+    b.setAttribute("aria-pressed", String(speakOn));
+  }
+  if (synth && synth.getVoices().length === 0 && "onvoiceschanged" in synth) synth.onvoiceschanged = () => {};
+  showVoice();
+  $("voice").addEventListener("click", () => {
+    speakOn = !speakOn;
+    try { localStorage.setItem("talknow-voice", speakOn ? "on" : "off"); } catch (e) {}
+    if (!speakOn) stopSpeaking(); else unlockVoice();
+    showVoice();
   });
+  $("voicename").value = voiceName;
+  $("voicename").addEventListener("change", e => {
+    voiceName = e.target.value;
+    try { localStorage.setItem("talknow-voicename", voiceName); } catch (e2) {}
+    unlockVoice();
+    const L = langOf((history.filter(m => m.role === "user").pop() || {}).content || "");
+    speak({ ar: "مرحبا، هذا صوتي.", fr: "Bonjour, voici ma voix.", en: "Hi, this is my voice." }[L]);
+  });
+
+  // ---------- the visitor speaks: microphone → text ----------
+  // Recorded in the browser, written out by Puter (it finds the language by itself), then sent.
+  // The recording stops by itself after a short silence. Nothing is kept.
+  const canRecord = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+  let micStream = null, recording = null, live = false;
+
+  async function openMic() {
+    if (micStream && micStream.getAudioTracks().some(t => t.readyState === "live")) return micStream;
+    micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    return micStream;
+  }
+  function closeMic() { if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; } }
+
+  // Records until the visitor stops talking (or taps again). Resolves with a Blob, or null if nothing was said.
+  function record(onState) {
+    return new Promise(async resolve => {
+      let stream;
+      try { stream = await openMic(); }
+      catch (e) { add("The microphone is blocked. Allow it for this site in your browser, then try again.", "info"); return resolve(null); }
+      const type = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg"].find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || "";
+      const rec = new MediaRecorder(stream, type ? { mimeType: type } : undefined);
+      const chunks = []; let heard = false, done = false;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      const ctx = AC ? new AC() : null;
+      let raf = 0, silentSince = 0; const t0 = Date.now();
+      function finish(keep) {
+        if (done) return; done = true;
+        cancelAnimationFrame(raf); clearInterval(tick);
+        rec.onstop = () => {
+          if (ctx) ctx.close().catch(() => {});
+          resolve(keep && heard && chunks.length ? new Blob(chunks, { type: rec.mimeType || type || "audio/webm" }) : null);
+        };
+        try { rec.stop(); } catch (e) { resolve(null); }
+      }
+      recording = { stop: () => finish(true), cancel: () => finish(false) };
+      rec.ondataavailable = ev => { if (ev.data && ev.data.size) chunks.push(ev.data); };
+      rec.start(250);
+      onState && onState("listening");
+      let tick = 0;
+      if (ctx) {
+        const an = ctx.createAnalyser(); an.fftSize = 1024;
+        ctx.createMediaStreamSource(stream).connect(an);
+        const buf = new Uint8Array(an.fftSize);
+        const loop = () => {
+          an.getByteTimeDomainData(buf);
+          let sum = 0; for (let i = 0; i < buf.length; i++) { const v = (buf[i] - 128) / 128; sum += v * v; }
+          const level = Math.sqrt(sum / buf.length);
+          const now2 = Date.now();
+          if (level > 0.035) { heard = true; silentSince = 0; onState && onState("hearing"); }
+          else if (heard) { if (!silentSince) silentSince = now2; if (now2 - silentSince > 1400) return finish(true); }
+          if (!heard && now2 - t0 > 12000) return finish(false);       // nothing said for 12 s
+          if (now2 - t0 > 60000) return finish(true);                   // one minute at most
+          raf = requestAnimationFrame(loop);
+        };
+        if (ctx.state === "suspended") ctx.resume().catch(() => {});
+        loop();
+        tick = setInterval(() => { if (document.hidden) finish(heard); }, 1000);  // rAF stops in the background
+      } else { heard = true; tick = setTimeout(() => finish(true), 15000); }
+    });
+  }
+
+  async function transcribe(blob) {
+    for (const opts of [{ provider: "openai" }, { provider: "gemini" }]) {
+      try {
+        const r = await timeout(puter.ai.speech2txt(blob, Object.assign({ response_format: "text" }, opts)), 30000);
+        const t = (typeof r === "string" ? r : (r && r.text) || "").trim();
+        if (t) return t;
+      } catch (e) {}
+    }
+    return "";
+  }
+
+  const micBtn = $("mic"), liveBtn = $("live"), liveBar = $("livebar");
+  function micState(s) {
+    micBtn.classList.toggle("on", s === "listening" || s === "hearing");
+    micBtn.textContent = s === "listening" || s === "hearing" ? "■" : s === "writing" ? "…" : "🎤";
+    micBtn.setAttribute("aria-label", s === "listening" || s === "hearing" ? "Stop and send" : "Speak your message");
+  }
+  function liveState(s) {
+    const txt = { listening: "🎙️ Listening… talk when you're ready", hearing: "🎙️ Listening…", writing: "✍️ Writing down what you said…",
+                  thinking: "💭 The AI is thinking…", speaking: "🔊 The AI is talking (tap to interrupt)" }[s] || "";
+    $("livestate").textContent = txt;
+    liveBar.dataset.state = s;
+  }
+
+  // Tap 🎤: speak, it stops by itself when you stop talking (or tap again), then it's sent.
+  micBtn.addEventListener("click", async () => {
+    if (recording) { recording.stop(); return; }
+    if (busy || live || !conv && !models) return;
+    unlockVoice(); stopSpeaking();
+    const blob = await record(micState);
+    recording = null;
+    if (!live) closeMic();
+    if (!blob) { micState(""); return; }
+    micState("writing");
+    const text = await transcribe(blob);
+    micState("");
+    if (!text) { add("I couldn't hear that clearly. Tap 🎤 and try again.", "info"); return; }
+    sendText(text, "voix");
+  });
+
+  // Live conversation: listen → send → the AI answers out loud → listen again, until "End".
+  async function liveLoop() {
+    while (live) {
+      if (input.disabled) { stopLive(); break; }
+      const blob = await record(liveState);
+      recording = null;
+      if (!live) break;
+      if (!blob) continue;                       // silence: keep listening
+      liveState("writing");
+      const text = await transcribe(blob);
+      if (!live) break;
+      if (!text) continue;
+      liveState("thinking");
+      await sendText(text, "direct");
+      if (!live) break;
+      liveState("speaking");
+      await speaking;
+      await wait(250);
+    }
+  }
+  function startLive() {
+    if (!canRecord) { add("Live talk needs a microphone and a recent browser (Chrome, Safari, Firefox).", "info"); return; }
+    live = true;
+    if (!speakOn) { speakOn = true; showVoice(); }
+    unlockVoice(); stopSpeaking();
+    liveBar.hidden = false; liveBtn.textContent = "End live";
+    liveBtn.classList.add("on");
+    if (conv) conv.live = true;
+    liveLoop();
+  }
+  function stopLive() {
+    live = false;
+    if (recording) recording.cancel();
+    recording = null;
+    stopSpeaking(); closeMic();
+    liveBar.hidden = true; liveBtn.textContent = "📞 Live";
+    liveBtn.classList.remove("on");
+  }
+  liveBtn.addEventListener("click", () => { live ? stopLive() : startLive(); });
+  $("livestop").addEventListener("click", stopLive);
+  liveBar.addEventListener("click", e => {          // tap while the AI talks: it stops and listens to you
+    if (e.target.id !== "livestop" && liveBar.dataset.state === "speaking") stopSpeaking();
+  });
+  if (!canRecord) { micBtn.hidden = true; liveBtn.hidden = true; }
+
 })();
