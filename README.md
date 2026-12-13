@@ -207,13 +207,13 @@ vidéo en tête de `videos.json` et sa carte en haut de `videos/index.html`.
 
 ## Talk now (chat avec une IA)
 
-La page `/talk-now/` (dans Services) permet de discuter gratuitement avec une IA via Puter.js : pas de clé, pas de serveur, rien n'est stocké dans le dépôt, aucun travail pour Claude. Chaque nouvelle conversation passe à la famille d'IA suivante (GPT, Claude, Gemini, Llama, Mistral, DeepSeek) ; les noms exacts sont lus en direct dans la liste de Puter (`puter.ai.listModels`), donc un vieux nom de modèle ne casse plus rien. Si une IA ne répond pas, le même message part à l'IA suivante et la conversation continue ; en dernier recours, l'IA par défaut de Puter.
+La page `/talk-now/` (dans Services) permet de discuter gratuitement avec une IA via Puter.js : pas de clé, pas de serveur, rien n'est stocké dans le dépôt, aucun travail pour Claude. Réservé aux adultes (18+) : l'IA reçoit pour consigne de parler de tout, sans tabou, sans morale ni avertissements (les limites propres à chaque fabricant d'IA restent, la page ne peut pas les retirer). Les réponses sont lues à voix haute automatiquement par la voix du navigateur (langue détectée : AR / FR / EN) ; le bouton 🔊 coupe ou remet le son, choix gardé dans le navigateur. Chaque nouvelle conversation passe à la famille d'IA suivante (GPT, Claude, Gemini, Llama, Mistral, Grok, DeepSeek) ; les noms exacts sont lus en direct dans la liste de Puter (`puter.ai.listModels`), donc un vieux nom de modèle ne casse plus rien. Si une IA ne répond pas, le même message part à l'IA suivante et la conversation continue ; en dernier recours, l'IA par défaut de Puter.
 
 Bouton de départ : jamais grisé (plus de case à cocher ni d'attente imposée). Il affiche « Loading… » pendant le chargement de Puter, « Try again » avec une explication si Puter ne charge pas. Un visiteur déjà connecté à Puter arrive directement dans le chat.
 
 E-mail : un seul par conversation (karim@benkhalifa.tn, copie Gmail, via FormSubmit), avec un résumé en points écrit par l'IA pendant la conversation, la durée, l'IA, la langue et les alertes. Il part quand le visiteur commence une nouvelle conversation, atteint une limite, ou quitte la page / la met en arrière-plan (téléphone). S'il revient et continue, la suite arrive dans un e-mail marqué « (suite) ». Aucun e-mail à la connexion, aucun si le visiteur n'a rien écrit.
 
-Protections (dans le navigateur) : connexion Puter, navigateurs automatisés refusés, champ piège, limites (800 caractères, 3 s entre deux messages, 40 messages par conversation, 15 conversations, 150 messages et 20 e-mails par jour et par navigateur), filtre anti-spam, consignes à l'IA contre arnaques et demandes de données. Tout est dans `assets/talk.js` ; la page est générée par `build/build.py`.
+Protections (dans le navigateur) : connexion Puter, navigateurs automatisés refusés, champ piège, limites (800 caractères, 3 s entre deux messages, 40 messages par conversation, 15 conversations, 150 messages et 20 e-mails par jour et par navigateur), filtre anti-spam. Tout est dans `assets/talk.js` ; la page est générée par `build/build.py`.
 
 ## Bandeau défilant (style chaîne d'info)
 
