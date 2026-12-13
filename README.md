@@ -213,6 +213,8 @@ Bouton de départ : jamais grisé (plus de case à cocher ni d'attente imposée)
 
 E-mail : un seul par conversation (karim@benkhalifa.tn, copie Gmail, via FormSubmit), avec un résumé en points écrit par l'IA pendant la conversation, la durée, l'IA, la langue et les alertes. Il part quand le visiteur commence une nouvelle conversation, atteint une limite, ou quitte la page / la met en arrière-plan (téléphone). S'il revient et continue, la suite arrive dans un e-mail marqué « (suite) ». Aucun e-mail à la connexion, aucun si le visiteur n'a rien écrit.
 
+Crédit Puter épuisé : chaque compte Puter a un crédit gratuit mensuel ; quand il est vide, Puter renvoie une erreur 402 et ouvre sa fenêtre « Low Balance » (élément `usage-limit-dialog`). Cette fenêtre est masquée (CSS + suppression), et la page bascule seule sur des relais gratuits : IA Pollinations sans compte (`text.pollinations.ai/openai`, lente, une requête à la fois, attente automatique si elle demande de patienter), voix de l'appareil, reconnaissance vocale du navigateur pour 🎤 et Live. Pour économiser le crédit, le résumé est refait tous les 3 messages avec l'IA la plus légère, plus une fois à la fin ; sans crédit, l'e-mail contient l'échange brut à la place du résumé.
+
 Protections (dans le navigateur) : connexion Puter, navigateurs automatisés refusés, champ piège, limites (800 caractères, 3 s entre deux messages, 40 messages par conversation, 15 conversations, 150 messages et 20 e-mails par jour et par navigateur), filtre anti-spam. Tout est dans `assets/talk.js` ; la page est générée par `build/build.py`.
 
 ## Bandeau défilant (style chaîne d'info)

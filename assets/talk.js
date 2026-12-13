@@ -62,6 +62,27 @@
   const log = $("log"), input = $("input"), send = $("send"), start = $("signin"), gateMsg = $("gate-msg");
   const visit = Math.random().toString(36).slice(2, 6);
   let models = null;               // [{ name, id }] once known
+  // Puter's free monthly credit (per account) can run out. Then Puter shows its own
+  // "Low Balance" window: it is hidden here and the page switches to free backups instead
+  // (a free AI without account, the device's voice, the browser's speech recognition).
+  let noCredit = false;
+  function isFunds(e) {
+    if (!e) return false;
+    if (typeof e === "object") {
+      const n = e.error && typeof e.error === "object" ? e.error : {};
+      if ([e.code, n.code].includes("insufficient_funds") || [e.status, n.status].includes(402) ||
+          (e.metadata && e.metadata.usage_limited === true)) return true;
+    }
+    return /insufficient|low balance|not have enough funding|usage.?limit/i.test(String((e && (e.message || (e.error && e.error.message) || e.error)) || e));
+  }
+  function outOfCredit() {
+    if (noCredit) return;
+    noCredit = true;
+    if (conv) conv.flags.push("crédit Puter du visiteur épuisé, IA de secours utilisée");
+    try { add("Free AI credit used up for this account this month, so I switched to the free backup AI. It works the same, just a bit slower.", "info"); } catch (e) {}
+  }
+  const killDialog = () => document.querySelectorAll("usage-limit-dialog").forEach(d => { d.remove(); outOfCredit(); });
+  new MutationObserver(killDialog).observe(document.documentElement, { childList: true, subtree: true });
   let history = [], turns = 0, lastSent = 0, busy = false, current = 0, conv = null, convCount = 0, recent = [];
 
   // ---------- small daily counters, kept in the visitor's own browser ----------
@@ -163,17 +184,23 @@
   const transcript = c => c.msgs.filter(m => m.role !== "system")
     .map(m => (m.role === "user" ? "Visiteur : " : "IA : ") + m.content).join("\n\n");
 
-  function refreshSummary(c) {
+  // Kept cheap: redone every 3 messages from the visitor (and once more at the end), with the lightest AI.
+  function refreshSummary(c, force) {
+    if (noCredit) return Promise.resolve();
+    const users = c.msgs.filter(m => m.role === "user").length;
+    if (!force && users % 3 !== 1 && (c.summaryUpTo || 0) > 0) return Promise.resolve();
     if (c.summarizing) { c.again = true; return c.summarizing; }
     const upTo = c.msgs.length;
     const text = transcript(c).slice(-24000);
     c.summarizing = (async () => {
-      for (const m of [null, models[current] && models[current].id]) {   // default AI first, then the chat's AI
+      const light = (models.find(x => x.id && /(nano|lite|mini|haiku|small)/i.test(x.id)) || {}).id;
+      for (const m of [light, null]) {                                  // lightest AI first, then Puter's default
+        if (noCredit) break;
         try {
           const res = await timeout(puter.ai.chat(SUMMARY + text, m ? { model: m } : {}), 30000);
           const s = plain(res).trim();
           if (s) { c.summary = s; c.summaryUpTo = upTo; break; }
-        } catch (e) {}
+        } catch (e) { if (isFunds(e)) { outOfCredit(); break; } }
       }
       c.summarizing = null;
       if (c.again && !c.closed) { c.again = false; refreshSummary(c); }
@@ -208,11 +235,12 @@
     c.closed = true;
     // Not leaving: give the summary a few seconds to catch up with the last messages.
     if (!leaving && (c.summaryUpTo || 0) < c.msgs.length) {
-      try { await timeout(refreshSummary(c), 12000); } catch (e) {}
+      try { await timeout(refreshSummary(c, true), 12000); } catch (e) {}
     }
     let resume = c.summary || "";
     const missing = c.msgs.slice(c.summaryUpTo || 1).filter(m => m.role !== "system");
-    if (!resume) resume = "(Résumé pas prêt à temps, voici l'échange)\n\n" + transcript(c).slice(0, 6000);
+    if (!resume) resume = (noCredit ? "(Pas de résumé : le crédit IA gratuit du visiteur était épuisé. Voici l'échange)"
+                                    : "(Résumé pas prêt à temps, voici l'échange)") + "\n\n" + transcript(c).slice(0, 6000);
     else if (missing.length) resume += "\n\nDerniers messages, pas encore dans le résumé :\n" +
       missing.map(m => (m.role === "user" ? "Visiteur : " : "IA : ") + m.content).join("\n").slice(0, 3000);
     const fields = { resume, ia: c.ai, fin: why, duree: mins(c),
@@ -270,9 +298,38 @@
     if (!cont) input.focus();
   }
 
+  // Free backup AI, no account and no key (Pollinations). Slower: it serves one request
+  // at a time per visitor, so it may ask to wait a few seconds.
+  const BACKUP_NAME = "Free backup AI";
+  async function askBackup(bubble) {
+    for (let tries = 0; tries < 3; tries++) {
+      try {
+        bubble.textContent = tries ? "… (the free AI is busy, waiting a few seconds)" : "…";
+        const r = await timeout(fetch("https://text.pollinations.ai/openai", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ model: "openai", messages: history.slice(-20), private: true, referrer: "benkhalifa.tn" })
+        }), 60000);
+        if (r.status === 402 || r.status === 429) {
+          const ra = Math.min(35, parseInt(r.headers.get("Retry-After") || "15", 10) || 15);
+          await wait(ra * 1000); continue;
+        }
+        if (!r.ok) throw new Error("backup " + r.status);
+        const raw = await r.text();
+        let answer = raw;
+        try { const j = JSON.parse(raw); answer = (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || ""; } catch (e) {}
+        answer = String(answer || "").trim();
+        if (!answer) throw new Error("empty");
+        bubble.textContent = answer;
+        return answer;
+      } catch (e) { await wait(3000); }
+    }
+    return "";
+  }
+
   // Send the message; if this AI fails, the next one answers. The conversation goes on.
   async function ask() {
     const bubble = add("…", "ai");
+    if (noCredit) return backupTurn(bubble);
     const order = [];
     for (let k = 0; k < models.length; k++) order.push((current + k) % models.length);
     for (const i of order) {
@@ -292,12 +349,22 @@
           refreshSummary(conv);
           return true;
         } catch (e) {
+          if (isFunds(e)) { outOfCredit(); log.appendChild(bubble); return backupTurn(bubble); }
           if (!puter.auth.isSignedIn()) { bubble.remove(); return false; }
         }
       }
     }
-    bubble.remove();
-    return false;
+    return backupTurn(bubble);          // every Puter AI failed: the free backup answers
+  }
+
+  async function backupTurn(bubble) {
+    const answer = await askBackup(bubble);
+    if (!answer) { bubble.remove(); return false; }
+    if (conv.ai !== BACKUP_NAME) { conv.ai = BACKUP_NAME; $("who").innerHTML = "AI: <b>" + BACKUP_NAME + "</b>"; }
+    history.push({ role: "assistant", content: answer });
+    log.scrollTop = log.scrollHeight;
+    speak(answer);
+    return true;
   }
 
   // Leaving or putting the page in the background: the email goes out now (phones often
@@ -477,11 +544,12 @@
     });
   }
   async function sayGood(text, my) {
+    if (noCredit) return sayDevice(text, my);
     const parts = pieces(text, 400);
     let next = ttsUrl(parts[0]);
     for (let k = 0; k < parts.length; k++) {
       let src;
-      try { src = await next; } catch (e) { return sayDevice(parts.slice(k).join(" "), my); }
+      try { src = await next; } catch (e) { if (isFunds(e)) outOfCredit(); return sayDevice(parts.slice(k).join(" "), my); }
       if (my !== speakToken) return;
       if (k + 1 < parts.length) { next = ttsUrl(parts[k + 1]); next.catch(() => {}); }   // prepare the next piece while this one plays
       const ok = await playUrl(src, my);
@@ -592,13 +660,38 @@
     });
   }
 
+  // Free backup for the microphone: the browser's own speech recognition (Chrome, Edge, Safari).
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  function srLang() {
+    const said = history.filter(m => m.role !== "system").map(m => m.content).slice(-4).join(" ");
+    const L = said ? langOf(said) : (navigator.language || "en").slice(0, 2);
+    return { ar: "ar-TN", fr: "fr-FR" }[L] || "en-US";
+  }
+  function listenSR(onState) {
+    return new Promise(resolve => {
+      if (!SR) return resolve("");
+      const r = new SR();
+      r.lang = srLang(); r.interimResults = false; r.continuous = false; r.maxAlternatives = 1;
+      let text = "", done = false;
+      const end = () => { if (done) return; done = true; recording = null; resolve(text.trim()); };
+      recording = { stop: () => { try { r.stop(); } catch (e) { end(); } }, cancel: () => { text = ""; try { r.abort(); } catch (e) {} end(); } };
+      r.onresult = ev => { for (let i = ev.resultIndex; i < ev.results.length; i++) if (ev.results[i].isFinal) text += ev.results[i][0].transcript + " "; };
+      r.onspeechstart = () => onState && onState("hearing");
+      r.onerror = ev => { if (ev.error === "not-allowed") add("The microphone is blocked. Allow it for this site in your browser, then try again.", "info"); end(); };
+      r.onend = end;
+      try { r.start(); onState && onState("listening"); } catch (e) { end(); }
+    });
+  }
+  const useSR = () => noCredit && !!SR;
+
   async function transcribe(blob) {
     for (const opts of [{ provider: "openai" }, { provider: "gemini" }]) {
+      if (noCredit) return "";
       try {
         const r = await timeout(puter.ai.speech2txt(blob, Object.assign({ response_format: "text" }, opts)), 30000);
         const t = (typeof r === "string" ? r : (r && r.text) || "").trim();
         if (t) return t;
-      } catch (e) {}
+      } catch (e) { if (isFunds(e)) { outOfCredit(); return ""; } }
     }
     return "";
   }
@@ -617,16 +710,25 @@
   }
 
   // Tap 🎤: speak, it stops by itself when you stop talking (or tap again), then it's sent.
+  // One spoken message → text. Puter writes it down; without credit, the browser's recognition does.
+  async function hearOnce(onState) {
+    if (useSR()) { closeMic(); return await listenSR(onState); }
+    const blob = await record(onState);
+    recording = null;
+    if (!blob) return "";
+    onState("writing");
+    const text = await transcribe(blob);
+    if (!text && useSR()) { closeMic(); onState("listening"); return await listenSR(onState); }   // credit just ran out: listen again, for free
+    return text;
+  }
+
   micBtn.addEventListener("click", async () => {
     if (recording) { recording.stop(); return; }
     if (busy || live || !conv && !models) return;
     unlockVoice(); stopSpeaking();
-    const blob = await record(micState);
+    const text = await hearOnce(micState);
     recording = null;
     if (!live) closeMic();
-    if (!blob) { micState(""); return; }
-    micState("writing");
-    const text = await transcribe(blob);
     micState("");
     if (!text) { add("I couldn't hear that clearly. Tap 🎤 and try again.", "info"); return; }
     sendText(text, "voix");
@@ -636,14 +738,10 @@
   async function liveLoop() {
     while (live) {
       if (input.disabled) { stopLive(); break; }
-      const blob = await record(liveState);
+      const text = await hearOnce(liveState);
       recording = null;
       if (!live) break;
-      if (!blob) continue;                       // silence: keep listening
-      liveState("writing");
-      const text = await transcribe(blob);
-      if (!live) break;
-      if (!text) continue;
+      if (!text) { await wait(200); continue; }  // silence: keep listening
       liveState("thinking");
       await sendText(text, "direct");
       if (!live) break;
@@ -653,7 +751,7 @@
     }
   }
   function startLive() {
-    if (!canRecord) { add("Live talk needs a microphone and a recent browser (Chrome, Safari, Firefox).", "info"); return; }
+    if (!canRecord && !SR) { add("Live talk needs a microphone and a recent browser (Chrome, Safari, Firefox).", "info"); return; }
     live = true;
     if (!speakOn) { speakOn = true; showVoice(); }
     unlockVoice(); stopSpeaking();
@@ -675,6 +773,6 @@
   liveBar.addEventListener("click", e => {          // tap while the AI talks: it stops and listens to you
     if (e.target.id !== "livestop" && liveBar.dataset.state === "speaking") stopSpeaking();
   });
-  if (!canRecord) { micBtn.hidden = true; liveBtn.hidden = true; }
+  if (!canRecord && !SR) { micBtn.hidden = true; liveBtn.hidden = true; }
 
 })();
