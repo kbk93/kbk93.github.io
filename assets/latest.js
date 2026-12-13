@@ -22,7 +22,7 @@
     classics: ['arts', 'Classics revisited', '/arts/classics/'],
     abstract: ['arts', 'Abstract', '/arts/abstract/'],
     sketches: ['arts', 'Sketches', '/arts/sketches/'],
-    miscarts: ['arts', 'Miscarts', '/arts/miscarts/'],
+    miscarts: ['arts', 'Miscellaneous', '/arts/miscarts/'],
     arts: ['arts', '', '/arts/'],
     architecture: ['cari', 'Architecture', '/caricatures/architecture/'],
     politics: ['cari', 'Politics', '/caricatures/politics/'],

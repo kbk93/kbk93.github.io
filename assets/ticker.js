@@ -27,7 +27,7 @@
     classics: ['Arts · Classics revisited', '/arts/classics/'],
     abstract: ['Arts · Abstract', '/arts/abstract/'],
     sketches: ['Arts · Sketches', '/arts/sketches/'],
-    miscarts: ['Arts · Miscarts', '/arts/miscarts/'],
+    miscarts: ['Arts · Miscellaneous', '/arts/miscarts/'],
     arts: ['Arts', '/arts/'],
     architecture: ['Caricatures · Architecture', '/caricatures/architecture/'],
     politics: ['Caricatures · Politics', '/caricatures/politics/'],

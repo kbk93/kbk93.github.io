@@ -26,7 +26,7 @@
   var COLLS = [['palestine', 'Palestine 🇵🇸', 'flag-ps'], ['orient', 'Orient &amp; miniatures', ''],
     ['patterns', 'Patterns &amp; tiles', ''], ['mediterranean', 'Mediterranean', ''], ['cubism', 'Cubism', ''],
     ['dada', 'Dada &amp; pop', ''], ['posters', 'Retro posters', ''], ['classics', 'Classics revisited', ''],
-    ['abstract', 'Abstract', ''], ['sketches', 'Sketches', ''], ['miscarts', 'Miscarts', '']];
+    ['abstract', 'Abstract', ''], ['sketches', 'Sketches', ''], ['miscarts', 'Miscellaneous', '']];
   // INSPIRATIONS of build.py (images found online, not Karim's): gallery key, page slug, name
   var INSP = [['insp-misc', 'misc', 'Misc'], ['insp-social', 'social', 'Social'], ['insp-artsy', 'artsy', 'Artsy'], ['insp-it', 'it', 'IT']];
   // BLOG_CATS of build.py: slug, name

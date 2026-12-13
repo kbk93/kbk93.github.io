@@ -63,7 +63,7 @@ ARTS_COLLECTIONS = [
     ("classics", "Classics revisited", ""),
     ("abstract", "Abstract", ""),
     ("sketches", "Sketches", ""),
-    ("miscarts", "Miscarts", ""),
+    ("miscarts", "Miscellaneous", ""),
 ]
 ARTS_INTROS = {
     "palestine": "Pieces for Palestine and its people.",
