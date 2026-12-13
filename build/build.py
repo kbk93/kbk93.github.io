@@ -477,7 +477,7 @@ def main():
         "play": ("/play/", "Play!", "Chess, tic-tac-toe, pool, penalties or UNO, against the computer or a friend, right here on the page.", "Pick a game"),
         "lisicafe": ("/lisicafe/", "Lisicafé", "Short videos from Karim's Telegram channel, played right here: no app, no account. Swipe or use the arrows.", "Watch"),
         "teaching": ("/teaching/", "Teaching", "Online lessons by video call with Karim, an architect: Revit, SketchUp, AutoCAD and Photoshop.", "Ask for lessons"),
-        "talk-now": ("/talk-now/", "Talk now", "Chat for free with an AI about anything, no taboo, answers read out loud. Each new conversation, a different AI.", "Start talking"),
+        "talk-now": ("/talk-now/", "Talk now", "Chat for free with an AI about anything, no taboo: type, speak, or talk live, and hear the answers. A different AI each time.", "Start talking"),
         "shopping": ("/shopping/", "Shopping", "Search Tunisian online shops at once and see the best platform, with prices and links.", "Find a product"),
         "web-design": ("/web-design/", "Websites", "Websites built from scratch, for your project.", "Web design"),
     }
@@ -1202,7 +1202,7 @@ and each browser can send two requests a day at most. I will never ask you for a
     page("talk-now", "Talk now", f"""<div class="wrap narrow">
 {page_head_open("talk-now")}<p class="eyebrow">Free AI chat</p>
 <h1>Talk now</h1>
-<p class="lead">Chat for free with an AI, about anything, no taboo. Each new conversation, a different AI answers: GPT, Claude, Gemini, Grok, Llama and more. Answers are read out loud (🔊 to mute).</p></div></header>
+<p class="lead">Chat for free with an AI, about anything, no taboo. Each new conversation, a different AI answers: GPT, Claude, Gemini, Grok, Llama and more. Type, tap 🎤 to speak, or tap 📞 Live for a spoken conversation. Answers are read out loud (🔊 to mute).</p></div></header>
 <section id="gate" class="talk-box">
 <p>To keep bots and spam out, you sign in with a free <a href="https://puter.com" target="_blank" rel="noopener">Puter</a> account first. It opens in a small window and takes a few seconds. Already signed in? The chat opens by itself.</p>
 <button class="main" id="signin" type="button">Loading…</button>
@@ -1210,16 +1210,18 @@ and each browser can send two requests a day at most. I will never ask you for a
 <p class="talk-small">Adults only. By starting, you accept the notice below and confirm you are at least 18.</p>
 </section>
 <section id="chat" class="talk-box">
-<div class="talk-bar"><span id="who">AI: <b>…</b></span><span class="talk-tools"><button id="voice" type="button" aria-pressed="true">🔊</button><button id="newchat" type="button">New conversation</button></span></div>
+<div class="talk-bar"><span id="who">AI: <b>…</b></span><span class="talk-tools"><button id="live" type="button">📞 Live</button><button id="voice" type="button" aria-pressed="true">🔊</button><select id="voicename" aria-label="Voice of the AI"><option value="marin">Marin</option><option value="cedar">Cedar</option><option value="coral">Coral</option><option value="onyx">Onyx</option><option value="device">Device voice</option></select><button id="newchat" type="button">New chat</button></span></div>
+<div id="livebar" class="talk-live" hidden><span id="livestate">🎙️ Listening…</span><button id="livestop" type="button">End</button></div>
 <div id="log" aria-live="polite" translate="no"></div>
 <form id="form" class="talk-form" autocomplete="off">
 <input class="hp" type="text" id="website" tabindex="-1" aria-hidden="true">
 <textarea id="input" maxlength="800" placeholder="Write your message…" aria-label="Message" translate="no"></textarea>
+<button id="mic" type="button" aria-label="Speak your message">🎤</button>
 <button class="main" id="send" type="submit">Send</button>
 </form>
 <div id="count">0 / 800</div>
 </section>
-<p class="talk-legal"><b>Notice.</b> For adults (18+): the AI is told to talk about anything, without taboo, so answers may be blunt, crude or shocking. Answers are written by AI and can be wrong; don't rely on them for medical, legal or money decisions. Answers are read aloud by your own device's voice.
+<p class="talk-legal"><b>Notice.</b> For adults (18+): the AI is told to talk about anything, without taboo, so answers may be blunt, crude or shocking. Answers are written by AI and can be wrong; don't rely on them for medical, legal or money decisions. Answers are read aloud with OpenAI voices through Puter (or your device's voice). When you use 🎤 or Live, your voice is recorded in your browser and sent to Puter only to write it down; nothing is kept on this site.
 Nothing is stored on this site, but the site owner receives one email per conversation with a short summary of it, written by AI,
 through <a href="https://formsubmit.co" target="_blank" rel="noopener">FormSubmit</a>. Your Puter username is not sent.
 To prevent abuse, there are limits per message, per conversation and per day. Messages go through <a href="https://puter.com" target="_blank" rel="noopener">Puter</a>
