@@ -10,6 +10,8 @@ then rebuild.
 """
 import json, os, re, html, datetime, hashlib
 
+e = html.escape
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "build", "data")
 # Version tag on the stylesheet link: when style.css changes, phones load the new one
@@ -37,65 +39,29 @@ LOGO = WP + "logo-ben-khalifas.jpg"
 CONTACT = {"karim": ("bWlyYWs=", "bnQuYWZpbGFoa25lYg=="),
            "mehdi": ("NjFhZmlsYWhrbmViaWRoZW0=", "bW9jLmxpYW1n")}
 
+# All categories (caricature themes, Arts collections, Inspirations, article
+# categories) and the free pages live in build/data/categories.json: /admin/ adds
+# new ones there, with their pages, without running this script. Names are kept
+# as plain text in the file and escaped here once, so they are ready for HTML.
+CATS = json.load(open(os.path.join(DATA, "categories.json"), encoding="utf-8"))
+_x = lambda t: html.escape(t, quote=False)
+
 # Each theme card on the Caricatures page shows the theme's latest caricature
 # (first item of its gallery); /admin/ swaps it on every new upload.
-THEMES = [
-    ("architecture", "Architecture"),
-    ("politics", "Politics"),
-    ("funny", "Funny"),
-    ("misc", "Misc"),
-    ("social", "Social"),
-    ("it", "IT"),
-    ("work", "Work"),
-    ("huh", "Huh!"),
-    ("junk", "Junk"),
-]
+THEMES = [(c["slug"], e(c["name"])) for c in CATS["caricatures"]]
+THEME_INTROS = {c["slug"]: _x(c["intro"]) for c in CATS["caricatures"]}
 
 # Collections inside Arts: slug, name, CSS class of the empty cover.
-ARTS_COLLECTIONS = [
-    ("palestine", "Palestine 🇵🇸", "flag-ps"),
-    ("orient", "Orient &amp; miniatures", ""),
-    ("patterns", "Patterns &amp; tiles", ""),
-    ("mediterranean", "Mediterranean", ""),
-    ("cubism", "Cubism", ""),
-    ("dada", "Dada &amp; pop", ""),
-    ("posters", "Retro posters", ""),
-    ("classics", "Classics revisited", ""),
-    ("abstract", "Abstract", ""),
-    ("sketches", "Sketches", ""),
-    ("miscarts", "Miscellaneous", ""),
-]
-ARTS_INTROS = {
-    "palestine": "Pieces for Palestine and its people.",
-    "orient": "Miniatures, musicians, arches and old courtyards, in the spirit of Persian and Arab painting.",
-    "patterns": "Tiles, carpets, arabesques and calligraphy, turned into repeating patterns.",
-    "mediterranean": "Windows on the sea, white towns, gardens and terraces around the Mediterranean.",
-    "cubism": "Faces and bodies broken into flat planes, after Picasso and his friends.",
-    "dada": "Collages, slogans, brands and odd dreams, in the Dada and pop art tradition.",
-    "posters": "Flat colours and clean lines, like old travel posters and Art Deco prints.",
-    "classics": "Old masters, marble statues and famous paintings, each with a twist.",
-    "abstract": "Shapes, colours and rhythm, with no story to tell.",
-    "sketches": "Pencil lines, watercolours and quick street scenes.",
-    "miscarts": "A bit of everything: pieces that fit in no other collection.",
-}
+ARTS_COLLECTIONS = [(c["slug"], e(c["name"]), c.get("cls", "")) for c in CATS["arts"]]
+ARTS_INTROS = {c["slug"]: _x(c["intro"]) for c in CATS["arts"]}
 ARTS_HOWTO = "AI-generated from Karim's ideas, newest first. Tap any image to open it full screen, then swipe or use the arrows to browse."
 
 # Inspirations (inside Arts): images Karim found online, NOT made by him.
 # Each category has its page /arts/inspirations/<slug>/ and its gallery
 # "insp-<slug>" in galleries.json (the prefix keeps them apart from the
 # caricature themes Misc, Social and IT). /admin/ uses the same list.
-INSPIRATIONS = [
-    ("misc", "Misc"),
-    ("social", "Social"),
-    ("artsy", "Artsy"),
-    ("it", "IT"),
-]
-INSP_INTROS = {
-    "misc": "A bit of everything: images that caught Karim's eye and fit nowhere else.",
-    "social": "People, society and the way we live together, seen by others.",
-    "artsy": "Paintings, illustrations, design and photos with an artistic eye.",
-    "it": "Computers, code, the web and tech culture.",
-}
+INSPIRATIONS = [(c["slug"], e(c["name"])) for c in CATS["inspirations"]]
+INSP_INTROS = {c["slug"]: _x(c["intro"]) for c in CATS["inspirations"]}
 INSP_CREDIT = ("These images were not made by Karim: he found them online and keeps them here as inspiration. "
                "All rights belong to their authors. If one of them is yours and you want it credited or removed, "
                '<a href="/contact/">write to Karim</a>.')
@@ -144,16 +110,7 @@ def tr_ar(t, dir_=True):
     return tr(*t, default="ar", dir_=dir_)
 # Blog categories: slug, name, short caption shown on the card and the category page.
 # Each blog post has a "category" in posts.json (misc if missing).
-BLOG_CATS = [
-    ("social", "Social", "How we live together: social networks, home, the people around us."),
-    ("history", "History", "Old stories, myths and clichés, checked against what really happened."),
-    ("it", "IT", "Computers and the web, and how they changed our habits."),
-    ("politics", "Politics", "Elections, power and current events."),
-    ("architecture", "Architecture", "Buildings, cities and the people who design them."),
-    ("financial", "Financial", "Money, banks and credit, and what they really cost us."),
-    ("islam", "Islam", "Faith, the Qur'an and the Sunnah, and what they say about everyday life."),
-    ("misc", "Misc", "Everything else, on whatever comes to mind."),
-]
+BLOG_CATS = [(c["slug"], e(c["name"]), _x(c["caption"])) for c in CATS["articles"]]
 BLOG_CAT = {s: (n, c) for s, n, c in BLOG_CATS}
 # News: one card per domain, each opening its own page with live headlines.
 # Feeds are read by assets/news.js in the visitor's browser (nothing stored here).
@@ -195,7 +152,6 @@ BYLINE = {"blog": "Claude · Ideator: Karim Ben Khalifa", "deen": "Karim Ben Kha
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
           "August", "September", "October", "November", "December"]
 
-e = html.escape
 
 
 def tr(en, fr, ar, default="en", dir_=False):
@@ -304,12 +260,23 @@ def cur(active, key):
     return ' aria-current="page"' if active == key else ""
 
 
+def page_html(path, title, body, active="", description="", back=False):
+    head = LOCK_HEAD if path.startswith("arts/inspirations") else ""
+    return render(title, (crumb(active) if back else "") + body, active, description, head)
+
+
+def write(path, doc):
+    out = os.path.join(ROOT, path, "index.html")
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    with open(out, "w", encoding="utf-8") as f:
+        f.write(doc)
+
+
 def page(path, title, body, active="", description="", back=False):
     out = os.path.join(ROOT, path, "index.html")
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:
-        head = LOCK_HEAD if path.startswith("arts/inspirations") else ""
-        f.write(render(title, (crumb(active) if back else "") + body, active, description, head))
+        f.write(page_html(path, title, body, active, description, back))
 
 
 # Inspirations pages are password protected (assets/lock.js) and kept out of search engines.
@@ -386,10 +353,11 @@ def grid(items):
     return '<div class="grid">' + "".join(cells) + "</div>"
 
 
-def more_themes(skip):
-    btns = "".join(
-        f'<a class="btn outline" href="/caricatures/{s}/">{n}</a>' for s, n in THEMES if s != skip
-    )
+def more_themes(skip, btns=None):
+    if btns is None:
+        btns = "".join(
+            f'<a class="btn outline" href="/caricatures/{s}/">{n}</a>' for s, n in THEMES if s != skip
+        )
     return f'<div class="more"><p class="eyebrow">More caricatures</p><div class="btns">{btns}</div></div>'
 
 
@@ -482,6 +450,14 @@ def main():
         "web-design": ("/web-design/", "Websites", "Websites built from scratch, for your project.", "Web design"),
     }
 
+    # Free pages made from /admin/ (« Nouveau » · Page): a card in their theme, page /<theme>/<slug>/
+    PAGE_BTN = "Open"
+    for pg in CATS.get("pages", []):
+        k = "page:" + pg["slug"]
+        SEC[k] = (f'/{pg["hub"]}/{pg["slug"]}/', e(pg["title"]), _x(pg.get("summary", "")), PAGE_BTN)
+        if k not in HUBS[pg["hub"]][1]:
+            HUBS[pg["hub"]][1].append(k)
+
     def sec_card(k):
         href, t, txt, btn = SEC[k]
         return (f'<div class="card"><h3><a class="card-title" href="{href}">{t}</a></h3><p>{txt}</p>\n'
@@ -560,25 +536,29 @@ def main():
 <div class="collections"><p class="eyebrow">Collections</p><div class="themes">{collections}</div></div>
 </div>""", "arts/artworks", "AI-generated art from ideas by Karim Ben Khalifa.", back=True)
 
-    for s, n, cls in ARTS_COLLECTIONS:
-        items = g[s]["items"]
+    def coll_page(s, n, cls, intro, items):
         count = f" · {len(items)} pieces" if len(items) > 1 else ""
         band = f'<div class="band {cls}" aria-hidden="true"></div>\n' if cls else ""
-        page(f"arts/{s}", f"{html.unescape(n)} – Arts", f"""<div class="wrap collection">
+        return page_html(f"arts/{s}", f"{html.unescape(n)} – Arts", f"""<div class="wrap collection">
 {band}<p class="eyebrow"><a href="/arts/artworks/">Artworks</a> · {n}{count}</p>
 <h1>{n}</h1>
-<p class="lead">{ARTS_INTROS[s]} {ARTS_HOWTO}</p>
+<p class="lead">{intro} {ARTS_HOWTO}</p>
 {grid(items)}
 <div class="more"><a class="btn outline" href="/arts/artworks/">← All collections</a></div>
 </div>""", "arts/" + s, f"{html.unescape(n)}: AI-generated art from ideas by Karim Ben Khalifa.")
 
+    for s, n, cls in ARTS_COLLECTIONS:
+        write(f"arts/{s}", coll_page(s, n, cls, ARTS_INTROS[s], g[s]["items"]))
+
     # Caricatures hub
+    for slug, _ in THEMES:
+        g.setdefault(slug, {"intro": [], "items": []})
     def cover(s, n):
         items = g[s]["items"]
         src = items[0]["src"] if items else None
         if not src:
-            return f'<span class="cover-empty">{e(n)}</span>'
-        return f'<img src="{e(thumb(src) if src.startswith("/uploads/") else src + "?w=800")}" alt="{e(n)} caricatures" loading="lazy">'
+            return f'<span class="cover-empty">{n}</span>'
+        return f'<img src="{e(thumb(src) if src.startswith("/uploads/") else src + "?w=800")}" alt="{n} caricatures" loading="lazy">'
 
     def howmany(k):
         return "Coming soon" if k == 0 else f'{k} caricature{"s" if k > 1 else ""}'
@@ -595,35 +575,27 @@ def main():
 <div class="themes">{cards}</div>
 </div>""", "caricatures", "AI-generated caricatures from ideas by Karim Ben Khalifa, sorted by theme.", back=True)
 
-    intros = {
-        "architecture": "Life as an architect: school, the office, software, clients. Tap any caricature to open it full screen, then swipe or use the arrows.",
-        "politics": "Caricatures about politics and current events.",
-        "funny": "The lighter side: everyday absurdities, tech fails and family chaos. Tap any caricature to open it full screen, then swipe or use the arrows.",
-        "misc": "Everything else: caricatures that don't fit in one theme. Tap any caricature to open it full screen, then swipe or use the arrows.",
-        "social": "People, social media and the way we live together. Tap any caricature to open it full screen, then swipe or use the arrows.",
-        "it": "Computers, apps, updates and the rest of our digital troubles. Tap any caricature to open it full screen, then swipe or use the arrows.",
-        "work": "Bosses, meetings, deadlines and the office in general. Tap any caricature to open it full screen, then swipe or use the arrows.",
-        "huh": "The ones that leave you puzzled. Tap any caricature to open it full screen, then swipe or use the arrows.",
-        "junk": "Quick sketches, odd ideas and leftovers. Tap any caricature to open it full screen, then swipe or use the arrows.",
-    }
-    for s, n in THEMES:
-        items = g[s]["items"]
+    intros = THEME_INTROS
+    def theme_page(s, n, intro, items, btns=None):
         count = f" · {len(items)} caricatures" if len(items) > 1 else ""
-        page(f"caricatures/{s}", f"{n} caricatures", f"""<div class="wrap">
+        return page_html(f"caricatures/{s}", f"{html.unescape(n)} caricatures", f"""<div class="wrap">
 <p class="eyebrow">Caricatures · {n}{count}</p>
 <h1>{n}</h1>
-<p class="lead">{intros[s]}</p>
+<p class="lead">{intro}</p>
 {grid(items)}
-{more_themes(s)}
-</div>""", "caricatures/" + s, f"{n} AI-generated caricatures from ideas by Karim Ben Khalifa.")
+{more_themes(s, btns)}
+</div>""", "caricatures/" + s, f"{html.unescape(n)} AI-generated caricatures from ideas by Karim Ben Khalifa.")
+
+    for s, n in THEMES:
+        write(f"caricatures/{s}", theme_page(s, n, intros[s], g[s]["items"]))
 
     # Inspirations: images by others, found online (not AI, not Karim's)
     def insp_cover(s, n):
         items = g["insp-" + s]["items"]
         if not items:
-            return f'<span class="cover-empty">{e(n)}</span>'
+            return f'<span class="cover-empty">{n}</span>'
         src = items[0]["src"]
-        return f'<img src="{e(thumb(src) if src.startswith("/uploads/") else src + "?w=800")}" alt="{e(n)} inspirations" loading="lazy">'
+        return f'<img src="{e(thumb(src) if src.startswith("/uploads/") else src + "?w=800")}" alt="{n} inspirations" loading="lazy">'
 
     def insp_count(k):
         return "Coming soon" if k == 0 else f'{k} image{"s" if k > 1 else ""}'
@@ -643,20 +615,23 @@ def main():
 <div class="themes">{insp_cards}</div>
 </div>""", "arts/inspirations", "Images found online that inspire Karim Ben Khalifa, sorted by category.", back=True)
 
-    for s, n in INSPIRATIONS:
-        items = g["insp-" + s]["items"]
+    def insp_page(s, n, intro, items, others=None):
         count = f" · {len(items)} images" if len(items) > 1 else ""
-        others = "".join(
-            f'<a class="btn outline" href="/arts/inspirations/{o}/">{on}</a>' for o, on in INSPIRATIONS if o != s
-        )
-        page(f"arts/inspirations/{s}", f"{n} – Inspirations", f"""<div class="wrap">
+        if others is None:
+            others = "".join(
+                f'<a class="btn outline" href="/arts/inspirations/{o}/">{on}</a>' for o, on in INSPIRATIONS if o != s
+            )
+        return page_html(f"arts/inspirations/{s}", f"{html.unescape(n)} – Inspirations", f"""<div class="wrap">
 <p class="eyebrow"><a href="/arts/inspirations/">Inspirations</a> · {n}{count}</p>
 <h1>{n}</h1>
-<p class="lead">{INSP_INTROS[s]} {INSP_HOWTO}</p>
+<p class="lead">{intro} {INSP_HOWTO}</p>
 <p class="small">{INSP_CREDIT}</p>
 {grid(items)}
 <div class="more"><p class="eyebrow">More inspirations</p><div class="btns">{others}</div></div>
-</div>""", "arts/inspirations/" + s, f"{n}: images found online that inspire Karim Ben Khalifa.")
+</div>""", "arts/inspirations/" + s, f"{html.unescape(n)}: images found online that inspire Karim Ben Khalifa.")
+
+    for s, n in INSPIRATIONS:
+        write(f"arts/inspirations/{s}", insp_page(s, n, INSP_INTROS[s], g["insp-" + s]["items"]))
 
     # Videos (YouTube, newest first; /admin/ adds new cards at the top)
     videos = json.load(open(os.path.join(DATA, "videos.json"), encoding="utf-8"))
@@ -704,17 +679,20 @@ def main():
 <div class="themes">{cat_cards}</div>
 </div>""", "blog", "Articles written by AI from ideas by Karim Ben Khalifa, sorted by topic.", back=True)
 
-    for s, n, c in BLOG_CATS:
-        k = len(by_cat[s])
+    def bcat_page(s, n, c, plist):
+        k = len(plist)
         count = f" · {k} articles" if k > 1 else ""
         empty = "" if k else '<p class="noposts">No articles here yet.</p>'
-        page(f"articles/{s}", f"{n} – Articles", f"""<div class="wrap narrow">
+        return page_html(f"articles/{s}", f"{html.unescape(n)} – Articles", f"""<div class="wrap narrow">
 <p class="eyebrow"><a href="/articles/">Articles</a> · {n}{count}</p>
 <h1>{n}</h1>
 <p class="lead">{c}</p>
-{empty}<div class="post-list">{"".join(list_item(p) for p in by_cat[s])}</div>
+{empty}<div class="post-list">{"".join(list_item(p) for p in plist)}</div>
 <div class="more"><a class="btn outline" href="/articles/">← All categories</a></div>
-</div>""", "blog", f"{n}: articles written by AI from ideas by Karim Ben Khalifa.")
+</div>""", "blog", f"{html.unescape(n)}: articles written by AI from ideas by Karim Ben Khalifa.")
+
+    for s, n, c in BLOG_CATS:
+        write(f"articles/{s}", bcat_page(s, n, c, by_cat[s]))
 
     # و الحمد لله: hub in Arabic, one card per sub-page (مقالات, تفسير القرآن).
     # Fixed texts are written in EN / FR / AR (tr): they change at once with the
@@ -786,10 +764,33 @@ def main():
 <script src="/assets/quran-story.js?v={QS_V}" defer></script>""",
                   "Each surah of the Quran read like a book: every aya explained in order, as one story, from Tafsir al-Muyassar.")
 
-    # Templates for /admin/, which writes new articles without running this script
+    # Free pages: same look as an article, back link to their theme
+    def free_page(hub, slug, title, desc, body):
+        hn = HUBS[hub][0]
+        return page_html(f"{hub}/{slug}", html.unescape(title), f"""<div class="wrap narrow">
+<article>
+<p class="eyebrow"><a href="/{hub}/"><span{tr(*hn)}</span></a></p>
+<h1 dir="auto">{title}</h1>
+{body}
+</article>
+<div class="more"><a class="btn outline" href="/{hub}/"><span{tr(*("← " + n for n in hn))}</span></a></div>
+</div>""", f"{hub}/{slug}", html.unescape(desc) or html.unescape(title), back=True)
+
+    for pg in CATS.get("pages", []):
+        body = open(os.path.join(DATA, "pages", pg["slug"] + ".html"), encoding="utf-8").read()
+        write(f'{pg["hub"]}/{pg["slug"]}', free_page(pg["hub"], pg["slug"], e(pg["title"]), _x(pg.get("summary", "")), body))
+
+    # Templates for /admin/, which writes new articles, categories and pages without
+    # running this script (build/data/shell.json). @@…@@ are filled in by admin/manage.js.
     P = "@@"
     shell = {k: article(k, P + "TITLE" + P, P + "DATE" + P, P + "BODY" + P, P + "DESC" + P,
                         P + "CAT" + P, P + "CATNAME" + P) for k in SECTIONS}
+    shell["cat:car"] = theme_page("@@SLUG@@", "@@NAME@@", "@@INTRO@@", [], btns="@@MORE@@")
+    shell["cat:art"] = coll_page("@@SLUG@@", "@@NAME@@", "", "@@INTRO@@", [])
+    shell["cat:insp"] = insp_page("@@SLUG@@", "@@NAME@@", "@@INTRO@@", [], others="@@MORE@@")
+    shell["cat:blog"] = bcat_page("@@SLUG@@", "@@NAME@@", "@@INTRO@@", [])
+    for hub in HUBS:
+        shell["page:" + hub] = free_page(hub, "@@SLUG@@", "@@TITLE@@", "@@DESC@@", "@@BODY@@")
     with open(os.path.join(DATA, "shell.json"), "w", encoding="utf-8") as f:
         json.dump(shell, f, ensure_ascii=False, indent=1)
 

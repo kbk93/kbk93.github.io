@@ -217,9 +217,13 @@
       getJson('/build/data/posts.json'),
       getJson('/build/data/videos.json'),
       getJson('/build/data/galleries.json'),
-      loadRepo()
+      loadRepo(),
+      getJson('/build/data/categories.json')
     ]).then(function (r) {
-      var out = [];
+      var out = [], cats = r[4] || {};
+      // themes and collections added later from /admin/
+      (cats.caricatures || []).forEach(function (x) { if (!GALLERIES[x.slug]) GALLERIES[x.slug] = ['Caricatures · ' + x.name, '/caricatures/' + x.slug + '/']; });
+      (cats.arts || []).forEach(function (x) { if (!GALLERIES[x.slug]) GALLERIES[x.slug] = ['Arts · ' + x.name, '/arts/' + x.slug + '/']; });
       (r[0] || []).forEach(function (p) {
         var deen = p.section === 'deen';
         out.push({
