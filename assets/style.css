@@ -1060,3 +1060,6 @@ article .ls-speaking { background: #fff3c4; border-radius: 4px; box-shadow: 0 0 
 @media (max-width: 520px) { .you-row { grid-template-columns: 8.2em 1fr; gap: 10px; } }
 @media (max-width: 380px) { .you-row { grid-template-columns: 1fr; gap: 2px; } }
 [dir="rtl"] .you-row dd { text-align: right; }
+
+/* Puter "Low Balance" window: hidden, Talk now switches to free backups instead */
+usage-limit-dialog { display: none !important; }
