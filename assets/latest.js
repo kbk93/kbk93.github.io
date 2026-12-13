@@ -57,9 +57,13 @@
     return String(s || '').replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; });
   }
 
-  fetch('/build/data/galleries.json', { cache: 'no-cache' })
-    .then(function (r) { if (!r.ok) throw 0; return r.json(); })
-    .then(function (g) {
+  // Themes and collections added later from /admin/ are listed in categories.json
+  function getJson(u) { return fetch(u, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }); }
+  Promise.all([getJson('/build/data/galleries.json'), getJson('/build/data/categories.json').catch(function () { return null; })])
+    .then(function (r) {
+      var g = r[0], c = r[1] || {};
+      (c.caricatures || []).forEach(function (x) { if (!GALLERIES[x.slug]) GALLERIES[x.slug] = ['cari', x.name, '/caricatures/' + x.slug + '/']; });
+      (c.arts || []).forEach(function (x) { if (!GALLERIES[x.slug]) GALLERIES[x.slug] = ['arts', x.name, '/arts/' + x.slug + '/']; });
       var all = [];
       Object.keys(g || {}).forEach(function (k) {
         var where = GALLERIES[k];

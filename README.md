@@ -61,6 +61,30 @@ les pages concernées réécrites avec le même balisage que `build/build.py` (c
 compteurs, listes), donc relancer le script ne change rien. Les images supprimées
 ou remplacées qui ne servent plus nulle part sont retirées de `uploads/`.
 
+## Nouvelles catégories et pages (depuis le téléphone)
+
+Toutes les catégories (thèmes de caricatures, collections d'Arts, catégories
+d'Inspirations et d'Articles) et les pages libres sont dans
+`build/data/categories.json`, que lisent `build/build.py`, `/admin/`,
+`admin/manage.js`, `assets/latest.js` et `assets/ticker.js`.
+
+Dans `/admin/`, Publier › « Nouveau » crée une catégorie ou une page en un seul
+commit (message « Ajout : … », pour que le bandeau défilant l'annonce) : la page
+de la catégorie (modèles `cat:*` de `build/data/shell.json`), sa carte sur la page
+parente, les compteurs, les boutons « More … » des pages sœurs, et l'entrée vide
+dans `galleries.json`. Une nouvelle catégorie se place juste avant Misc /
+Miscellaneous quand celle-ci est la dernière. Les tuiles « + » dans Images et la
+puce « + Nouvelle catégorie » dans Article mènent au même formulaire, puis
+reviennent à la publication avec la nouvelle catégorie déjà choisie.
+
+Une page libre a un titre, une phrase pour sa carte, une image facultative et un
+texte (même mise en forme que les articles). Elle vit à `/<thème>/<slug>/`
+(Arts, Read, Fun ou Services), avec sa carte dans la page du thème et son nom sur
+la carte du thème à l'accueil. Texte : `build/data/pages/<slug>.html` (et `.md`).
+
+Modifier › « Catégories » supprime une catégorie vide, et modifie ou supprime
+une page libre.
+
 ## Articles (Blog et و الحمد لله)
 
 Dans `/admin/`, l'onglet « Article » publie un article dans le Blog ou dans la

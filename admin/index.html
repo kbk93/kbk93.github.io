@@ -49,7 +49,9 @@
   .switch small { display: block; font-weight: 400; font-size: .75rem; }
 
   /* ---------- what do you publish? ---------- */
-  .kinds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 0 16px; }
+  .kinds { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0 0 16px; }
+  @media (max-width: 520px) { .kinds { grid-template-columns: 1fr 1fr; } }
+  .kind.newk svg { stroke: var(--mustard, #c9a227); }
   .kind { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; text-align: left; border: 1px solid var(--line); background: #fff;
     border-radius: 16px; padding: 12px 11px; font: inherit; cursor: pointer; color: var(--ink); transition: border-color .15s, box-shadow .15s; }
   .kind svg { width: 26px; height: 26px; stroke: var(--green); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -89,6 +91,18 @@
     display: none; place-items: center; font-weight: 700; font-size: .85rem; box-shadow: 0 0 0 2px #fff; }
   .tilecat.on { box-shadow: 0 0 0 3px var(--green); }
   .tilecat.on .ck { display: grid; }
+  .tilecat.add { background: #fff; border: 2px dashed #cfcabd; color: var(--green-dark); display: grid; place-items: center; text-align: center; }
+  .tilecat.add::after { display: none; }
+  .tilecat.add b { font-size: 1.9rem; line-height: 1; display: block; font-weight: 400; }
+  .tilecat.add small { font-size: .74rem; font-weight: 600; }
+  .cats .addc span { border-style: dashed; color: var(--green-dark); background: #fff; }
+  .addr { font-size: .85rem; color: var(--muted); margin: -8px 0 14px; word-break: break-all; }
+  .addr b { color: var(--green-dark); font-weight: 600; }
+  .row-item.srow { grid-template-columns: 1fr auto; cursor: default; }
+  button.row-item.srow { cursor: pointer; }
+  .srow .btn { width: auto !important; padding: 8px 14px !important; font-size: .9rem !important; }
+  .srow .sure { grid-column: 1 / -1; }
+  .srow small a { color: var(--green-dark); }
   .tilecat .new { position: absolute; top: 7px; left: 7px; z-index: 1; background: var(--mustard); color: var(--ink); font-size: .66rem; font-weight: 700; border-radius: 6px; padding: 1px 6px; }
 
   /* ---------- images to send ---------- */
@@ -258,6 +272,9 @@
         <button type="button" class="kind" id="tabVideo">
           <svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="m10 9 5 3-5 3z"/></svg>
           <b>Vidéo</b><small>Un lien YouTube</small></button>
+        <button type="button" class="kind newk" id="tabNew">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/></svg>
+          <b>Nouveau</b><small>Catégorie ou page</small></button>
       </div>
       <div id="pubMsg"></div>
 
@@ -340,6 +357,61 @@
           <button class="btn" id="vidBtn">Publier la vidéo</button>
         </div>
       </div>
+      <!-- New category or page (admin/manage.js: structCommit) -->
+      <div id="modeNew" class="hidden">
+        <div class="box">
+          <div class="step"><span class="n">1</span><b>Quoi ?</b></div>
+          <div class="cats" id="nKinds">
+            <label><input type="radio" name="nkind" value="car" checked><span>✏️ Thème de caricatures</span></label>
+            <label><input type="radio" name="nkind" value="art"><span>🎨 Collection d’Arts</span></label>
+            <label><input type="radio" name="nkind" value="insp"><span>💡 Catégorie d’Inspirations</span></label>
+            <label><input type="radio" name="nkind" value="blog"><span>📝 Catégorie d’Articles</span></label>
+            <label><input type="radio" name="nkind" value="page"><span>📄 Page</span></label>
+          </div>
+          <div id="nHubBox" class="hidden">
+            <label class="sublabel">Dans quel thème du site ?</label>
+            <div class="cats">
+              <label><input type="radio" name="nhub" value="arts" checked><span>Arts</span></label>
+              <label><input type="radio" name="nhub" value="read"><span>Read</span></label>
+              <label><input type="radio" name="nhub" value="fun"><span>Fun</span></label>
+              <label><input type="radio" name="nhub" value="services"><span>Services</span></label>
+            </div>
+          </div>
+        </div>
+        <div class="box">
+          <div class="step"><span class="n">2</span><b id="nStep2">Le nom</b></div>
+          <label for="nName" id="nNameLbl">Nom</label>
+          <input type="text" id="nName" dir="auto" maxlength="60">
+          <p class="addr" id="nAddr"></p>
+          <label for="nIntro" id="nIntroLbl">Petite phrase de présentation <span class="small">(facultatif)</span></label>
+          <textarea id="nIntro" dir="auto" maxlength="220"></textarea>
+          <p class="small" id="nIntroNote" style="margin:-8px 0 14px">De préférence en anglais, comme le reste du site : les boutons EN / FR / عربي traduisent.</p>
+          <div id="nPageBox" class="hidden">
+            <label>Image en haut de la page <span class="small">(facultatif)</span></label>
+            <div class="cover">
+              <img id="nCoverImg" alt="" style="visibility:hidden">
+              <div>
+                <label class="link" style="display:inline;font-weight:400">Choisir une image<input type="file" id="nCover" accept="image/*" class="hidden"></label>
+                <br><button type="button" class="link hidden" id="nCoverRm">Retirer</button>
+              </div>
+            </div>
+            <label for="nBody">Texte de la page</label>
+            <details class="help"><summary>Comment mettre en forme ?</summary>
+              Ligne vide = nouveau paragraphe.<br>
+              <code>## </code> titre de partie · <code>&gt; </code> citation · <code>- </code> liste<br>
+              <code>**gras**</code> · <code>*italique*</code> · <code>[texte](https://lien)</code><br>
+              Ton brouillon reste gardé sur le téléphone.
+            </details>
+            <textarea id="nBody" dir="auto" style="min-height:260px;line-height:1.55"></textarea>
+            <button type="button" class="link" id="nPrevBtn">Voir l’aperçu</button>
+            <div id="nPreview" class="preview hidden"></div>
+          </div>
+        </div>
+        <div class="actionbar">
+          <button class="btn" id="newBtn">Créer</button>
+          <p class="hint" id="nHint"></p>
+        </div>
+      </div>
       <p class="small foot">Le site se met à jour 1 à 2 minutes après la publication.</p>
     </div>
 
@@ -349,6 +421,7 @@
         <button type="button" id="mt-images" class="on">Images</button>
         <button type="button" id="mt-articles">Articles</button>
         <button type="button" id="mt-videos">Vidéos</button>
+        <button type="button" id="mt-struct">Catégories</button>
       </div>
       <div id="manMsg"></div>
       <div id="manRoot"></div>
@@ -379,13 +452,26 @@
       { slug: 'patterns', name: 'Patterns & tiles' }, { slug: 'mediterranean', name: 'Mediterranean' },
       { slug: 'cubism', name: 'Cubism' }, { slug: 'dada', name: 'Dada & pop' }, { slug: 'posters', name: 'Retro posters' },
       { slug: 'classics', name: 'Classics revisited' }, { slug: 'abstract', name: 'Abstract' }, { slug: 'sketches', name: 'Sketches' },
-      { slug: 'miscarts', name: 'Miscellaneous', isNew: true }] },
+      { slug: 'miscarts', name: 'Miscellaneous' }] },
     { key: 'insp', icon: '💡', name: 'Arts · Inspirations', note: 'Images trouvées en ligne, pas de toi : le site le précise.', cats: [
       { slug: 'insp-misc', name: 'Misc' }, { slug: 'insp-social', name: 'Social' },
       { slug: 'insp-artsy', name: 'Artsy' }, { slug: 'insp-it', name: 'IT' }] }
   ];
   var CATS = [];
-  GROUPS.forEach(function (g) { g.cats.forEach(function (c) { c.group = g; CATS.push(c); }); });
+  function indexCats() { CATS = []; GROUPS.forEach(function (g) { g.cats.forEach(function (c) { c.group = g; CATS.push(c); }); }); }
+  indexCats();
+  var NEWSET = {};   // categories created during this visit (tile marked NOUVEAU while empty)
+  // build/data/categories.json: the real lists (Publier › Nouveau adds to them)
+  function applyCats(c) {
+    GROUPS[0].cats = c.caricatures.map(function (x) { return { slug: x.slug, name: x.name }; });
+    GROUPS[1].cats = c.arts.map(function (x) { return { slug: x.slug, name: x.name }; });
+    GROUPS[2].cats = c.inspirations.map(function (x) { return { slug: 'insp-' + x.slug, name: x.name }; });
+    indexCats();
+    BCATS = c.articles.map(function (x) { return { slug: x.slug, name: x.name }; });
+    if (window.KBKPure) window.KBKPure.setCats(c);
+    if (curCat) curCat = catOf(curCat.slug);
+    renderBcats();
+  }
   function catOf(slug) { return CATS.filter(function (c) { return c.slug === slug; })[0] || CATS[0]; }
   function fullName(c) { return c.group.key === 'car' ? 'Caricatures · ' + c.name : c.group.key === 'art' ? 'Arts · ' + c.name : 'Inspirations · ' + c.name; }
 
@@ -633,9 +719,10 @@
         return gh('/git/commits/' + head);
       }).then(function (c) {
         baseTree = c.tree.sha;
-        return Promise.all(['galleries', 'posts', 'videos'].map(function (n) { return readText('build/data/' + n + '.json', head); }));
+        return Promise.all(['galleries', 'posts', 'videos', 'categories'].map(function (n) { return readText('build/data/' + n + '.json', head); }));
       }).then(function (t) {
         d = { galleries: JSON.parse(t[0]), posts: JSON.parse(t[1]), videos: JSON.parse(t[2]) };
+        P.setCats(JSON.parse(t[3]));
         var ch = job.run(d) || {}, paths = [];
         if (ch.gal) paths = paths.concat(P.galPaths(ch.gal));
         if (ch.posts) paths = paths.concat(P.postPaths(), ['build/data/shell.json']);
@@ -809,10 +896,17 @@
   // ---------- article form ----------
   function curSec() { return document.querySelector('input[name=sec]:checked').value; }
   function curBcat() { var r = document.querySelector('input[name=bcat]:checked'); return r ? r.value : 'misc'; }
-  $('bcats').innerHTML = BCATS.map(function (c, i) {
-    return '<label><input type="radio" name="bcat" value="' + c.slug + '"' + (i === 0 ? ' checked' : '') + '><span>' + c.name + '</span></label>';
-  }).join('');
-  try { var lastB = localStorage.getItem('kbk-admin-bcat'); if (lastB) { var rb = document.querySelector('input[name=bcat][value="' + lastB + '"]'); if (rb) rb.checked = true; } } catch (e) {}
+  function renderBcats(pick) {
+    var was = pick || (document.querySelector('input[name=bcat]:checked') || {}).value;
+    if (!was) { try { was = localStorage.getItem('kbk-admin-bcat'); } catch (e) {} }
+    $('bcats').innerHTML = BCATS.map(function (c, i) {
+      return '<label><input type="radio" name="bcat" value="' + esc(c.slug) + '"' + (i === 0 ? ' checked' : '') + '><span>' + esc(c.name) + '</span></label>';
+    }).join('') + '<label class="addc" id="bcatAdd"><span>＋ Nouvelle catégorie</span></label>';
+    var rb = was && document.querySelector('input[name=bcat][value="' + was + '"]');
+    if (rb) rb.checked = true;
+    $('bcatAdd').addEventListener('click', function (e) { e.preventDefault(); openNew('blog', 'article'); });
+  }
+  renderBcats();
   function bcatShow() { $('bcatBox').classList.toggle('hidden', curSec() !== 'blog'); }
   function coverNote() {
     var deen = curSec() === 'deen';
@@ -860,6 +954,107 @@
     });
   });
 
+  // ---------- Nouveau: category or page, created before posting in it ----------
+  var nCover = null, nReturn = null;
+  var NWORD = { car: 'le thème', art: 'la collection', insp: 'la catégorie', blog: 'la catégorie', page: 'la page' };
+  var NFALL = { car: 'theme', art: 'collection', insp: 'categorie', blog: 'categorie', page: 'page' };
+  function nKind() { return document.querySelector('input[name=nkind]:checked').value; }
+  function nHub() { return document.querySelector('input[name=nhub]:checked').value; }
+  function openNew(kind, ret) {
+    var r = document.querySelector('input[name=nkind][value="' + kind + '"]'); if (r) r.checked = true;
+    setMode('new'); nReturn = ret || null; nUpdate();
+    window.scrollTo(0, 0);
+    setTimeout(function () { try { $('nName').focus(); } catch (e) {} }, 50);
+  }
+  function nUpdate() {
+    var k = nKind(), page = k === 'page', P = window.KBKPure;
+    $('nHubBox').classList.toggle('hidden', !page);
+    $('nPageBox').classList.toggle('hidden', !page);
+    $('nStep2').textContent = page ? 'La page' : 'Le nom';
+    $('nNameLbl').textContent = page ? 'Titre de la page' : 'Nom';
+    $('nIntroLbl').innerHTML = (page || k === 'blog' ? 'Phrase sous le titre de la carte' : 'Petite phrase de présentation') + ' <span class="small">(facultatif)</span>';
+    var slug = slugify($('nName').value) || NFALL[k];
+    $('nAddr').innerHTML = P ? 'Adresse : <b>benkhalifa.tn' + esc(P.urlOf(k, slug, nHub())) + '</b>' : '';
+    $('newBtn').textContent = 'Créer ' + NWORD[k];
+    $('nHint').textContent = nReturn === 'images' ? 'Ensuite tu reviens aux images, avec ' + NWORD[k] + ' déjà choisi' + (k === 'car' ? '' : 'e') + '.'
+      : nReturn === 'article' ? 'Ensuite tu reviens à ton article, avec la catégorie déjà choisie.'
+      : page ? 'La page aura sa carte dans le thème ' + { arts: 'Arts', read: 'Read', fun: 'Fun', services: 'Services' }[nHub()] + ', et le thème la montre aussi sur l’accueil.'
+      : 'Elle apparaît tout de suite sur le site, vide (« Coming soon »), jusqu’à ce que tu publies dedans.';
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('input[name=nkind], input[name=nhub]'), function (r) { r.addEventListener('change', nUpdate); });
+  $('nName').addEventListener('input', nUpdate);
+  function nCoverShow() {
+    $('nCoverImg').src = nCover ? nCover.preview : '';
+    $('nCoverImg').style.visibility = nCover ? 'visible' : 'hidden';
+    $('nCoverRm').classList.toggle('hidden', !nCover);
+  }
+  $('nCover').addEventListener('change', function (e) {
+    var f = e.target.files[0]; e.target.value = '';
+    if (!f) return;
+    if (nCover) URL.revokeObjectURL(nCover.preview);
+    nCover = { file: f, preview: URL.createObjectURL(f) }; nCoverShow();
+  });
+  $('nCoverRm').addEventListener('click', function () { if (nCover) URL.revokeObjectURL(nCover.preview); nCover = null; nCoverShow(); });
+  $('nPrevBtn').addEventListener('click', function () {
+    var box = $('nPreview'), open = box.classList.toggle('hidden') === false;
+    $('nPrevBtn').textContent = open ? 'Masquer l’aperçu' : 'Voir l’aperçu';
+    if (open) box.innerHTML = '<h1 dir="auto">' + esc($('nName').value) + '</h1>' + toHtml($('nBody').value);
+  });
+  try { var nb = localStorage.getItem('kbk-draft-nBody'); if (nb) $('nBody').value = nb; } catch (e) {}
+  $('nBody').addEventListener('input', function () { try { localStorage.setItem('kbk-draft-nBody', $('nBody').value); } catch (e) {} });
+
+  $('newBtn').addEventListener('click', function () {
+    var k = nKind(), name = $('nName').value.trim().replace(/\s+/g, ' '), intro = $('nIntro').value.trim().replace(/\s+/g, ' ');
+    var M = window.KBKManage, btn = $('newBtn'), ret = nReturn, blobs = [], op;
+    if (!name) return msg('pubMsg', 'err', k === 'page' ? 'Il manque le titre de la page.' : 'Il manque le nom.');
+    if (!M || !M.structCommit) return msg('pubMsg', 'err', 'admin/manage.js pas chargé, recharge la page.');
+    if (k === 'page') {
+      var text = $('nBody').value.trim();
+      if (!text) return msg('pubMsg', 'err', 'Il manque le texte de la page.');
+      op = { act: 'add', kind: 'page', hub: nHub(), slug: slugify(name) || 'page', title: name, summary: intro, body: toHtml(text), md: text };
+    } else {
+      op = { act: 'add', kind: k, slug: slugify(name) || NFALL[k], name: name, intro: intro };
+    }
+    var status = function (t) { msg('pubMsg', 'info', t); };
+    btn.disabled = true; holdOn();
+    var prep = Promise.resolve();
+    if (k === 'page' && nCover) {
+      status('Préparation de l’image…');
+      prep = prepareCover(nCover.file).then(function (c) {
+        var now = new Date(), stamp = '' + now.getFullYear() + pad(now.getMonth() + 1) + pad(now.getDate()) + '-' + pad(now.getHours()) + pad(now.getMinutes());
+        var f = 'uploads/' + now.getFullYear() + '/' + pad(now.getMonth() + 1) + '/page-' + stamp + '-' + op.slug.slice(0, 30);
+        blobs.push({ path: f + '.jpg', b64: c.big }, { path: f + '-thumb.jpg', b64: c.thumb });
+        op.body = '<figure class="post-img"><img src="/' + f + '.jpg" alt="' + esc(name) + '" width="' + c.w + '" height="' + c.h + '"></figure>\n' + op.body;
+      });
+    }
+    prep.then(function () { return M.structCommit(op, status, blobs); }).then(function (res) {
+      btn.disabled = false; letGo();
+      applyCats(res.cats); G = res.d.galleries; M.stale();
+      $('nName').value = $('nIntro').value = '';
+      if (k === 'page') {
+        $('nBody').value = ''; try { localStorage.removeItem('kbk-draft-nBody'); } catch (e) {}
+        if (nCover) URL.revokeObjectURL(nCover.preview); nCover = null; nCoverShow();
+        $('nPreview').classList.add('hidden'); $('nPrevBtn').textContent = 'Voir l’aperçu';
+      }
+      var link = res.url, done = (k === 'page' ? 'Page « ' + name + ' » créée' : '« ' + name + ' » créé' + (k === 'car' ? '' : 'e')) + '. En ligne d’ici 1 à 2 minutes.';
+      if (k === 'car' || k === 'art' || k === 'insp') {
+        NEWSET[res.gal] = 1; curCat = catOf(res.gal);
+        try { localStorage.setItem('kbk-admin-cat', curCat.slug); } catch (e) {}
+        renderCats(); renderList();
+        if (ret !== 'new') { setMode('images'); done += ' Il est choisi : ajoute tes images.'; }
+      } else if (k === 'blog') {
+        renderBcats(res.slug);
+        try { localStorage.setItem('kbk-admin-bcat', res.slug); } catch (e) {}
+        var rs = document.querySelector('input[name=sec][value=blog]'); if (rs) { rs.checked = true; bcatShow(); coverNote(); }
+        setMode('article'); done += ' Elle est choisie pour ton article.';
+      } else { nUpdate(); }
+      msg('pubMsg', 'ok', done, link);
+    }).catch(function (e) {
+      btn.disabled = false; letGo();
+      msg('pubMsg', 'err', failText(e));
+    });
+  });
+
   // shared with admin/manage.js (Modifier / Supprimer)
   window.KBK = { gh: gh, readText: readText, uploadBlobs: uploadBlobs, moveRef: moveRef, prepare: prepare, prepareCover: prepareCover,
     toHtml: toHtml, slugify: slugify, pad: pad, msg: msg, failText: failText, holdOn: holdOn, letGo: letGo };
@@ -869,15 +1064,20 @@
     $('tabImages').classList.toggle('on', m === 'images');
     $('tabArticle').classList.toggle('on', m === 'article');
     $('tabVideo').classList.toggle('on', m === 'video');
+    $('tabNew').classList.toggle('on', m === 'new');
     $('modeImages').classList.toggle('hidden', m !== 'images');
     $('modeArticle').classList.toggle('hidden', m !== 'article');
     $('modeVideo').classList.toggle('hidden', m !== 'video');
+    $('modeNew').classList.toggle('hidden', m !== 'new');
+    if (m !== 'new') nReturn = null;
+    if (m === 'new') nUpdate();
     msg('pubMsg');
     try { localStorage.setItem('kbk-admin-mode', m); } catch (e) {}
   }
   $('tabImages').addEventListener('click', function () { setMode('images'); });
   $('tabArticle').addEventListener('click', function () { setMode('article'); });
   $('tabVideo').addEventListener('click', function () { setMode('video'); });
+  $('tabNew').addEventListener('click', function () { setMode('new'); });
   function setTop(t) {
     $('topPub').classList.toggle('on', t === 'pub'); $('topMan').classList.toggle('on', t === 'man');
     $('areaPub').classList.toggle('hidden', t !== 'pub'); $('areaMan').classList.toggle('hidden', t !== 'man');
@@ -912,16 +1112,18 @@
         '<p class="note">' + esc(g.note) + '</p><div class="tiles">' +
         g.cats.map(function (c) {
           return '<button type="button" class="tilecat' + (c === curCat ? ' on' : '') + '" data-s="' + c.slug + '">' + tileImg(c) +
-            (c.isNew && G && !(G[c.slug] && G[c.slug].items && G[c.slug].items.length) ? '<span class="new">NOUVEAU</span>' : '') +
+            (NEWSET[c.slug] && G && !(G[c.slug] && G[c.slug].items && G[c.slug].items.length) ? '<span class="new">NOUVEAU</span>' : '') +
             '<span class="ck">✓</span><span class="tl"><b>' + esc(c.name) + '</b><small>' + countOf(c) + '</small></span></button>';
-        }).join('') + '</div></details>';
+        }).join('') + '<button type="button" class="tilecat add" data-new="' + g.key + '"><span><b>+</b><small>' +
+          { car: 'Nouveau thème', art: 'Nouvelle collection', insp: 'Nouvelle catégorie' }[g.key] + '</small></span></button></div></details>';
     }).join('');
     $('catChosen').textContent = fullName(curCat);
     Array.prototype.forEach.call($('cats').querySelectorAll('.tilecat'), function (b) {
       b.addEventListener('click', function () {
+        if (b.getAttribute('data-new')) return openNew(b.getAttribute('data-new'), 'images');
         curCat = catOf(b.getAttribute('data-s'));
         try { localStorage.setItem('kbk-admin-cat', curCat.slug); } catch (e) {}
-        Array.prototype.forEach.call($('cats').querySelectorAll('.tilecat'), function (x) { x.classList.toggle('on', x === b); });
+        Array.prototype.forEach.call($('cats').querySelectorAll('.tilecat'), function (x) { x.classList.toggle('on', x === b && !x.getAttribute('data-new')); });
         $('catChosen').textContent = fullName(curCat);
         renderList();
       });
@@ -1017,6 +1219,7 @@
     var t = 'pub'; try { t = localStorage.getItem('kbk-admin-top') || 'pub'; } catch (e) {}
     setTop(t);
     loadGalleries();
+    readText('build/data/categories.json', BRANCH).then(function (t) { applyCats(JSON.parse(t)); renderCats(); renderList(); }, function () {});
   }
 
   if (!window.crypto || !crypto.subtle) {
@@ -1026,6 +1229,6 @@
   }
 })();
 </script>
-<script src="/admin/manage.js?v=3"></script>
+<script src="/admin/manage.js?v=4"></script>
 </body>
 </html>
