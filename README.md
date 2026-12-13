@@ -259,8 +259,11 @@ publiées depuis `/admin/` y apparaissent toutes seules. Rien n'est stocké en p
 
 Lit les vidéos de la chaîne Telegram publique `t.me/lisicafe` dans le navigateur du
 visiteur (`assets/lisicafe.js`) : l'aperçu public `t.me/s/lisicafe` est lu via un
-relais gratuit (allorigins, corsproxy, codetabs), les vidéos sont listées de la plus
+relais gratuit (plusieurs interrogés en même temps : allorigins, codetabs, everyorigin,
+Jina, cors.lol, corsproxy, plus RSSHub ; le premier qui répond l'emporte), les vidéos sont listées de la plus
 récente à la plus ancienne et jouées dans un lecteur sur la page, sans compte ni appli.
 Flèches, swipe, flèches du clavier, miniatures, enchaînement automatique (désactivable).
 Les vidéos plus anciennes se chargent en remontant la liste. Les vidéos trop lourdes
-pour être lues hors de l'appli Telegram sont retirées de la série (ni lecteur ni lien). Rien n'est stocké dans le dépôt.
+pour être lues hors de l'appli Telegram sont retirées de la série (ni lecteur ni lien). La dernière liste trouvée est gardée dans le navigateur du
+visiteur : si aucun relais ne répond, la page la reprend et lit les vidéos avec le
+lecteur intégré de Telegram. Rien n'est stocké dans le dépôt.
