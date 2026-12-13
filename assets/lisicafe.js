@@ -9,11 +9,32 @@
   var root = document.getElementById('lisi');
   if (!root) return;
 
-  var RELAYS = [
-    function (u) { return 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u); },
-    function (u) { return 'https://corsproxy.io/?url=' + encodeURIComponent(u); },
-    function (u) { return 'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(u); }
+  // Several free relays are asked at the same time; the first one that brings back
+  // the channel wins. Some come and go, so the more there are, the better.
+  var TIMEOUT = 15000;
+  function enc(u) { return encodeURIComponent(u); }
+  function timed(p) {
+    return Promise.race([p, new Promise(function (_, rej) { setTimeout(rej, TIMEOUT); })]);
+  }
+  function getText(u, opt) {
+    return timed(fetch(u, opt).then(function (r) { if (!r.ok) throw 0; return r.text(); }));
+  }
+  function json(field) { return function (t) { var j = JSON.parse(t); return j[field] || j.contents || j.html || ''; }; }
+  var HTML_SOURCES = [
+    function (u) { return getText('https://api.allorigins.win/raw?url=' + enc(u)); },
+    function (u) { return getText('https://api.allorigins.win/get?url=' + enc(u)).then(json('contents')); },
+    function (u) { return getText('https://api.codetabs.com/v1/proxy/?quest=' + enc(u)); },
+    function (u) { return getText('https://everyorigin.jwvbremen.nl/api/get?url=' + enc(u)).then(json('html')); },
+    function (u) { return getText('https://r.jina.ai/' + u, { headers: { 'X-Return-Format': 'html' } }); },
+    function (u) { return getText('https://api.cors.lol/?url=' + enc(u)); },
+    function (u) { return getText('https://corsproxy.io/?url=' + enc(u)); }
   ];
+  // RSSHub reads the same channel and serves it with open access (latest posts only)
+  var RSS_SOURCES = [
+    'https://rsshub.app/telegram/channel/',
+    'https://rsshub.rssforever.com/telegram/channel/'
+  ];
+  var CACHE = 'lisi-cache';
 
   // Fixed words in the three languages; site.js switches them when EN / FR / عربي is touched.
   var T = {
@@ -53,18 +74,54 @@
   try { autoNext = localStorage.getItem('lisi-auto') !== '0'; } catch (e) {}
 
   // ---- Reading the channel ----
-  function fetchPage(url) {
-    return new Promise(function (resolve, reject) {
-      (function tryRelay(i) {
-        if (i >= RELAYS.length) return reject();
-        fetch(RELAYS[i](url))
-          .then(function (r) { if (!r.ok) throw 0; return r.text(); })
-          .then(function (txt) {
-            if (txt.indexOf('tgme_widget_message') < 0) throw 0;
-            resolve(txt);
-          })
-          .catch(function () { tryRelay(i + 1); });
-      })(0);
+  // First promise that succeeds (Promise.any for older phones)
+  function firstOk(ps) {
+    return new Promise(function (res, rej) {
+      var failed = 0;
+      ps.forEach(function (p) {
+        p.then(res, function () { if (++failed === ps.length) rej(); });
+      });
+    });
+  }
+
+  function fromHtml(get, url) {
+    return get(url).then(function (txt) {
+      if (!txt || txt.indexOf('tgme_widget_message') < 0) throw 0;
+      return parse(txt);
+    });
+  }
+
+  function fromRss(base) {
+    return getText(base + CHANNEL).then(function (txt) {
+      var doc = new DOMParser().parseFromString(txt, 'text/xml');
+      var items = doc.getElementsByTagName('item');
+      if (!items.length) throw 0;
+      var out = [];
+      Array.prototype.forEach.call(items, function (it) {
+        function g(tag) { var x = it.getElementsByTagName(tag)[0]; return x ? x.textContent : ''; }
+        var link = g('link'), m = /t\.me\/(?:s\/)?([^\/]+)\/(\d+)/.exec(link);
+        if (!m) return;
+        var body = new DOMParser().parseFromString(g('description'), 'text/html');
+        var vids = body.querySelectorAll('video');
+        vids.forEach(function (v, k) {
+          var src = v.getAttribute('src') || (v.querySelector('source') || { getAttribute: function () { return ''; } }).getAttribute('src');
+          if (!src) return;
+          out.push({
+            id: +m[2], k: k, post: CHANNEL + '/' + m[2], src: src,
+            thumb: v.getAttribute('poster') || '', ratio: 0, duration: '',
+            caption: '', date: g('pubDate') ? new Date(g('pubDate')).toISOString() : '',
+            link: 'https://t.me/' + CHANNEL + '/' + m[2]
+          });
+        });
+        if (vids.length) {
+          body.querySelectorAll('video, img, a[href*="t.me"]').forEach(function (n) { n.remove(); });
+          var cap = body.body.textContent.replace(/\s+/g, ' ').trim() || g('title');
+          out.forEach(function (o) { if (o.id === +m[2]) o.caption = cap; });
+        }
+      });
+      out.sort(function (a, b) { return (b.id - a.id) || (a.k - b.k); });
+      var lowest = out.length ? out[out.length - 1].id : 0;
+      return { items: out, before: lowest > 1 ? lowest : null };
     });
   }
 
@@ -113,8 +170,29 @@
     return { items: out, before: b > 1 ? b : null };
   }
 
-  function load(url) {
-    return fetchPage(url).then(parse);
+  // first: also try RSSHub (no older pages there, but it may answer when relays don't)
+  function load(url, first) {
+    var tries = HTML_SOURCES.map(function (get) { return fromHtml(get, url); });
+    if (first) tries = tries.concat(RSS_SOURCES.map(fromRss));
+    return firstOk(tries);
+  }
+
+  // The last list found is kept in this browser only. If no relay answers, the page
+  // falls back on it and plays each video through Telegram's own embed of the post.
+  function saveCache(res) {
+    try {
+      localStorage.setItem(CACHE, JSON.stringify({
+        before: res.before,
+        items: res.items.map(function (v) {
+          return { id: v.id, k: v.k, post: v.post, src: '', thumb: v.thumb, ratio: v.ratio,
+                   duration: v.duration, caption: v.caption, date: v.date, link: v.link };
+        })
+      }));
+    } catch (e) {}
+  }
+  function readCache() {
+    try { var c = JSON.parse(localStorage.getItem(CACHE) || 'null'); if (c && c.items && c.items.length) return c; } catch (e) {}
+    return null;
   }
 
   // ---- Page ----
@@ -265,16 +343,8 @@
       stage.appendChild(el);
       if (play) { var p = el.play(); if (p && p.catch) p.catch(function () {}); }
     } else {
-      var box = document.createElement('div');
-      box.className = 'lisi-big';
-      if (v.thumb) box.style.backgroundImage = 'url("' + v.thumb.replace(/"/g, '') + '")';
-      var msg = document.createElement('p');
-      msg.appendChild(t('big'));
-      var a = document.createElement('a');
-      a.className = 'btn'; a.href = v.link; a.target = '_blank'; a.rel = 'noopener';
-      a.appendChild(t('open'));
-      box.appendChild(msg); box.appendChild(a);
-      stage.appendChild(box);
+      // Kept from an earlier visit (no fresh link to the file): Telegram's own player
+      embed(v);
     }
 
     counter.textContent = (cur + 1) + ' / ' + videos.length + (before ? '+' : '');
@@ -349,25 +419,30 @@
     }).catch(function () { loadingMore = false; });
   }
 
+  function begin(list, b) {
+    videos = list; before = b; cur = 0;
+    build(); show(false);
+  }
+
   function start() {
     setStatus('loading');
-    load('https://t.me/s/' + CHANNEL).then(function (res) {
-      videos = res.items;
-      before = res.before;
-      if (!videos.length) {
-        if (before) {
-          // The latest posts have no video: look further back once
-          return load('https://t.me/s/' + CHANNEL + '?before=' + before).then(function (r2) {
-            videos = r2.items; before = r2.before;
-            if (!videos.length) return setStatus('none');
-            build(); show(false);
-          });
-        }
-        return setStatus('none');
+    load('https://t.me/s/' + CHANNEL, true).then(function (res) {
+      if (!res.items.length && res.before) {
+        // The latest posts have no video: look further back once
+        return load('https://t.me/s/' + CHANNEL + '?before=' + res.before).then(function (r2) {
+          return { items: r2.items, before: r2.before };
+        });
       }
-      build();
-      show(false);
-    }).catch(function () { setStatus('failed', true); });
+      return res;
+    }).then(function (res) {
+      if (!res.items.length) return setStatus('none');
+      saveCache(res);
+      begin(res.items, res.before);
+    }).catch(function () {
+      var c = readCache();
+      if (c) begin(c.items, c.before);
+      else setStatus('failed', true);
+    });
   }
 
   start();
