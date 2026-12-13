@@ -475,7 +475,7 @@ def main():
         "literature": ("/literature/", "Literature", f"Great novels told as easy, detailed stories, part after part, with a read-aloud button. {n_books} books so far, Russian and Arabic, sorted by country and writer.", "Open the library"),
         "news": ("/news/", "News", f"Live headlines on politics, tech and more, from {sum(len(f) for *_, f in NEWS)} news sites.", "Read the news"),
         "random": ("/random/", "Random", "A beautiful image or artwork, videos, a headline, an article, and something scary after dark. New picks every 5 minutes.", "Try your luck"),
-        "play": ("/play/", "Play!", "Chess, tic-tac-toe, pool or penalties, against the computer or a friend, right here on the page.", "Pick a game"),
+        "play": ("/play/", "Play!", "Chess, tic-tac-toe, pool, penalties or UNO, against the computer or a friend, right here on the page.", "Pick a game"),
         "lisicafe": ("/lisicafe/", "Lisicafé", "Short videos from Karim's Telegram channel, played right here: no app, no account. Swipe or use the arrows.", "Watch"),
         "teaching": ("/teaching/", "Teaching", "Online lessons by video call with Karim, an architect: Revit, SketchUp, AutoCAD and Photoshop.", "Ask for lessons"),
         "shopping": ("/shopping/", "Shopping", "Search Tunisian online shops at once and see the best platform, with prices and links.", "Find a product"),
@@ -1029,7 +1029,7 @@ def main():
 <script src="/assets/random.js" defer></script>""".replace("{articles}", str(ARTICLES_COUNT)), "random",
          "A beautiful image or artwork, a video on Palestine, Islam, AI or the news, a headline, a Wikipedia article and a scary story, picked at random every 5 minutes.", back=True)
 
-    # Play!: four games written for this site (assets/play.js). They run in the
+    # Play!: five games written for this site (assets/play.js). They run in the
     # visitor's browser: no server, no account, nothing stored, nothing to update.
     def pick(key, icon, name, sub):
         return (f'<button type="button" class="pl-pick" data-game="{key}" aria-pressed="false">'
@@ -1044,6 +1044,7 @@ def main():
 {pick("tictactoe", "✕○", "Tic-tac-toe", "Easy or unbeatable")}
 {pick("pool", "🎱", "Pool", "Eight-ball")}
 {pick("penalties", "⚽", "Penalties", "Shoot-out")}
+{pick("uno", "🃏", "UNO", "1 to 3 computers")}
 </div>
 <div id="play-stage" hidden></div>
 <section class="pl-about">
@@ -1053,13 +1054,14 @@ def main():
 <li><b>Tic-tac-toe</b>: on "Unbeatable", the best you can get is a draw.</li>
 <li><b>Pool</b>: simplified eight-ball. The first ball you pot sets your group, solids or stripes. Pot one of yours and you play again. Pot the 8 before clearing your group and you lose.</li>
 <li><b>Penalties</b>: five kicks each, then sudden death. With two players, the shooter picks a spot, then passes the phone to the keeper.</li>
+<li><b>UNO</b>: against one, two or three computers. Match the colour or the symbol of the top card. Skip, Reverse and +2 work as usual; a Wild lets you pick the colour, and a Wild +4 also makes the next player draw four. If nothing matches, draw one card: you can play it right away if it fits. Tap "UNO!" before playing your second-to-last card, or you draw two.</li>
 </ul>
 <p>The games were made for this site and run in your browser. No sign-up, no ads, nothing saved: scores disappear when you close the page.</p>
 <p>Content is in English; the EN / FR / عربي buttons at the top translate the page.</p>
 </section>
 </div>
 <script src="/assets/play.js?v={PLAY_V}" defer></script>""", "play",
-         "Free games right on the page: chess, tic-tac-toe, pool and a penalty shoot-out, against the computer or a friend.", back=True)
+         "Free games right on the page: chess, tic-tac-toe, pool, a penalty shoot-out and UNO, against the computer or a friend.", back=True)
 
 
     # Lisicafé: videos of the public Telegram channel t.me/lisicafe (assets/lisicafe.js).
