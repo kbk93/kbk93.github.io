@@ -1,0 +1,7 @@
+/* Design chosen in /manage/ › Design. Loaded after style.css on every page. */
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&display=swap');
+/* kbk-design {"vars":{},"title":"Montserrat","text":"Inter","size":17,"radius":14,"frames":true} */
+:root {
+  --serif: "Montserrat", Georgia, serif;
+}
+/* kbk-extra */
