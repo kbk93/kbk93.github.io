@@ -1,4 +1,4 @@
-// Play! — four games that run entirely in the visitor's browser.
+// Play! — five games that run entirely in the visitor's browser.
 // No server, no account, nothing saved: scores live in memory until the page closes.
 (function () {
   'use strict';
@@ -971,7 +971,251 @@
     return { stop: function () { cancelAnimationFrame(raf); timers.forEach(clearTimeout); window.removeEventListener('resize', onResize); } };
   }
 
-  var GAMES = { chess: chess, tictactoe: ticTacToe, pool: pool, penalties: penalties };
+  // =====================================================================
+  // UNO
+  // =====================================================================
+  function uno() {
+    var box = frame('UNO', 'Match the top card by colour or by symbol. First to empty their hand wins the round. Tap "UNO!" before playing your second-to-last card, or you draw 2.');
+    var COLORS = ['r', 'y', 'g', 'b'];
+    var CNAME = { r: 'Red', y: 'Yellow', g: 'Green', b: 'Blue' };
+    var LABEL = { skip: '⊘', rev: '⇄', d2: '+2', w: '★', w4: '+4' };
+    var VNAME = { skip: 'Skip', rev: 'Reverse', d2: 'Draw two', w: 'Wild', w4: 'Wild draw four' };
+    var nCpu = 1, deck, pile, hands, turn, dir, color, over, unoCalled, drawnCard, timers = [], wins = [0, 0, 0, 0];
+
+    var controls = el('div', { class: 'pl-controls' }, [
+      seg('Opponents', [[1, '1 computer'], [2, '2 computers'], [3, '3 computers']], nCpu, function (v) { nCpu = v; wins = [0, 0, 0, 0]; deal(); })
+    ]);
+    var opps = el('div', { class: 'uno-opps' });
+    var table = el('div', { class: 'uno-table' });
+    var status = el('p', { class: 'pl-status', 'aria-live': 'polite' });
+    var hand = el('div', { class: 'uno-hand' });
+    var unoBtn = el('button', { type: 'button', class: 'btn uno-call', text: 'UNO!', onclick: function () { unoCalled = true; unoBtn.disabled = true; say('UNO! Now play your card.'); } });
+    var passBtn = el('button', { type: 'button', class: 'btn outline', text: 'Keep it and pass', onclick: function () { if (drawnCard) { drawnCard = null; advance(1); } } });
+    var againBtn = el('button', { type: 'button', class: 'btn', text: 'New round', onclick: function () { deal(); } });
+    var acts = el('div', { class: 'btns uno-acts' }, [unoBtn, passBtn, againBtn]);
+    var picker = el('div', { class: 'uno-picker', hidden: '' });
+    var scoreLine = el('p', { class: 'pl-score' });
+    [controls, opps, table, status, picker, hand, acts, scoreLine].forEach(function (n) { box.appendChild(n); });
+    box.setAttribute('translate', 'no');
+    status.setAttribute('translate', 'yes');
+
+    function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
+    function say(t) { status.textContent = t; }
+    function nameOf(p) { return p === 0 ? 'You' : (nCpu === 1 ? 'The computer' : 'Computer ' + p); }
+    function N() { return nCpu + 1; }
+    function top() { return pile[pile.length - 1]; }
+    function cardName(c) { return (c.c === 'w' ? '' : CNAME[c.c] + ' ') + (VNAME[c.v] || c.v); }
+
+    function newDeck() {
+      var d = [];
+      COLORS.forEach(function (c) {
+        d.push({ c: c, v: '0' });
+        for (var k = 0; k < 2; k++) {
+          for (var n = 1; n <= 9; n++) d.push({ c: c, v: String(n) });
+          ['skip', 'rev', 'd2'].forEach(function (v) { d.push({ c: c, v: v }); });
+        }
+      });
+      for (var i = 0; i < 4; i++) { d.push({ c: 'w', v: 'w' }); d.push({ c: 'w', v: 'w4' }); }
+      return shuffle(d);
+    }
+    function shuffle(a) {
+      for (var i = a.length - 1; i > 0; i--) { var j = rand(i + 1), t = a[i]; a[i] = a[j]; a[j] = t; }
+      return a;
+    }
+    function drawOne(p) {
+      if (!deck.length) {
+        var t = pile.pop();
+        deck = shuffle(pile); pile = [t];
+        if (!deck.length) return null;
+      }
+      var c = deck.pop();
+      hands[p].push(c);
+      return c;
+    }
+    function draw(p, n) { for (var i = 0; i < n; i++) drawOne(p); }
+    function playable(c) { return c.c === 'w' || c.c === color || c.v === top().v; }
+
+    function cardEl(c, tag) {
+      var b = el(tag || 'span', { class: 'uno-card c-' + c.c + (c.v.length > 1 ? ' sym' : '') });
+      b.appendChild(el('span', { class: 'uno-oval', text: LABEL[c.v] || c.v }));
+      b.appendChild(el('i', { class: 'tl', text: LABEL[c.v] || c.v, 'aria-hidden': 'true' }));
+      return b;
+    }
+    function sortHand(h) {
+      var ord = { r: 0, y: 1, g: 2, b: 3, w: 4 }, vo = ['0','1','2','3','4','5','6','7','8','9','skip','rev','d2','w','w4'];
+      h.sort(function (a, b) { return ord[a.c] - ord[b.c] || vo.indexOf(a.v) - vo.indexOf(b.v); });
+    }
+
+    function render() {
+      opps.innerHTML = '';
+      for (var p = 1; p < N(); p++) {
+        var row = el('div', { class: 'uno-opp' + (turn === p && !over ? ' on' : '') });
+        row.appendChild(el('b', { text: nameOf(p) }));
+        var backs = el('span', { class: 'uno-backs' });
+        for (var k = 0; k < Math.min(hands[p].length, 12); k++) backs.appendChild(el('i'));
+        row.appendChild(backs);
+        row.appendChild(el('span', { class: 'uno-count', text: hands[p].length + (hands[p].length === 1 ? ' card · UNO!' : ' cards') }));
+        opps.appendChild(row);
+      }
+      table.innerHTML = '';
+      var deckBtn = el('button', { type: 'button', class: 'uno-card uno-back uno-deck', 'aria-label': 'Draw a card' }, [el('span', { class: 'uno-oval', text: 'UNO' })]);
+      deckBtn.addEventListener('click', humanDraw);
+      deckBtn.disabled = over || turn !== 0 || !!drawnCard;
+      var t = cardEl(top());
+      if (top().c === 'w') t.className += ' as-' + color;
+      table.appendChild(el('div', { class: 'uno-slot' }, [deckBtn, el('small', { text: 'Draw' })]));
+      table.appendChild(el('div', { class: 'uno-slot' }, [t, el('small', { text: 'Play on this' })]));
+      table.appendChild(el('div', { class: 'uno-info' }, [
+        el('span', { class: 'uno-dot d-' + color }), el('span', { text: CNAME[color] }),
+        el('span', { class: 'uno-dir', text: dir === 1 ? '↻' : '↺', title: 'Direction of play' })
+      ]));
+
+      hand.innerHTML = '';
+      sortHand(hands[0]);
+      hands[0].forEach(function (c) {
+        var b = cardEl(c, 'button');
+        b.type = 'button';
+        b.setAttribute('aria-label', cardName(c));
+        var ok = !over && turn === 0 && playable(c) && (!drawnCard || c === drawnCard);
+        if (turn === 0 && !over) b.className += ok ? ' ok' : ' no';
+        b.disabled = !ok;
+        b.addEventListener('click', function () { humanPlay(c); });
+        hand.appendChild(b);
+      });
+      unoBtn.hidden = over || turn !== 0 || hands[0].length !== 2 || !hands[0].some(playable);
+      unoBtn.disabled = unoCalled;
+      passBtn.hidden = !drawnCard || over;
+      againBtn.hidden = !over;
+      var parts = ['You ' + wins[0]];
+      for (var q = 1; q < N(); q++) parts.push((nCpu === 1 ? 'Computer ' : 'C' + q + ' ') + wins[q]);
+      scoreLine.textContent = 'Rounds won · ' + parts.join(' · ');
+    }
+
+    function advance(step) {
+      turn = ((turn + dir * step) % N() + N()) % N();
+      drawnCard = null;
+      unoCalled = false;
+      render();
+      if (over) return;
+      if (turn === 0) {
+        say(hands[0].some(playable) ? 'Your turn. Play a ' + CNAME[color].toLowerCase() + ' card or a matching symbol.' : 'Your turn. Nothing matches: tap the deck to draw.');
+      } else {
+        say(nameOf(turn) + ' is playing…');
+        later(cpuTurn, 750 + rand(350));
+      }
+    }
+
+    function play(p, c, chosen) {
+      var h = hands[p];
+      h.splice(h.indexOf(c), 1);
+      pile.push(c);
+      color = c.c === 'w' ? chosen : c.c;
+      var msg = nameOf(p) + (p === 0 ? ' play ' : ' plays ') + cardName(c) + (c.c === 'w' ? ', colour ' + CNAME[color].toLowerCase() : '') + '.';
+      if (p === 0 && h.length === 1 && !unoCalled) { draw(0, 2); msg += ' You forgot to say UNO: draw 2.'; }
+      if (p !== 0 && h.length === 1) msg += ' UNO!';
+      if (!h.length) {
+        over = true; wins[p]++;
+        render();
+        say(p === 0 ? 'You win the round! 🎉' : nameOf(p) + ' wins the round.');
+        return;
+      }
+      var step = 1, nxt = ((p + dir) % N() + N()) % N();
+      if (c.v === 'skip') { step = 2; msg += ' ' + nameOf(nxt) + (nxt === 0 ? ' miss' : ' misses') + ' a turn.'; }
+      else if (c.v === 'rev') {
+        dir = -dir;
+        if (N() === 2) { step = 2; msg += ' Play again.'; } else msg += ' Direction reversed.';
+      }
+      else if (c.v === 'd2' || c.v === 'w4') {
+        var n = c.v === 'd2' ? 2 : 4;
+        draw(nxt, n); step = 2;
+        msg += ' ' + nameOf(nxt) + (nxt === 0 ? ' draw ' : ' draws ') + n + ' and ' + (nxt === 0 ? 'miss' : 'misses') + ' a turn.';
+      }
+      turn = p;
+      advance(step);
+      if (!over) say(msg + ' ' + status.textContent);
+    }
+
+    function humanPlay(c) {
+      if (over || turn !== 0 || !playable(c)) return;
+      if (c.c === 'w') {
+        picker.innerHTML = '';
+        picker.appendChild(el('span', { text: 'Pick a colour:' }));
+        COLORS.forEach(function (k) {
+          picker.appendChild(el('button', { type: 'button', class: 'uno-dot big d-' + k, 'aria-label': CNAME[k], onclick: function () { picker.hidden = true; play(0, c, k); } }));
+        });
+        picker.hidden = false;
+        say('Pick the next colour.');
+        return;
+      }
+      play(0, c);
+    }
+    function humanDraw() {
+      if (over || turn !== 0 || drawnCard) return;
+      picker.hidden = true;
+      var c = drawOne(0);
+      if (c && playable(c)) {
+        drawnCard = c; render();
+        say('You drew ' + cardName(c) + '. Play it, or keep it and pass.');
+      } else {
+        render();
+        say('You drew ' + (c ? cardName(c) : 'nothing') + '. No match, turn passes.');
+        later(function () { advance(1); }, 900);
+      }
+    }
+
+    function bestColor(h) {
+      var cnt = { r: 0, y: 0, g: 0, b: 0 };
+      h.forEach(function (c) { if (c.c !== 'w') cnt[c.c]++; });
+      var best = COLORS[rand(4)];
+      COLORS.forEach(function (k) { if (cnt[k] > cnt[best]) best = k; });
+      return best;
+    }
+    function cpuTurn() {
+      if (over) return;
+      var p = turn, h = hands[p];
+      var nxt = ((p + dir) % N() + N()) % N();
+      var danger = hands[nxt].length <= 2;
+      var opts = h.filter(playable);
+      if (!opts.length) {
+        var c = drawOne(p);
+        if (c && playable(c)) opts = [c];
+        else { render(); say(nameOf(p) + ' draws a card.'); later(function () { advance(1); }, 600); return; }
+      }
+      function score(c) {
+        var s = 0;
+        if (c.c === 'w') s = c.v === 'w4' ? (danger ? 60 : -20) : (danger ? 5 : -10);
+        else {
+          s = 10 + h.filter(function (x) { return x.c === c.c; }).length * 2;
+          if (c.v === 'd2' || c.v === 'skip') s += danger ? 30 : 4;
+          if (c.v === 'rev') s += danger ? 12 : 2;
+          if (/^\d$/.test(c.v)) s += +c.v / 3;
+        }
+        return s + Math.random() * 3;
+      }
+      opts.sort(function (a, b) { return score(b) - score(a); });
+      var pickC = opts[0];
+      play(p, pickC, pickC.c === 'w' ? bestColor(h.filter(function (x) { return x !== pickC; })) : null);
+    }
+
+    function deal() {
+      timers.forEach(clearTimeout); timers = [];
+      picker.hidden = true;
+      deck = newDeck(); hands = [];
+      for (var p = 0; p < N(); p++) { hands.push([]); draw(p, 7); }
+      var i = deck.length - 1;
+      while (!/^\d$/.test(deck[i].v)) i--;
+      pile = [deck.splice(i, 1)[0]];
+      color = pile[0].c; dir = 1; over = false; drawnCard = null; unoCalled = false;
+      turn = 0;
+      render();
+      say('New round. Your turn: play a ' + CNAME[color].toLowerCase() + ' card or a ' + top().v + '.');
+      if (!hands[0].some(playable)) say('New round. Nothing matches: tap the deck to draw.');
+    }
+    deal();
+    return { stop: function () { timers.forEach(clearTimeout); } };
+  }
+
+  var GAMES = { chess: chess, tictactoe: ticTacToe, pool: pool, penalties: penalties, uno: uno };
   var h = (location.hash || '').slice(1);
   if (GAMES[h]) open(h);
 })();

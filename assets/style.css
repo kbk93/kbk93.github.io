@@ -401,7 +401,7 @@ article ol.sources li { margin-bottom: .7em; word-break: break-word; }
 .pl-pick small { font-weight: 400; color: var(--muted); font-size: .85rem; }
 .pl-pick:hover, .pl-pick[aria-pressed="true"] { border-color: var(--green); }
 .pl-pick[aria-pressed="true"] { background: #eef5f0; }
-#play.playing .pl-picks { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+#play.playing .pl-picks { grid-template-columns: repeat(5, 1fr); gap: 6px; }
 #play.playing .pl-pick { padding: 10px 4px; font-size: .85rem; }
 #play.playing .pl-pick span { font-size: 1.6rem; }
 #play.playing .pl-pick small { display: none; }
@@ -450,6 +450,43 @@ article ol.sources li { margin-bottom: .7em; word-break: break-word; }
 .pl-pen-row i.m { background: #d23a2a; border-color: #d23a2a; }
 .pl-pass[hidden] { display: none; }
 .btn:disabled { opacity: .45; cursor: default; }
+/* UNO */
+.uno-opps { display: grid; gap: 6px; margin: 8px 0 12px; }
+.uno-opp { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 10px; font-size: .9rem; }
+.uno-opp.on { border-color: var(--green); background: #eef5f0; }
+.uno-opp b { min-width: 92px; }
+.uno-backs { display: flex; flex: 1; }
+.uno-backs i { width: 14px; height: 20px; margin-right: -5px; border-radius: 3px; background: #1d1d1b; border: 1.5px solid #fff; box-shadow: 0 0 0 1px #1d1d1b; }
+.uno-count { color: var(--muted); white-space: nowrap; }
+.uno-table { display: flex; align-items: center; justify-content: center; gap: 18px; padding: 16px 10px; border-radius: 14px; background: #2e7d4f; background: radial-gradient(circle at 50% 40%, #3a9461, #1f5c39); flex-wrap: wrap; }
+.uno-slot { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.uno-slot small { color: #fff; opacity: .85; font-size: .78rem; }
+.uno-info { display: flex; align-items: center; gap: 8px; color: #fff; font-weight: 600; background: rgba(0,0,0,.25); padding: 6px 12px; border-radius: 999px; }
+.uno-dir { font-size: 1.3rem; line-height: 1; }
+.uno-dot { width: 18px; height: 18px; border-radius: 50%; display: inline-block; border: 2px solid #fff; padding: 0; }
+.uno-dot.big { width: 46px; height: 46px; cursor: pointer; border: 3px solid #fff; box-shadow: 0 0 0 1px var(--line); }
+.d-r { background: #d23a2a; } .d-y { background: #e8b400; } .d-g { background: #2e9a5a; } .d-b { background: #1f6fc4; }
+.uno-picker { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 10px 0; font-weight: 600; }
+.uno-picker[hidden] { display: none; }
+.uno-hand { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 10px 0 4px; min-height: 92px; }
+.uno-card { position: relative; width: 56px; height: 84px; flex: 0 0 auto; border-radius: 9px; border: 3px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; padding: 0; font: 700 1.35rem/1 var(--sans); color: #fff; overflow: hidden; transition: transform .15s, opacity .15s; }
+.uno-card .uno-oval { position: relative; isolation: isolate; width: 80%; height: 62%; display: flex; align-items: center; justify-content: center; --ov: #fff; }
+.uno-card .uno-oval::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 50%; background: var(--ov); transform: rotate(-28deg); }
+.uno-card .uno-oval { color: inherit; }
+.uno-card .tl { position: absolute; top: 3px; left: 5px; font-size: .62rem; font-style: normal; color: #fff; }
+.uno-card.sym { font-size: 1.15rem; }
+.c-r { background: #d23a2a; color: #d23a2a; } .c-y { background: #e8b400; color: #b88a00; } .c-g { background: #2e9a5a; color: #2e9a5a; } .c-b { background: #1f6fc4; color: #1f6fc4; }
+.c-w { background: conic-gradient(#d23a2a 0 25%, #1f6fc4 0 50%, #e8b400 0 75%, #2e9a5a 0); color: #1d1d1b; }
+.c-w.as-r { box-shadow: 0 0 0 4px #d23a2a; } .c-w.as-y { box-shadow: 0 0 0 4px #e8b400; } .c-w.as-g { box-shadow: 0 0 0 4px #2e9a5a; } .c-w.as-b { box-shadow: 0 0 0 4px #1f6fc4; }
+.uno-back { background: #1d1d1b; color: #d23a2a; cursor: pointer; }
+.uno-back .uno-oval { --ov: #d23a2a; color: #e8b400; font-size: .9rem; letter-spacing: .02em; text-shadow: 1px 1px 0 #1d1d1b; }
+.uno-back:disabled { cursor: default; opacity: .8; }
+button.uno-card.ok { cursor: pointer; transform: translateY(-6px); }
+button.uno-card.no { opacity: .45; }
+button.uno-card:disabled { cursor: default; }
+.uno-acts .btn[hidden] { display: none; }
+.uno-call { background: #d23a2a; border-color: #d23a2a; }
+@media (max-width: 420px) { .uno-card { width: 48px; height: 72px; font-size: 1.15rem; } .uno-hand { gap: 4px; } }
 .pl-about { margin-top: 48px; max-width: 760px; }
 .pl-about li { margin-bottom: 6px; }
 
