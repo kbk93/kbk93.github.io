@@ -351,6 +351,8 @@ article ol.sources li { margin-bottom: .7em; word-break: break-word; }
 #count { font-size: .75rem; color: var(--muted); text-align: right; margin-top: 4px; }
 .talk-legal { margin-top: 20px; font-size: .85rem; color: var(--muted); line-height: 1.55; }
 .hp { position: absolute; left: -9999px; }
+.talk-small { font-size: .8rem; color: var(--muted); margin: 10px 0 0 !important; }
+#signin { min-width: 180px; padding: 12px 18px; }
 
 /* Random: five picks, new draw every 5 hours */
 .rnd-clock { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: baseline; margin: 8px 0 28px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); font-size: .95rem; color: var(--muted); }
