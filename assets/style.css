@@ -932,6 +932,71 @@ article .ls-speaking { background: #fff3c4; border-radius: 4px; box-shadow: 0 0 
 .tc-opt { font-weight: 400; color: var(--muted); }
 .tc-count { text-align: right; font-size: .8rem; color: var(--muted); margin-bottom: 14px; }
 
+/* Home: latest images, 16:9, in shades of green (assets/latest.js) */
+.latest { margin: 0 0 44px; }
+.latest-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 10px; }
+.latest-head .eyebrow { margin: 0; }
+.latest-count { font-size: .8rem; letter-spacing: .08em; color: var(--muted); font-variant-numeric: tabular-nums; }
+.latest-frame { position: relative; aspect-ratio: 16/9; border-radius: 18px; overflow: hidden; background: #0f2a1b;
+  box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 18px 40px -22px rgba(15,42,27,.7); isolation: isolate; }
+.latest-stage { position: absolute; inset: 0; }
+.latest-wait { position: absolute; inset: 0; background: linear-gradient(110deg, #123322 30%, #1d4a31 50%, #123322 70%); background-size: 250% 100%; animation: latest-shine 1.6s linear infinite; }
+.latest.ready .latest-wait { display: none; }
+@keyframes latest-shine { to { background-position: -150% 0; } }
+.latest-slide { position: absolute; inset: 0; display: block; overflow: hidden; color: #fff; cursor: default; user-select: none; -webkit-user-select: none; opacity: 0; visibility: hidden;
+  transition: opacity .8s ease, visibility 0s linear .8s; }
+.latest-slide.on { opacity: 1; visibility: visible; transition: opacity .8s ease, visibility 0s; z-index: 1; }
+.latest-bg { display: none; position: absolute; inset: -8%; background: #0f2a1b center/cover no-repeat; filter: url(#kbk-green) blur(22px) brightness(.62); transform: scale(1.05); }
+/* Each image glides slowly upward the whole time it is shown (and while it fades out), so it never looks still */
+.latest-slide img { pointer-events: none; -webkit-touch-callout: none; position: absolute; top: 0; left: 0; width: 100%; height: 125%; object-fit: cover; object-position: 50% 25%; filter: url(#kbk-green); will-change: transform; }
+.latest-slide.on img, .latest-slide.was img { animation: latest-glide 3.2s linear both; }
+@keyframes latest-glide { from { transform: translateY(0); } to { transform: translateY(-20%); } }
+.latest-cap { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 4px 14px;
+  padding: 48px 20px 16px; background: linear-gradient(to top, rgba(8,28,17,.86), rgba(8,28,17,0)); }
+.latest-where { flex-basis: 100%; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: #a9d8b8; }
+.latest-title { font-family: var(--serif); font-size: clamp(1.05rem, 2.6vw, 1.55rem); line-height: 1.2; flex: 1 1 auto; min-width: 0; }
+.latest-open { font-size: .8rem; font-weight: 600; padding: .3em .8em; border: 1px solid rgba(255,255,255,.55); border-radius: 999px; white-space: nowrap; transition: background .2s, color .2s; }
+.latest-slide:hover .latest-open, .latest-slide:focus-visible .latest-open { background: #fff; color: var(--green-dark); }
+.latest-slide.on .latest-cap > * { animation: latest-up .8s ease both; }
+.latest-slide.on .latest-title { animation-delay: .12s; }
+.latest-slide.on .latest-open { animation-delay: .24s; }
+@keyframes latest-up { from { opacity: 0; transform: translateY(10px); } }
+.latest-bars { position: absolute; top: 12px; left: 14px; right: 14px; pointer-events: none; z-index: 3; display: flex; gap: 4px; }
+.latest-bar { flex: 1; height: 14px; padding: 5px 0; }
+.latest-bar i { display: block; height: 3px; border-radius: 3px; background: rgba(255,255,255,.28); overflow: hidden; position: relative; }
+.latest-bar i::after { content: ""; position: absolute; inset: 0; background: #cfeedd; transform: scaleX(0); transform-origin: left; }
+.latest-bar.done i::after { transform: scaleX(1); }
+.latest-bar.run i::after { animation: latest-fill 2s linear forwards; }
+.latest.paused .latest-bar.run i::after { animation-play-state: paused; }
+@keyframes latest-fill { to { transform: scaleX(1); } }
+[dir="rtl"] .latest-bar i::after { transform-origin: right; }
+.latest-nav, .latest-pause { position: absolute; z-index: 3; border: 0; cursor: pointer; color: #fff; background: rgba(8,28,17,.38);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); transition: background .2s, opacity .25s; }
+.latest-nav { top: 50%; width: 42px; height: 42px; margin-top: -21px; border-radius: 50%; font-size: 1.7rem; line-height: 1; padding: 0 0 3px; opacity: 0; }
+.latest-prev { left: 12px; }
+.latest-next { right: 12px; }
+.latest-frame:hover .latest-nav, .latest-nav:focus-visible { opacity: 1; }
+.latest-nav:hover, .latest-pause:hover { background: var(--green); }
+.latest-pause { top: 6px; right: 10px; width: 36px; height: 26px; border-radius: 999px; font-size: .7rem; line-height: 26px; padding: 0; }
+.latest-pause .i-play, .latest-pause[aria-pressed="true"] .i-pause { display: none; }
+.latest-pause[aria-pressed="true"] .i-play { display: inline; }
+@media (hover: none) { .latest-nav { display: none; } }
+@media (max-width: 560px) {
+  .latest-frame { border-radius: 14px; }
+  .latest-cap { padding: 36px 14px 12px; }
+  .latest-open { display: none; }
+  .latest-bars { top: 8px; left: 10px; right: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .latest-slide, .latest-slide.on { transition: none; }
+  .latest-slide.on img, .latest-slide.was img { animation: none; }
+  .latest-slide.on .latest-cap > * { animation: none; }
+}
+.page-head .latest { margin: 4px 0 18px; }
+/* Latest images: one continuous strip climbing up (replaces the slides) */
+.latest-strip { position: absolute; top: 0; left: 0; right: 0; will-change: transform; }
+.latest-strip img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; filter: url(#kbk-green); pointer-events: none; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+
 /* Lisicafé: videos of the Telegram channel, played here (assets/lisicafe.js) */
 #lisi { margin-top: 24px; }
 .lisi-status { color: var(--muted); padding: 40px 0 12px; }
