@@ -105,9 +105,20 @@
     stage.appendChild(strip);
     box.classList.add('ready');
 
+    // Nothing is shown (no dark box) until the images are actually there:
+    // the strip fades in once they have all loaded (or after 6 s at most).
+    var imgs = strip.querySelectorAll('img'), left = imgs.length, shown = false;
+    function show() { if (shown) return; shown = true; box.classList.add('shown'); }
+    function one() { if (--left <= 0) show(); }
+    for (var k = 0; k < imgs.length; k++) {
+      if (imgs[k].complete) one();
+      else { imgs[k].addEventListener('load', one); imgs[k].addEventListener('error', one); }
+    }
+    setTimeout(show, 6000);
+
     var y = 0, last = 0;
     function step(t) {
-      var dt = last ? Math.min(t - last, 100) : 0;
+      var dt = (last && shown) ? Math.min(t - last, 100) : 0;
       last = t;
       var half = strip.scrollHeight / 2;
       var speed = stage.clientWidth / SPEED_S;     // one square image every SPEED_S seconds
