@@ -10,6 +10,7 @@
   if (!box) return;
 
   var COUNT = 20, SPEED_S = 6;
+  var y = 0, last = 0, running = false, shown = false, strip = null;
 
   var GALLERIES = {
     palestine: ['arts', 'Palestine', '/arts/palestine/'],
@@ -57,6 +58,13 @@
     return String(s || '').replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; });
   }
 
+  // Saved list from the last visit: the strip starts right away, no waiting
+  var built = false, builtKey = '';
+  try {
+    var saved = JSON.parse(localStorage.getItem('kbk-latest') || 'null');
+    if (saved && saved.length) build(saved);
+  } catch (e) {}
+
   // Themes and collections added later from /admin/ are listed in categories.json
   function getJson(u) { return fetch(u, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }); }
   Promise.all([getJson('/build/data/galleries.json'), getJson('/build/data/categories.json').catch(function () { return null; })])
@@ -79,10 +87,15 @@
         var key = fileKey(x.it.src);
         if (list.length < COUNT && !seen[key]) { seen[key] = 1; list.push(x); }
       });
-      if (list.length) build(list);
+      var light = list.map(function (x) { return { it: { src: x.it.src, alt: x.it.alt || x.it.title || '' } }; });
+      try { localStorage.setItem('kbk-latest', JSON.stringify(light)); } catch (e) {}
+      if (built) {
+        // Already running from the saved list: swap only if something new came in
+        if (JSON.stringify(light.map(function (x) { return x.it.src; })) !== builtKey) build(list, true);
+      } else if (list.length) build(list);
       else box.hidden = true;
     })
-    .catch(function () { box.hidden = true; });
+    .catch(function () { if (!built) box.hidden = true; });
 
   // Small screens get the ready-made 480 px thumbnail, bigger ones the full image
   function pick(src, w) {
@@ -92,31 +105,35 @@
 
   // The images sit one under the other, full width, and the strip never stops
   // climbing; the list is written twice so the loop has no seam.
-  function build(list) {
+  function build(list, swap) {
+    built = true;
+    builtKey = JSON.stringify(list.map(function (x) { return x.it.src; }));
     var stage = box.querySelector('.latest-stage');
     var need = stage.clientWidth * (window.devicePixelRatio || 1);
-    var strip = document.createElement('div');
+    strip = document.createElement('div');
     strip.className = 'latest-strip';
-    var html = list.map(function (x) {
-      return '<img src="' + esc(pick(x.it.src, need)) + '" alt="' + esc(x.it.alt || x.it.title || '') + '" decoding="async" draggable="false">';
+    var html = list.map(function (x, n) {
+      return '<img src="' + esc(pick(x.it.src, need)) + '" alt="' + esc(x.it.alt || x.it.title || '') + '"' + (n < 2 ? ' fetchpriority="high"' : '') + ' decoding="async" draggable="false">';
     }).join('');
     strip.innerHTML = html + html.replace(/<img /g, '<img aria-hidden="true" ');
     stage.innerHTML = '';
     stage.appendChild(strip);
     box.classList.add('ready');
 
-    // Nothing is shown (no dark box) until the images are actually there:
-    // the strip fades in once they have all loaded (or after 6 s at most).
-    var imgs = strip.querySelectorAll('img'), left = imgs.length, shown = false;
+    // Starts as soon as the first two images (the ones in view) are there;
+    // the others keep loading while the strip is already moving.
+    var imgs = strip.querySelectorAll('img'), left = Math.min(2, imgs.length);
+    if (swap) y = 0;
     function show() { if (shown) return; shown = true; box.classList.add('shown'); }
     function one() { if (--left <= 0) show(); }
-    for (var k = 0; k < imgs.length; k++) {
+    for (var k = 0; k < Math.min(2, imgs.length); k++) {
       if (imgs[k].complete) one();
       else { imgs[k].addEventListener('load', one); imgs[k].addEventListener('error', one); }
     }
-    setTimeout(show, 6000);
+    setTimeout(show, 1500);
 
-    var y = 0, last = 0;
+    if (running) return;
+    running = true;
     function step(t) {
       var dt = (last && shown) ? Math.min(t - last, 100) : 0;
       last = t;
