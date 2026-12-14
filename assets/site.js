@@ -309,7 +309,7 @@
 // News-channel ticker under the header: Tunisia date and time, what's new, headlines
 (function () {
   var s = document.createElement('script');
-  s.src = '/assets/ticker.js?v=20261214';
+  s.src = '/assets/ticker.js?v=20261215';
   s.defer = true;
   document.body.appendChild(s);
 })();
@@ -317,7 +317,7 @@
 // Adhkar bar under the ticker: one dhikr every 7 seconds
 (function () {
   var s = document.createElement('script');
-  s.src = '/assets/adhkar.js?v=20261214';
+  s.src = '/assets/adhkar.js?v=20261215';
   s.defer = true;
   document.body.appendChild(s);
 })();
@@ -373,22 +373,4 @@
     }, dur + 150);
   }
   schedule(2500 + Math.random() * 1500);
-})();
-
-// The strolling cat
-(function () {
-  var s = document.createElement('script');
-  s.src = '/assets/stroller.js?v=3';
-  s.defer = true;
-  document.body.appendChild(s);
-})();
-
-// The header (with the ticker and adhkar inside) stays fixed: keep anchors and scrolls below it
-(function () {
-  var h = document.querySelector('.site-header');
-  if (!h) return;
-  function fit() { document.documentElement.style.scrollPaddingTop = (h.offsetHeight + 8) + 'px'; }
-  fit();
-  if (window.ResizeObserver) new ResizeObserver(fit).observe(h);
-  else window.addEventListener('resize', fit);
 })();

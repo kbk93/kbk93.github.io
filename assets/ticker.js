@@ -76,8 +76,7 @@
     '<div class="ticker-view"><div class="ticker-track"></div></div>' +
     '<button class="ticker-btn" type="button" aria-label="Pause" aria-pressed="false">' +
     '<span class="i-pause">&#10073;&#10073;</span><span class="i-play">&#9654;</span></button>';
-  var adh = header.querySelector('.adhkar');
-  if (adh) header.insertBefore(bar, adh); else header.appendChild(bar); // inside the sticky header: stays fixed on every page
+  header.parentNode.insertBefore(bar, header.nextSibling);
   var view = bar.querySelector('.ticker-view');
   var track = bar.querySelector('.ticker-track');
   var btn = bar.querySelector('.ticker-btn');
