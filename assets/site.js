@@ -339,3 +339,38 @@
   s.defer = true;
   document.body.appendChild(s);
 })();
+
+// Animated logo: one effect at a time, well spaced, never the same twice in a row
+(function () {
+  var fx = document.querySelector('.brand .logo-fx');
+  if (!fx) return;
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var effects = ['fx-shine', 'fx-glow', 'fx-jelly', 'fx-spin', 'fx-flip', 'fx-hop', 'fx-wiggle', 'fx-wink', 'fx-heart'];
+  var bag = [], last = '', timer = null;
+  function next() {
+    if (!bag.length) {
+      bag = effects.slice();
+      for (var i = bag.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bag[i]; bag[i] = bag[j]; bag[j] = t; }
+      if (bag[bag.length - 1] === last) bag.unshift(bag.pop());
+    }
+    return bag.pop();
+  }
+  function schedule(ms) {
+    clearTimeout(timer);
+    timer = setTimeout(play, ms);
+  }
+  function play() {
+    if (document.hidden) { schedule(4000); return; }
+    var name = next();
+    last = name;
+    fx.className = 'logo-fx';
+    void fx.offsetWidth;
+    fx.classList.add(name);
+    var dur = { 'fx-shine': 1500, 'fx-glow': 2600, 'fx-jelly': 1100, 'fx-spin': 1400, 'fx-flip': 2150, 'fx-hop': 1200, 'fx-wiggle': 1300, 'fx-wink': 1500, 'fx-heart': 1400 }[name] || 2000;
+    setTimeout(function () {
+      fx.className = 'logo-fx';
+      schedule(9000 + Math.random() * 9000);
+    }, dur + 150);
+  }
+  schedule(2500 + Math.random() * 1500);
+})();
