@@ -337,7 +337,7 @@
 (function () {
   if (!document.querySelector('main img')) return;
   var s = document.createElement('script');
-  s.src = '/assets/img-translate.js?v=20261214';
+  s.src = '/assets/img-translate.js?v=20261214b';
   s.defer = true;
   document.body.appendChild(s);
 })();

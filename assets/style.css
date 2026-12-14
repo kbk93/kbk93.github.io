@@ -1205,3 +1205,6 @@ usage-limit-dialog { display: none !important; }
 @media (prefers-reduced-motion: reduce) {
   .logo-fx, .logo-fx::before, .logo-fx::after { animation: none !important; }
 }
+.lb-tr-note { position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 3; display: flex; align-items: center; gap: 10px; max-width: calc(100% - 32px); color: #fff; background: rgba(0,0,0,.72); padding: 8px 10px 8px 14px; border-radius: 999px; font-size: .85rem; white-space: nowrap; }
+.lb-tr-note[hidden] { display: none; }
+.lb .lb-tr-note button { position: static; width: auto; height: auto; transform: none; padding: 5px 12px; border-radius: 999px; border: 0; background: var(--green); color: #fff; font-size: .82rem; cursor: pointer; }
