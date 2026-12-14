@@ -378,7 +378,7 @@
 // The strolling cat
 (function () {
   var s = document.createElement('script');
-  s.src = '/assets/stroller.js?v=1';
+  s.src = '/assets/stroller.js?v=3';
   s.defer = true;
   document.body.appendChild(s);
 })();
