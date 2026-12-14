@@ -937,10 +937,11 @@ article .ls-speaking { background: #fff3c4; border-radius: 4px; box-shadow: 0 0 
 .latest-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 10px; }
 .latest-head .eyebrow { margin: 0; }
 .latest-count { font-size: .8rem; letter-spacing: .08em; color: var(--muted); font-variant-numeric: tabular-nums; }
-.latest-frame { position: relative; aspect-ratio: 16/9; border-radius: 18px; overflow: hidden; background: #0f2a1b;
-  box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 18px 40px -22px rgba(15,42,27,.7); isolation: isolate; }
+.latest-frame { position: relative; aspect-ratio: 16/9; border-radius: 18px; overflow: hidden; background: transparent;
+  isolation: isolate; transition: box-shadow .6s ease; }
+.latest.shown .latest-frame { box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 18px 40px -22px rgba(15,42,27,.7); }
 .latest-stage { position: absolute; inset: 0; }
-.latest-wait { position: absolute; inset: 0; background: linear-gradient(110deg, #123322 30%, #1d4a31 50%, #123322 70%); background-size: 250% 100%; animation: latest-shine 1.6s linear infinite; }
+.latest-wait { display: none; }
 .latest.ready .latest-wait { display: none; }
 @keyframes latest-shine { to { background-position: -150% 0; } }
 .latest-slide { position: absolute; inset: 0; display: block; overflow: hidden; color: #fff; cursor: default; user-select: none; -webkit-user-select: none; opacity: 0; visibility: hidden;
@@ -994,7 +995,8 @@ article .ls-speaking { background: #fff3c4; border-radius: 4px; box-shadow: 0 0 
 }
 .page-head .latest { margin: 4px 0 18px; }
 /* Latest images: one continuous strip climbing up (replaces the slides) */
-.latest-strip { position: absolute; top: 0; left: 0; right: 0; will-change: transform; }
+.latest-strip { position: absolute; top: 0; left: 0; right: 0; will-change: transform; opacity: 0; transition: opacity .7s ease; }
+.latest.shown .latest-strip { opacity: 1; }
 .latest-strip img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; filter: url(#kbk-green); pointer-events: none; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
 
 /* Lisicafé: videos of the Telegram channel, played here (assets/lisicafe.js) */
