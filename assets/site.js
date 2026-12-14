@@ -131,6 +131,8 @@
   var lat = (txt.match(/[A-Za-z\u00C0-\u017F]/g) || []).length;
   var pageLang = ar > lat ? 'ar' : 'en';
   if (pageLang === 'ar') document.documentElement.lang = 'ar';
+  // The page's own language, kept apart: the translator later changes <html lang>
+  document.documentElement.setAttribute('data-page-lang', pageLang);
 
   // The language the visitor picked is remembered in the browser ("kbk-lang"),
   // so it stays the same on every page until they pick another one.
@@ -335,7 +337,7 @@
 (function () {
   if (!document.querySelector('main img')) return;
   var s = document.createElement('script');
-  s.src = '/assets/img-translate.js?v=20261212';
+  s.src = '/assets/img-translate.js?v=20261214';
   s.defer = true;
   document.body.appendChild(s);
 })();

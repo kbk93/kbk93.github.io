@@ -14,13 +14,14 @@
 
   var LANGS = ['en', 'fr', 'ar'];
   var path = location.pathname;
-  if (/^\/(admin|compteur)\//.test(path)) return;
-  // Art collections are paintings without text: left alone (except those that may carry words)
-  if (/^\/arts\//.test(path) && !/^\/arts\/(palestine|inspirations|posters)\//.test(path)) return;
+  if (/^\/(admin|manage|compteur)\//.test(path)) return;
 
-  var pageLang = document.documentElement.lang === 'ar' ? 'ar' : 'en';
+  // The page's own language (set by site.js before the translator runs: the
+  // translator changes <html lang> to the language picked, which must not count)
+  var pageLang = document.documentElement.getAttribute('data-page-lang') ||
+    (document.documentElement.lang === 'ar' && !/(^|;\s*)googtrans=\/[a-z]+\/ar/.test(document.cookie) ? 'ar' : 'en');
   var OCR_LANGS = pageLang === 'ar' ? 'ara' : 'eng+fra';
-  var VERSION = 'v1';
+  var VERSION = 'v2'; // v2: results read with the wrong language before are dropped
 
   var TXT = {
     en: { busy: 'Translating the image…', orig: 'Original', tr: 'Translated' },
@@ -52,6 +53,9 @@
       } catch (e2) {}
     }
   }
+
+  // Old results (v1) are dropped once, to free the space
+  try { Object.keys(localStorage).forEach(function (x) { if (/^kbk-img-(ocr|tr)-v1:/.test(x)) localStorage.removeItem(x); }); } catch (e) {}
 
   // ---------- loading ----------
   function loadScript(src) {
