@@ -341,7 +341,7 @@ def render(title, body, active="", description="", head=""):
 <body>
 <header class="site-header">
 <div class="wrap header-inner">
-<a class="brand" href="/"><img src="{LOGO}?w=96" alt="" width="42" height="42"><span>{SITE}</span></a>
+<a class="brand" href="/"><i class="logo-fx"><img src="{LOGO}?w=96" alt="" width="42" height="42"></i><span>{SITE}</span></a>
 <button class="menu-toggle" aria-label="Menu" aria-expanded="false"><span></span></button>
 {nav(active)}
 </div>
