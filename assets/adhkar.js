@@ -45,9 +45,9 @@
   bar.setAttribute('role', 'region');
   bar.setAttribute('aria-label', 'Adhkar');
   bar.innerHTML = '<p class="adhkar-line"><span class="adhkar-ar" lang="ar" dir="rtl"></span><span class="adhkar-tr"></span></p>';
-  var ticker = header.querySelector('.ticker');
-  if (ticker) ticker.parentNode.insertBefore(bar, ticker.nextSibling);
-  else header.appendChild(bar); // inside the sticky header: stays fixed on every page
+  var ticker = document.querySelector('.ticker');
+  var after = ticker || header;
+  after.parentNode.insertBefore(bar, after.nextSibling);
   var line = bar.querySelector('.adhkar-line');
   var ar = bar.querySelector('.adhkar-ar');
   var tr = bar.querySelector('.adhkar-tr');
