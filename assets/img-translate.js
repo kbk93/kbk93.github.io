@@ -24,9 +24,9 @@
   var VERSION = 'v2'; // v2: results read with the wrong language before are dropped
 
   var TXT = {
-    en: { busy: 'Translating the image…', orig: 'Original', tr: 'Translated' },
-    fr: { busy: 'Traduction de l’image…', orig: 'Original', tr: 'Traduite' },
-    ar: { busy: 'جارٍ ترجمة الصورة…', orig: 'الأصل', tr: 'مترجمة' }
+    en: { busy: 'Translating the image…', orig: 'Original', tr: 'Translated', fail: 'Translation failed', retry: 'Try again', none: 'No text to translate' },
+    fr: { busy: 'Traduction de l’image…', orig: 'Original', tr: 'Traduite', fail: 'La traduction a échoué', retry: 'Réessayer', none: 'Pas de texte à traduire' },
+    ar: { busy: 'جارٍ ترجمة الصورة…', orig: 'الأصل', tr: 'مترجمة', fail: 'تعذّرت الترجمة', retry: 'إعادة المحاولة', none: 'لا نصّ للترجمة' }
   };
 
   function target() {
@@ -95,17 +95,38 @@
     return fontsP;
   }
 
+  // Two free CDNs: if one is blocked (some browsers' shields), the other is used
+  var CDNS = [
+    // jsDelivr: language data from its default place (one folder per language)
+    { js: 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/', core: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1/', lang: null },
+    // unpkg + the project's own language server (all languages in one folder)
+    { js: 'https://unpkg.com/tesseract.js@5.1.1/dist/', core: 'https://unpkg.com/tesseract.js-core@5.1.1/', lang: 'https://tessdata.projectnaptha.com/4.0.0_best' }
+  ];
+  function makeWorker(c) {
+    var langs = OCR_LANGS.split('+');
+    var lib = window.Tesseract ? Promise.resolve() : loadScript(c.js + 'tesseract.min.js');
+    return withTimeout(lib.then(function () {
+      // one worker per language set; each language's data comes from its own folder
+      var o = { workerPath: c.js + 'worker.min.js', corePath: c.core, workerBlobURL: true };
+      if (c.lang) o.langPath = c.lang;
+      return Tesseract.createWorker(langs, 1, o);
+    }), 90000);
+  }
   var workerP = null;
   function worker() {
     if (workerP) return workerP;
-    workerP = loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js').then(function () {
-      return Tesseract.createWorker(OCR_LANGS.split('+'), 1);
-    }).then(function (w) {
+    workerP = makeWorker(CDNS[0]).catch(function () { return makeWorker(CDNS[1]); }).then(function (w) {
       // 11 = sparse text: words scattered over a drawing, as in speech bubbles
       return w.setParameters({ tessedit_pageseg_mode: '11' }).then(function () { return w; });
     });
     workerP.catch(function () { workerP = null; });
     return workerP;
+  }
+  function withTimeout(p, ms) {
+    return new Promise(function (ok, ko) {
+      var t = setTimeout(function () { ko(new Error('timeout')); }, ms);
+      p.then(function (v) { clearTimeout(t); ok(v); }, function (e) { clearTimeout(t); ko(e); });
+    });
   }
 
   // One image read at a time (phones)
@@ -337,12 +358,51 @@
     return t.toLowerCase().replace(/(^|[.!?…]\s+)([a-zà-ÿ])/g, function (m, a, b) { return a + b.toUpperCase(); })
       .replace(/\bi\b/g, 'I').replace(/\bi'/g, "I'");
   }
-  function gtrans(text, tl) {
-    var url = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=' + tl +
-              '&dt=t&q=' + encodeURIComponent(text);
-    return fetch(url).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (j) {
-      return { t: (j[0] || []).map(function (s) { return s[0]; }).join(''), src: j[2] };
+  function getJSON(url) {
+    return withTimeout(fetch(url, { credentials: 'omit' }), 12000).then(function (r) {
+      if (!r.ok) throw new Error(r.status);
+      return r.json();
     });
+  }
+  // Google (two free addresses), then MyMemory: the first one that answers is used
+  var lastGood = 0;
+  var SERVICES = [
+    function (text, tl) {
+      return getJSON('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=' + tl + '&dt=t&q=' + encodeURIComponent(text)).then(function (j) {
+        return { t: (j[0] || []).map(function (x) { return x[0]; }).join(''), src: j[2] };
+      });
+    },
+    function (text, tl) {
+      return getJSON('https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl=auto&tl=' + tl + '&q=' + encodeURIComponent(text)).then(function (j) {
+        var a = Array.isArray(j) ? j[0] : (j.sentences ? j.sentences.map(function (x) { return x.trans || ''; }).join('') : '');
+        if (Array.isArray(a)) return { t: a[0], src: a[1] };
+        return { t: a, src: j.src || '' };
+      });
+    },
+    function (text, tl) {
+      var from = /[\u0600-\u06FF]/.test(text) ? 'ar' : (pageLang === 'ar' ? 'ar' : 'en');
+      if (from === tl) return Promise.resolve({ t: text, src: tl });
+      return getJSON('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(text) + '&langpair=' + from + '|' + tl).then(function (j) {
+        if (!j || !j.responseData || j.responseStatus != 200) throw new Error('mymemory');
+        var t = j.responseData.translatedText || '';
+        var tmp = document.createElement('textarea'); tmp.innerHTML = t; t = tmp.value;
+        return { t: t, src: from };
+      });
+    }
+  ];
+  function gtrans(text, tl) {
+    var order = [lastGood].concat([0, 1, 2].filter(function (i) { return i !== lastGood; }));
+    var i = 0;
+    function next() {
+      if (i >= order.length) return Promise.reject(new Error('translate'));
+      var n = order[i++];
+      return SERVICES[n](text, tl).then(function (r) {
+        if (!r || !r.t) throw new Error('empty');
+        lastGood = n;
+        return r;
+      }).catch(next);
+    }
+    return next();
   }
   function translate(p, ocr, tl) {
     var k = 'kbk-img-tr-' + VERSION + ':' + tl + ':' + p;
@@ -481,16 +541,20 @@
     var hasOcr = lsGet('kbk-img-ocr-' + VERSION + ':' + full);
     if (!hasOcr && !opts.readIfNeeded) return Promise.resolve(false);
     if (opts.onBusy && !lsGet('kbk-img-tr-' + VERSION + ':' + tl + ':' + full)) opts.onBusy(true);
-    var srcIm;
+    var srcIm, stage = 'load';
+    function told(what) { if (opts.onResult && img._kbkJob === stamp) opts.onResult(what, stage); }
     return Promise.all([loadImg(orig), hasOcr ? null : loadImg(full)]).then(function (ims) {
       srcIm = ims[0];
+      stage = 'read';
       return hasOcr || read(full, ims[1]);
     }).then(function (ocr) {
-      if (!ocr.b.length) return null;
+      if (!ocr.b.length) { told('none'); return null; }
+      stage = 'translate';
       // thumbnail with another shape than the big image: leave it
       if (Math.abs(srcIm.naturalWidth / srcIm.naturalHeight - ocr.w / ocr.h) > 0.03) return null;
       return translate(full, ocr, tl).then(function (list) {
-        if (!list.some(Boolean)) return null;
+        if (!list.some(Boolean)) { told('none'); return null; }
+        stage = 'draw';
         return fonts().then(function () { return draw(srcIm, ocr, list, tl); });
       });
     }).then(function (url) {
@@ -503,9 +567,12 @@
       img._kbkTr = url;
       img.src = url;
       img.setAttribute('data-tr', tl);
+      told('ok');
       return true;
-    }).catch(function () {
+    }).catch(function (err) {
       if (opts.onBusy) opts.onBusy(false);
+      if (window.console) console.warn('img-translate failed at', stage, err);
+      told('fail');
       return false;
     });
   }
@@ -530,8 +597,42 @@
     toggle.className = 'lb-tr-toggle notranslate';
     toggle.setAttribute('translate', 'no');
     toggle.hidden = true;
+    var note = document.createElement('div');
+    note.className = 'lb-tr-note notranslate';
+    note.setAttribute('translate', 'no');
+    note.hidden = true;
+    note.addEventListener('click', function (e) { e.stopPropagation(); });
     lb.appendChild(badge);
     lb.appendChild(toggle);
+    lb.appendChild(note);
+    var noteTimer = null;
+    function showNote(what, stage) {
+      var t = TXT[target()] || TXT.en;
+      clearTimeout(noteTimer);
+      note.innerHTML = '';
+      if (what === 'none') {
+        note.textContent = t.none;
+        noteTimer = setTimeout(function () { note.hidden = true; }, 2500);
+      } else {
+        var sp = document.createElement('span');
+        var STG = { en: { load: 'loading', read: 'reading', translate: 'translating', draw: 'drawing' },
+                    fr: { load: 'chargement', read: 'lecture', translate: 'traduction', draw: 'dessin' },
+                    ar: { load: 'التحميل', read: 'القراءة', translate: 'الترجمة', draw: 'الرسم' } }[target()] || {};
+        sp.textContent = t.fail + ' (' + (STG[stage] || stage) + ')';
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = t.retry;
+        b.addEventListener('click', function (e) {
+          e.stopPropagation();
+          note.hidden = true;
+          lastSrc = null;
+          onOpen();
+        });
+        note.appendChild(sp);
+        note.appendChild(b);
+      }
+      note.hidden = false;
+    }
     var showing = 'tr';
     function labels() {
       var t = TXT[target()] || TXT.en;
@@ -554,11 +655,13 @@
       lbImg.removeAttribute('data-orig-src');
       lbImg._kbkTr = null;
       toggle.hidden = true;
+      note.hidden = true;
       showing = 'tr';
       labels();
       process(lbImg, {
         readIfNeeded: true,
-        onBusy: function (on) { badge.hidden = !on; }
+        onBusy: function (on) { badge.hidden = !on; },
+        onResult: function (what, stage) { if (what !== 'ok') showNote(what, stage); }
       }).then(function (done) {
         if (done && lbImg.getAttribute('data-tr')) { toggle.hidden = false; labels(); }
       });
@@ -567,7 +670,7 @@
     // closing the viewer empties the image
     new MutationObserver(function () {
       if (lb.classList.contains('open')) return;
-      lastSrc = null; badge.hidden = true; toggle.hidden = true;
+      lastSrc = null; badge.hidden = true; toggle.hidden = true; note.hidden = true;
       // the thumbnails of images just read in the viewer can now be shown translated
       thumbs.forEach(function (im) {
         if (wanted() && im.getAttribute('data-tr') !== wanted()) process(im, { readIfNeeded: false });
