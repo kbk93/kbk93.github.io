@@ -445,5 +445,11 @@
     });
   }
 
+  // Loading bar with percentage over each video while it loads (assets/vload.js)
+  var vl = document.createElement('script');
+  vl.src = '/assets/vload.js?v=20261214';
+  vl.defer = true;
+  document.body.appendChild(vl);
+
   start();
 })();
