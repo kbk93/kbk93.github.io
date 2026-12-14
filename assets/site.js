@@ -374,3 +374,11 @@
   }
   schedule(2500 + Math.random() * 1500);
 })();
+
+// The strolling cat
+(function () {
+  var s = document.createElement('script');
+  s.src = '/assets/stroller.js?v=1';
+  s.defer = true;
+  document.body.appendChild(s);
+})();
