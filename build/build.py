@@ -22,6 +22,7 @@ LISI_V = hashlib.md5(open(os.path.join(ROOT, "assets", "lisicafe.js"), "rb").rea
 PLAY_V = hashlib.md5(open(os.path.join(ROOT, "assets", "play.js"), "rb").read()).hexdigest()[:8]
 QS_V = hashlib.md5(open(os.path.join(ROOT, "assets", "quran-story.js"), "rb").read()).hexdigest()[:8]
 LIT_V = hashlib.md5(open(os.path.join(ROOT, "assets", "lit-story.js"), "rb").read()).hexdigest()[:8]
+LATEST_V = hashlib.md5(open(os.path.join(ROOT, "assets", "latest.js"), "rb").read()).hexdigest()[:8]
 TAFSIR_V = hashlib.md5(open(os.path.join(ROOT, "assets", "tafsir.js"), "rb").read()).hexdigest()[:8]
 JS_V = hashlib.md5(open(os.path.join(ROOT, "assets", "site.js"), "rb").read()).hexdigest()[:8]
 CLOCKS_V = hashlib.md5(open(os.path.join(ROOT, "assets", "clocks.js"), "rb").read()).hexdigest()[:8]
@@ -542,12 +543,20 @@ def main():
                 f'<p class="inside">{inside}</p><p>{HUB_TEXT[s][0]}</p>\n'
                 f'<div class="btns"><a class="btn" href="/{s}/">{HUB_TEXT[s][1]}</a></div></div>')
 
+    LATEST_BLOCK = f"""<section id="latest" class="latest" aria-roledescription="carousel" aria-label="Latest images">
+<div class="latest-frame">
+<div class="latest-stage"><span class="latest-wait"></span></div>
+</div>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><filter id="kbk-green" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0 0 0 1 0"/><feComponentTransfer><feFuncR type="table" tableValues="0.04 0.18 0.55 0.93"/><feFuncG type="table" tableValues="0.13 0.42 0.78 0.97"/><feFuncB type="table" tableValues="0.08 0.26 0.56 0.92"/></feComponentTransfer></filter></svg>
+</section>
+<script src="/assets/latest.js?v={LATEST_V}" defer></script>
+"""
 
     # Home: one card per theme
     page("", "", f"""<div class="wrap">
 {page_head("home", """<p class="eyebrow">Arts · Read · Fun · Services</p>
 <h1>Karim's corner</h1>
-<p class="lead">This is Karim Ben Khalifa's site: his arts, caricatures, videos and articles, plus a few games and tools. Pick a theme.</p>
+""" + LATEST_BLOCK + """<p class="lead">This is Karim Ben Khalifa's site: his arts, caricatures, videos and articles, plus a few games and tools. Pick a theme.</p>
 """)}
 <div class="cards hubs">
 {"".join(hub_card(s) for s in HUBS)}
