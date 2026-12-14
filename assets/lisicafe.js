@@ -35,6 +35,16 @@
     'https://rsshub.rssforever.com/telegram/channel/'
   ];
   var CACHE = 'lisi-cache';
+  // The list read by GitHub every 30 minutes (.github/workflows/lisicafe-feed.yml):
+  // always reachable, even when the free relays above are all down.
+  var FEED = 'https://raw.githubusercontent.com/kbk93/kbk93.github.io/lisicafe-feed/feed.json';
+  function fromFeed() {
+    return getText(FEED + '?t=' + Math.floor(Date.now() / 60000)).then(function (txt) {
+      var f = JSON.parse(txt);
+      if (!f.items || !f.items.length) throw 0;
+      return { items: f.items, before: f.before > 1 ? f.before : null };
+    });
+  }
 
   // Fixed words in the three languages; site.js switches them when EN / FR / عربي is touched.
   var T = {
@@ -173,7 +183,7 @@
   // first: also try RSSHub (no older pages there, but it may answer when relays don't)
   function load(url, first) {
     var tries = HTML_SOURCES.map(function (get) { return fromHtml(get, url); });
-    if (first) tries = tries.concat(RSS_SOURCES.map(fromRss));
+    if (first) tries = tries.concat(RSS_SOURCES.map(fromRss), [fromFeed()]);
     return firstOk(tries);
   }
 
@@ -483,6 +493,7 @@
     build(); show(false);
   }
 
+  var retried = false;
   function start() {
     showLoading();
     load('https://t.me/s/' + CHANNEL, true).then(function (res) {
@@ -504,6 +515,9 @@
         begin(res.items, res.before);
       });
     }).catch(function () {
+      // One more quiet try before saying anything
+      if (!retried) { retried = true; ld = null; return setTimeout(start, 1500); }
+      retried = false;
       ld = null;
       setStatus('failed', true);
     });
