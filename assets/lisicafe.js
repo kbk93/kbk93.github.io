@@ -177,26 +177,85 @@
     return firstOk(tries);
   }
 
-  // The last list found is kept in this browser only. If no relay answers, the page
-  // falls back on it and plays each video through Telegram's own embed of the post.
-  function saveCache(res) {
-    try {
-      localStorage.setItem(CACHE, JSON.stringify({
-        before: res.before,
-        items: res.items.map(function (v) {
-          return { id: v.id, k: v.k, post: v.post, src: '', thumb: v.thumb, ratio: v.ratio,
-                   duration: v.duration, caption: v.caption, date: v.date, link: v.link };
-        })
-      }));
-    } catch (e) {}
-  }
-  function readCache() {
-    try { var c = JSON.parse(localStorage.getItem(CACHE) || 'null'); if (c && c.items && c.items.length) return c; } catch (e) {}
-    return null;
-  }
+  // Nothing is kept between visits: an old list has no playable link anymore.
+  try { localStorage.removeItem(CACHE); } catch (e) {}
 
   // ---- Page ----
   var stage, info, counter, strip, prevBtn, nextBtn;
+
+  // ---- Loading screen: green bar + percentage while the player is being set up ----
+  // Steps: asking the channel (bar advances by itself, up to 60 %), list received (70 %),
+  // first videos checked one by one (70 → 100 %), then the player appears.
+  var ld = null;
+  function showLoading() {
+    root.innerHTML = '';
+    var box = document.createElement('div');
+    box.className = 'lisi-load';
+    box.setAttribute('role', 'progressbar');
+    box.setAttribute('aria-valuemin', '0'); box.setAttribute('aria-valuemax', '100');
+    box.innerHTML = '<span class="lisi-load-pct" translate="no"><b>0</b><i>%</i></span>' +
+      '<span class="lisi-load-track"><span class="lisi-load-fill"></span></span>';
+    box.appendChild(t('loading')).className = 'lisi-load-label';
+    root.appendChild(box);
+    ld = { box: box, shown: 0, target: 0, floor: 0, t0: performance.now(), raf: 0, done: null };
+    (function frame() {
+      if (!ld || ld.box !== box) return;
+      var sec = (performance.now() - ld.t0) / 1000;
+      // While nothing is known: slower and slower, never past 60 %
+      var auto = 60 * (1 - Math.exp(-sec / 3));
+      ld.target = Math.max(ld.target, ld.floor, auto);
+      ld.shown += (ld.target - ld.shown) * 0.12;
+      if (ld.target >= 100 && ld.shown > 99.4) ld.shown = 100;
+      var n = Math.min(100, Math.floor(ld.shown));
+      box.querySelector('b').textContent = n;
+      box.querySelector('.lisi-load-fill').style.width = ld.shown.toFixed(2) + '%';
+      box.setAttribute('aria-valuenow', n);
+      if (ld.shown >= 100 && ld.done) { var d = ld.done; ld = null; setTimeout(d, 250); return; }
+      ld.raf = requestAnimationFrame(frame);
+    })();
+  }
+  function progress(p) { if (ld) { ld.floor = Math.max(ld.floor, p); ld.target = Math.max(ld.target, p); } }
+  function finishLoading(then) {
+    if (!ld) return then();
+    ld.target = 100; ld.floor = 100; ld.done = then;
+  }
+
+  // A video is kept only if its file really opens here (first image and length read).
+  // Those that don't are dropped from the series: no Telegram box, no "Post not found".
+  var CHECK_TIMEOUT = 9000;
+  function check(v) {
+    return new Promise(function (res) {
+      if (!v.src) return res(false);
+      var el = document.createElement('video');
+      var over = false;
+      function end(ok) {
+        if (over) return; over = true;
+        clearTimeout(tm);
+        el.removeAttribute('src'); try { el.load(); } catch (e) {}
+        res(ok);
+      }
+      var tm = setTimeout(function () { end(true); }, CHECK_TIMEOUT); // slow but not broken: keep
+      el.muted = true; el.preload = 'metadata';
+      el.addEventListener('loadedmetadata', function () { end(true); });
+      el.addEventListener('error', function () { end(false); });
+      el.src = v.src;
+    });
+  }
+  // Checks the list from the start until one good video is found, moving the bar.
+  function firstGood(list, from, to) {
+    var i = 0;
+    function next() {
+      if (i >= list.length) return Promise.resolve(list);
+      var span = (to - from) / Math.min(list.length, 4);
+      return check(list[i]).then(function (ok) {
+        if (ok) { progress(to); return list; }
+        list.splice(i, 1);
+        progress(Math.min(to - 1, from + span * (++i)));
+        return next();
+      });
+    }
+    return next();
+  }
 
   function setStatus(key, withRetry) {
     root.innerHTML = '';
@@ -338,13 +397,10 @@
       el.addEventListener('ended', function () {
         if (autoNext && cur < videos.length - 1) go(cur + 1, true);
       });
-      // If the file can't be read here, fall back to Telegram's own embed of the post
-      el.addEventListener('error', function () { embed(v); });
+      // If the file can't be read here, the video leaves the series silently
+      el.addEventListener('error', function () { drop(v, play); });
       stage.appendChild(el);
       if (play) { var p = el.play(); if (p && p.catch) p.catch(function () {}); }
-    } else {
-      // Kept from an earlier visit (no fresh link to the file): Telegram's own player
-      embed(v);
     }
 
     counter.textContent = (cur + 1) + ' / ' + videos.length + (before ? '+' : '');
@@ -378,14 +434,17 @@
     if (cur >= videos.length - 3) loadMore();
   }
 
-  function embed(v) {
-    stage.innerHTML = '';
-    var f = document.createElement('iframe');
-    f.src = 'https://t.me/' + v.post + '?embed=1&mode=tme';
-    f.title = v.caption || 'Video';
-    f.setAttribute('loading', 'lazy');
-    f.className = 'lisi-embed';
-    stage.appendChild(f);
+  function drop(v, play) {
+    var i = videos.indexOf(v);
+    if (i < 0) return;
+    videos.splice(i, 1);
+    fillStrip();
+    if (!videos.length) {
+      if (before) return loadMore(function () { if (videos.length) { cur = 0; show(play); } else setStatus('none'); });
+      return setStatus('none');
+    }
+    if (cur >= videos.length) cur = videos.length - 1;
+    show(play);
   }
 
   function go(i, play) {
@@ -407,7 +466,7 @@
       loadingMore = false;
       var seen = {};
       videos.forEach(function (v) { seen[v.post + ':' + v.k] = 1; });
-      res.items.forEach(function (v) { if (!seen[v.post + ':' + v.k]) videos.push(v); });
+      res.items.forEach(function (v) { if (v.src && !seen[v.post + ':' + v.k]) videos.push(v); });
       before = res.before && res.before < before ? res.before : null;
       fillStrip();
       Array.prototype.forEach.call(strip.children, function (c, i) { c.classList.toggle('on', i === cur); });
@@ -425,23 +484,28 @@
   }
 
   function start() {
-    setStatus('loading');
+    showLoading();
     load('https://t.me/s/' + CHANNEL, true).then(function (res) {
+      progress(70);
+      res.items = res.items.filter(function (v) { return v.src; });
       if (!res.items.length && res.before) {
-        // The latest posts have no video: look further back once
+        // The latest posts have no playable video: look further back once
         return load('https://t.me/s/' + CHANNEL + '?before=' + res.before).then(function (r2) {
-          return { items: r2.items, before: r2.before };
+          return { items: r2.items.filter(function (v) { return v.src; }), before: r2.before };
         });
       }
       return res;
     }).then(function (res) {
-      if (!res.items.length) return setStatus('none');
-      saveCache(res);
-      begin(res.items, res.before);
+      progress(72);
+      return firstGood(res.items, 72, 100).then(function (list) { return { items: list, before: res.before }; });
+    }).then(function (res) {
+      finishLoading(function () {
+        if (!res.items.length) return setStatus('none');
+        begin(res.items, res.before);
+      });
     }).catch(function () {
-      var c = readCache();
-      if (c) begin(c.items, c.before);
-      else setStatus('failed', true);
+      ld = null;
+      setStatus('failed', true);
     });
   }
 

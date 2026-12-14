@@ -1154,7 +1154,7 @@ def main():
 <section class="lisi-about pl-about">
 <h2>About this page</h2>
 <p>The videos come straight from the public Telegram channel <a href="https://t.me/lisicafe" target="_blank" rel="noopener" translate="no">@lisicafe</a>. A new video posted there shows up here by itself. Older videos load as you go back through the list.</p>
-<p>Telegram doesn't let very heavy videos play outside its app, so those are left out of this page.</p>
+<p>Videos that can't be played here (too heavy for Telegram to share outside its app, or removed) are left out of the series automatically.</p>
 </section>
 </div>
 <script src="/assets/lisicafe.js?v={LISI_V}" defer></script>""", "lisicafe",
