@@ -220,9 +220,11 @@
       loadRepo(),
       getJson('/build/data/categories.json')
     ]).then(function (r) {
-      var out = [], cats = r[4] || {};
+      var out = [], cats = r[4] || {}, hidden = {};
+      // private themes (password): never announced, neither their page nor their images
+      (cats.caricatures || []).forEach(function (x) { if (x.lock) { hidden['/caricatures/' + x.slug + '/'] = 1; delete GALLERIES[x.slug]; } });
       // themes and collections added later from /admin/
-      (cats.caricatures || []).forEach(function (x) { if (!GALLERIES[x.slug]) GALLERIES[x.slug] = ['Caricatures · ' + x.name, '/caricatures/' + x.slug + '/']; });
+      (cats.caricatures || []).forEach(function (x) { if (!x.lock && !GALLERIES[x.slug]) GALLERIES[x.slug] = ['Caricatures · ' + x.name, '/caricatures/' + x.slug + '/']; });
       (cats.arts || []).forEach(function (x) { if (!GALLERIES[x.slug]) GALLERIES[x.slug] = ['Arts · ' + x.name, '/arts/' + x.slug + '/']; });
       (r[0] || []).forEach(function (p) {
         var deen = p.section === 'deen';
@@ -250,7 +252,7 @@
       out.forEach(function (x) { seen[x.link] = 1; });
       (r[3] || []).forEach(function (x) { if (!seen[x.link]) { seen[x.link] = 1; out.push(x); } });
       var since = Date.now() - NEW_DAYS * 86400000;
-      out = out.filter(function (x) { return x.t >= since && x.title && x.link.indexOf('/arts/inspirations/') !== 0; });  // Inspirations is private
+      out = out.filter(function (x) { return x.t >= since && x.title && x.link.indexOf('/arts/inspirations/') !== 0 && !hidden[x.link]; });  // Inspirations is private
       out.sort(function (a, b) { return b.t - a.t; });
       out = out.slice(0, MAX_NEW);
       keep('ticker:new', out);

@@ -4,12 +4,20 @@
 // Nothing in it can be clicked: no link, no button.
 // The list is worked out in the visitor's browser from build/data/galleries.json,
 // kept up to date by /admin/: new images show up by themselves. Inspirations
-// (private, not by Karim) are left out. Nothing is stored, Claude is not involved.
+// (private, not by Karim) and private caricature themes are left out.
+// Nothing is stored, Claude is not involved.
+// On a private theme's page (data-gallery="<slug>"), the same strip shows that
+// theme's caricatures only, all of them, once the page has been unlocked.
 (function () {
   var box = document.getElementById('latest');
   if (!box) return;
+  if (document.documentElement.classList.contains('cat-locked')) {
+    document.addEventListener('kbk-unlocked', start, { once: true });
+  } else start();
 
-  var COUNT = 20, SPEED_S = 6;
+  function start() {
+  var ONLY = box.getAttribute('data-gallery') || '';
+  var COUNT = ONLY ? 1000 : 20, SPEED_S = 6, CACHE = ONLY ? 'kbk-latest-' + ONLY : 'kbk-latest';
   var y = 0, last = 0, running = false, shown = false, strip = null;
 
   var GALLERIES = {
@@ -61,7 +69,7 @@
   // Saved list from the last visit: the strip starts right away, no waiting
   var built = false, builtKey = '';
   try {
-    var saved = JSON.parse(localStorage.getItem('kbk-latest') || 'null');
+    var saved = JSON.parse(localStorage.getItem(CACHE) || 'null');
     if (saved && saved.length) build(saved);
   } catch (e) {}
 
@@ -70,10 +78,14 @@
   Promise.all([getJson('/build/data/galleries.json'), getJson('/build/data/categories.json').catch(function () { return null; })])
     .then(function (r) {
       var g = r[0], c = r[1] || {};
-      (c.caricatures || []).forEach(function (x) { if (!GALLERIES[x.slug]) GALLERIES[x.slug] = ['cari', x.name, '/caricatures/' + x.slug + '/']; });
+      (c.caricatures || []).forEach(function (x) {
+        if (x.lock) { if (ONLY !== x.slug) delete GALLERIES[x.slug]; else GALLERIES[x.slug] = ['cari', x.name, '/caricatures/' + x.slug + '/']; return; }   // private theme: only on its own page
+        if (!GALLERIES[x.slug]) GALLERIES[x.slug] = ['cari', x.name, '/caricatures/' + x.slug + '/'];
+      });
       (c.arts || []).forEach(function (x) { if (!GALLERIES[x.slug]) GALLERIES[x.slug] = ['arts', x.name, '/arts/' + x.slug + '/']; });
       var all = [];
       Object.keys(g || {}).forEach(function (k) {
+        if (ONLY && k !== ONLY) return;
         var where = GALLERIES[k];
         if (!where || !g[k] || !g[k].items) return;   // insp-* and unknown galleries left out
         g[k].items.forEach(function (it, i) {
@@ -88,7 +100,7 @@
         if (list.length < COUNT && !seen[key]) { seen[key] = 1; list.push(x); }
       });
       var light = list.map(function (x) { return { it: { src: x.it.src, alt: x.it.alt || x.it.title || '' } }; });
-      try { localStorage.setItem('kbk-latest', JSON.stringify(light)); } catch (e) {}
+      try { localStorage.setItem(CACHE, JSON.stringify(light)); } catch (e) {}
       if (built) {
         // Already running from the saved list: swap only if something new came in
         if (JSON.stringify(light.map(function (x) { return x.it.src; })) !== builtKey) build(list, true);
@@ -145,5 +157,6 @@
       requestAnimationFrame(step);
     }
     if (!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) requestAnimationFrame(step);
+  }
   }
 })();

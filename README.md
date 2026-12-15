@@ -75,6 +75,31 @@ pages sont aussi en `noindex`, et le bandeau défilant ne les annonce pas. Limit
 c'est un verrou côté navigateur ; les fichiers images restent publics dans le
 dépôt et dans `uploads/` pour qui connaît leur adresse.
 
+## Thèmes de caricatures privés (mot de passe)
+
+Un thème de caricatures peut être privé : dans `build/data/categories.json`, son
+entrée porte `"lock": {"salt": …, "hash": …}` (hash PBKDF2 salé du mot de passe,
+jamais le mot de passe lui-même). Karim le choisit dans `/manage/`, Publier ›
+Images : quand un thème de caricatures est choisi, la boîte « 🔒 Page privée »
+enregistre ou change le mot de passe, ou rend la page publique ; puis tout le site
+est reconstruit (`KBKStudio.rebuild`). `"lock"` avec un hash vide = page fermée à
+tous tant qu'aucun mot de passe n'est choisi.
+
+Pour un thème privé, `build/build.py` :
+- ajoute dans le `<head>` de sa page `assets/catlock.js` (avec `data-cat`,
+  `data-name`, `data-salt`, `data-hash`) et `noindex` ; la page reste cachée tant
+  que le bon mot de passe n'est pas tapé, puis le navigateur s'en souvient
+  (`kbk-lock-<slug>`) jusqu'au prochain changement de mot de passe ;
+- met un cadenas (« 🔒 Daft », « Private ») sur sa carte de la page Caricatures au
+  lieu de sa dernière image (`regenGal` de `manage/manage.js` fait pareil) ;
+- place sous le texte d'intro de sa page le même défilement 16:9 que l'accueil
+  (`assets/latest.js` avec `data-gallery="<slug>"`), avec toutes ses caricatures
+  et elles seules, lancé après le déverrouillage.
+
+Ses images ne sont ni dans le défilement de l'accueil, ni dans le bandeau défilant
+(`assets/latest.js`, `assets/ticker.js`). Même limite qu'Inspirations : verrou
+côté navigateur, les fichiers images restent publics pour qui connaît leur adresse.
+
 ## Modifier / Supprimer (depuis le téléphone)
 
 Dans `/manage/`, le bouton « Modifier / Supprimer » (code dans `manage/manage.js`)

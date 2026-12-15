@@ -54,6 +54,11 @@ _x = lambda t: html.escape(t, quote=False)
 # (first item of its gallery); /admin/ swaps it on every new upload.
 THEMES = [(c["slug"], e(c["name"])) for c in CATS["caricatures"]]
 THEME_INTROS = {c["slug"]: _x(c["intro"]) for c in CATS["caricatures"]}
+# Private themes: "lock": {"salt": …, "hash": …} in categories.json (salted PBKDF2
+# hash of the password Karim sets in /manage/, Publier › Images › « Page privée »).
+# Their page is hidden behind assets/catlock.js, kept out of search engines, the
+# ticker and the home strip, and their card shows a padlock instead of the image.
+THEME_LOCKS = {c["slug"]: c["lock"] for c in CATS["caricatures"] if isinstance(c.get("lock"), dict)}
 
 # Collections inside Arts: slug, name, CSS class of the empty cover.
 ARTS_COLLECTIONS = [(c["slug"], e(c["name"]), c.get("cls", "")) for c in CATS["arts"]]
@@ -266,6 +271,9 @@ def cur(active, key):
 
 def page_html(path, title, body, active="", description="", back=False):
     head = LOCK_HEAD if path.startswith("arts/inspirations") else ""
+    parts = path.split("/")
+    if len(parts) == 2 and parts[0] == "caricatures" and parts[1] in THEME_LOCKS:
+        head = cat_lock_head(parts[1])
     return render(title, (crumb(active) if back else "") + body, active, description, head)
 
 
@@ -315,6 +323,19 @@ def page(path, title, body, active="", description="", back=False):
 # Inspirations pages are password protected (assets/lock.js) and kept out of search engines.
 LOCK_V = hashlib.md5(open(os.path.join(ROOT, "assets", "lock.js"), "rb").read()).hexdigest()[:8]
 LOCK_HEAD = f'<meta name="robots" content="noindex, nofollow">\n<script src="/assets/lock.js?v={LOCK_V}"></script>\n'
+
+
+CATLOCK_V = hashlib.md5(open(os.path.join(ROOT, "assets", "catlock.js"), "rb").read()).hexdigest()[:8]
+
+
+def cat_lock_head(slug):
+    lk = THEME_LOCKS[slug]
+    name = next((c["name"] for c in CATS["caricatures"] if c["slug"] == slug), slug)
+    salt = re.sub(r"[^0-9a-f]", "", str(lk.get("salt", "")))
+    hsh = re.sub(r"[^0-9a-f]", "", str(lk.get("hash", "")))
+    return ('<meta name="robots" content="noindex, nofollow">\n'
+            f'<script src="/assets/catlock.js?v={CATLOCK_V}" data-cat="{e(slug)}" data-name="{e(name)}" '
+            f'data-salt="{salt}" data-hash="{hsh}"></script>\n')
 
 
 def render(title, body, active="", description="", head=""):
@@ -543,7 +564,12 @@ def main():
                 f'<p class="inside">{inside}</p><p>{HUB_TEXT[s][0]}</p>\n'
                 f'<div class="btns"><a class="btn" href="/{s}/">{HUB_TEXT[s][1]}</a></div></div>')
 
-    LATEST_BLOCK = f"""<section id="latest" class="latest" aria-roledescription="carousel" aria-label="Latest images">
+    # The strip of images (assets/latest.js): on the home page the 20 latest images of
+    # the site; on a private theme's page (gallery=slug) that theme's caricatures only.
+    def latest_block(gallery=""):
+        attr = f' data-gallery="{e(gallery)}"' if gallery else ""
+        label = "Caricatures" if gallery else "Latest images"
+        return f"""<section id="latest" class="latest"{attr} aria-roledescription="carousel" aria-label="{label}">
 <div class="latest-frame">
 <div class="latest-stage"><span class="latest-wait"></span></div>
 </div>
@@ -551,6 +577,7 @@ def main():
 </section>
 <script src="/assets/latest.js?v={LATEST_V}" defer></script>
 """
+    LATEST_BLOCK = latest_block()
 
     # Home: one card per theme
     page("", "", f"""<div class="wrap">
@@ -620,18 +647,22 @@ def main():
     for slug, _ in THEMES:
         g.setdefault(slug, {"intro": [], "items": []})
     def cover(s, n):
+        if s in THEME_LOCKS:   # private: never show its pictures outside its page
+            return f'<span class="cover-empty cover-lock">🔒 {n}</span>'
         items = g[s]["items"]
         src = items[0]["src"] if items else None
         if not src:
             return f'<span class="cover-empty">{n}</span>'
         return f'<img src="{e(thumb(src) if src.startswith("/uploads/") else src + "?w=800")}" alt="{n} caricatures" loading="lazy">'
 
-    def howmany(k):
+    def howmany(k, s=""):
+        if s in THEME_LOCKS:
+            return "Private"
         return "Coming soon" if k == 0 else f'{k} caricature{"s" if k > 1 else ""}'
 
     cards = "".join(
         f'<a class="theme" href="/caricatures/{s}/">{cover(s, n)}'
-        f'<h3>{n}</h3><small>{howmany(len(g[s]["items"]))}</small></a>'
+        f'<h3>{n}</h3><small>{howmany(len(g[s]["items"]), s)}</small></a>'
         for s, n in THEMES
     )
     page("caricatures", "Caricatures", f"""<div class="wrap">
@@ -648,7 +679,7 @@ def main():
 <p class="eyebrow">Caricatures · {n}{count}</p>
 <h1>{n}</h1>
 <p class="lead">{intro}</p>
-{grid(items)}
+{latest_block(s) if s in THEME_LOCKS else ""}{grid(items)}
 {more_themes(s, btns)}
 </div>""", "caricatures/" + s, f"{html.unescape(n)} AI-generated caricatures from ideas by Karim Ben Khalifa.")
 
