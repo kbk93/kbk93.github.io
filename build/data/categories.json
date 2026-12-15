@@ -48,7 +48,11 @@
   {
    "slug": "daft",
    "name": "Daft",
-   "intro": "Very daft btw Tap any caricature to open it full screen, then swipe or use the arrows."
+   "intro": "Very daft, btw. Tap any caricature to open it full screen, then swipe or use the arrows.",
+   "lock": {
+    "salt": "",
+    "hash": ""
+   }
   }
  ],
  "arts": [
