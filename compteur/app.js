@@ -1,4 +1,4 @@
-/* Compteur — compte à rebours / compteur de jours, hors-ligne d'abord, synchro Puter en option. */
+/* Compteur — compte à rebours / compteur de jours, hors-ligne d abord, sauvegarde en option dans un gist GitHub privé. */
 {
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -56,6 +56,7 @@ function load() {
   try { S = JSON.parse(localStorage.getItem(LS)) || blank(); } catch { S = blank(); }
   S.events ||= {}; S.cats ||= {}; S.settings = {...blank().settings, ...(S.settings||{})};
   try { dirty = new Set(JSON.parse(localStorage.getItem(LSD)) || []); } catch { dirty = new Set(); }
+  if (S.settings.account && !S.settings.gh) S.settings.account = null; // ancien compte abandonné, les données restent ici
 }
 function persist() {
   try { localStorage.setItem(LS, JSON.stringify(S)); localStorage.setItem(LSD, JSON.stringify([...dirty])); }
@@ -327,12 +328,14 @@ function settings() {
   const acc = S.settings.account;
   openSheet(`
     <div class="shh"><h2>Réglages</h2><button class="ib" data-act="close" aria-label="Fermer">${svg(UI.x)}</button></div>
-    <div class="set"><h3>Compte et synchronisation</h3>
-      ${acc ? `<p>Connecté en tant que <b>${esc(acc)}</b>. Tu peux tout faire hors-ligne : les changements partent dès que le réseau revient.</p>
+    <div class="set"><h3>Sauvegarde en ligne</h3>
+      ${S.settings.gh ? `<p>Sauvegardé sur ton GitHub (<b>${esc(S.settings.gh.login)}</b>), dans un fichier privé à part, invisible sur ton site. Tout marche hors-ligne : les changements partent dès que le réseau revient.</p>
         <p id="syncInfo">${esc(syncLabel(true))}</p>
-        <div class="acts" style="margin-top:0"><button class="btn" data-act="syncnow">Synchroniser</button><button class="btn ghost" data-act="logout">Se déconnecter</button></div>`
-      : `<p>Sans compte, tout reste sur ce téléphone. Avec un compte Puter (gratuit), tes compteurs sont sauvegardés en ligne et suivent sur tes autres appareils. L'appli continue de marcher sans réseau.</p>
-        <button class="btn" data-act="login">Se connecter ou créer un compte</button>`}
+        <div class="acts" style="margin-top:0"><button class="btn" data-act="syncnow">Synchroniser</button><button class="btn ghost" data-act="logout">Déconnecter</button></div>`
+      : `<p>Pour l'instant, tout reste sur ce téléphone. Pour une sauvegarde en ligne gratuite et sans quota, l'appli range tes compteurs dans un fichier privé de ton compte GitHub. À faire une seule fois :</p>
+        <p>1. Ouvre <a href="${TOKEN_URL}" target="_blank" rel="noopener">github.com/settings/tokens</a> : « gist » est déjà coché.<br>2. Dans « Expiration », choisis <b>No expiration</b>, puis touche <b>Generate token</b>.<br>3. Copie le code (ghp_…) et colle-le ici.</p>
+        <input class="in" id="ghTok" type="password" autocomplete="off" placeholder="ghp_…" aria-label="Jeton GitHub">
+        <button class="btn" data-act="login" style="margin-top:10px">Connecter</button>`}
     </div>
     <div class="set"><h3>Rappels</h3>
       <p>${'Notification' in window ? (Notification.permission === 'granted' ? 'Notifications activées. Le téléphone vérifie les rappels même appli fermée (Chrome décide de la fréquence, en général une à deux fois par jour). Pour une alerte à l\'heure pile ou un mail, ajoute l\'événement à Google Agenda depuis sa fiche.' : Notification.permission === 'denied' ? 'Les notifications sont bloquées : réactive-les dans les réglages de Chrome pour ce site.' : 'Active les notifications pour recevoir tes rappels.') : 'Ce navigateur ne gère pas les notifications.'}</p>
@@ -379,7 +382,7 @@ function act(a, id, el) {
     case 'nophoto': draft.photo = ''; $('#pv').style.backgroundImage = ''; $('#noPh').hidden = true; return;
     case 'demo': return demo();
     case 'login': return login();
-    case 'logout': S.settings.account = null; persist(); try { window.puter?.auth.signOut(); } catch {} settings(); return render();
+    case 'logout': S.settings.gh = null; S.settings.account = null; syncErr = ''; persist(); settings(); return render();
     case 'syncnow': return sync(true);
     case 'notif': return askNotif();
     case 'addcat': { const c = {id:uid(), name:'Nouvelle catégorie', color:COLORS[cats().length % COLORS.length], order:cats().length}; S.cats[c.id] = c; touch('c', c); $('#catList').innerHTML = catRows(); const ins = document.querySelectorAll('#catList .in'); ins[ins.length-1]?.select(); return; }
@@ -421,7 +424,7 @@ document.addEventListener('change', ev => {
 });
 $('#addBtn').onclick = () => edit();
 $('#menuBtn').onclick = settings;
-$('#syncBtn').onclick = () => S.settings.account ? sync(true) : settings();
+$('#syncBtn').onclick = () => S.settings.gh ? sync(true) : settings();
 $('#searchBtn').onclick = () => { const s = $('#searchBox'); s.classList.toggle('open'); if (s.classList.contains('open')) $('#q').focus(); else { $('#q').value = ''; render(); } };
 $('#q').addEventListener('input', render);
 
@@ -545,19 +548,28 @@ async function registerPeriodic() {
   } catch {}
 }
 
-/* ---------- synchro (Puter) ---------- */
+/* ---------- synchro (gist GitHub privé, sans service tiers ni quota) ---------- */
 let syncing = false, syncErr = '', syncTimer;
-function loadPuter() {
-  if (window.puter) return Promise.resolve(window.puter);
-  if (!navigator.onLine) return Promise.reject(new Error('offline'));
-  return loadPuter.p ||= new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'https://js.puter.com/v2/';
-    s.onload = () => res(window.puter); s.onerror = () => { loadPuter.p = null; rej(new Error('load')); };
-    document.head.append(s);
-  });
+const GH = 'https://api.github.com', DESC = 'Compteur – sauvegarde (ne pas supprimer)', MAIN = 'compteur.json';
+const TOKEN_URL = 'https://github.com/settings/tokens/new?scopes=gist&description=Compteur%20(sauvegarde)';
+const hashStr = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h.toString(36) + s.length.toString(36); };
+class GhErr extends Error { constructor(status, msg) { super(msg); this.status = status; } }
+async function gh(path, opt = {}, token = S.settings.gh?.token) {
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 20000);
+  try {
+    const r = await fetch(GH + path, {...opt, cache:'no-store', signal:ctl.signal, headers:{Accept:'application/vnd.github+json', 'X-GitHub-Api-Version':'2022-11-28', Authorization:'Bearer ' + token, ...(opt.body ? {'Content-Type':'application/json'} : {})}});
+    if (!r.ok) throw new GhErr(r.status, r.status === 401 ? 'jeton refusé ou expiré' : r.status === 403 || r.status === 429 ? 'GitHub demande de patienter' : r.status === 404 ? 'sauvegarde introuvable' : 'erreur GitHub ' + r.status);
+    return r.status === 204 ? null : r.json();
+  } catch (err) { if (err instanceof GhErr) throw err; throw new GhErr(0, 'réseau indisponible'); }
+  finally { clearTimeout(t); }
+}
+async function fileText(f) {
+  if (!f) return null;
+  if (!f.truncated) return f.content;
+  const r = await fetch(f.raw_url, {cache:'no-store'}); if (!r.ok) throw new GhErr(r.status, 'fichier illisible'); return r.text();
 }
 function syncLabel(long) {
-  if (!S.settings.account) return 'Local';
+  if (!S.settings.gh) return 'Local';
   if (syncing) return 'Synchro…';
   if (!navigator.onLine) return dirty.size ? `Hors-ligne · ${dirty.size} en attente` : 'Hors-ligne';
   if (syncErr) return long ? 'Dernière synchro échouée : ' + syncErr : 'À réessayer';
@@ -568,56 +580,76 @@ function syncLabel(long) {
 }
 function syncUI() {
   const b = $('#syncBtn'); $('#syncTxt').textContent = syncLabel();
-  b.className = 'sync' + (S.settings.account ? (syncing ? ' on busy' : (!navigator.onLine || dirty.size || syncErr) ? ' wait' : ' on') : '');
+  b.className = 'sync' + (S.settings.gh ? (syncing ? ' on busy' : (!navigator.onLine || dirty.size || syncErr) ? ' wait' : ' on') : '');
   const si = $('#syncInfo'); if (si) si.textContent = syncLabel(true);
 }
-function queueSync() { clearTimeout(syncTimer); syncTimer = setTimeout(() => sync(), 1500); }
+function queueSync() { clearTimeout(syncTimer); syncTimer = setTimeout(() => sync(), 3000); }
 async function login() {
+  const inp = $('#ghTok'), token = (inp?.value || '').trim();
+  if (!/^(ghp_|github_pat_)[A-Za-z0-9_]{20,}$/.test(token)) return toast('Colle le jeton GitHub (il commence par ghp_)');
+  if (!navigator.onLine) return toast('Il faut du réseau pour cette première connexion');
+  const btn = $('[data-act=login]'); if (btn) { btn.disabled = true; btn.textContent = 'Connexion…'; }
   try {
-    const p = await loadPuter();
-    if (!p.auth.isSignedIn()) await p.auth.signIn();
-    const u = await p.auth.getUser();
-    S.settings.account = u?.username || 'compte Puter';
+    const u = await gh('/user', {}, token);
+    let gist = null;
+    for (let page = 1; page <= 5 && !gist; page++) {
+      const list = await gh(`/gists?per_page=100&page=${page}`, {}, token);
+      gist = list.find(g => g.description === DESC && g.files?.[MAIN]); if (list.length < 100) break;
+    }
+    if (!gist) gist = await gh('/gists', {method:'POST', body:JSON.stringify({description:DESC, public:false, files:{[MAIN]:{content:JSON.stringify({app:'compteur', v:2, events:{}, cats:{}})}}})}, token);
+    S.settings.gh = {token, gist:gist.id, login:u.login}; S.settings.account = u.login; syncErr = '';
     for (const id in S.events) dirty.add('e:' + id);
     for (const id in S.cats) dirty.add('c:' + id);
-    persist(); await sync(true); settings(); toast('Compte connecté, sauvegarde en cours');
-  } catch (e) { toast(navigator.onLine ? 'Connexion annulée ou impossible' : 'Il faut du réseau pour se connecter la première fois'); }
+    persist(); await sync(true); settings(); toast('Sauvegarde GitHub activée');
+  } catch (err) { toast(err.status === 401 ? 'Jeton refusé : vérifie que « gist » est coché' : 'Connexion impossible : ' + err.message); if (btn) { btn.disabled = false; btn.textContent = 'Connecter'; } }
 }
 async function sync(manual) {
-  if (!S.settings.account || syncing) return;
+  const G = S.settings.gh;
+  if (!G || syncing) return;
   if (!navigator.onLine) { syncUI(); if (manual) toast('Pas de réseau : les changements partiront plus tard'); return; }
   syncing = true; syncErr = ''; syncUI();
   try {
-    const p = await loadPuter();
-    if (!p.auth.isSignedIn()) { syncErr = 'reconnecte-toi dans les réglages'; throw new Error('auth'); }
-    const remote = await p.kv.list('*', true) || [];
-    const R = {};
-    for (const {key, value} of remote) { try { R[key] = typeof value === 'string' ? JSON.parse(value) : value; } catch {} }
+    const gist = await gh('/gists/' + G.gist);
+    let R = {events:{}, cats:{}};
+    try { R = {...R, ...JSON.parse(await fileText(gist.files[MAIN]) || '{}')}; } catch {}
+    R.events ||= {}; R.cats ||= {};
     let pulled = 0;
-    for (const [key, obj] of Object.entries(R)) {
-      const [kind, id] = [key[0], key.slice(2)], store = kind === 'e' ? S.events : kind === 'c' ? S.cats : null;
-      if (!store || !obj?.id) continue;
-      const loc = store[id];
-      if (!loc || (obj.updated||0) > (loc.updated||0)) { store[id] = obj; dirty.delete(key); pulled++; }
+    for (const [id, r] of Object.entries(R.events)) {
+      const loc = S.events[id];
+      if (loc && (r.updated||0) <= (loc.updated||0)) continue;
+      const {ph, ...obj} = r;
+      if (ph) obj.photo = loc?.photo && hashStr(loc.photo) === ph ? loc.photo : (await fileText(gist.files['photo-' + id + '.txt'])) || '';
+      else obj.photo = '';
+      S.events[id] = obj; dirty.delete('e:' + id); pulled++;
     }
-    for (const key of [...dirty]) {
-      const kind = key[0], id = key.slice(2), obj = (kind === 'e' ? S.events : S.cats)[id];
-      if (!obj) { dirty.delete(key); continue; }
-      if (R[key] && (R[key].updated||0) > (obj.updated||0)) { dirty.delete(key); continue; }
-      await p.kv.set(key, JSON.stringify(obj));
-      dirty.delete(key);
+    for (const [id, r] of Object.entries(R.cats)) {
+      const loc = S.cats[id];
+      if (!loc || (r.updated||0) > (loc.updated||0)) { S.cats[id] = r; dirty.delete('c:' + id); pulled++; }
     }
-    S.settings.lastSync = Date.now(); persist(); render();
+    const outE = {}, files = {}; let changed = false;
+    for (const [id, e] of Object.entries(S.events)) {
+      const {photo, ...rest} = e, ph = photo ? hashStr(photo) : '', r = R.events[id];
+      outE[id] = ph ? {...rest, ph} : rest;
+      if (!r || (r.updated||0) < (e.updated||0)) changed = true;
+      if ((r?.ph || '') !== ph) { changed = true; files['photo-' + id + '.txt'] = ph ? {content:photo} : (gist.files['photo-' + id + '.txt'] ? null : undefined); }
+    }
+    for (const [id, c] of Object.entries(S.cats)) { const r = R.cats[id]; if (!r || (r.updated||0) < (c.updated||0)) changed = true; }
+    if (changed) {
+      files[MAIN] = {content:JSON.stringify({app:'compteur', v:2, saved:Date.now(), events:outE, cats:S.cats})};
+      for (const k in files) if (files[k] === undefined) delete files[k];
+      await gh('/gists/' + G.gist, {method:'PATCH', body:JSON.stringify({files})});
+    }
+    dirty.clear(); S.settings.lastSync = Date.now(); persist(); render();
     if (manual) toast(pulled ? `Synchronisé · ${pulled} mise${pulled>1?'s':''} à jour reçue${pulled>1?'s':''}` : 'Tout est synchronisé');
-  } catch (e) {
-    if (!syncErr) syncErr = e?.message === 'load' ? 'serveur injoignable' : 'erreur réseau';
-    if (manual) toast('Synchro impossible pour le moment');
+  } catch (err) {
+    syncErr = err.message || 'erreur';
+    if (manual) toast('Synchro impossible : ' + syncErr);
   } finally { syncing = false; persist(); syncUI(); }
 }
 addEventListener('online', () => { syncUI(); sync(); });
 addEventListener('offline', syncUI);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { render(); sync(); checkReminders(); } });
-setInterval(() => { sync(); }, 5 * 60e3);
+setInterval(() => { sync(); }, 10 * 60e3);
 setInterval(checkReminders, 60e3);
 let lastDay = ymd(new Date()); setInterval(() => { if (ymd(new Date()) !== lastDay) { lastDay = ymd(new Date()); render(); } }, 30e3);
 
@@ -630,5 +662,5 @@ if (params.has('new')) setTimeout(() => edit(), 200);
 if (params.get('e') && S.events[params.get('e')]) setTimeout(() => detail(params.get('e')), 200);
 if (params.toString()) history.replaceState(null, '', location.pathname);
 snapToIDB(); checkReminders();
-if (S.settings.account && navigator.onLine) loadPuter().then(() => sync()).catch(() => syncUI());
+if (S.settings.gh && navigator.onLine) sync();
 }
