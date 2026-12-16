@@ -493,6 +493,7 @@
   </section>
 </div>
 
+<script src="/compteur/admin-sync.js"></script>
 <script>
 (function () {
   var OWNER = 'kbk93', REPO = 'kbk93.github.io', BRANCH = 'main';
@@ -1361,6 +1362,9 @@
     setTop(t);
     loadGalleries();
     readText('build/data/categories.json', BRANCH).then(function (t) { applyCats(JSON.parse(t)); renderCats(); renderList(); }, function () {});
+
+    // Sauvegarde automatique de l'appli Compteur (chiffrée, branche compteur-data, hors du site)
+    setTimeout(function () { if (window.compteurBackup) window.compteurBackup(gh, token).catch(function () {}); }, 2500);
   }
 
   if (!window.crypto || !crypto.subtle) {
