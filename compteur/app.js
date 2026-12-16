@@ -332,10 +332,8 @@ function settings() {
       ${S.settings.gh ? `<p>Sauvegardé sur ton GitHub (<b>${esc(S.settings.gh.login)}</b>), dans un fichier privé à part, invisible sur ton site. Tout marche hors-ligne : les changements partent dès que le réseau revient.</p>
         <p id="syncInfo">${esc(syncLabel(true))}</p>
         <div class="acts" style="margin-top:0"><button class="btn" data-act="syncnow">Synchroniser</button><button class="btn ghost" data-act="logout">Déconnecter</button></div>`
-      : `<p>Pour l'instant, tout reste sur ce téléphone. Pour une sauvegarde en ligne gratuite et sans quota, l'appli range tes compteurs dans un fichier privé de ton compte GitHub. À faire une seule fois :</p>
-        <p>1. Ouvre <a href="${TOKEN_URL}" target="_blank" rel="noopener">github.com/settings/tokens</a> : « gist » est déjà coché.<br>2. Dans « Expiration », choisis <b>No expiration</b>, puis touche <b>Generate token</b>.<br>3. Copie le code (ghp_…) et colle-le ici.</p>
-        <input class="in" id="ghTok" type="password" autocomplete="off" placeholder="ghp_…" aria-label="Jeton GitHub">
-        <button class="btn" data-act="login" style="margin-top:10px">Connecter</button>`}
+      : `<p>Automatique : chaque fois que tu te connectes à ta page admin pour publier, tes compteurs sont sauvegardés sur ton GitHub, chiffrés et hors du site. Sur un nouveau téléphone, il suffit de te connecter à l'admin pour tout retrouver. Rien d'autre à faire.</p>
+        <p id="syncInfo">${esc(syncLabel(true))}</p>`}
     </div>
     <div class="set"><h3>Rappels</h3>
       <p>${'Notification' in window ? (Notification.permission === 'granted' ? 'Notifications activées. Le téléphone vérifie les rappels même appli fermée (Chrome décide de la fréquence, en général une à deux fois par jour). Pour une alerte à l\'heure pile ou un mail, ajoute l\'événement à Google Agenda depuis sa fiche.' : Notification.permission === 'denied' ? 'Les notifications sont bloquées : réactive-les dans les réglages de Chrome pour ce site.' : 'Active les notifications pour recevoir tes rappels.') : 'Ce navigateur ne gère pas les notifications.'}</p>
@@ -568,8 +566,15 @@ async function fileText(f) {
   if (!f.truncated) return f.content;
   const r = await fetch(f.raw_url, {cache:'no-store'}); if (!r.ok) throw new GhErr(r.status, 'fichier illisible'); return r.text();
 }
+const backupAt = () => { try { return +localStorage.getItem('compteur.backup') || 0; } catch { return 0; } };
+const lastChange = () => Math.max(0, ...Object.values(S.events).concat(Object.values(S.cats)).map(x => x.updated || 0));
 function syncLabel(long) {
-  if (!S.settings.gh) return 'Local';
+  if (!S.settings.gh) {
+    const t = backupAt(), wait = lastChange() > t;
+    if (!t) return long ? "Première sauvegarde à ta prochaine connexion à ta page admin." : 'Local';
+    if (!long) return wait ? 'Sauvegarde en attente' : 'Sauvegardé';
+    return `Dernière sauvegarde : ${fmtShort.format(t)} à ${pad(new Date(t).getHours())}:${pad(new Date(t).getMinutes())}.` + (wait ? ' Les derniers changements partiront à ta prochaine connexion admin.' : ' Tout est à jour.');
+  }
   if (syncing) return 'Synchro…';
   if (!navigator.onLine) return dirty.size ? `Hors-ligne · ${dirty.size} en attente` : 'Hors-ligne';
   if (syncErr) return long ? 'Dernière synchro échouée : ' + syncErr : 'À réessayer';
@@ -580,7 +585,7 @@ function syncLabel(long) {
 }
 function syncUI() {
   const b = $('#syncBtn'); $('#syncTxt').textContent = syncLabel();
-  b.className = 'sync' + (S.settings.gh ? (syncing ? ' on busy' : (!navigator.onLine || dirty.size || syncErr) ? ' wait' : ' on') : '');
+  b.className = 'sync' + (S.settings.gh ? (syncing ? ' on busy' : (!navigator.onLine || dirty.size || syncErr) ? ' wait' : ' on') : backupAt() ? (lastChange() > backupAt() ? ' wait' : ' on') : '');
   const si = $('#syncInfo'); if (si) si.textContent = syncLabel(true);
 }
 function queueSync() { clearTimeout(syncTimer); syncTimer = setTimeout(() => sync(), 3000); }
@@ -648,6 +653,7 @@ async function sync(manual) {
 }
 addEventListener('online', () => { syncUI(); sync(); });
 addEventListener('offline', syncUI);
+addEventListener('storage', ev => { if (ev.key === LS || ev.key === 'compteur.backup') { load(); render(); } });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { render(); sync(); checkReminders(); } });
 setInterval(() => { sync(); }, 10 * 60e3);
 setInterval(checkReminders, 60e3);
