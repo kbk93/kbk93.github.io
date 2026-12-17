@@ -500,7 +500,7 @@ def main():
         "literature": ("/literature/", "Literature", f"Great novels told as easy, detailed stories, part after part, with a read-aloud button. {n_books} books so far, Russian and Arabic, sorted by country and writer.", "Open the library"),
         "news": ("/news/", "News", f"Live headlines on politics, tech and more, from {sum(len(f) for *_, f in NEWS)} news sites.", "Read the news"),
         "random": ("/random/", "Random", "A beautiful image or artwork, videos, a headline, an article, and something scary after dark. New picks every 5 minutes.", "Try your luck"),
-        "play": ("/play/", "Play!", "Chess, tic-tac-toe, pool, penalties or UNO, against the computer, a friend, or other players online with your own account.", "Pick a game"),
+        "play": ("/play/", "Play!", "Chess, tic-tac-toe, pool, penalties, UNO or Ludo, against the computer, a friend, or other players online with your own account.", "Pick a game"),
         "lisicafe": ("/lisicafe/", "Lisicafé", "Short videos from Karim's Telegram channel, played right here: no app, no account. Swipe or use the arrows.", "Watch"),
         "teaching": ("/teaching/", "Teaching", "Online lessons by video call with Karim, an architect: Revit, SketchUp, AutoCAD and Photoshop.", "Ask for lessons"),
         "talk-now": ("/talk-now/", "Talk now", "Chat for free with an AI about anything, no taboo: type, speak, or talk live, and hear the answers. A different AI each time.", "Start talking"),
@@ -1141,7 +1141,7 @@ def main():
 <script src="/assets/random.js" defer></script>""".replace("{articles}", str(ARTICLES_COUNT)), "random",
          "A beautiful image or artwork, a video on Palestine, Islam, AI or the news, a headline, a Wikipedia article and a scary story, picked at random every 5 minutes.", back=True)
 
-    # Play!: five games written for this site (assets/play.js). They run in the
+    # Play!: six games written for this site (assets/play.js). They run in the
     # visitor's browser: no server, nothing stored on GitHub, nothing to update.
     # Online play (assets/arena.js): accounts, friends and challenges through the
     # free public MQTT brokers already used by assets/online.js.
@@ -1161,6 +1161,7 @@ def main():
 {pick("pool", "🎱", "Pool", "Eight-ball")}
 {pick("penalties", "⚽", "Penalties", "Shoot-out")}
 {pick("uno", "🃏", "UNO", "1 to 3 computers")}
+{pick("ludo", "🎲", "Ludo", "2 to 4 players")}
 </div>
 <div id="play-stage" hidden></div>
 <section class="pl-about">
@@ -1171,6 +1172,7 @@ def main():
 <li><b>Pool</b>: simplified eight-ball. The first ball you pot sets your group, solids or stripes. Pot one of yours and you play again. Pot the 8 before clearing your group and you lose.</li>
 <li><b>Penalties</b>: five kicks each, then sudden death. With two players, the shooter picks a spot, then passes the phone to the keeper.</li>
 <li><b>UNO</b>: against one, two or three computers. Match the colour or the symbol of the top card. Skip, Reverse and +2 work as usual; a Wild lets you pick the colour, and a Wild +4 also makes the next player draw four. If nothing matches, draw one card: you can play it right away if it fits. Tap "UNO!" before playing your second-to-last card, or you draw two.</li>
+<li><b>Ludo</b>: classic rules, like Ludo King. Against one, two or three computers, or 2 to 4 friends on the same phone. A 6 brings a token out and gives another roll, but three 6s in a row lose the turn. Land on a rival's token to send it back home and roll again. Stars and start squares are safe. You need the exact number to reach the middle. First to bring all four tokens home wins.</li>
 </ul>
 <h2>Playing online</h2>
 <ul>
@@ -1186,7 +1188,7 @@ def main():
 </div>
 <script src="/assets/arena.js?v={ARENA_V}" defer></script>
 <script src="/assets/play.js?v={PLAY_V}" defer></script>""", "play",
-         "Free games right on the page: chess, tic-tac-toe, pool, a penalty shoot-out and UNO, against the computer, a friend, or other players online.", back=True)
+         "Free games right on the page: chess, tic-tac-toe, pool, a penalty shoot-out, UNO and Ludo, against the computer, a friend, or other players online.", back=True)
 
 
     # Lisicafé: videos of the public Telegram channel t.me/lisicafe (assets/lisicafe.js).
