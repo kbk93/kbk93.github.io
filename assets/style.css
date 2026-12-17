@@ -1297,3 +1297,8 @@ usage-limit-dialog { display: none !important; }
 .ludo-dlab { min-height: 1.2em; color: var(--muted); font-size: .85rem; }
 @keyframes ludo-bob { 50% { transform: translateY(-4px); } }
 @keyframes ludo-roll { 0% { transform: rotate(0) scale(1); } 40% { transform: rotate(200deg) scale(1.12); } 100% { transform: rotate(360deg) scale(1); } }
+.ludo-p.out { opacity: .45; text-decoration: line-through; }
+.ar-tag { font-size: .82rem; color: var(--muted); padding: 6px 4px; }
+.ar-seats { display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 4px 0; }
+.ar-seats i { font-style: normal; font-size: .88rem; }
+.ar-seats i.wait { color: var(--muted); }
