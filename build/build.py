@@ -19,6 +19,7 @@ TEACH_V = hashlib.md5(open(os.path.join(ROOT, "assets", "teaching.js"), "rb").re
 TALK_V = hashlib.md5(open(os.path.join(ROOT, "assets", "talk.js"), "rb").read()).hexdigest()[:8]
 SHOP_V = hashlib.md5(open(os.path.join(ROOT, "assets", "shopping.js"), "rb").read()).hexdigest()[:8]
 LISI_V = hashlib.md5(open(os.path.join(ROOT, "assets", "lisicafe.js"), "rb").read()).hexdigest()[:8]
+ARENA_V = hashlib.md5(open(os.path.join(ROOT, "assets", "arena.js"), "rb").read()).hexdigest()[:8]
 PLAY_V = hashlib.md5(open(os.path.join(ROOT, "assets", "play.js"), "rb").read()).hexdigest()[:8]
 QS_V = hashlib.md5(open(os.path.join(ROOT, "assets", "quran-story.js"), "rb").read()).hexdigest()[:8]
 LIT_V = hashlib.md5(open(os.path.join(ROOT, "assets", "lit-story.js"), "rb").read()).hexdigest()[:8]
@@ -499,7 +500,7 @@ def main():
         "literature": ("/literature/", "Literature", f"Great novels told as easy, detailed stories, part after part, with a read-aloud button. {n_books} books so far, Russian and Arabic, sorted by country and writer.", "Open the library"),
         "news": ("/news/", "News", f"Live headlines on politics, tech and more, from {sum(len(f) for *_, f in NEWS)} news sites.", "Read the news"),
         "random": ("/random/", "Random", "A beautiful image or artwork, videos, a headline, an article, and something scary after dark. New picks every 5 minutes.", "Try your luck"),
-        "play": ("/play/", "Play!", "Chess, tic-tac-toe, pool, penalties or UNO, against the computer or a friend, right here on the page.", "Pick a game"),
+        "play": ("/play/", "Play!", "Chess, tic-tac-toe, pool, penalties or UNO, against the computer, a friend, or other players online with your own account.", "Pick a game"),
         "lisicafe": ("/lisicafe/", "Lisicafé", "Short videos from Karim's Telegram channel, played right here: no app, no account. Swipe or use the arrows.", "Watch"),
         "teaching": ("/teaching/", "Teaching", "Online lessons by video call with Karim, an architect: Revit, SketchUp, AutoCAD and Photoshop.", "Ask for lessons"),
         "talk-now": ("/talk-now/", "Talk now", "Chat for free with an AI about anything, no taboo: type, speak, or talk live, and hear the answers. A different AI each time.", "Start talking"),
@@ -1141,7 +1142,9 @@ def main():
          "A beautiful image or artwork, a video on Palestine, Islam, AI or the news, a headline, a Wikipedia article and a scary story, picked at random every 5 minutes.", back=True)
 
     # Play!: five games written for this site (assets/play.js). They run in the
-    # visitor's browser: no server, no account, nothing stored, nothing to update.
+    # visitor's browser: no server, nothing stored on GitHub, nothing to update.
+    # Online play (assets/arena.js): accounts, friends and challenges through the
+    # free public MQTT brokers already used by assets/online.js.
     def pick(key, icon, name, sub):
         return (f'<button type="button" class="pl-pick" data-game="{key}" aria-pressed="false">'
                 f'<span aria-hidden="true">{icon}</span>{name}<small>{sub}</small></button>')
@@ -1149,7 +1152,9 @@ def main():
     page("play", "Play!", f"""<div class="wrap" id="play">
 {page_head_open("play")}<p class="eyebrow">Play · free, right here</p>
 <h1>Play!</h1>
-<p class="lead">Pick a game and it opens below, on this page. Play against the computer, or with a friend on the same phone.</p></div></header>
+<p class="lead">Pick a game and it opens below, on this page. Play against the computer, with a friend on the same phone, or online against other players.</p></div></header>
+<section id="arena" class="ar" aria-label="Play online"></section>
+<h2 class="pl-solo">Play on this phone</h2>
 <div class="pl-picks">
 {pick("chess", "♞", "Chess", "3 levels")}
 {pick("tictactoe", "✕○", "Tic-tac-toe", "Easy or unbeatable")}
@@ -1167,12 +1172,21 @@ def main():
 <li><b>Penalties</b>: five kicks each, then sudden death. With two players, the shooter picks a spot, then passes the phone to the keeper.</li>
 <li><b>UNO</b>: against one, two or three computers. Match the colour or the symbol of the top card. Skip, Reverse and +2 work as usual; a Wild lets you pick the colour, and a Wild +4 also makes the next player draw four. If nothing matches, draw one card: you can play it right away if it fits. Tap "UNO!" before playing your second-to-last card, or you draw two.</li>
 </ul>
-<p>The games were made for this site and run in your browser. No sign-up, no ads, nothing saved: scores disappear when you close the page.</p>
+<h2>Playing online</h2>
+<ul>
+<li><b>Your account</b>: just a player name and an avatar. No e-mail, no password. A secret key made on your phone proves it's you, so nobody else can use your name.</li>
+<li><b>Friends</b>: find a player or pick someone online, tap "Add friend". Once they accept, they're in your Friends list, and you see when they're on Play!.</li>
+<li><b>Challenges</b>: tap "Challenge" next to someone who is online, pick a game, and the game opens for both of you as soon as they accept. Your wins, draws and losses show on your profile. Leaving a game before the end counts as a loss.</li>
+<li><b>Another phone</b>: in "My account", copy your transfer code and keep it safe. Paste it on another phone to play there with the same account. Anyone who has it can play as you.</li>
+<li><b>Privacy</b>: player names, avatars, scores and moves go through a free public relay (MQTT), like a radio channel: nothing is kept on this site. Don't use your real full name if you don't want to.</li>
+</ul>
+<p>The games were made for this site and run in your browser. No ads. Games against the computer or on the same phone aren't saved: scores disappear when you close the page.</p>
 <p>Content is in English; the EN / FR / عربي buttons at the top translate the page.</p>
 </section>
 </div>
+<script src="/assets/arena.js?v={ARENA_V}" defer></script>
 <script src="/assets/play.js?v={PLAY_V}" defer></script>""", "play",
-         "Free games right on the page: chess, tic-tac-toe, pool, a penalty shoot-out and UNO, against the computer or a friend.", back=True)
+         "Free games right on the page: chess, tic-tac-toe, pool, a penalty shoot-out and UNO, against the computer, a friend, or other players online.", back=True)
 
 
     # Lisicafé: videos of the public Telegram channel t.me/lisicafe (assets/lisicafe.js).

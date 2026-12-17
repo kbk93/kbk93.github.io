@@ -1,5 +1,6 @@
 // Play! — five games that run entirely in the visitor's browser.
-// No server, no account, nothing saved: scores live in memory until the page closes.
+// No server and nothing saved here. Online games (challenges from assets/arena.js)
+// send their moves through the free public MQTT brokers of assets/online.js.
 (function () {
   'use strict';
   var root = document.getElementById('play');
@@ -60,19 +61,76 @@
     return s;
   }
 
+  // ---------- online play (a challenge accepted in the lobby, assets/arena.js) ----------
+  // ol = { net, role (0 = the one who challenged, 1 = the one who accepted), me, opp, report, done }
+  function oName(ol, idx) { return idx === ol.role ? ol.me.n : ol.opp.n; }
+  function onlineFrame(box, ol, api) {
+    var vs = el('div', { class: 'pl-vs', translate: 'no' }, [
+      el('span', {}, [el('i', { text: ol.me.a, 'aria-hidden': 'true' }), ' ' + ol.me.n]),
+      el('b', { text: 'vs' }),
+      el('span', {}, [el('i', { text: ol.opp.a, 'aria-hidden': 'true' }), ' ' + ol.opp.n])
+    ]);
+    var line = el('p', { class: 'pl-net', 'aria-live': 'polite', text: 'Waiting for ' + ol.opp.n + ' to join…' });
+    var intro = box.querySelector('.pl-intro');
+    box.insertBefore(vs, intro.nextSibling);
+    box.insertBefore(line, vs.nextSibling);
+    var st = { gone: false, ready: false }, hideT;
+    function show(t, cls, hideAfter) {
+      clearTimeout(hideT); line.hidden = false; line.textContent = t; line.className = 'pl-net ' + (cls || '');
+      if (hideAfter) hideT = setTimeout(function () { line.hidden = true; }, hideAfter);
+    }
+    ol.net.on(function (k) {
+      if (k === 'ready') { st.ready = true; show('Connected. Good game!', 'ok', 3500); api.ready(); }
+      else if (k === 'back') { show(ol.opp.n + ' is back.', 'ok', 3000); if (api.back) api.back(); }
+      else if (k === 'lost') show(ol.opp.n + '’s connection dropped. Waiting for them…', 'warn');
+      else if (k === 'left' || k === 'noshow') {
+        st.gone = true;
+        if (k === 'noshow') show(ol.opp.n + ' didn’t join the game.', 'warn');
+        else if (api.live()) { show(ol.opp.n + ' left the game. You win.', 'warn'); ol.report('w'); }
+        else show(ol.opp.n + ' left.', 'warn');
+        api.end();
+      }
+    });
+    return st;
+  }
+  // Shared state for turn-based games: whoever moves sends the whole position.
+  function Sync(ol, get, set) {
+    var v = 0;
+    ol.net.on(function (k, d) { if (k === 'st' && d && typeof d.v === 'number' && d.v > v) { v = d.v; set(d.s); } });
+    return {
+      push: function () { v++; ol.net.send('st', { v: v, s: get() }); },
+      again: function () { if (v) ol.net.send('st', { v: v, s: get() }); },
+      has: function () { return v > 0; }
+    };
+  }
+
   // ---------- page logic: pick a game, it opens below ----------
-  function open(name) {
+  function leaveOnline() {
+    // true if it's fine to leave the current game
+    if (!current || !current.ol) return true;
+    if (current.live && current.live() && !current.net.gone) {
+      if (!confirm('Leave this game? It counts as a loss.')) return false;
+      current.ol.report('l');
+    }
+    current.ol.done();
+    return true;
+  }
+  function open(name, ol) {
     if (!GAMES[name]) return;
+    if (!ol && !leaveOnline()) return;
+    if (ol && current && current.ol && current.ol !== ol) { current.ol.done(); }
     if (current && current.stop) current.stop();
     stage.innerHTML = '';
     stage.hidden = false;
     picks.forEach(function (p) { p.setAttribute('aria-pressed', String(p.getAttribute('data-game') === name)); });
     root.classList.add('playing');
-    current = GAMES[name]();
+    current = GAMES[name](ol || null);
+    if (ol) current.ol = ol;
     try { history.replaceState(null, '', '#' + name); } catch (e) {}
     stage.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   function close() {
+    if (!leaveOnline()) return;
     if (current && current.stop) current.stop();
     current = null;
     stage.innerHTML = '';
@@ -85,13 +143,18 @@
   picks.forEach(function (p) {
     p.addEventListener('click', function () { open(p.getAttribute('data-game')); });
   });
+  window.addEventListener('pagehide', function () {
+    if (current && current.ol) { if (current.live && current.live()) current.ol.report('l'); current.ol.done(); }
+  });
 
   // =====================================================================
   // TIC-TAC-TOE
   // =====================================================================
-  function ticTacToe() {
-    var box = frame('Tic-tac-toe', 'Line up three in a row, across, down or diagonally. You are ✕.');
-    var mode = 'cpu', level = 'hard', b, turn, over, starter = 'X', score = { X: 0, O: 0, D: 0 }, timer = null;
+  function ticTacToe(ol) {
+    var ME = ol ? (ol.role === 0 ? 'X' : 'O') : null;
+    var box = frame('Tic-tac-toe', 'Line up three in a row, across, down or diagonally. You are ' + (ME === 'O' ? '○' : '✕') + '.');
+    var mode = ol ? 'online' : 'cpu', level = 'hard', b, turn, over, starter = 'X', score = { X: 0, O: 0, D: 0 }, timer = null;
+    var round = 0, reported = -1, ready = !ol, net = null, sync = null;
     var LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
     var lvlSeg = seg('Level', [['easy', 'Easy'], ['hard', 'Unbeatable']], level, function (v) { level = v; reset(true); });
     var controls = el('div', { class: 'pl-controls' }, [
@@ -100,6 +163,7 @@
       }),
       lvlSeg
     ]);
+    if (ol) controls.hidden = true;
     var status = el('p', { class: 'pl-status', 'aria-live': 'polite' });
     var grid = el('div', { class: 'ttt', translate: 'no' });
     var cells = [];
@@ -111,11 +175,14 @@
       })(i);
     }
     var scoreLine = el('p', { class: 'pl-score' });
-    var again = el('button', { type: 'button', class: 'btn', text: 'New round', onclick: function () { reset(false); } });
+    var again = el('button', { type: 'button', class: 'btn', text: 'New round', onclick: function () { if (ol && !over) return; reset(false); if (sync) sync.push(); } });
     box.appendChild(controls); box.appendChild(status); box.appendChild(grid); box.appendChild(scoreLine);
     box.appendChild(el('div', { class: 'btns' }, [again]));
 
-    function names() { return mode === 'cpu' ? { X: 'You', O: 'Computer' } : { X: 'Player ✕', O: 'Player ○' }; }
+    function names() {
+      if (ol) return { X: ME === 'X' ? 'You' : ol.opp.n, O: ME === 'O' ? 'You' : ol.opp.n };
+      return mode === 'cpu' ? { X: 'You', O: 'Computer' } : { X: 'Player ✕', O: 'Player ○' };
+    }
     function winner(bd) {
       for (var i = 0; i < 8; i++) {
         var l = LINES[i];
@@ -128,30 +195,36 @@
       cells.forEach(function (c, i) {
         c.textContent = b[i] === 'X' ? '✕' : b[i] === 'O' ? '○' : '';
         c.className = (b[i] === 'X' ? 'x' : b[i] === 'O' ? 'o' : '') + (w && w.line && w.line.indexOf(i) >= 0 ? ' win' : '');
-        c.disabled = !!b[i] || over;
+        c.disabled = !!b[i] || over || !ready || (ol && turn !== ME);
       });
       var n = names();
       scoreLine.textContent = n.X + ' ' + score.X + ' · Draws ' + score.D + ' · ' + n.O + ' ' + score.O;
+      again.disabled = !!ol && (!over || !ready);
     }
     function finish() {
       var w = winner(b);
       if (!w) return false;
-      over = true;
-      score[w.p]++;
+      if (!over) { over = true; score[w.p]++; }
       var n = names();
-      status.textContent = w.p === 'D' ? "It's a draw." : (mode === 'cpu' ? (w.p === 'X' ? 'You win!' : 'The computer wins.') : n[w.p] + ' wins!');
+      if (ol) {
+        status.textContent = w.p === 'D' ? "It's a draw." : w.p === ME ? 'You win!' : ol.opp.n + ' wins.';
+        if (reported !== round) { reported = round; ol.report(w.p === 'D' ? 'd' : w.p === ME ? 'w' : 'l'); }
+      } else status.textContent = w.p === 'D' ? "It's a draw." : (mode === 'cpu' ? (w.p === 'X' ? 'You win!' : 'The computer wins.') : n[w.p] + ' wins!');
       return true;
     }
     function next() {
       draw();
       if (finish()) { draw(); return; }
+      if (over) { draw(); return; }
       var n = names();
-      status.textContent = (mode === 'cpu' ? (turn === 'X' ? 'Your turn.' : 'The computer is thinking…') : n[turn] + "'s turn.");
+      if (ol) status.textContent = !ready ? 'Waiting for ' + ol.opp.n + '…' : turn === ME ? 'Your turn.' : ol.opp.n + '’s turn…';
+      else status.textContent = (mode === 'cpu' ? (turn === 'X' ? 'Your turn.' : 'The computer is thinking…') : n[turn] + "'s turn.");
       if (mode === 'cpu' && turn === 'O') timer = setTimeout(cpu, 450);
     }
     function human(i) {
-      if (over || b[i] || (mode === 'cpu' && turn === 'O')) return;
+      if (over || b[i] || !ready || (mode === 'cpu' && turn === 'O') || (ol && turn !== ME)) return;
       b[i] = turn; turn = turn === 'X' ? 'O' : 'X'; next();
+      if (sync) sync.push();
     }
     function minimax(bd, p, depth) {
       var w = winner(bd);
@@ -173,17 +246,27 @@
     }
     function reset(fresh) {
       clearTimeout(timer);
-      if (!fresh) starter = starter === 'X' ? 'O' : 'X';
+      if (!fresh) { starter = starter === 'X' ? 'O' : 'X'; round++; }
       b = ['', '', '', '', '', '', '', '', '']; over = false; turn = starter; next();
     }
+    if (ol) {
+      sync = Sync(ol, function () { return { b: b, turn: turn, over: over, starter: starter, score: score, round: round }; },
+        function (st) { b = st.b; turn = st.turn; over = st.over; starter = st.starter; score = st.score; round = st.round; ready = true; next(); });
+      net = onlineFrame(box, ol, {
+        ready: function () { ready = true; if (ol.role === 0 && !sync.has()) { reset(true); sync.push(); } else { next(); sync.again(); } },
+        back: function () { sync.again(); },
+        live: function () { return ready && !over && b.some(Boolean); },
+        end: function () { over = true; draw(); }
+      });
+    }
     reset(true);
-    return { stop: function () { clearTimeout(timer); } };
+    return { stop: function () { clearTimeout(timer); }, live: function () { return !!ol && ready && !over && b.some(Boolean); }, net: net };
   }
 
   // =====================================================================
   // CHESS
   // =====================================================================
-  function chess() {
+  function chess(ol) {
     var box = frame('Chess', 'Tap a piece, then tap where it should go. Pawns that reach the last row become queens.');
     var mode = 'cpu', level = 2, humanColor = 'w', s, hist, sel = -1, legalNow = [], last = null, over = false, thinking = false, timer = null;
     var GLYPH = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
@@ -358,12 +441,15 @@
     }
 
     // ----- UI -----
+    var hw = 'w', gameNo = 0, res = null, reported = -1, ready = !ol, net = null, sync = null, offerIn = false, offerOut = false;
+    function myColor() { return ol ? (ol.role === 0 ? hw : (hw === 'w' ? 'b' : 'w')) : humanColor; }
     var lvlSeg = seg('Level', [['1', 'Easy'], ['2', 'Medium'], ['3', 'Hard']], '2', function (v) { level = +v; });
     var colorSeg = seg('Your colour', [['w', 'Play white'], ['b', 'Play black']], 'w', function (v) { humanColor = v; newGame(); });
     var cpuOpts = el('div', { class: 'pl-controls' }, [lvlSeg, colorSeg]);
     var controls = el('div', { class: 'pl-controls' }, [
       seg('Mode', [['cpu', 'Vs computer'], ['two', '2 players']], mode, function (v) { mode = v; cpuOpts.hidden = v !== 'cpu'; newGame(); })
     ]);
+    if (ol) { mode = 'online'; controls.hidden = true; cpuOpts.hidden = true; }
     var status = el('p', { class: 'pl-status', 'aria-live': 'polite' });
     var board = el('div', { class: 'chess', translate: 'no' });
     var cells = [];
@@ -375,10 +461,17 @@
       })();
     }
     var undoBtn = el('button', { type: 'button', class: 'btn outline', text: 'Undo', onclick: undo });
+    var newBtn = el('button', { type: 'button', class: 'btn', text: ol ? 'Rematch' : 'New game', onclick: function () { if (ol && !over) return; newGame(); if (sync) sync.push(); } });
+    var resignBtn = el('button', { type: 'button', class: 'btn outline', text: 'Resign', onclick: function () {
+      if (!confirm('Resign this game?')) return;
+      res = { resign: myColor() }; finishOnline(); } });
+    var drawBtn = el('button', { type: 'button', class: 'btn outline', text: 'Offer a draw', onclick: function () {
+      if (offerIn) { res = { draw: 1 }; offerIn = false; finishOnline(); return; }
+      offerOut = true; ol.net.send('drawoffer', { g: gameNo }); render(); } });
     box.appendChild(controls); box.appendChild(cpuOpts); box.appendChild(status); box.appendChild(board);
-    box.appendChild(el('div', { class: 'btns' }, [el('button', { type: 'button', class: 'btn', text: 'New game', onclick: newGame }), undoBtn]));
+    box.appendChild(el('div', { class: 'btns' }, ol ? [newBtn, drawBtn, resignBtn] : [newBtn, undoBtn]));
 
-    function flipped() { return mode === 'cpu' && humanColor === 'b'; }
+    function flipped() { return myColor() === 'b' && (mode === 'cpu' || !!ol); }
     function render() {
       var chk = inCheck(s) ? kingSq(s.b, s.turn) : -1;
       var targets = legalNow.filter(function (m) { return m.f === sel; }).map(function (m) { return m.t; });
@@ -395,30 +488,60 @@
         c.setAttribute('aria-label', 'abcdefgh'[cc] + (8 - r) + (p ? ' ' + (col(p) === 'w' ? 'white ' : 'black ') + ({ k: 'king', q: 'queen', r: 'rook', b: 'bishop', n: 'knight', p: 'pawn' })[p.toLowerCase()] : ''));
       }
       undoBtn.disabled = hist.length === 0 || thinking;
+      if (ol) {
+        var started = hist.length > 0;
+        newBtn.hidden = !over; resignBtn.hidden = over || !started; drawBtn.hidden = over || !started;
+        drawBtn.textContent = offerIn ? 'Accept the draw' : offerOut ? 'Draw offered…' : 'Offer a draw';
+        drawBtn.disabled = offerOut && !offerIn;
+        drawBtn.className = 'btn' + (offerIn ? '' : ' outline');
+        newBtn.disabled = !ready;
+      }
+    }
+    function result(winColor) {
+      // winColor: 'w', 'b' or null for a draw
+      if (!ol || reported === gameNo) return;
+      reported = gameNo;
+      ol.report(winColor === null ? 'd' : winColor === myColor() ? 'w' : 'l');
     }
     function updateStatus() {
       legalNow = legal(s);
       var who = s.turn === 'w' ? 'White' : 'Black';
+      if (res) {
+        over = true;
+        if (res.draw) { status.textContent = 'Draw agreed.'; result(null); }
+        else {
+          var wc = res.resign === 'w' ? 'b' : 'w';
+          status.textContent = (res.resign === myColor() ? 'You resigned. ' + ol.opp.n + ' wins.' : ol.opp.n + ' resigned. You win!');
+          result(wc);
+        }
+        return;
+      }
       if (!legalNow.length) {
         over = true;
         if (inCheck(s)) {
           var winner = s.turn === 'w' ? 'Black' : 'White';
-          status.textContent = 'Checkmate! ' + (mode === 'cpu' ? ((winner === 'White') === (humanColor === 'w') ? 'You win.' : 'The computer wins.') : winner + ' wins.');
-        } else status.textContent = 'Stalemate: it’s a draw.';
+          if (ol) status.textContent = 'Checkmate! ' + ((winner === 'White') === (myColor() === 'w') ? 'You win!' : ol.opp.n + ' wins.');
+          else status.textContent = 'Checkmate! ' + (mode === 'cpu' ? ((winner === 'White') === (humanColor === 'w') ? 'You win.' : 'The computer wins.') : winner + ' wins.');
+          result(winner === 'White' ? 'w' : 'b');
+        } else { status.textContent = 'Stalemate: it’s a draw.'; result(null); }
         return;
       }
       var pieces = s.b.filter(function (p) { return p; });
-      if (pieces.length === 2 || s.half >= 100) { over = true; status.textContent = pieces.length === 2 ? 'Only the kings are left: it’s a draw.' : 'Fifty moves without a capture or a pawn move: it’s a draw.'; return; }
+      if (pieces.length === 2 || s.half >= 100) { over = true; status.textContent = pieces.length === 2 ? 'Only the kings are left: it’s a draw.' : 'Fifty moves without a capture or a pawn move: it’s a draw.'; result(null); return; }
       var check = inCheck(s) ? 'Check! ' : '';
-      if (mode === 'cpu') status.textContent = check + (s.turn === humanColor ? 'Your move.' : 'The computer is thinking…');
+      if (ol) status.textContent = !ready ? 'Waiting for ' + ol.opp.n + '…' : check + (s.turn === myColor() ? 'Your move (' + who.toLowerCase() + ').' : ol.opp.n + ' is thinking…');
+      else if (mode === 'cpu') status.textContent = check + (s.turn === humanColor ? 'Your move.' : 'The computer is thinking…');
       else status.textContent = check + who + ' to move.';
     }
     function play(m) {
       hist.push({ s: s, last: last });
       s = make(s, m); last = m; sel = -1;
+      offerIn = offerOut = false;
       updateStatus(); render();
+      if (sync) sync.push();
       if (!over && mode === 'cpu' && s.turn !== humanColor) cpuTurn();
     }
+    function finishOnline() { offerIn = offerOut = false; updateStatus(); render(); if (sync) sync.push(); }
     function cpuTurn() {
       thinking = true; render();
       timer = setTimeout(function () {
@@ -428,15 +551,16 @@
       }, 60);
     }
     function tap(sq) {
-      if (over || thinking) return;
+      if (over || thinking || !ready) return;
       if (mode === 'cpu' && s.turn !== humanColor) return;
+      if (ol && s.turn !== myColor()) return;
       var mv = legalNow.filter(function (m) { return m.f === sel && m.t === sq; })[0];
       if (mv) { play(mv); return; }
       sel = (col(s.b[sq]) === s.turn && sel !== sq) ? sq : -1;
       render();
     }
     function undo() {
-      if (thinking || !hist.length) return;
+      if (thinking || !hist.length || ol) return;
       var steps = mode === 'cpu' ? (s.turn === humanColor ? 2 : 1) : 1;
       while (steps-- && hist.length) { var h = hist.pop(); s = h.s; last = h.last; }
       over = false; sel = -1; updateStatus(); render();
@@ -444,28 +568,53 @@
     }
     function newGame() {
       clearTimeout(timer); thinking = false;
-      s = start(); hist = []; sel = -1; last = null; over = false;
+      if (ol && hist) { gameNo++; hw = hw === 'w' ? 'b' : 'w'; }
+      s = start(); hist = []; sel = -1; last = null; over = false; res = null; offerIn = offerOut = false;
       updateStatus(); render();
       if (mode === 'cpu' && humanColor === 'b') cpuTurn();
     }
+    if (ol) {
+      sync = Sync(ol, function () { return { s: s, last: last, hw: hw, g: gameNo, res: res, n: hist.length }; },
+        function (st) {
+          if (st.g !== gameNo) { hist = []; }
+          s = st.s; last = st.last; hw = st.hw; gameNo = st.g; res = st.res; ready = true;
+          while (hist.length < st.n) hist.push(null);
+          hist.length = st.n;
+          sel = -1; over = false; offerOut = false; offerIn = false;
+          updateStatus(); render();
+        });
+      ol.net.on(function (k, d) {
+        if (k === 'drawoffer' && d && d.g === gameNo && !over) { offerIn = true; status.textContent = ol.opp.n + ' offers a draw.'; render(); }
+      });
+      net = onlineFrame(box, ol, {
+        ready: function () { ready = true; if (ol.role === 0 && !sync.has()) { sync.push(); } else { sync.again(); } updateStatus(); render(); },
+        back: function () { sync.again(); },
+        live: function () { return ready && !over && hist.length > 0; },
+        end: function () { over = true; render(); }
+      });
+    }
     newGame();
-    return { stop: function () { clearTimeout(timer); } };
+    return { stop: function () { clearTimeout(timer); }, live: function () { return !!ol && ready && !over && hist.length > 0; }, net: net };
   }
 
   // =====================================================================
   // POOL (8-ball, simplified)
   // =====================================================================
-  function pool() {
+  function pool(ol) {
     var box = frame('Pool', 'Eight-ball. Tap or drag on the table to aim, set the power, then shoot. Pot all your balls (solids or stripes), then the black 8.');
     var mode = 'cpu';
     var W = 400, H = 760, R = 10.5, M = 26, CW = W + 2 * M, CH = H + 2 * M;
     var POCKETS = [[0, 0, 19], [W, 0, 19], [0, H / 2, 17], [W, H / 2, 17], [0, H, 19], [W, H, 19]];
     var COLORS = ['#ffffff', '#f2c230', '#1f4fbf', '#d23a2a', '#5b2a86', '#f07c1b', '#1d7a3e', '#7a1f1f', '#111111'];
     var balls, players, cur, groups, moving, shot, aim = { x: 0, y: -1 }, over, raf = 0, cpuTimer = null, scale = 1;
+    // online: whoever shoots runs the rules and sends the result; the other one replays the shot
+    var ready = !ol, net = null, sync = null, byMe = false, pending = null, shotNo = 0, gameNo = 0, brk = 0, reported = -1, lastMsg = '', winnerIdx = -1, aimSent = 0;
+    if (ol) mode = 'online';
 
     var controls = el('div', { class: 'pl-controls' }, [
       seg('Mode', [['cpu', 'Vs computer'], ['two', '2 players']], mode, function (v) { mode = v; newGame(); })
     ]);
+    if (ol) controls.hidden = true;
     var status = el('p', { class: 'pl-status', 'aria-live': 'polite' });
     var info = el('p', { class: 'pl-score' });
     var wrap = el('div', { class: 'pl-canvas' });
@@ -476,7 +625,11 @@
     var bar = el('div', { class: 'pl-shoot' }, [el('label', {}, ['Power ', power]), shootBtn]);
     box.appendChild(controls); box.appendChild(info); box.appendChild(status); box.appendChild(bar); box.appendChild(wrap);
     status.style.scrollMarginTop = '76px';
-    box.appendChild(el('div', { class: 'btns' }, [el('button', { type: 'button', class: 'btn outline', text: 'New game', onclick: newGame })]));
+    var newBtn = el('button', { type: 'button', class: 'btn outline', text: ol ? 'Rematch' : 'New game', onclick: function () {
+      if (ol && (!over || moving)) return;
+      if (ol) { gameNo++; brk = 1 - brk; }
+      newGame(); if (sync) sync.push(); } });
+    box.appendChild(el('div', { class: 'btns' }, [newBtn]));
     var ctx = cv.getContext('2d');
 
     function resize() { scale = fitCanvas(cv, CW, CH, 215); }
@@ -505,13 +658,26 @@
     function remaining(g) { return balls.filter(function (b) { return !b.in && b.n !== 0 && b.n !== 8 && groupOf(b.n) === g; }).length; }
     function mine(i) { return groups ? groups[i] : null; }
     function isCpuTurn() { return mode === 'cpu' && cur === 1 && !over; }
+    function myTurn() { return ol ? (ready && cur === ol.role && !over) : !isCpuTurn(); }
 
     function newGame() {
       clearTimeout(cpuTimer);
-      players = mode === 'cpu' ? ['You', 'Computer'] : ['Player 1', 'Player 2'];
-      rack(); cur = 0; groups = null; moving = false; over = false; aim = { x: 0, y: -1 };
-      say(name(0) + (mode === 'cpu' ? ' break.' : ' breaks.'));
+      players = ol ? [ol.role === 0 ? 'You' : ol.opp.n, ol.role === 1 ? 'You' : ol.opp.n] : mode === 'cpu' ? ['You', 'Computer'] : ['Player 1', 'Player 2'];
+      rack(); cur = ol ? brk : 0; groups = null; moving = false; over = false; aim = { x: 0, y: -1 }; shotNo = 0; winnerIdx = -1; lastMsg = ''; pending = null;
+      if (ol) announce();
+      else say(name(0) + (mode === 'cpu' ? ' break.' : ' breaks.'));
       resize(); updateInfo(); loop();
+    }
+    function announce() {
+      // online status line, from this player's point of view
+      if (!ready) { say('Waiting for ' + ol.opp.n + '…'); return; }
+      if (over) {
+        say(lastMsg + (winnerIdx === ol.role ? 'You win!' : ol.opp.n + ' wins.'));
+        if (reported !== gameNo) { reported = gameNo; ol.report(winnerIdx === ol.role ? 'w' : 'l'); }
+        return;
+      }
+      var opening = shotNo === 0 ? (cur === ol.role ? 'You break. ' : ol.opp.n + ' breaks. ') : '';
+      say(lastMsg + opening + (shotNo === 0 ? '' : cur === ol.role ? 'Your turn.' : ol.opp.n + ' to play.'));
     }
     function say(t) { status.textContent = t; }
     function updateInfo() {
@@ -520,8 +686,9 @@
         return p + (g ? ' (' + g + ', ' + remaining(g) + ' left)' : '');
       });
       info.textContent = t.join(' · ');
-      var canShoot = !moving && !over && !isCpuTurn();
+      var canShoot = !moving && myTurn();
       shootBtn.disabled = !canShoot; power.disabled = !canShoot;
+      newBtn.disabled = !!ol && (!over || moving || !ready);
     }
 
     // --- physics ---
@@ -568,10 +735,17 @@
       }
       return any;
     }
-    function shoot(dir, pw) {
+    function snap() { return balls.map(function (b) { return [b.n, b.x, b.y, b.in ? 1 : 0]; }); }
+    function unsnap(a) { balls = a.map(function (q) { return { n: q[0], x: q[1], y: q[2], vx: 0, vy: 0, in: !!q[3] }; }); }
+    function shoot(dir, pw, remote) {
       if (moving || over) return;
+      if (ol && !remote && !myTurn()) return;
       dir = dir || aim;
       pw = pw || +power.value;
+      if (ol) {
+        byMe = !remote;
+        if (byMe) ol.net.send('shot', { n: shotNo + 1, g: gameNo, pre: snap(), dir: dir, pw: pw });
+      }
       var v = 1.2 + pw / 100 * 20.5;
       var c = cue(); c.vx = dir.x * v; c.vy = dir.y * v;
       shot = { potted: [], first: null };
@@ -586,6 +760,12 @@
     }
     function endShot() {
       moving = false;
+      if (ol && !byMe) {
+        // the shooter's phone has the last word: wait for its result
+        if (pending) { var q = pending; pending = null; applyState(q); }
+        else { say('…'); updateInfo(); }
+        return;
+      }
       var p = shot.potted, scratch = p.indexOf(0) >= 0, other = 1 - cur, me = cur;
       var objPotted = p.filter(function (n) { return n !== 0 && n !== 8; });
       if (p.indexOf(8) >= 0) {
@@ -593,6 +773,11 @@
         over = true;
         var win = cleared && !scratch;
         var w = win ? me : other;
+        if (ol) {
+          winnerIdx = w; lastMsg = win ? oName(ol, me) + ' potted the 8. ' : 'The 8 went down too early' + (scratch ? ' (with the white)' : '') + '. ';
+          if (scratch) respotCue();
+          shotNo++; announce(); updateInfo(); sync.push(); return;
+        }
         say(win ? name(me) + ' potted the 8. ' + (mode === 'cpu' ? (me === 0 ? 'You win!' : 'The computer wins.') : name(me) + ' wins!')
                 : 'The 8 went down too early' + (scratch ? ' (with the white)' : '') + '. ' + (mode === 'cpu' ? (w === 0 ? 'You win!' : 'The computer wins.') : name(w) + ' wins!'));
         if (scratch) respotCue();
@@ -613,6 +798,7 @@
         else msg = keep ? 'Nice shot. ' : '';
       }
       if (!keep) cur = other;
+      if (ol) { lastMsg = msg || ''; shotNo++; announce(); updateInfo(); sync.push(); return; }
       say(msg + (mode === 'cpu' ? (cur === 0 ? 'Your turn.' : 'Computer’s turn…') : name(cur) + ' to play.'));
       updateInfo();
       if (isCpuTurn()) cpuTimer = setTimeout(cpuShot, 900);
@@ -668,9 +854,17 @@
     function setAim(e) {
       var p = toTable(e), c = cue(), dx = p.x - c.x, dy = p.y - c.y, d = Math.hypot(dx, dy);
       if (d > 3) aim = { x: dx / d, y: dy / d };
+      sendAim();
     }
+    function sendAim() {
+      if (!ol || !myTurn() || moving) return;
+      var now = Date.now();
+      if (now - aimSent < 140) return;
+      aimSent = now; ol.net.send('aim', { x: aim.x, y: aim.y, p: +power.value });
+    }
+    power.addEventListener('input', sendAim);
     cv.addEventListener('pointerdown', function (e) {
-      if (moving || over || isCpuTurn()) return;
+      if (moving || !myTurn()) return;
       dragging = true; cv.setPointerCapture(e.pointerId); setAim(e); e.preventDefault();
     });
     cv.addEventListener('pointermove', function (e) { if (dragging) { setAim(e); e.preventDefault(); } });
@@ -726,7 +920,7 @@
       POCKETS.forEach(function (p) { ctx.beginPath(); ctx.arc(p[0] + M, p[1] + M, p[2], 0, Math.PI * 2); ctx.fillStyle = '#0c0c0c'; ctx.fill(); });
       // aim guide
       var c = cue();
-      if (!moving && !over && !c.in) {
+      if (!moving && !over && !c.in && ready) {
         var h = rayHit(c, aim), gx = c.x + aim.x * h.t, gy = c.y + aim.y * h.t;
         ctx.save();
         ctx.setLineDash([5, 5]); ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 1.4;
@@ -761,24 +955,52 @@
         raf = requestAnimationFrame(frameFn);
       })();
     }
+    function applyState(st) {
+      unsnap(st.balls); cur = st.cur; groups = st.groups; over = st.over; shotNo = st.n; gameNo = st.g; brk = st.brk;
+      lastMsg = st.m || ''; winnerIdx = st.w; ready = true;
+      if (st.n === 0) aim = { x: 0, y: -1 };
+      announce(); updateInfo();
+    }
+    if (ol) {
+      sync = Sync(ol, function () { return { balls: snap(), cur: cur, groups: groups, over: over, n: shotNo, g: gameNo, brk: brk, m: lastMsg, w: winnerIdx }; },
+        function (st) { if (moving) pending = st; else applyState(st); });
+      ol.net.on(function (k, d) {
+        if (!d) return;
+        if (k === 'aim' && !moving && cur !== ol.role) { aim = { x: +d.x || 0, y: +d.y || -1 }; power.value = d.p; }
+        else if (k === 'shot' && d.g === gameNo && d.n === shotNo + 1 && !moving && Array.isArray(d.pre)) {
+          unsnap(d.pre); aim = d.dir; shoot(d.dir, d.pw, true);
+        }
+      });
+      net = onlineFrame(box, ol, {
+        ready: function () { ready = true; if (ol.role === 0 && !sync.has()) { newGame(); sync.push(); } else { sync.again(); announce(); updateInfo(); } },
+        back: function () { if (!moving) sync.again(); },
+        live: function () { return ready && !over && shotNo > 0; },
+        end: function () { over = true; updateInfo(); }
+      });
+    }
     var onResize = function () { resize(); };
     window.addEventListener('resize', onResize);
     newGame();
     setTimeout(function () { status.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 450);
-    return { stop: function () { cancelAnimationFrame(raf); clearTimeout(cpuTimer); window.removeEventListener('resize', onResize); } };
+    return { stop: function () { cancelAnimationFrame(raf); clearTimeout(cpuTimer); window.removeEventListener('resize', onResize); },
+      live: function () { return !!ol && ready && !over && shotNo > 0; }, net: net };
   }
 
   // =====================================================================
   // PENALTIES
   // =====================================================================
-  function penalties() {
+  function penalties(ol) {
     var box = frame('Penalties', 'Five shots each, then sudden death. Shooting: tap where you want the ball to go (the corners are hard to stop, but you might miss). Keeping goal: tap where you want to dive.');
     var mode = 'cpu';
     var W = 400, H = 300, GX1 = 62, GX2 = 338, GY1 = 58, GY2 = 192, SPOT = { x: 200, y: 272 };
     var kicks, phase, pendingTarget, anim = null, raf = 0, timers = [], players, result = '';
+    // online: shooter and keeper choose at the same time, without seeing each other
+    var ready = !ol, net = null, gameNo = 0, picks2 = {}, reported = -1;
+    if (ol) mode = 'online';
     var controls = el('div', { class: 'pl-controls' }, [
       seg('Mode', [['cpu', 'Vs computer'], ['two', '2 players']], mode, function (v) { mode = v; newGame(); })
     ]);
+    if (ol) controls.hidden = true;
     var status = el('p', { class: 'pl-status', 'aria-live': 'polite' });
     var board = el('div', { class: 'pl-pens' });
     var wrap = el('div', { class: 'pl-canvas' });
@@ -786,7 +1008,10 @@
     wrap.appendChild(cv);
     var passBtn = el('button', { type: 'button', class: 'btn pl-pass', text: 'Keeper ready', hidden: '' });
     box.appendChild(controls); box.appendChild(status); box.appendChild(board); box.appendChild(wrap);
-    box.appendChild(el('div', { class: 'btns' }, [passBtn, el('button', { type: 'button', class: 'btn outline', text: 'New game', onclick: newGame })]));
+    var newBtn = el('button', { type: 'button', class: 'btn outline', text: ol ? 'Rematch' : 'New game', onclick: function () {
+      if (ol) { if (phase !== 'over' || !ready) return; gameNo++; ol.net.send('new', { g: gameNo }); }
+      newGame(); } });
+    box.appendChild(el('div', { class: 'btns' }, [passBtn, newBtn]));
     var ctx = cv.getContext('2d');
     function resize() { fitCanvas(cv, W, H, 300); render(); }
     function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
@@ -816,16 +1041,52 @@
       var j = edge < 26 ? 16 : 7;
       return { x: p.x + (Math.random() - 0.5) * 2 * j, y: Math.min(GY2 - 4, p.y + (Math.random() - 0.5) * 2 * j) };
     }
-    function names() { return mode === 'cpu' ? ['You', 'Computer'] : ['Player 1', 'Player 2']; }
+    function names() {
+      if (ol) return [ol.role === 0 ? 'You' : ol.opp.n, ol.role === 1 ? 'You' : ol.opp.n];
+      return mode === 'cpu' ? ['You', 'Computer'] : ['Player 1', 'Player 2'];
+    }
+    function choose(kind, v) {
+      // kind 't' = where the shooter aims, 'd' = where the keeper dives
+      var n = kicks.length, slot = picks2[n] = picks2[n] || {};
+      if (slot[kind] !== undefined) return;
+      slot[kind] = v;
+      ol.net.send('pick', { g: gameNo, n: n, k: kind, v: v });
+      phase = 'wait';
+      status.textContent = 'Waiting for ' + ol.opp.n + '…';
+      render(); resolve();
+    }
+    function resolve() {
+      var n = kicks.length, slot = picks2[n];
+      if (!slot || slot.t === undefined || slot.d === undefined || phase === 'anim' || phase === 'over') return;
+      kick(slot.t, slot.d);
+    }
 
     function prompt() {
       if (decided()) {
         var a = tally(0), b = tally(1), w = a > b ? 0 : 1;
         phase = 'over';
+        if (ol) {
+          status.textContent = a + '–' + b + '. ' + (w === ol.role ? 'You win the shoot-out!' : ol.opp.n + ' wins the shoot-out.');
+          if (reported !== gameNo) { reported = gameNo; ol.report(w === ol.role ? 'w' : 'l'); }
+          newBtn.disabled = false; drawBoard(); render(); return;
+        }
         status.textContent = a + '–' + b + '. ' + (mode === 'cpu' ? (w === 0 ? 'You win the shoot-out!' : 'The computer wins the shoot-out.') : players[w] + ' wins the shoot-out!');
         drawBoard(); render(); return;
       }
       var sh = shooter(), sd = taken(0) >= 5 && taken(1) >= 5 && sh === 0 ? 'Sudden death. ' : '';
+      if (ol) {
+        newBtn.disabled = true;
+        if (!ready) { phase = 'wait'; status.textContent = 'Waiting for ' + ol.opp.n + '…'; drawBoard(); render(); return; }
+        var mine = picks2[kicks.length] || {};
+        if (sh === ol.role) {
+          phase = mine.t !== undefined ? 'wait' : 'aim';
+          status.textContent = sd + (phase === 'wait' ? 'Waiting for ' + ol.opp.n + '…' : 'Your kick: tap where you want to shoot. ' + ol.opp.n + ' is in goal.');
+        } else {
+          phase = mine.d !== undefined ? 'wait' : 'dive';
+          status.textContent = sd + (phase === 'wait' ? 'Waiting for ' + ol.opp.n + '…' : ol.opp.n + ' shoots. You’re in goal: tap where you want to dive.');
+        }
+        drawBoard(); render(); resolve(); return;
+      }
       if (mode === 'cpu') {
         phase = sh === 0 ? 'aim' : 'dive';
         status.textContent = sd + (sh === 0 ? 'Your kick: tap where you want to shoot.' : 'You’re in goal: tap where you want to dive.');
@@ -849,12 +1110,18 @@
         else { kicks.push(goal); anim = null; result = ''; prompt(); }
       })();
       var sh = shooter();
+      if (ol) { status.textContent = (goal ? 'Goal for ' : saved ? 'Saved! No goal for ' : 'Missed! No goal for ') + (sh === ol.role ? 'you.' : ol.opp.n + '.'); return; }
       status.textContent = (goal ? 'Goal for ' : saved ? 'Saved! No goal for ' : 'Missed! No goal for ') + (mode === 'cpu' ? (sh === 0 ? 'you.' : 'the computer.') : players[sh] + '.');
     }
     function cpuDive() { return Math.random() < 0.12 ? -1 : rand(6); }
 
     cv.addEventListener('pointerdown', function (e) {
       var r = cv.getBoundingClientRect(), p = { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H };
+      if (ol) {
+        if (phase === 'aim') choose('t', humanShot(p));
+        else if (phase === 'dive') choose('d', zoneAt(p));
+        return;
+      }
       if (phase === 'aim') {
         if (mode === 'cpu') kick(humanShot(p), cpuDive());
         else {
@@ -962,36 +1229,65 @@
     }
     function newGame() {
       timers.forEach(clearTimeout); timers = []; cancelAnimationFrame(raf);
-      players = names(); kicks = []; anim = null; result = ''; pendingTarget = null; passBtn.hidden = true;
+      players = names(); kicks = []; anim = null; result = ''; pendingTarget = null; passBtn.hidden = true; picks2 = {};
       resize(); prompt();
+    }
+    if (ol) {
+      ol.net.on(function (k, d) {
+        if (!d) return;
+        if (k === 'new' && d.g > gameNo) { gameNo = d.g; newGame(); }
+        else if (k === 'pick' && d.g === gameNo && typeof d.n === 'number' && (d.k === 't' || d.k === 'd')) {
+          // only the other player's role for that kick counts
+          var oppShoots = (d.n % 2) !== ol.role;
+          if ((d.k === 't') !== oppShoots) return;
+          var slot = picks2[d.n] = picks2[d.n] || {};
+          if (slot[d.k] === undefined) slot[d.k] = d.k === 't' ? { x: +d.v.x, y: +d.v.y } : +d.v;
+          if (d.n === kicks.length) resolve();
+        }
+      });
+      net = onlineFrame(box, ol, {
+        ready: function () { ready = true; prompt(); },
+        back: function () {
+          // send my choice again in case it got lost
+          var n = kicks.length, slot = picks2[n] || {}, mine = (n % 2) === ol.role ? 't' : 'd';
+          if (slot[mine] !== undefined) ol.net.send('pick', { g: gameNo, n: n, k: mine, v: slot[mine] });
+        },
+        live: function () { return ready && phase !== 'over' && kicks.length > 0; },
+        end: function () { phase = 'over'; render(); }
+      });
     }
     var onResize = function () { resize(); };
     window.addEventListener('resize', onResize);
     newGame();
-    return { stop: function () { cancelAnimationFrame(raf); timers.forEach(clearTimeout); window.removeEventListener('resize', onResize); } };
+    return { stop: function () { cancelAnimationFrame(raf); timers.forEach(clearTimeout); window.removeEventListener('resize', onResize); },
+      live: function () { return !!ol && ready && phase !== 'over' && kicks.length > 0; }, net: net };
   }
 
   // =====================================================================
   // UNO
   // =====================================================================
-  function uno() {
+  function uno(ol) {
     var box = frame('UNO', 'Match the top card by colour or by symbol. First to empty their hand wins the round. Tap "UNO!" before playing your second-to-last card, or you draw 2.');
     var COLORS = ['r', 'y', 'g', 'b'];
     var CNAME = { r: 'Red', y: 'Yellow', g: 'Green', b: 'Blue' };
     var LABEL = { skip: '⊘', rev: '⇄', d2: '+2', w: '★', w4: '+4' };
     var VNAME = { skip: 'Skip', rev: 'Reverse', d2: 'Draw two', w: 'Wild', w4: 'Wild draw four' };
     var nCpu = 1, deck, pile, hands, turn, dir, color, over, unoCalled, drawnCard, timers = [], wins = [0, 0, 0, 0];
+    // online: two people, the one who acts sends the whole table to the other
+    var ME = ol ? ol.role : 0, ready = !ol, net = null, sync = null, round = 0, reported = -1, logOther = '';
 
     var controls = el('div', { class: 'pl-controls' }, [
       seg('Opponents', [[1, '1 computer'], [2, '2 computers'], [3, '3 computers']], nCpu, function (v) { nCpu = v; wins = [0, 0, 0, 0]; deal(); })
     ]);
+    if (ol) controls.hidden = true;
     var opps = el('div', { class: 'uno-opps' });
     var table = el('div', { class: 'uno-table' });
     var status = el('p', { class: 'pl-status', 'aria-live': 'polite' });
     var hand = el('div', { class: 'uno-hand' });
     var unoBtn = el('button', { type: 'button', class: 'btn uno-call', text: 'UNO!', onclick: function () { unoCalled = true; unoBtn.disabled = true; say('UNO! Now play your card.'); } });
-    var passBtn = el('button', { type: 'button', class: 'btn outline', text: 'Keep it and pass', onclick: function () { if (drawnCard) { drawnCard = null; advance(1); } } });
-    var againBtn = el('button', { type: 'button', class: 'btn', text: 'New round', onclick: function () { deal(); } });
+    var passBtn = el('button', { type: 'button', class: 'btn outline', text: 'Keep it and pass', onclick: function () {
+      if (drawnCard && turn === ME) { drawnCard = null; logOther = ol ? ol.me.n + ' keeps the card and passes.' : ''; advance(1); push(); } } });
+    var againBtn = el('button', { type: 'button', class: 'btn', text: 'New round', onclick: function () { if (ol) round++; deal(); push(); } });
     var acts = el('div', { class: 'btns uno-acts' }, [unoBtn, passBtn, againBtn]);
     var picker = el('div', { class: 'uno-picker', hidden: '' });
     var scoreLine = el('p', { class: 'pl-score' });
@@ -1001,8 +1297,16 @@
 
     function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
     function say(t) { status.textContent = t; }
-    function nameOf(p) { return p === 0 ? 'You' : (nCpu === 1 ? 'The computer' : 'Computer ' + p); }
-    function N() { return nCpu + 1; }
+    // v = whose screen the words are for
+    function nameOf(p, v) {
+      if (v === undefined) v = ME;
+      if (p === v) return 'You';
+      if (ol) return oName(ol, p);
+      return nCpu === 1 ? 'The computer' : 'Computer ' + p;
+    }
+    function vb(p, v, verb) { return p === v ? verb : verb + 's'; }
+    function N() { return ol ? 2 : nCpu + 1; }
+    function push() { if (sync && ready) sync.push(); }
     function top() { return pile[pile.length - 1]; }
     function cardName(c) { return (c.c === 'w' ? '' : CNAME[c.c] + ' ') + (VNAME[c.v] || c.v); }
 
@@ -1048,7 +1352,8 @@
 
     function render() {
       opps.innerHTML = '';
-      for (var p = 1; p < N(); p++) {
+      for (var p = 0; p < N(); p++) {
+        if (p === ME) continue;
         var row = el('div', { class: 'uno-opp' + (turn === p && !over ? ' on' : '') });
         row.appendChild(el('b', { text: nameOf(p) }));
         var backs = el('span', { class: 'uno-backs' });
@@ -1060,7 +1365,7 @@
       table.innerHTML = '';
       var deckBtn = el('button', { type: 'button', class: 'uno-card uno-back uno-deck', 'aria-label': 'Draw a card' }, [el('span', { class: 'uno-oval', text: 'UNO' })]);
       deckBtn.addEventListener('click', humanDraw);
-      deckBtn.disabled = over || turn !== 0 || !!drawnCard;
+      deckBtn.disabled = over || turn !== ME || !!drawnCard || !ready;
       var t = cardEl(top());
       if (top().c === 'w') t.className += ' as-' + color;
       table.appendChild(el('div', { class: 'uno-slot' }, [deckBtn, el('small', { text: 'Draw' })]));
@@ -1071,23 +1376,23 @@
       ]));
 
       hand.innerHTML = '';
-      sortHand(hands[0]);
-      hands[0].forEach(function (c) {
+      sortHand(hands[ME]);
+      hands[ME].forEach(function (c) {
         var b = cardEl(c, 'button');
         b.type = 'button';
         b.setAttribute('aria-label', cardName(c));
-        var ok = !over && turn === 0 && playable(c) && (!drawnCard || c === drawnCard);
-        if (turn === 0 && !over) b.className += ok ? ' ok' : ' no';
+        var ok = ready && !over && turn === ME && playable(c) && (!drawnCard || c === drawnCard);
+        if (turn === ME && !over) b.className += ok ? ' ok' : ' no';
         b.disabled = !ok;
         b.addEventListener('click', function () { humanPlay(c); });
         hand.appendChild(b);
       });
-      unoBtn.hidden = over || turn !== 0 || hands[0].length !== 2 || !hands[0].some(playable);
+      unoBtn.hidden = over || turn !== ME || hands[ME].length !== 2 || !hands[ME].some(playable);
       unoBtn.disabled = unoCalled;
-      passBtn.hidden = !drawnCard || over;
-      againBtn.hidden = !over;
-      var parts = ['You ' + wins[0]];
-      for (var q = 1; q < N(); q++) parts.push((nCpu === 1 ? 'Computer ' : 'C' + q + ' ') + wins[q]);
+      passBtn.hidden = !drawnCard || over || turn !== ME;
+      againBtn.hidden = !over || !ready;
+      var parts = ['You ' + wins[ME]];
+      for (var q = 0; q < N(); q++) if (q !== ME) parts.push((ol ? ol.opp.n + ' ' : nCpu === 1 ? 'Computer ' : 'C' + q + ' ') + wins[q]);
       scoreLine.textContent = 'Rounds won · ' + parts.join(' · ');
     }
 
@@ -1097,12 +1402,12 @@
       unoCalled = false;
       render();
       if (over) return;
-      if (turn === 0) {
-        say(hands[0].some(playable) ? 'Your turn. Play a ' + CNAME[color].toLowerCase() + ' card or a matching symbol.' : 'Your turn. Nothing matches: tap the deck to draw.');
-      } else {
-        say(nameOf(turn) + ' is playing…');
-        later(cpuTurn, 750 + rand(350));
-      }
+      say(prompt());
+      if (turn !== ME && !ol) later(cpuTurn, 750 + rand(350));
+    }
+    function prompt() {
+      if (turn === ME) return hands[ME].some(playable) ? 'Your turn. Play a ' + CNAME[color].toLowerCase() + ' card or a matching symbol.' : 'Your turn. Nothing matches: tap the deck to draw.';
+      return nameOf(turn) + ' is playing…';
     }
 
     function play(p, c, chosen) {
@@ -1110,56 +1415,64 @@
       h.splice(h.indexOf(c), 1);
       pile.push(c);
       color = c.c === 'w' ? chosen : c.c;
-      var msg = nameOf(p) + (p === 0 ? ' play ' : ' plays ') + cardName(c) + (c.c === 'w' ? ', colour ' + CNAME[color].toLowerCase() : '') + '.';
-      if (p === 0 && h.length === 1 && !unoCalled) { draw(0, 2); msg += ' You forgot to say UNO: draw 2.'; }
-      if (p !== 0 && h.length === 1) msg += ' UNO!';
+      var forgot = p === ME && h.length === 1 && !unoCalled;
+      if (forgot) draw(p, 2);
+      var nxt = ((p + dir) % N() + N()) % N();
+      function words(v) {
+        var m = nameOf(p, v) + ' ' + vb(p, v, 'play') + ' ' + cardName(c) + (c.c === 'w' ? ', colour ' + CNAME[color].toLowerCase() : '') + '.';
+        if (forgot) m += p === v ? ' You forgot to say UNO: draw 2.' : ' Forgot to say UNO: draws 2.';
+        else if (h.length === 1) m += ' UNO!';
+        if (!h.length) return m;
+        if (c.v === 'skip') m += ' ' + nameOf(nxt, v) + ' ' + vb(nxt, v, 'miss').replace('misss', 'misses') + ' a turn.';
+        else if (c.v === 'rev') m += N() === 2 ? (p === v ? ' Play again.' : ' Plays again.') : ' Direction reversed.';
+        else if (c.v === 'd2' || c.v === 'w4') m += ' ' + nameOf(nxt, v) + ' ' + vb(nxt, v, 'draw') + ' ' + (c.v === 'd2' ? 2 : 4) + ' and ' + (nxt === v ? 'miss' : 'misses') + ' a turn.';
+        return m;
+      }
+      var msg = words(ME);
+      if (ol) logOther = words(1 - ME);
       if (!h.length) {
         over = true; wins[p]++;
         render();
-        say(p === 0 ? 'You win the round! 🎉' : nameOf(p) + ' wins the round.');
+        say(msg + ' ' + (p === ME ? 'You win the round! 🎉' : nameOf(p) + ' wins the round.'));
+        if (ol && reported !== round) { reported = round; ol.report(p === ME ? 'w' : 'l'); }
         return;
       }
-      var step = 1, nxt = ((p + dir) % N() + N()) % N();
-      if (c.v === 'skip') { step = 2; msg += ' ' + nameOf(nxt) + (nxt === 0 ? ' miss' : ' misses') + ' a turn.'; }
-      else if (c.v === 'rev') {
-        dir = -dir;
-        if (N() === 2) { step = 2; msg += ' Play again.'; } else msg += ' Direction reversed.';
-      }
-      else if (c.v === 'd2' || c.v === 'w4') {
-        var n = c.v === 'd2' ? 2 : 4;
-        draw(nxt, n); step = 2;
-        msg += ' ' + nameOf(nxt) + (nxt === 0 ? ' draw ' : ' draws ') + n + ' and ' + (nxt === 0 ? 'miss' : 'misses') + ' a turn.';
-      }
+      var step = 1;
+      if (c.v === 'skip') step = 2;
+      else if (c.v === 'rev') { dir = -dir; if (N() === 2) step = 2; }
+      else if (c.v === 'd2' || c.v === 'w4') { draw(nxt, c.v === 'd2' ? 2 : 4); step = 2; }
       turn = p;
       advance(step);
       if (!over) say(msg + ' ' + status.textContent);
     }
 
     function humanPlay(c) {
-      if (over || turn !== 0 || !playable(c)) return;
+      if (over || turn !== ME || !playable(c) || !ready) return;
       if (c.c === 'w') {
         picker.innerHTML = '';
         picker.appendChild(el('span', { text: 'Pick a colour:' }));
         COLORS.forEach(function (k) {
-          picker.appendChild(el('button', { type: 'button', class: 'uno-dot big d-' + k, 'aria-label': CNAME[k], onclick: function () { picker.hidden = true; play(0, c, k); } }));
+          picker.appendChild(el('button', { type: 'button', class: 'uno-dot big d-' + k, 'aria-label': CNAME[k], onclick: function () { picker.hidden = true; play(ME, c, k); push(); } }));
         });
         picker.hidden = false;
         say('Pick the next colour.');
         return;
       }
-      play(0, c);
+      play(ME, c); push();
     }
     function humanDraw() {
-      if (over || turn !== 0 || drawnCard) return;
+      if (over || turn !== ME || drawnCard || !ready) return;
       picker.hidden = true;
-      var c = drawOne(0);
+      var c = drawOne(ME);
       if (c && playable(c)) {
         drawnCard = c; render();
         say('You drew ' + cardName(c) + '. Play it, or keep it and pass.');
+        if (ol) { logOther = ol.me.n + ' draws a card.'; push(); }
       } else {
         render();
         say('You drew ' + (c ? cardName(c) : 'nothing') + '. No match, turn passes.');
-        later(function () { advance(1); }, 900);
+        if (ol) logOther = ol.me.n + ' draws a card and passes.';
+        later(function () { advance(1); push(); }, 900);
       }
     }
 
@@ -1206,16 +1519,43 @@
       while (!/^\d$/.test(deck[i].v)) i--;
       pile = [deck.splice(i, 1)[0]];
       color = pile[0].c; dir = 1; over = false; drawnCard = null; unoCalled = false;
-      turn = 0;
+      turn = ol ? round % 2 : 0;
+      logOther = 'New round.';
       render();
+      if (!ready) { say('Waiting for ' + ol.opp.n + '…'); return; }
+      if (turn !== ME) { say('New round. ' + prompt()); return; }
       say('New round. Your turn: play a ' + CNAME[color].toLowerCase() + ' card or a ' + top().v + '.');
-      if (!hands[0].some(playable)) say('New round. Nothing matches: tap the deck to draw.');
+      if (!hands[ME].some(playable)) say('New round. Nothing matches: tap the deck to draw.');
+    }
+    if (ol) {
+      sync = Sync(ol, function () {
+        return { deck: deck, pile: pile, hands: hands, turn: turn, dir: dir, color: color, over: over, wins: wins, round: round,
+          dc: drawnCard ? hands[turn].indexOf(drawnCard) : -1, log: logOther };
+      }, function (st) {
+        timers.forEach(clearTimeout); timers = []; picker.hidden = true;
+        deck = st.deck; pile = st.pile; hands = st.hands; turn = st.turn; dir = st.dir; color = st.color; over = st.over;
+        wins = st.wins; round = st.round; unoCalled = false; ready = true;
+        drawnCard = st.dc >= 0 && hands[turn] ? hands[turn][st.dc] : null;
+        render();
+        if (over) {
+          var w = hands[0].length ? 1 : 0;
+          say((st.log ? st.log + ' ' : '') + (w === ME ? 'You win the round! 🎉' : ol.opp.n + ' wins the round.'));
+          if (reported !== round) { reported = round; ol.report(w === ME ? 'w' : 'l'); }
+        } else say((st.log ? st.log + ' ' : '') + prompt());
+      });
+      net = onlineFrame(box, ol, {
+        ready: function () { ready = true; if (ol.role === 0 && !sync.has()) { deal(); sync.push(); } else { sync.again(); render(); } },
+        back: function () { sync.again(); },
+        live: function () { return ready && !over; },
+        end: function () { over = true; render(); }
+      });
     }
     deal();
-    return { stop: function () { timers.forEach(clearTimeout); } };
+    return { stop: function () { timers.forEach(clearTimeout); }, live: function () { return !!ol && ready && !over; }, net: net };
   }
 
   var GAMES = { chess: chess, tictactoe: ticTacToe, pool: pool, penalties: penalties, uno: uno };
+  window.KBKPlay = { open: open };
   var h = (location.hash || '').slice(1);
   if (GAMES[h]) open(h);
 })();

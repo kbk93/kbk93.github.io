@@ -86,6 +86,8 @@
   };
   Client.prototype.subscribe = function (filter) { this.send(packet(0x82, [0, 1].concat(str(filter), [0]))); };
   Client.prototype.end = function () { this.closed = true; this.send(new Uint8Array([0xE0, 0])); try { this.ws.close(); } catch (e) {} };
+  // shared with the Play! page (online games go through the same free brokers)
+  window.KBKMqtt = { Client: Client, brokers: BROKERS };
 
   // ---- say "I'm here" ----
   var me = null, beat = null, tries = 0;
