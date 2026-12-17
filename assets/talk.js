@@ -56,6 +56,7 @@
     convPerDay: 15,    // conversations per day, per browser
     msgPerDay: 150,    // messages per day, per browser
     mailPerDay: 20,    // emails per day, per browser
+    filePerDay: 30,    // images / files per day, per browser
     maxLinks: 2,       // links allowed in one message
     answerMs: 45000    // an AI that says nothing for this long is skipped
   };
@@ -98,7 +99,7 @@
     const d = day(); d[key] = (d[key] || 0) + 1;
     try { localStorage.setItem("talknow-day", JSON.stringify(d)); } catch (e) {}
   }
-  const over = key => (day()[key] || 0) >= LIMITS[{ conv: "convPerDay", msg: "msgPerDay", mail: "mailPerDay" }[key]];
+  const over = key => (day()[key] || 0) >= LIMITS[{ conv: "convPerDay", msg: "msgPerDay", mail: "mailPerDay", file: "filePerDay" }[key]];
 
   const wait = ms => new Promise(r => setTimeout(r, ms));
   const timeout = (p, ms) => Promise.race([p, wait(ms).then(() => { throw new Error("timeout"); })]);
@@ -164,7 +165,7 @@
   async function callAI(model, msgs, bubble) {
     const opts = { stream: true };
     if (model) opts.model = model;
-    const stream = await timeout(puter.ai.chat(msgs, opts), LIMITS.answerMs);
+    const stream = await timeout(puter.ai.chat(toApi(msgs), opts), LIMITS.answerMs);
     let answer = "";
     if (stream && typeof stream[Symbol.asyncIterator] === "function") {
       for await (const part of stream) {
@@ -192,7 +193,7 @@
 
   // ---------- summary, kept up to date while the visitor chats ----------
   const transcript = c => c.msgs.filter(m => m.role !== "system")
-    .map(m => (m.role === "user" ? "Visiteur : " : "IA : ") + m.content).join("\n\n");
+    .map(m => (m.role === "user" ? "Visiteur : " : "IA : ") + m.content.replace(/\n\n--- File: ([^\n]*) ---\n[\s\S]*?(?=\n\n--- File: |\n\[Image: |$)/g, "\n[fichier joint : $1]")).join("\n\n");
 
   // Kept cheap: redone every 3 messages from the visitor (and once more at the end), with the lightest AI.
   function refreshSummary(c, force) {
@@ -285,6 +286,123 @@
     return "";
   }
 
+  // ---------- attachments: images and files (read in the visitor's browser, never stored) ----------
+  // Images are shrunk (max 1280 px, JPEG) and go to an AI that can see. Text, PDF and Word files
+  // are turned into text in the browser; a scanned PDF (no text) is sent as page pictures.
+  const MAXFILES = 4, MAXBYTES = 15 * 1024 * 1024, MAXTEXT = 15000;
+  const VISION = /grok|mistral|gemini|gpt|claude|openai/i;          // AIs that can see pictures
+  let pending = [];                                                  // [{ name, kind, url?, text?, images? }]
+  const tray = $("tray"), picker = $("files");
+
+  function loadScript(src) {
+    return new Promise((res, rej) => {
+      if (document.querySelector('script[src="' + src + '"]')) return res();
+      const sc = document.createElement("script"); sc.src = src; sc.onload = res; sc.onerror = rej;
+      document.head.appendChild(sc);
+    });
+  }
+  function shrink(src, max) {         // any picture → JPEG data address, max size, metadata dropped
+    return new Promise((res, rej) => {
+      const im = new Image();
+      im.onload = () => {
+        const k = Math.min(1, max / Math.max(im.width, im.height));
+        const cv = document.createElement("canvas");
+        cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k);
+        const g = cv.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, cv.width, cv.height);
+        g.drawImage(im, 0, 0, cv.width, cv.height);
+        res(cv.toDataURL("image/jpeg", 0.85));
+      };
+      im.onerror = rej; im.src = src;
+    });
+  }
+  const asText = f => f.text();
+  async function pdfRead(f) {
+    const PJ = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
+    await loadScript(PJ + "pdf.min.js");
+    const lib = window.pdfjsLib; lib.GlobalWorkerOptions.workerSrc = PJ + "pdf.worker.min.js";
+    const doc = await lib.getDocument({ data: await f.arrayBuffer() }).promise;
+    let text = "";
+    for (let i = 1; i <= doc.numPages && text.length < MAXTEXT; i++) {
+      const c = await (await doc.getPage(i)).getTextContent();
+      text += "\n" + c.items.map(x => x.str).join(" ");
+    }
+    if (text.replace(/\s/g, "").length > 40) return { text };
+    const images = [];                                              // scanned PDF: first 3 pages as pictures
+    for (let i = 1; i <= Math.min(3, doc.numPages); i++) {
+      const pg = await doc.getPage(i), vp = pg.getViewport({ scale: 1.5 });
+      const cv = document.createElement("canvas"); cv.width = vp.width; cv.height = vp.height;
+      await pg.render({ canvasContext: cv.getContext("2d"), viewport: vp }).promise;
+      images.push(await shrink(cv.toDataURL("image/png"), 1280));
+    }
+    return { images };
+  }
+  async function docxRead(f) {
+    await loadScript("https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js");
+    return { text: (await window.mammoth.extractRawText({ arrayBuffer: await f.arrayBuffer() })).value };
+  }
+
+  async function addFiles(list) {
+    for (const f of Array.from(list)) {
+      if (pending.length >= MAXFILES) { add("Up to " + MAXFILES + " files per message.", "info"); break; }
+      if (f.size > MAXBYTES) { add(f.name + " is too big (15 MB max).", "info"); continue; }
+      if (over("file")) { add("That's enough files for today. Come back tomorrow 🙂", "info"); break; }
+      const item = { name: f.name.slice(0, 80) };
+      try {
+        if (/^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|bmp|heic)$/i.test(f.name)) {
+          const raw = URL.createObjectURL(f);
+          try { item.images = [await shrink(raw, 1280)]; } finally { URL.revokeObjectURL(raw); }
+          item.kind = "image";
+        } else if (/\.pdf$/i.test(f.name) || f.type === "application/pdf") {
+          Object.assign(item, await pdfRead(f)); item.kind = "pdf";
+        } else if (/\.docx$/i.test(f.name)) {
+          Object.assign(item, await docxRead(f)); item.kind = "doc";
+        } else {
+          item.text = await asText(f); item.kind = "text";
+          if (/\u0000/.test(item.text.slice(0, 2000))) throw new Error("binary");
+        }
+        if (item.text) item.text = item.text.replace(/\s+\n/g, "\n").trim().slice(0, MAXTEXT);
+        if (!item.text && !(item.images && item.images.length)) throw new Error("empty");
+        bump("file"); pending.push(item);
+      } catch (e) { add("I couldn't read " + f.name + ". Try an image, a PDF, a Word file or a text file.", "info"); }
+    }
+    showTray();
+  }
+  function showTray() {
+    tray.innerHTML = "";
+    tray.hidden = !pending.length;
+    pending.forEach((it, k) => {
+      const c = document.createElement("div"); c.className = "chip";
+      if (it.images && it.images.length) { const im = document.createElement("img"); im.src = it.images[0]; im.alt = ""; c.appendChild(im); }
+      else c.appendChild(document.createTextNode("📄"));
+      const n = document.createElement("span"); n.textContent = it.name; c.appendChild(n);
+      const x = document.createElement("button"); x.type = "button"; x.textContent = "✕"; x.setAttribute("aria-label", "Remove " + it.name);
+      x.onclick = () => { pending.splice(k, 1); showTray(); };
+      c.appendChild(x); tray.appendChild(c);
+    });
+  }
+  $("attach").addEventListener("click", () => picker.click());
+  picker.addEventListener("change", async () => {
+    const files = picker.files; $("attach").disabled = true;
+    try { await addFiles(files); } finally { picker.value = ""; $("attach").disabled = false; }
+  });
+  // pasting a picture into the message box works too
+  input.addEventListener("paste", e => {
+    const fs = Array.from((e.clipboardData && e.clipboardData.files) || []);
+    if (fs.length) { e.preventDefault(); addFiles(fs); }
+  });
+
+  // What the AIs receive: the text, plus pictures for the last 2 messages that had some
+  // (older pictures are dropped from what is re-sent, to keep things light).
+  function toApi(msgs) {
+    let keep = 2;
+    const withPics = new Set();
+    for (let i = msgs.length - 1; i >= 0 && keep; i--) if (msgs[i].images && msgs[i].images.length) { withPics.add(i); keep--; }
+    return msgs.map((m, i) => withPics.has(i)
+      ? { role: m.role, content: [{ type: "text", text: m.content }].concat(m.images.map(u => ({ type: "image_url", image_url: { url: u } }))) }
+      : { role: m.role, content: m.content });
+  }
+  const lastHasPics = () => { const u = history.filter(m => m.role === "user").pop(); return !!(u && u.images && u.images.length); };
+
   // ---------- chat ----------
   function add(text, cls) {
     const d = document.createElement("div");
@@ -333,7 +451,7 @@
   async function pollChat(model) {
     const r = await timeout(fetch("https://text.pollinations.ai/openai", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ model, messages: history.slice(-20), private: true, referrer: "benkhalifa.tn" })
+      body: JSON.stringify({ model, messages: toApi(history).slice(-20), private: true, referrer: "benkhalifa.tn" })
     }), 60000);
     if (!r.ok) { const e = new Error("poll " + r.status); e.status = r.status; e.retry = parseInt(r.headers.get("Retry-After") || "0", 10) || 0; throw e; }
     const raw = await r.text();
@@ -367,8 +485,11 @@
     let pause = 2000;
     while (Date.now() < until) {
       const tries = [];
-      for (let k = 0; k < POLL_MODELS.length; k++) tries.push(() => pollChat(POLL_MODELS[(pollTurn + k) % POLL_MODELS.length]));
-      tries.push(pollSimple, browserAI);
+      if (lastHasPics()) tries.push(() => pollChat("openai"), () => pollChat("openai-large"));   // they can see pictures
+      else {
+        for (let k = 0; k < POLL_MODELS.length; k++) tries.push(() => pollChat(POLL_MODELS[(pollTurn + k) % POLL_MODELS.length]));
+        tries.push(pollSimple, browserAI);
+      }
       let waitFor = 0;
       for (const t of tries) {
         try {
@@ -394,8 +515,10 @@
     if (noCredit) return backupTurn(bubble);
     const order = [];
     for (let k = 0; k < models.length; k++) order.push((current + k) % models.length);
+    const pics = lastHasPics();
     for (const i of order) {
       const m = models[i];
+      if (pics && !VISION.test(m.name + " " + (m.id || ""))) continue;   // this AI can't see pictures
       for (const id of [m.id].concat(m.alt)) {
         try {
           bubble.textContent = "…";
@@ -480,7 +603,8 @@
 
   $("newchat").addEventListener("click", () => { if (live) stopLive(); stopSpeaking(); if (!busy && models) newConversation(); });
 
-  input.addEventListener("input", () => { $("count").textContent = input.value.length + " / " + LIMITS.maxChars; });
+  function grow() { input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight + 2, 260) + "px"; }
+  input.addEventListener("input", () => { $("count").textContent = input.value.length + " / " + LIMITS.maxChars; grow(); });
   input.addEventListener("keydown", e => {
     if (e.key === "Enter" && !e.shiftKey && !matchMedia("(pointer: coarse)").matches) { e.preventDefault(); $("form").requestSubmit(); }
   });
@@ -495,10 +619,11 @@
     }
     if ($("website").value) { conv.flags.push("champ piège rempli (robot probable)"); return false; }
     const text = raw.trim().slice(0, LIMITS.maxChars);
-    if (!text) return false;
+    const files = how ? [] : pending.slice();
+    if (!text && !files.length) return false;
     const t = Date.now();
     if (t - lastSent < LIMITS.minGapMs) { add("Slow down a little 🙂", "info"); return false; }
-    const spam = spamReason(text);
+    const spam = text ? spamReason(text) : "";
     if (spam) { conv.flags.push("message bloqué : " + spam); add(spam, "info"); return false; }
     if (over("msg")) {
       stopChat("That's enough messages for today. Come back tomorrow 🙂");
@@ -513,13 +638,28 @@
     unlockVoice(); stopSpeaking();
     if (how) conv.spoken = (conv.spoken || 0) + 1;
     lastSent = t; turns++; bump("msg"); busy = true; send.disabled = true;
-    if (!how) { input.value = ""; $("count").textContent = "0 / " + LIMITS.maxChars; }
-    add((how ? "🎤 " : "") + text, "me");
-    history.push({ role: "user", content: text });
+    if (!how) { input.value = ""; $("count").textContent = "0 / " + LIMITS.maxChars; input.style.height = ""; }
+    const mine = add((how ? "🎤 " : "") + text, "me");
+    let content = text || "(See the attached file" + (files.length > 1 ? "s" : "") + ".)";
+    const images = [];
+    if (files.length) {
+      const box = document.createElement("div"); box.className = "att";
+      files.forEach(it => {
+        if (it.images) it.images.forEach(u => { const im = document.createElement("img"); im.src = u; im.alt = it.name; box.appendChild(im); images.push(u); });
+        if (it.text) content += "\n\n--- File: " + it.name + " ---\n" + it.text;
+        if (it.kind !== "image") { const sp = document.createElement("span"); sp.textContent = "📄 " + it.name; box.appendChild(sp); }
+        else content += "\n[Image: " + it.name + "]";
+      });
+      mine.appendChild(box);
+      conv.flags.push("fichiers joints : " + files.map(f => f.name).join(", "));
+      pending = []; showTray();
+    }
+    history.push(images.length ? { role: "user", content, images } : { role: "user", content });
     const ok = await ask();
     if (!ok) {
       history.pop(); turns--;
-      if (!how) { input.value = text; $("count").textContent = text.length + " / " + LIMITS.maxChars; }
+      if (files.length) { pending = files; showTray(); }
+      if (!how) { input.value = text; $("count").textContent = text.length + " / " + LIMITS.maxChars; grow(); }
       add(puter.auth.isSignedIn() ? (how ? "The connection looks weak. Say it again in a moment." : "The connection looks weak. Your message is back in the box: tap Send again.")
                                   : "You were signed out of Puter. Reload the page to sign in again.", "info");
     }

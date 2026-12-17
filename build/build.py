@@ -1269,7 +1269,7 @@ and each browser can send two requests a day at most. I will never ask you for a
     page("talk-now", "Talk now", f"""<div class="wrap narrow">
 {page_head_open("talk-now")}<p class="eyebrow">Free AI chat</p>
 <h1>Talk now</h1>
-<p class="lead">Chat for free with an AI, about anything, no taboo. Each new conversation, a different AI answers: GPT, Claude, Gemini, Grok, Llama and more. Type, tap 🎤 to speak, or tap 📞 Live for a spoken conversation. Answers are read out loud (🔊 to mute).</p></div></header>
+<p class="lead">Chat for free with an AI, about anything, no taboo. Each new conversation, a different AI answers: GPT, Claude, Gemini, Grok, Llama and more. Type, tap 📎 to add images or files (photos, PDF, Word, text), tap 🎤 to speak, or tap 📞 Live for a spoken conversation. Answers are read out loud (🔊 to mute).</p></div></header>
 <section id="gate" class="talk-box">
 <p>To keep bots and spam out, you sign in with a free <a href="https://puter.com" target="_blank" rel="noopener">Puter</a> account first. It opens in a small window and takes a few seconds. Already signed in? The chat opens by itself.</p>
 <button class="main" id="signin" type="button">Loading…</button>
@@ -1283,12 +1283,15 @@ and each browser can send two requests a day at most. I will never ask you for a
 <form id="form" class="talk-form" autocomplete="off">
 <input class="hp" type="text" id="website" tabindex="-1" aria-hidden="true">
 <textarea id="input" maxlength="800" placeholder="Write your message…" aria-label="Message" translate="no"></textarea>
+<input type="file" id="files" multiple hidden accept="image/*,.pdf,.docx,.txt,.md,.csv,.tsv,.json,.xml,.html,.htm,.css,.js,.py,.java,.c,.cpp,.php,.sql,.log,.srt,.rtf">
+<button id="attach" type="button" aria-label="Add images or files">📎</button>
 <button id="mic" type="button" aria-label="Speak your message">🎤</button>
 <button class="main" id="send" type="submit">Send</button>
 </form>
+<div id="tray" class="talk-tray" hidden></div>
 <div id="count">0 / 800</div>
 </section>
-<p class="talk-legal"><b>Notice.</b> For adults (18+): the AI is told to talk about anything, without taboo, so answers may be blunt, crude or shocking. Answers are written by AI and can be wrong; don't rely on them for medical, legal or money decisions. Answers are read aloud with OpenAI voices through Puter (or your device's voice). When you use 🎤 or Live, your voice is recorded in your browser and sent to Puter only to write it down; nothing is kept on this site.
+<p class="talk-legal"><b>Notice.</b> For adults (18+): the AI is told to talk about anything, without taboo, so answers may be blunt, crude or shocking. Answers are written by AI and can be wrong; don't rely on them for medical, legal or money decisions. Answers are read aloud with OpenAI voices through Puter (or your device's voice). When you use 🎤 or Live, your voice is recorded in your browser and sent to Puter only to write it down; nothing is kept on this site. Images and files you add with 📎 (up to 4 per message, 15 MB each) are read in your browser and sent only to the AI that answers; nothing is kept on this site, and the site owner's email only lists their names.
 Nothing is stored on this site, but the site owner receives one email per conversation with a short summary of it, written by AI,
 through <a href="https://formsubmit.co" target="_blank" rel="noopener">FormSubmit</a>. Your Puter username is not sent.
 To prevent abuse, there are limits per message, per conversation and per day. Messages go through <a href="https://puter.com" target="_blank" rel="noopener">Puter</a>
