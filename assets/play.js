@@ -1,4 +1,4 @@
-// Play! — five games that run entirely in the visitor's browser.
+// Play! — six games that run entirely in the visitor's browser.
 // No server and nothing saved here. Online games (challenges from assets/arena.js)
 // send their moves through the free public MQTT brokers of assets/online.js.
 (function () {
@@ -1554,7 +1554,438 @@
     return { stop: function () { timers.forEach(clearTimeout); }, live: function () { return !!ol && ready && !over; }, net: net };
   }
 
-  var GAMES = { chess: chess, tictactoe: ticTacToe, pool: pool, penalties: penalties, uno: uno };
+  // =====================================================================
+  // LUDO
+  // =====================================================================
+  // Classic rules, like Ludo King: a 6 brings a token out and gives another roll,
+  // three 6s in a row lose the turn, landing on a rival (except on a star or a
+  // start square) sends it home and gives another roll, so does reaching home.
+  // An exact roll is needed to finish. First to bring all four tokens home wins.
+  function ludo(ol) {
+    var box = frame('Ludo', 'Roll a 6 to bring a token out. Race it around the board and into the middle. Land on a rival to send it back home. Stars and start squares are safe. First to bring all four tokens home wins.');
+    // colours in clockwise order: green (top left), yellow (top right), blue (bottom right), red (bottom left)
+    var COL = [
+      { n: 'Green', c: '#2e9e4f', d: '#1d6e35', l: '#dcf1e2' },
+      { n: 'Yellow', c: '#f2b705', d: '#b78900', l: '#fdf1c7' },
+      { n: 'Blue', c: '#1f78d8', d: '#14529a', l: '#d9e8fa' },
+      { n: 'Red', c: '#e03a3a', d: '#a72323', l: '#fadada' }
+    ];
+    var START = [0, 13, 26, 39], SAFE = [0, 8, 13, 21, 26, 34, 39, 47];
+    var BASE = [[0, 0], [9, 0], [9, 9], [0, 9]];
+    var SPOT = [[2, 2], [4, 2], [2, 4], [4, 4]];
+    var FIN = [[6.55, 7.5], [7.5, 6.55], [8.45, 7.5], [7.5, 8.45]];
+    var LOOP = [], HOME = [[], [], [], []], i;
+    for (i = 1; i <= 5; i++) LOOP.push([i, 6]);
+    for (i = 5; i >= 0; i--) LOOP.push([6, i]);
+    LOOP.push([7, 0]);
+    for (i = 0; i <= 5; i++) LOOP.push([8, i]);
+    for (i = 9; i <= 14; i++) LOOP.push([i, 6]);
+    LOOP.push([14, 7]);
+    for (i = 14; i >= 9; i--) LOOP.push([i, 8]);
+    for (i = 9; i <= 14; i++) LOOP.push([8, i]);
+    LOOP.push([7, 14]);
+    for (i = 14; i >= 9; i--) LOOP.push([6, i]);
+    for (i = 5; i >= 0; i--) LOOP.push([i, 8]);
+    LOOP.push([0, 7]); LOOP.push([0, 6]);
+    for (i = 1; i <= 5; i++) { HOME[0].push([i, 7]); HOME[1].push([7, i]); HOME[2].push([14 - i, 7]); HOME[3].push([7, 14 - i]); }
+
+    var mode = 'cpu', nCpu = 1, nPl = 2;
+    var ME = ol ? (ol.role === 0 ? 3 : 1) : 3, ROT = ol && ol.role === 1 ? 2 : 0;
+    var seats, pos, turn, dice = 6, phase, sixes, winner, ev, again, mv = null, mvN = 0, rollN = 0, gameNo = 0;
+    var wins = [0, 0, 0, 0], timers = [], anim = null, busy = false, dirty = true, raf = 0, queue = [];
+    var ready = !ol, net = null, sync = null, reported = -1, gone = false;
+
+    var controls = el('div', { class: 'pl-controls' });
+    var cpuSeg = seg('Opponents', [[1, '1 computer'], [2, '2 computers'], [3, '3 computers']], nCpu, function (v) { nCpu = v; wins = [0, 0, 0, 0]; newGame(); });
+    var plSeg = seg('Players', [[2, '2 players'], [3, '3 players'], [4, '4 players']], nPl, function (v) { nPl = v; wins = [0, 0, 0, 0]; newGame(); });
+    plSeg.hidden = true;
+    controls.appendChild(seg('Mode', [['cpu', 'Vs computer'], ['two', 'Friends, same phone']], mode, function (v) {
+      mode = v; cpuSeg.hidden = v !== 'cpu'; plSeg.hidden = v === 'cpu'; wins = [0, 0, 0, 0]; newGame();
+    }));
+    controls.appendChild(cpuSeg); controls.appendChild(plSeg);
+    if (ol) controls.hidden = true;
+    var strip = el('div', { class: 'ludo-players', translate: 'no' });
+    var wrap = el('div', { class: 'ludo-wrap' });
+    var cv = el('canvas', { class: 'ludo-board', 'aria-label': 'Ludo board' });
+    wrap.appendChild(cv);
+    var die = el('button', { type: 'button', class: 'ludo-die', 'aria-label': 'Roll the die' });
+    for (i = 0; i < 9; i++) die.appendChild(el('i'));
+    var dieLab = el('small', { class: 'ludo-dlab' });
+    var bar = el('div', { class: 'ludo-bar' }, [die, dieLab]);
+    var status = el('p', { class: 'pl-status', 'aria-live': 'polite' });
+    var againBtn = el('button', { type: 'button', class: 'btn', text: 'New game', onclick: function () { if (ol) { if (!ready || gone) return; gameNo++; } newGame(); push(); } });
+    var acts = el('div', { class: 'btns' }, [againBtn]);
+    var scoreLine = el('p', { class: 'pl-score' });
+    [controls, strip, wrap, bar, status, acts, scoreLine].forEach(function (n) { box.appendChild(n); });
+    var g = cv.getContext('2d');
+    function fit() { fitCanvas(cv, 15, 15, 250); dirty = true; }
+    fit();
+    window.addEventListener('resize', fit);
+
+    function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
+    function push() { if (sync && ready) sync.push(); }
+    function seatsFor(n) { return n === 2 ? [3, 1] : n === 3 ? [3, 0, 1] : [3, 0, 1, 2]; }
+    function isHuman(c) { return ol ? c === ME : mode === 'two' || c === 3; }
+    function canAct() { return ready && !gone && !anim && !busy && phase !== 'over' && phase !== 'pass' && isHuman(turn); }
+    function who(c) { return ol ? (c === ME ? 'You' : ol.opp.n) : mode === 'two' ? COL[c].n : (c === 3 ? 'You' : COL[c].n); }
+    function vb(c, verb) { return who(c) === 'You' ? verb : verb + 's'; }
+    function whose(c) { return who(c) === 'You' ? 'your' : who(c) + '’s'; }
+
+    // ---------- rules ----------
+    function loopOf(c, r) { return r >= 0 && r <= 50 ? (START[c] + r) % 52 : -1; }
+    function isSafe(l) { return SAFE.indexOf(l) >= 0; }
+    function target(c, t, d) {
+      var r = pos[c][t];
+      if (r < 0) return d === 6 ? 0 : null;
+      return r + d > 56 ? null : r + d;
+    }
+    function movable(c, d) { var o = []; for (var t = 0; t < 4; t++) if (target(c, t, d) !== null) o.push(t); return o; }
+    function victims(c, to) {
+      var l = loopOf(c, to), out = [];
+      if (l < 0 || isSafe(l)) return out;
+      seats.forEach(function (o) {
+        if (o === c) return;
+        pos[o].forEach(function (r, t) { if (loopOf(o, r) === l) out.push([o, t, r]); });
+      });
+      return out;
+    }
+    function threat(c, l) {
+      if (l < 0 || isSafe(l)) return 0;
+      var n = 0;
+      seats.forEach(function (o) {
+        if (o === c) return;
+        pos[o].forEach(function (r) {
+          var lo = loopOf(o, r); if (lo < 0) return;
+          var d = (l - lo + 52) % 52;
+          if (d >= 1 && d <= 6 && r + d <= 50) n++;
+        });
+      });
+      return n;
+    }
+    function cpuPick(c, d, opts) {
+      var best = opts[0], bs = -1e9;
+      opts.forEach(function (t) {
+        var r = pos[c][t], to = target(c, t, d), s = to / 10 + Math.random() * 4;
+        var lf = loopOf(c, r), lt = loopOf(c, to), caps = victims(c, to);
+        if (to === 56) s += 120;
+        if (r < 0) s += 55;
+        if (caps.length) s += 85 + caps.reduce(function (m, v) { return Math.max(m, v[2]); }, 0) / 2;
+        if (r <= 50 && to > 50) s += 35;
+        if (lt >= 0 && isSafe(lt)) s += 18;
+        s -= threat(c, lt) * 30;
+        if (lf >= 0 && !isSafe(lf) && threat(c, lf)) s += 25;
+        if (s > bs) { bs = s; best = t; }
+      });
+      return best;
+    }
+
+    // ---------- turns ----------
+    function newGame() {
+      timers.forEach(clearTimeout); timers = []; anim = null; busy = false; queue = [];
+      seats = ol ? [3, 1] : seatsFor(mode === 'cpu' ? nCpu + 1 : nPl);
+      pos = [[-1, -1, -1, -1], [-1, -1, -1, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]];
+      turn = ol ? seats[gameNo % 2] : seats[0];
+      phase = 'roll'; sixes = 0; winner = -1; ev = null; again = false; mv = null;
+      render(); step();
+    }
+    function nextTurn() {
+      sixes = 0; again = false;
+      turn = seats[(seats.indexOf(turn) + 1) % seats.length];
+      phase = 'roll';
+    }
+    function doRoll() {
+      if (phase !== 'roll' || winner >= 0 || busy || anim) return;
+      busy = true; ev = null;
+      var d = 1 + rand(6);
+      rollN++;
+      spin(d, function () { busy = false; afterRoll(d); });
+      render();
+    }
+    function afterRoll(d) {
+      dice = d;
+      sixes = d === 6 ? sixes + 1 : 0;
+      if (sixes === 3) { ev = { k: 'three', c: turn }; pass(); return; }
+      var opts = movable(turn, d);
+      if (!opts.length) {
+        ev = { k: 'none', c: turn, d: d };
+        if (d === 6) { again = true; phase = 'roll'; push(); render(); step(); }
+        else pass();
+        return;
+      }
+      phase = 'move'; again = false;
+      push(); render();
+      var same = opts.every(function (t) { return pos[turn][t] === pos[turn][opts[0]]; });
+      if (!isHuman(turn)) { busy = true; later(function () { busy = false; doMove(cpuPick(turn, d, opts)); }, 550); }
+      else if (opts.length === 1 || same) { busy = true; later(function () { busy = false; doMove(opts[0]); }, 380); }
+    }
+    function pass() {
+      phase = 'pass'; push(); render();
+      later(function () { nextTurn(); push(); render(); step(); }, 1100);
+    }
+    function doMove(t) {
+      var c = turn, from = pos[c][t], to = target(c, t, dice);
+      if (phase !== 'move' || to === null) return;
+      var caps = victims(c, to);
+      pos[c][t] = to;
+      caps.forEach(function (v) { pos[v[0]][v[1]] = -1; });
+      mvN++;
+      mv = { n: mvN, c: c, t: t, from: from, to: to, caps: caps };
+      ev = caps.length ? { k: 'cap', c: c, o: caps[0][0], n: caps.length } : to === 56 ? { k: 'home', c: c } : null;
+      if (pos[c].every(function (r) { return r === 56; })) { winner = c; phase = 'over'; wins[c]++; }
+      else if (dice === 6 || caps.length || to === 56) { phase = 'roll'; again = true; }
+      else nextTurn();
+      push();
+      animate(mv, function () { render(); step(); if (queue.length) nextQ(); });
+      render();
+    }
+    function step() {
+      if (phase === 'over') { overNow(); return; }
+      if (!ol && !isHuman(turn) && phase === 'roll' && !busy) { busy = true; later(function () { busy = false; doRoll(); }, 550); }
+    }
+    function overNow() {
+      if (ol && reported !== gameNo && winner >= 0) { reported = gameNo; ol.report(winner === ME ? 'w' : 'l'); }
+    }
+
+    // ---------- the die ----------
+    var PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+    function showDie(v) {
+      Array.prototype.forEach.call(die.children, function (p, k) { p.style.visibility = PIPS[v].indexOf(k) >= 0 ? 'visible' : 'hidden'; });
+    }
+    function spin(v, cb) {
+      die.classList.remove('roll'); void die.offsetWidth; die.classList.add('roll');
+      var n = 0, iv = setInterval(function () {
+        showDie(1 + rand(6));
+        if (++n >= 7) { clearInterval(iv); showDie(v); if (cb) cb(); }
+      }, 65);
+      timers.push(iv);
+    }
+    die.addEventListener('click', function () { if (canAct() && phase === 'roll') doRoll(); });
+
+    // ---------- words ----------
+    function evText() {
+      if (!ev) return '';
+      if (ev.k === 'cap') return who(ev.c) + ' ' + vb(ev.c, 'send') + ' ' + (ev.n > 1 ? 'two of ' + whose(ev.o) + ' tokens' : whose(ev.o) + ' token') + ' back home!';
+      if (ev.k === 'home') return who(ev.c) + ' ' + vb(ev.c, 'bring') + ' a token home!';
+      if (ev.k === 'none') return who(ev.c) + ' rolled ' + ev.d + ': no move' + (ev.d === 6 ? '.' : ', turn passes.');
+      if (ev.k === 'three') return who(ev.c) + ' rolled three 6s in a row: turn lost.';
+      return '';
+    }
+    function promptText() {
+      if (phase === 'over') return who(winner) === 'You' ? 'You win! 🎉' : who(winner) + ' wins the game.';
+      if (!ready) return 'Waiting for ' + ol.opp.n + '…';
+      if (phase === 'pass') return '';
+      var mine = isHuman(turn), name = mode === 'two' && !ol ? COL[turn].n + ', ' : '';
+      if (mine) {
+        if (phase === 'roll') return (again ? name + 'roll again!' : name + (name ? 'your turn' : 'Your turn') + ': tap the die.').replace(/^./, function (x) { return x.toUpperCase(); });
+        return (mode === 'two' && !ol ? COL[turn].n : 'You') + ' rolled ' + dice + '. Tap a glowing token.';
+      }
+      return phase === 'move' ? who(turn) + ' rolled ' + dice + '…' : who(turn) + (again ? ' rolls again…' : ' is playing…');
+    }
+    function render() {
+      strip.innerHTML = '';
+      seats.forEach(function (c) {
+        var home = pos[c].filter(function (r) { return r === 56; }).length;
+        var chip = el('span', { class: 'ludo-p' + (c === turn && phase !== 'over' ? ' on' : '') + (c === winner ? ' won' : ''), style: '--pc:' + COL[c].c }, [
+          el('i', { 'aria-hidden': 'true' }), el('b', { text: who(c) }), el('small', { text: home + '/4 home' })
+        ]);
+        strip.appendChild(chip);
+      });
+      die.style.setProperty('--dc', COL[turn].c);
+      die.style.setProperty('--dd', COL[turn].d);
+      var rollable = canAct() && phase === 'roll';
+      die.disabled = !rollable;
+      die.classList.toggle('go', rollable);
+      dieLab.textContent = rollable ? 'Tap to roll' : phase === 'over' ? '' : isHuman(turn) && phase === 'move' ? 'Pick a token' : who(turn) === 'You' ? '' : who(turn) + '’s turn';
+      status.textContent = [evText(), promptText()].filter(Boolean).join(' ');
+      acts.style.display = phase !== 'over' || !ready || gone ? 'none' : '';
+      var parts = seats.map(function (c) { return who(c) + ' ' + wins[c]; });
+      scoreLine.textContent = 'Games won · ' + parts.join(' · ');
+      dirty = true;
+    }
+
+    // ---------- drawing ----------
+    function pt(c, r, t) {
+      if (r < 0) return [BASE[c][0] + SPOT[t][0], BASE[c][1] + SPOT[t][1]];
+      if (r <= 50) { var q = LOOP[(START[c] + r) % 52]; return [q[0] + .5, q[1] + .5]; }
+      if (r <= 55) { var h = HOME[c][r - 51]; return [h[0] + .5, h[1] + .5]; }
+      return FIN[c].slice();
+    }
+    function keyOf(c, r, t) { return r < 0 ? 'B' + c + t : r <= 50 ? 'L' + loopOf(c, r) : r <= 55 ? 'H' + c + r : 'F' + c; }
+    function star(x, y, R) {
+      g.beginPath();
+      for (var k = 0; k < 10; k++) {
+        var a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? R * .45 : R;
+        g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+      }
+      g.closePath();
+    }
+    function rrect(x, y, w, h, r) {
+      g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+      g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+    }
+    function cell(x, y, fill) {
+      g.fillStyle = fill; g.fillRect(x, y, 1, 1);
+      g.strokeRect(x, y, 1, 1);
+    }
+    function drawBoard() {
+      g.fillStyle = '#fff'; g.fillRect(0, 0, 15, 15);
+      for (var c = 0; c < 4; c++) {
+        var b = BASE[c], on = seats.indexOf(c) >= 0;
+        g.fillStyle = on ? COL[c].c : '#cfd3cf'; g.fillRect(b[0], b[1], 6, 6);
+        g.fillStyle = '#fff'; rrect(b[0] + .75, b[1] + .75, 4.5, 4.5, .4); g.fill();
+        SPOT.forEach(function (s) {
+          g.beginPath(); g.arc(b[0] + s[0], b[1] + s[1], .62, 0, 7);
+          g.fillStyle = on ? COL[c].l : '#eef0ee'; g.fill();
+          g.lineWidth = .06; g.strokeStyle = on ? COL[c].c : '#cfd3cf'; g.stroke();
+        });
+      }
+      g.lineWidth = .035; g.strokeStyle = '#9ba49d';
+      LOOP.forEach(function (q, l) {
+        var s = START.indexOf(l);
+        cell(q[0], q[1], s >= 0 ? COL[s].c : '#fff');
+        if (isSafe(l)) {
+          star(q[0] + .5, q[1] + .5, .36);
+          if (s >= 0) { g.strokeStyle = '#fff'; g.lineWidth = .06; g.stroke(); g.lineWidth = .035; g.strokeStyle = '#9ba49d'; }
+          else { g.fillStyle = '#d5dad6'; g.fill(); }
+        }
+      });
+      HOME.forEach(function (h, c) { h.forEach(function (q) { cell(q[0], q[1], COL[c].c); }); });
+      var tri = [[[6, 6], [6, 9]], [[6, 6], [9, 6]], [[9, 6], [9, 9]], [[6, 9], [9, 9]]];
+      tri.forEach(function (p, c) {
+        g.beginPath(); g.moveTo(p[0][0], p[0][1]); g.lineTo(p[1][0], p[1][1]); g.lineTo(7.5, 7.5); g.closePath();
+        g.fillStyle = COL[c].c; g.fill(); g.strokeStyle = 'rgba(0,0,0,.18)'; g.lineWidth = .03; g.stroke();
+      });
+      g.strokeStyle = '#2b2f2c'; g.lineWidth = .08; g.strokeRect(.04, .04, 14.92, 14.92);
+    }
+    function token(x, y, c, R, glow, ts) {
+      if (glow) {
+        var gr = R + .13 + .07 * Math.sin(ts / 170);
+        g.beginPath(); g.arc(x, y, gr, 0, 7); g.lineWidth = .11; g.strokeStyle = '#fff'; g.stroke();
+        g.beginPath(); g.arc(x, y, gr + .07, 0, 7); g.lineWidth = .045; g.strokeStyle = '#222'; g.stroke();
+      }
+      g.beginPath(); g.ellipse(x, y + R * .55, R * .9, R * .4, 0, 0, 7); g.fillStyle = 'rgba(0,0,0,.22)'; g.fill();
+      g.beginPath(); g.arc(x, y, R, 0, 7); g.fillStyle = COL[c].c; g.fill();
+      g.lineWidth = R * .16; g.strokeStyle = COL[c].d; g.stroke();
+      g.beginPath(); g.arc(x, y, R * .55, 0, 7); g.fillStyle = '#fff'; g.fill();
+      g.beginPath(); g.arc(x, y, R * .33, 0, 7); g.fillStyle = COL[c].c; g.fill();
+      g.beginPath(); g.arc(x - R * .32, y - R * .38, R * .2, 0, 7); g.fillStyle = 'rgba(255,255,255,.55)'; g.fill();
+    }
+    var OFF = { 2: [[-.2, 0], [.2, 0]], 3: [[-.2, .14], [.2, .14], [0, -.2]], 4: [[-.2, -.2], [.2, -.2], [-.2, .2], [.2, .2]] };
+    function draw(ts) {
+      var S = cv.width / 15;
+      g.setTransform(S, 0, 0, S, 0, 0);
+      g.clearRect(0, 0, 15, 15);
+      g.save();
+      g.translate(7.5, 7.5); g.rotate(ROT * Math.PI / 2); g.translate(-7.5, -7.5);
+      drawBoard();
+      var glowing = phase === 'move' && canAct() ? movable(turn, dice) : [];
+      var groups = {}, order = [];
+      seats.forEach(function (c) {
+        pos[c].forEach(function (r, t) {
+          if (anim && anim.c === c && anim.t === t) return;
+          if (anim) anim.caps.forEach(function (v) { if (v[0] === c && v[1] === t) r = v[2]; });
+          var k = keyOf(c, r, t);
+          if (!groups[k]) { groups[k] = []; order.push(k); }
+          groups[k].push({ c: c, t: t, r: r });
+        });
+      });
+      var late = [];
+      order.forEach(function (k) {
+        var grp = groups[k], n = grp.length, p = pt(grp[0].c, grp[0].r, grp[0].t);
+        grp.sort(function (a, b) { return (a.c === turn) - (b.c === turn); });
+        grp.forEach(function (o, j) {
+          var R = k.charAt(0) === 'F' ? .2 : n > 1 ? .27 : .36, off = n > 1 ? OFF[Math.min(n, 4)][j % 4] : [0, 0];
+          if (k.charAt(0) === 'F') off = [off[0] * .7, off[1] * .7];
+          var item = [p[0] + off[0], p[1] + off[1], o.c, R, o.c === turn && glowing.indexOf(o.t) >= 0];
+          if (item[4]) late.push(item); else token(item[0], item[1], item[2], item[3], false, ts);
+        });
+      });
+      late.forEach(function (it) { token(it[0], it[1], it[2], it[3], true, ts); });
+      if (anim) {
+        var STEP = anim.path.length > 2 ? 150 : 260, el2 = ts - anim.t0, k2 = Math.min(Math.floor(el2 / STEP), anim.path.length - 2), f = Math.min(1, (el2 - k2 * STEP) / STEP);
+        var a = pt(anim.c, anim.path[k2], anim.t), b = pt(anim.c, anim.path[k2 + 1], anim.t);
+        token(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, anim.c, .38 * (1 + .25 * Math.sin(Math.PI * f)), false, ts);
+      }
+      g.restore();
+    }
+    function animate(m, cb) {
+      var path = [];
+      if (m.from < 0) path = [-1, 0];
+      else for (var r = m.from; r <= m.to; r++) path.push(r);
+      anim = { c: m.c, t: m.t, path: path, caps: m.caps || [], t0: 0, cb: cb };
+      dirty = true;
+    }
+    function loop(ts) {
+      raf = requestAnimationFrame(loop);
+      if (anim) {
+        if (!anim.t0) anim.t0 = ts;
+        var STEP = anim.path.length > 2 ? 150 : 260;
+        if (ts - anim.t0 >= STEP * (anim.path.length - 1)) {
+          var cb = anim.cb; anim = null; dirty = true;
+          if (cb) cb();
+        }
+      }
+      var glow = phase === 'move' && canAct();
+      if (!dirty && !anim && !glow) return;
+      dirty = false;
+      draw(ts);
+    }
+    raf = requestAnimationFrame(loop);
+
+    cv.addEventListener('click', function (e) {
+      if (!(canAct() && phase === 'move')) return;
+      var rc = cv.getBoundingClientRect();
+      var x = (e.clientX - rc.left) / rc.width * 15, y = (e.clientY - rc.top) / rc.height * 15;
+      for (var k = 0; k < ROT; k++) { var nx = y; y = 15 - x; x = nx; }
+      var opts = movable(turn, dice), best = -1, bd = .85;
+      opts.forEach(function (t) {
+        var p = pt(turn, pos[turn][t], t), d = Math.hypot(p[0] - x, p[1] - y);
+        if (d < bd) { bd = d; best = t; }
+      });
+      if (best >= 0) doMove(best);
+    });
+
+    // ---------- online ----------
+    function receive(st) {
+      queue.push(st);
+      if (!anim && queue.length === 1) nextQ();
+    }
+    function nextQ() {
+      if (!queue.length) return;
+      var st = queue[0];
+      var newMove = st.mv && st.mv.n > mvN && pos, newRoll = st.rollN > rollN;
+      timers.forEach(clearTimeout); timers = []; busy = false;
+      seats = st.seats; pos = st.pos; turn = st.turn; dice = st.dice; phase = st.phase; sixes = st.sixes;
+      winner = st.winner; ev = st.ev; again = st.again; mv = st.mv; mvN = st.mvN; rollN = st.rollN;
+      wins = st.wins; ready = true;
+      if (st.gameNo !== gameNo) { gameNo = st.gameNo; anim = null; }
+      var done = function () { queue.shift(); render(); if (phase === 'over') overNow(); nextQ(); };
+      if (newRoll && !newMove) { showDie(dice); spin(dice); }
+      if (newMove) { showDie(dice); animate(st.mv, done); render(); }
+      else done();
+    }
+    if (ol) {
+      sync = Sync(ol, function () {
+        return { seats: seats, pos: pos, turn: turn, dice: dice, phase: phase, sixes: sixes, winner: winner, ev: ev, again: again,
+          mv: mv, mvN: mvN, rollN: rollN, wins: wins, gameNo: gameNo };
+      }, function (st) { if (st && Array.isArray(st.pos) && Array.isArray(st.seats)) receive(st); });
+      net = onlineFrame(box, ol, {
+        ready: function () { ready = true; if (ol.role === 0 && !sync.has()) { newGame(); sync.push(); } else { sync.again(); render(); } },
+        back: function () { sync.again(); },
+        live: function () { return ready && phase !== 'over'; },
+        end: function () { gone = true; timers.forEach(clearTimeout); render(); }
+      });
+    }
+    showDie(6);
+    newGame();
+    return {
+      stop: function () { timers.forEach(function (t) { clearTimeout(t); clearInterval(t); }); cancelAnimationFrame(raf); window.removeEventListener('resize', fit); },
+      live: function () { return !!ol && ready && !gone && phase !== 'over'; },
+      net: net
+    };
+  }
+
+  var GAMES = { chess: chess, tictactoe: ticTacToe, pool: pool, penalties: penalties, uno: uno, ludo: ludo };
   window.KBKPlay = { open: open };
   var h = (location.hash || '').slice(1);
   if (GAMES[h]) open(h);

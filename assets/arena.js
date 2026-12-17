@@ -18,7 +18,7 @@
   var R = 'benkhalifa.tn/v1/arena/';
   var STORE = 'kbk-arena-v1', KNOWN = 'kbk-arena-known';
   var AVATARS = ['♞', '♛', '🦁', '🐺', '🦅', '🐪', '🌵', '⚽', '🎱', '🃏', '🔥', '⭐', '🌙', '🍉', '🫒', '🦊'];
-  var GAMES = { chess: ['♞', 'Chess'], tictactoe: ['✕○', 'Tic-tac-toe'], pool: ['🎱', 'Pool'], penalties: ['⚽', 'Penalties'], uno: ['🃏', 'UNO'] };
+  var GAMES = { chess: ['♞', 'Chess'], tictactoe: ['✕○', 'Tic-tac-toe'], pool: ['🎱', 'Pool'], penalties: ['⚽', 'Penalties'], uno: ['🃏', 'UNO'], ludo: ['🎲', 'Ludo'] };
   var FRESH = 120000, BEAT = 40000, CHALLENGE_TTL = 120000;
   var enc = new TextEncoder();
 
