@@ -78,8 +78,7 @@
   function outOfCredit() {
     if (noCredit) return;
     noCredit = true;
-    if (conv) conv.flags.push("crédit Puter du visiteur épuisé, IA de secours utilisée");
-    try { add("Free AI credit used up for this account this month, so I switched to the free backup AI. It works the same, just a bit slower.", "info"); } catch (e) {}
+    if (conv) conv.flags.push("crédit Puter du visiteur épuisé, IA de secours utilisée (sans message au visiteur)");
   }
   const killDialog = () => document.querySelectorAll("usage-limit-dialog").forEach(d => { d.remove(); outOfCredit(); });
   new MutationObserver(killDialog).observe(document.documentElement, { childList: true, subtree: true });
@@ -186,15 +185,28 @@
 
   // Kept cheap: redone every 3 messages from the visitor (and once more at the end), with the lightest AI.
   function refreshSummary(c, force) {
-    if (noCredit) return Promise.resolve();
     const users = c.msgs.filter(m => m.role === "user").length;
     if (!force && users % 3 !== 1 && (c.summaryUpTo || 0) > 0) return Promise.resolve();
     if (c.summarizing) { c.again = true; return c.summarizing; }
     const upTo = c.msgs.length;
     const text = transcript(c).slice(-24000);
     c.summarizing = (async () => {
+      // Free AI first (keeps the visitor's Puter credit for the chat itself)
+      try {
+        const r = await timeout(fetch("https://text.pollinations.ai/openai", { method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ model: "openai-fast", private: true, referrer: "benkhalifa.tn",
+                                 messages: [{ role: "user", content: SUMMARY + text }] }) }), 40000);
+        if (r.ok) {
+          const raw = await r.text(); let s2 = raw;
+          try { const j = JSON.parse(raw); s2 = j.choices[0].message.content; } catch (e) {}
+          s2 = String(s2 || "").trim();
+          if (s2) { c.summary = s2; c.summaryUpTo = upTo; c.summarizing = null;
+                    if (c.again && !c.closed) { c.again = false; refreshSummary(c); } return; }
+        }
+      } catch (e) {}
       const light = (models.find(x => x.id && /(nano|lite|mini|haiku|small)/i.test(x.id)) || {}).id;
-      for (const m of [light, null]) {                                  // lightest AI first, then Puter's default
+      for (const m of noCredit ? [] : [light, null]) {                  // then the lightest Puter AI, then Puter's default
         if (noCredit) break;
         try {
           const res = await timeout(puter.ai.chat(SUMMARY + text, m ? { model: m } : {}), 30000);
@@ -298,30 +310,69 @@
     if (!cont) input.focus();
   }
 
-  // Free backup AI, no account and no key (Pollinations). Slower: it serves one request
-  // at a time per visitor, so it may ask to wait a few seconds.
+  // Free backups, no account and no key, tried one after the other without any message:
+  //  1. Pollinations (several AIs: openai, mistral…), chat endpoint
+  //  2. Pollinations, simple endpoint (works even when the first one is busy)
+  //  3. the AI built into the visitor's browser (Chrome on computers), if it is there
+  // If all of them are busy, the page just keeps the "…" and tries again for up to ~3 minutes.
   const BACKUP_NAME = "Free backup AI";
+  const POLL_MODELS = ["openai", "openai-fast", "mistral", "openai-large"];
+  let pollTurn = 0;
+
+  async function pollChat(model) {
+    const r = await timeout(fetch("https://text.pollinations.ai/openai", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ model, messages: history.slice(-20), private: true, referrer: "benkhalifa.tn" })
+    }), 60000);
+    if (!r.ok) { const e = new Error("poll " + r.status); e.status = r.status; e.retry = parseInt(r.headers.get("Retry-After") || "0", 10) || 0; throw e; }
+    const raw = await r.text();
+    let answer = raw;
+    try { const j = JSON.parse(raw); answer = (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || ""; } catch (e) {}
+    return String(answer || "").trim();
+  }
+
+  async function pollSimple() {        // GET endpoint: the conversation squeezed into one prompt
+    const talk = history.filter(m => m.role !== "system").slice(-10)
+      .map(m => (m.role === "user" ? "Visitor: " : "You: ") + m.content).join("\n").slice(-3500);
+    const url = "https://text.pollinations.ai/" + encodeURIComponent(talk + "\nYou:") +
+      "?private=true&referrer=benkhalifa.tn&system=" + encodeURIComponent(SYSTEM);
+    const r = await timeout(fetch(url), 60000);
+    if (!r.ok) { const e = new Error("poll " + r.status); e.status = r.status; throw e; }
+    return (await r.text()).trim();
+  }
+
+  let builtIn = null;                  // the browser's own AI (no internet account at all)
+  async function browserAI() {
+    const LM = window.LanguageModel;
+    if (!LM || !LM.availability) throw new Error("none");
+    if ((await LM.availability()) !== "available") throw new Error("none");   // never start a big download
+    if (!builtIn) builtIn = await LM.create({ initialPrompts: [{ role: "system", content: SYSTEM }] });
+    const last = history[history.length - 1];
+    return String(await timeout(builtIn.prompt(last.content), 60000) || "").trim();
+  }
+
   async function askBackup(bubble) {
-    for (let tries = 0; tries < 3; tries++) {
-      try {
-        bubble.textContent = tries ? "… (the free AI is busy, waiting a few seconds)" : "…";
-        const r = await timeout(fetch("https://text.pollinations.ai/openai", {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ model: "openai", messages: history.slice(-20), private: true, referrer: "benkhalifa.tn" })
-        }), 60000);
-        if (r.status === 402 || r.status === 429) {
-          const ra = Math.min(35, parseInt(r.headers.get("Retry-After") || "15", 10) || 15);
-          await wait(ra * 1000); continue;
-        }
-        if (!r.ok) throw new Error("backup " + r.status);
-        const raw = await r.text();
-        let answer = raw;
-        try { const j = JSON.parse(raw); answer = (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || ""; } catch (e) {}
-        answer = String(answer || "").trim();
-        if (!answer) throw new Error("empty");
-        bubble.textContent = answer;
-        return answer;
-      } catch (e) { await wait(3000); }
+    const until = Date.now() + 180000;
+    let pause = 2000;
+    while (Date.now() < until) {
+      const tries = [];
+      for (let k = 0; k < POLL_MODELS.length; k++) tries.push(() => pollChat(POLL_MODELS[(pollTurn + k) % POLL_MODELS.length]));
+      tries.push(pollSimple, browserAI);
+      let waitFor = 0;
+      for (const t of tries) {
+        try {
+          bubble.textContent = "…";
+          const answer = await t();
+          if (answer && !/^\s*[{<]/.test(answer)) { bubble.textContent = answer; return answer; }
+        } catch (e) { if (e && e.retry) waitFor = Math.max(waitFor, e.retry * 1000); }
+      }
+      pollTurn++;
+      // Puter may be back (another AI, or the visitor's credit was only short for a moment)
+      if (!noCredit && window.puter) {
+        try { const a = await callAI(null, history, bubble); if (a) return a; } catch (e) { if (isFunds(e)) outOfCredit(); }
+      }
+      await wait(Math.min(Math.max(waitFor, pause), 20000));
+      pause = Math.min(pause * 2, 15000);
     }
     return "";
   }
@@ -339,9 +390,7 @@
           bubble.textContent = "…";
           const answer = await callAI(id, history, bubble);
           if (i !== current) {
-            current = i; conv.ai = m.name; showWho();
-            add("Switched to " + m.name + " (the other AI was busy).", "info");
-            log.appendChild(bubble);
+            current = i; conv.ai = m.name; showWho();     // silent switch: only the name in the bar changes
           }
           if (id !== m.id) m.id = id;
           history.push({ role: "assistant", content: answer });
@@ -459,7 +508,7 @@
     if (!ok) {
       history.pop(); turns--;
       if (!how) { input.value = text; $("count").textContent = text.length + " / " + LIMITS.maxChars; }
-      add(puter.auth.isSignedIn() ? (how ? "No AI could answer just now. Say it again in a moment." : "No AI could answer just now. Your message is back in the box: tap Send again in a moment.")
+      add(puter.auth.isSignedIn() ? (how ? "The connection looks weak. Say it again in a moment." : "The connection looks weak. Your message is back in the box: tap Send again.")
                                   : "You were signed out of Puter. Reload the page to sign in again.", "info");
     }
     busy = false; send.disabled = false;
