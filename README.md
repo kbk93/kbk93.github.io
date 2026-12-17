@@ -361,3 +361,12 @@ Les vidéos plus anciennes se chargent en remontant la liste. Les vidéos trop l
 pour être lues hors de l'appli Telegram sont retirées de la série (ni lecteur ni lien). La dernière liste trouvée est gardée dans le navigateur du
 visiteur : si aucun relais ne répond, la page la reprend et lit les vidéos avec le
 lecteur intégré de Telegram. Rien n'est stocké dans le dépôt.
+
+## Play! en ligne (comptes, amis, défis)
+
+`assets/arena.js` (espace « Play online » de /play/) et le mode en ligne des cinq jeux
+dans `assets/play.js`. Aucun serveur, rien sur GitHub : tout passe par les brokers
+MQTT publics gratuits déjà utilisés par `assets/online.js` (`window.KBKMqtt`).
+Compte = pseudo + avatar + paire de clés faite dans le navigateur (gardée sur le
+téléphone ; « code de transfert » pour un autre appareil). Profils, demandes d'ami
+et défis sont signés. Sujets : `benkhalifa.tn/v1/arena/u|on|in|g/…`.
