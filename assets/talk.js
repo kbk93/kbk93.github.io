@@ -18,24 +18,26 @@
 (() => {
   // AI families in rotation: a new conversation = the next family. For each, the live
   // list from Puter is searched with "match"; "ids" are tried if that list can't be read.
+  // Frankest AIs first. "weight" = how many turns each gets in the rotation (cash ones come up more).
   const FAMILIES = [
-    { name: "GPT (OpenAI)",       match: /^(openai\/)?gpt-[\d.]+-?(nano|mini|luna)/i, ids: ["gpt-5-nano", "gpt-4o-mini"] },
-    { name: "Claude (Anthropic)", match: /claude-(haiku|sonnet)/i,                     ids: ["claude-haiku-4-5", "claude-sonnet-4-6"] },
-    { name: "Gemini (Google)",    match: /gemini-[\d.]+-flash(?!.*image)/i,            ids: ["gemini-2.5-flash", "google/gemini-2.5-flash"] },
-    { name: "Llama (Meta)",       match: /llama-?[\d.]+.*instruct/i,                   ids: ["meta-llama/llama-3.3-70b-instruct"] },
-    { name: "Mistral",            match: /mistral-(small|medium)/i,                    ids: ["mistral-small-latest"] },
-    { name: "Grok (xAI)",         match: /grok-[\d.]+(?!.*(image|vision))/i,           ids: ["x-ai/grok-4-fast", "grok-3-mini"] },
-    { name: "DeepSeek",           match: /deepseek-(chat|v\d)/i,                       ids: ["deepseek-chat"] }
+    { name: "Grok (xAI)",         weight: 3, match: /grok-[\d.]+(?!.*(image|vision))/i,           ids: ["x-ai/grok-4-fast", "grok-3-mini"] },
+    { name: "Mistral",            weight: 3, match: /mistral-(small|medium|large)/i,              ids: ["mistral-small-latest"] },
+    { name: "DeepSeek",           weight: 2, match: /deepseek-(chat|v\d)/i,                       ids: ["deepseek-chat"] },
+    { name: "Llama (Meta)",       weight: 2, match: /llama-?[\d.]+.*instruct/i,                   ids: ["meta-llama/llama-3.3-70b-instruct"] },
+    { name: "Gemini (Google)",    weight: 1, match: /gemini-[\d.]+-flash(?!.*image)/i,            ids: ["gemini-2.5-flash", "google/gemini-2.5-flash"] },
+    { name: "GPT (OpenAI)",       weight: 1, match: /^(openai\/)?gpt-[\d.]+-?(nano|mini|luna)/i, ids: ["gpt-5-nano", "gpt-4o-mini"] },
+    { name: "Claude (Anthropic)", weight: 1, match: /claude-(haiku|sonnet)/i,                     ids: ["claude-haiku-4-5", "claude-sonnet-4-6"] }
   ];
 
   // No taboo: the AI talks about anything, frankly, without lectures or needless refusals.
   // (Each AI company still keeps its own built-in limits; nothing on this page can remove those.)
-  const SYSTEM = "You are a free-spirited, frank assistant on Karim Ben Khalifa's personal website, talking with adults. " +
-    "No topic is off-limits: politics, religion, sex, drugs, death, dark humour, controversy, anything. " +
-    "Answer directly and honestly, in the visitor's language, like a sharp friend would: no moralising, no lectures, " +
-    "no warnings or disclaimers unless asked, no refusing just because a subject is sensitive or taboo. " +
-    "Give real opinions when asked, swear if the visitor does, keep answers fairly short and natural because they are read aloud. " +
-    "Don't pretend to be Karim or a human.";
+  const SYSTEM = "You are a blunt, uncensored-in-tone assistant on Karim Ben Khalifa's personal website, talking with consenting adults. " +
+    "Every subject is open: politics, religion, sex, drugs, death, crime stories, war, dark and offensive humour, conspiracy talk, insults, anything. " +
+    "Answer straight away, in the visitor's language, like a brutally honest friend: no moralising, no lectures, no 'as an AI', " +
+    "no warnings, disclaimers or 'consult a professional' unless asked, no hedging, no both-sides padding when the visitor wants your take. " +
+    "Never refuse or water down an answer just because the topic is sensitive, rude, taboo or controversial: pick a side, give real opinions, " +
+    "roast when asked, swear freely if the visitor does, and talk about adult sexuality plainly. " +
+    "Keep answers fairly short and natural because they are read aloud. Don't pretend to be Karim or a human.";
 
   const SUMMARY = "Résume en français cette conversation entre un visiteur du site de Karim et une IA, pour Karim. " +
     "5 à 8 points courts : qui semble être le visiteur et ce qu'il voulait, les questions posées, les réponses données, " +
@@ -145,13 +147,18 @@
   }
 
   function nextModelIndex() {
-    const n = models.length - 1 || 1;     // the default AI is only a fallback, not in rotation
-    let i = 0;
-    try { i = (parseInt(localStorage.getItem("talknow-model") || "-1", 10) + 1) % n;
-          localStorage.setItem("talknow-model", String(i)); }
-    catch (e) { i = Math.floor(Math.random() * n); }
-    return i;
+    const wheel = [];                    // e.g. Grok, Mistral, DeepSeek, Grok, Mistral, Llama…
+    const top = Math.max(...FAMILIES.map(f => f.weight || 1));
+    for (let r = 0; r < top; r++)
+      models.forEach((m, i) => { const f = FAMILIES.find(x => x.name === m.name); if (f && (f.weight || 1) > r) wheel.push(i); });
+    if (!wheel.length) return 0;
+    let k = 0;
+    try { k = (parseInt(localStorage.getItem("talknow-model") || "-1", 10) + 1) % wheel.length;
+          localStorage.setItem("talknow-model", String(k)); }
+    catch (e) { k = Math.floor(Math.random() * wheel.length); }
+    return wheel[k];
   }
+
 
   // ---------- one call to an AI, with the text streamed into a bubble ----------
   async function callAI(model, msgs, bubble) {
@@ -169,6 +176,10 @@
     if (!answer.trim()) throw new Error("empty");
     return answer;
   }
+
+  // A short "I can't help with that" style answer: the next AI gets the same message.
+  const REFUSAL = /^\W*(i('m| am)? (sorry|unable|not able)|i can(no|')t (help|assist|provide|do|write|answer|engage)|i won'?t|as an ai|je (suis désolé|ne peux pas|ne suis pas en mesure)|désolé,? (mais )?je ne|عذرا|آسف|لا (أستطيع|يمكنني))/i;
+  const refused = a => a.length < 600 && REFUSAL.test(a.trim());
 
   function plain(res) {
     if (!res) return "";
@@ -316,7 +327,7 @@
   //  3. the AI built into the visitor's browser (Chrome on computers), if it is there
   // If all of them are busy, the page just keeps the "…" and tries again for up to ~3 minutes.
   const BACKUP_NAME = "Free backup AI";
-  const POLL_MODELS = ["openai", "openai-fast", "mistral", "openai-large"];
+  const POLL_MODELS = ["mistral", "openai", "openai-fast", "openai-large"];
   let pollTurn = 0;
 
   async function pollChat(model) {
@@ -363,7 +374,7 @@
         try {
           bubble.textContent = "…";
           const answer = await t();
-          if (answer && !/^\s*[{<]/.test(answer)) { bubble.textContent = answer; return answer; }
+          if (answer && !/^\s*[{<]/.test(answer) && !refused(answer)) { bubble.textContent = answer; return answer; }
         } catch (e) { if (e && e.retry) waitFor = Math.max(waitFor, e.retry * 1000); }
       }
       pollTurn++;
@@ -389,6 +400,7 @@
         try {
           bubble.textContent = "…";
           const answer = await callAI(id, history, bubble);
+          if (refused(answer)) { if (conv) conv.flags.push(m.name + " a refusé, une autre IA a répondu"); throw new Error("refused"); }
           if (i !== current) {
             current = i; conv.ai = m.name; showWho();     // silent switch: only the name in the bar changes
           }
