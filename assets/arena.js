@@ -6,6 +6,8 @@
 //   benkhalifa.tn/v1/arena/on/<name>           "on Play! now" (retained, erased on leave)
 //   benkhalifa.tn/v1/arena/in/<to>/<from>/<k>  friend request / challenge / answer (retained, signed)
 //   benkhalifa.tn/v1/arena/g/<room>            moves of one game (not retained)
+// Ludo can also be played by 3 or 4: the host opens a "table", invites up to
+// three players, and starts the game when they have accepted.
 // An account is a name, an avatar and a key pair made in the browser. The private
 // key never leaves the phone (except in the transfer code the player copies
 // himself); every profile and request is signed with it, so nobody can speak
@@ -119,6 +121,8 @@
   var inbox = {};                        // "from/kind" -> message
   var outgoing = null;                   // challenge I sent { to, g, room, t }
   var inGame = null;                     // { g, opp }
+  var table = null;                      // Ludo table I host { g, room, inv: { key: 'wait'|'ok'|'no' } }
+  var joined = null;                     // table I joined, waiting for the host { from, room, g }
   var retry = {};
   var tab = 'online', query = '', notice = '', pickFor = null;
 
@@ -222,19 +226,31 @@
       dropFriend(from); clearIn(from, 'unfriend');
     } else if (p.k === 'challenge') {
       if (Date.now() - p.t > CHALLENGE_TTL || !GAMES[p.g] || typeof p.room !== 'string') { clearIn(from, 'challenge'); return; }
-      if (inGame) { send(from, 'answer', { ok: false, room: p.room, why: 'busy' }); clearIn(from, 'challenge'); return; }
+      if (inGame || table || joined) { send(from, 'answer', { ok: false, room: p.room, why: 'busy' }); clearIn(from, 'challenge'); return; }
       inbox[slot] = p; ping('challenge'); soon();
       setTimeout(soon, CHALLENGE_TTL - (Date.now() - p.t) + 100);
     } else if (p.k === 'cancel') {
       clearIn(from, 'cancel');
       var c = inbox[from + '/challenge'];
       if (c && c.room === p.room) { clearIn(from, 'challenge'); flash(name(from) + ' withdrew the challenge.'); }
+      if (joined && joined.from === from && joined.room === p.room) { joined = null; flash(name(from) + ' closed the Ludo table.'); }
     } else if (p.k === 'answer') {
       clearIn(from, 'answer');
+      if (table && table.room === p.room && table.inv[from]) {
+        table.inv[from] = p.ok ? 'ok' : 'no';
+        flash(name(from) + (p.ok ? ' joined your Ludo table.' : p.why === 'busy' ? ' is busy right now.' : ' won\'t play this time.'));
+        if (okKeys().length === 3) startTable();
+        return;
+      }
       if (!outgoing || outgoing.to !== from || outgoing.room !== p.room) return;
       var o = outgoing; outgoing = null;
       if (p.ok) startGame(o.g, o.room, 0, from);
       else { flash(name(from) + (p.why === 'busy' ? ' is already playing.' : ' declined the challenge.')); }
+    } else if (p.k === 'start') {
+      clearIn(from, 'start');
+      if (joined && joined.from === from && joined.room === p.room && Array.isArray(p.pl) && p.pl.length <= 4 && p.pl.indexOf(me.acc.k) > 0 && p.pl.every(validKey)) {
+        var j = joined; joined = null; beginTable(j.g, p.room, p.pl);
+      }
     }
   }
 
@@ -316,9 +332,141 @@
   }
   function answer(p, ok) {
     clearIn(p.from, 'challenge');
+    if (p.multi && ok) {
+      send(p.from, 'answer', { ok: true, room: p.room });
+      var room = p.room;
+      joined = { from: p.from, room: room, g: p.g };
+      setTimeout(function () { if (joined && joined.room === room) { joined = null; flash('The Ludo game didn\'t start.'); } }, 600000);
+      render(); return;
+    }
     send(p.from, 'answer', { ok: ok, room: p.room });
     if (ok) startGame(p.g, p.room, 1, p.from);
     else render();
+  }
+
+  // ---------- Ludo tables: 3 or 4 players ----------
+  function okKeys() { return table ? Object.keys(table.inv).filter(function (k) { return table.inv[k] === 'ok'; }) : []; }
+  function seatsLeft() { return table ? 3 - Object.keys(table.inv).filter(function (k) { return table.inv[k] !== 'no'; }).length : 0; }
+  function openTable(k) {
+    table = { g: 'ludo', room: rid(12), inv: {} };
+    invite(k);
+  }
+  function invite(k) {
+    if (!table || table.inv[k] === 'wait' || table.inv[k] === 'ok' || seatsLeft() <= 0) return;
+    var room = table.room;
+    table.inv[k] = 'wait';
+    send(k, 'challenge', { g: table.g, room: room, multi: 1 });
+    pickFor = null; render();
+    setTimeout(function () {
+      if (table && table.room === room && table.inv[k] === 'wait') {
+        table.inv[k] = 'no'; publish(R + 'in/' + k + '/' + me.acc.k + '/challenge', '', true);
+        flash(name(k) + ' didn\'t answer.');
+      }
+    }, CHALLENGE_TTL);
+  }
+  function uninvite(t, k) {
+    send(k, 'cancel', { room: t.room });
+    publish(R + 'in/' + k + '/' + me.acc.k + '/challenge', '', true);
+  }
+  function startTable() {
+    var t = table, ok = okKeys();
+    if (!t || !ok.length) return;
+    table = null;
+    Object.keys(t.inv).forEach(function (k) { if (t.inv[k] === 'wait') uninvite(t, k); });
+    var pl = [me.acc.k].concat(ok);
+    ok.forEach(function (k) { send(k, 'start', { room: t.room, pl: pl }); });
+    beginTable(t.g, t.room, pl);
+  }
+  function closeTable() {
+    var t = table; if (!t) return;
+    table = null;
+    Object.keys(t.inv).forEach(function (k) { if (t.inv[k] !== 'no') uninvite(t, k); });
+    render();
+  }
+  function leaveTable() {
+    if (!joined) return;
+    send(joined.from, 'answer', { ok: false, room: joined.room });
+    joined = null; render();
+  }
+  function beginTable(g, room, pl) {
+    var role = pl.indexOf(me.acc.k);
+    if (pl.length === 2) startGame(g, room, role, pl[1 - role]);
+    else startGroup(g, room, role, pl);
+  }
+
+  // A game channel shared by 3 or 4 players (same messages as Room).
+  function GroupRoom(room, role, n) {
+    var topic = R + 'g/' + room, self = this, listeners = [], seq = 0, seen = {}, peers = {};
+    var t0 = Date.now(), ready = false, closed = false, lastHi = 0, hiTimer, hbTimer, watch;
+    self.role = role; self.gone = false;
+    for (var r = 0; r < n; r++) if (r !== role) peers[r] = { seen: 0, hi: false, lost: false, left: false };
+    function emit(k, d) { listeners.forEach(function (f) { f(k, d); }); }
+    function raw(k, d) { publish(topic, JSON.stringify({ r: role, m: role + '.' + (++seq) + '.' + rid(3), k: k, d: d }), false); }
+    function active() { return Object.keys(peers).filter(function (x) { return !peers[x].left; }); }
+    function checkReady() {
+      var a = active();
+      if (!ready && a.length && a.every(function (x) { return peers[x].hi; })) { ready = true; clearInterval(hiTimer); emit('ready'); }
+    }
+    function drop(x) {
+      var p = peers[x]; if (!p || p.left) return;
+      p.left = true;
+      if (!active().length) { self.gone = true; closed = true; clearInterval(hiTimer); clearInterval(hbTimer); clearInterval(watch); }
+      emit('left', +x);
+      if (!self.gone) checkReady();
+    }
+    self.on = function (f) { listeners.push(f); };
+    self.send = function (k, d) { raw('x', { k: k, d: d }); };
+    self.close = function () { if (closed) return; closed = true; raw('bye'); clearInterval(hiTimer); clearInterval(hbTimer); clearInterval(watch); };
+    on(topic, function (rest, text) {
+      if (closed || rest !== '') return;
+      var o; try { o = JSON.parse(text); } catch (e) { return; }
+      if (!o || typeof o.r !== 'number' || !peers[o.r] || typeof o.m !== 'string' || seen[o.m]) return;
+      seen[o.m] = 1;
+      var p = peers[o.r];
+      if (p.left) return;
+      p.seen = Date.now();
+      if (p.lost) { p.lost = false; emit('back', o.r); }
+      if (o.k === 'hi') {
+        p.hi = true;
+        if (Date.now() - lastHi > 800) { lastHi = Date.now(); raw('hi'); }
+        checkReady();
+      } else if (o.k === 'bye') drop(o.r);
+      else if (o.k === 'x' && o.d && typeof o.d.k === 'string') emit(o.d.k, o.d.d);
+    });
+    subscribe(topic);
+    raw('hi');
+    hiTimer = setInterval(function () { if (!ready) raw('hi'); }, 1500);
+    hbTimer = setInterval(function () { raw('hb'); }, 7000);
+    watch = setInterval(function () {
+      if (closed) return;
+      var now = Date.now();
+      if (!ready) {
+        if (now - t0 > 45000) {
+          active().forEach(function (x) { if (!peers[x].hi) drop(x); });
+          if (self.gone) emit('noshow');
+        }
+        return;
+      }
+      active().forEach(function (x) {
+        var q = now - peers[x].seen;
+        if (!peers[x].lost && q > 20000) { peers[x].lost = true; emit('lost', +x); }
+        if (peers[x].lost && q > 75000) drop(x);
+      });
+    }, 2000);
+  }
+  function startGroup(g, room, role, pl) {
+    if (!window.KBKPlay) return;
+    var net = new GroupRoom(room, role, pl.length);
+    var others = pl.filter(function (k) { return k !== me.acc.k; });
+    inGame = { g: g, opp: others };
+    setOnline(); render();
+    window.KBKPlay.open(g, {
+      net: net, role: role, group: true,
+      players: pl.map(function (k) { return k === me.acc.k ? { n: me.acc.n, a: me.acc.a } : { n: name(k), a: (people[k] || {}).a || '♞' }; }),
+      me: { n: me.acc.n, a: me.acc.a }, opp: { n: others.map(name).join(', '), a: '🎲' },
+      report: report,
+      done: function () { net.close(); inGame = null; setOnline(); render(); }
+    });
   }
 
   // ---------- the game channel for one match ----------
@@ -395,7 +543,12 @@
     var dot = el('span', { class: 'ar-dot' + (o ? (busy ? ' busy' : ' on') : ''), title: o ? (busy ? 'Playing' : 'Online') : 'Offline' });
     var acts = el('span', { class: 'ar-acts' });
     if (me.acc && k !== me.acc.k) {
-      if (o && !busy && !outgoing && !inGame) acts.appendChild(el('button', { type: 'button', class: 'btn', text: 'Challenge', onclick: function () { pickFor = pickFor === k ? null : k; render(); } }));
+      if (table) {
+        var st = table.inv[k];
+        if (st === 'ok') acts.appendChild(el('span', { class: 'ar-tag', text: 'At your table ✓' }));
+        else if (st === 'wait') acts.appendChild(el('span', { class: 'ar-tag', text: 'Invited…' }));
+        else if (o && !busy && seatsLeft() > 0) acts.appendChild(el('button', { type: 'button', class: 'btn', text: '🎲 Invite to Ludo', onclick: function () { invite(k); } }));
+      } else if (o && !busy && !outgoing && !inGame && !joined) acts.appendChild(el('button', { type: 'button', class: 'btn', text: 'Challenge', onclick: function () { pickFor = pickFor === k ? null : k; render(); } }));
       if (!isFriend(k)) {
         var sent = sentReq[k];
         acts.appendChild(el('button', { type: 'button', class: 'btn outline', text: sent ? 'Request sent' : 'Add friend', disabled: sent ? true : null,
@@ -413,7 +566,7 @@
     if (pickFor === k) {
       var pick = el('div', { class: 'ar-pick' }, [el('span', { text: 'Which game?' })]);
       Object.keys(GAMES).forEach(function (g) {
-        pick.appendChild(el('button', { type: 'button', class: 'ar-g', onclick: function () { challenge(k, g); } }, [el('span', { text: GAMES[g][0], 'aria-hidden': 'true' }), GAMES[g][1]]));
+        pick.appendChild(el('button', { type: 'button', class: 'ar-g', onclick: function () { if (g === 'ludo') openTable(k); else challenge(k, g); } }, [el('span', { text: GAMES[g][0], 'aria-hidden': 'true' }), GAMES[g][1] + (g === 'ludo' ? ' (2 to 4)' : '')]));
       });
       row.appendChild(pick);
     }
@@ -481,9 +634,9 @@
       if (Date.now() - p.t > CHALLENGE_TTL) { delete inbox[s]; return; }
       box.appendChild(el('div', { class: 'ar-call', role: 'alert' }, [
         el('span', { class: 'ar-av', text: (people[p.from] || {}).a || '♞', 'aria-hidden': 'true' }),
-        el('span', { class: 'ar-who' }, [el('b', { text: name(p.from), translate: 'no' }), el('small', { text: 'challenges you to ' + GAMES[p.g][1] + ' ' + GAMES[p.g][0] })]),
+        el('span', { class: 'ar-who' }, [el('b', { text: name(p.from), translate: 'no' }), el('small', { text: p.multi ? 'invites you to a Ludo table 🎲 (up to 4 players)' : 'challenges you to ' + GAMES[p.g][1] + ' ' + GAMES[p.g][0] })]),
         el('span', { class: 'ar-acts' }, [
-          el('button', { type: 'button', class: 'btn', text: 'Accept', disabled: inGame ? true : null, onclick: function () { answer(p, true); } }),
+          el('button', { type: 'button', class: 'btn', text: 'Accept', disabled: inGame || table || joined ? true : null, onclick: function () { answer(p, true); } }),
           el('button', { type: 'button', class: 'btn outline', text: 'Decline', onclick: function () { answer(p, false); } })
         ])
       ]));
@@ -493,6 +646,29 @@
         el('span', { class: 'ar-spin', 'aria-hidden': 'true' }),
         el('span', { class: 'ar-who' }, [el('b', { text: 'Waiting for ' + name(outgoing.to) + '…' }), el('small', { text: GAMES[outgoing.g][1] + ' · the game opens as soon as they accept' })]),
         el('span', { class: 'ar-acts' }, [el('button', { type: 'button', class: 'btn outline', text: 'Cancel', onclick: cancelChallenge })])
+      ]));
+    }
+
+    if (table) {
+      var ok = okKeys(), wait = Object.keys(table.inv).filter(function (k) { return table.inv[k] === 'wait'; });
+      var seats = el('span', { class: 'ar-seats', translate: 'no' }, [el('i', { text: a.a + ' ' + a.n })]);
+      ok.forEach(function (k) { seats.appendChild(el('i', { text: ((people[k] || {}).a || '♞') + ' ' + name(k) + ' ✓' })); });
+      wait.forEach(function (k) { seats.appendChild(el('i', { class: 'wait', text: name(k) + '…' })); });
+      box.appendChild(el('div', { class: 'ar-call out ar-table' }, [
+        el('span', { class: 'ar-av', text: '🎲', 'aria-hidden': 'true' }),
+        el('span', { class: 'ar-who' }, [el('b', { text: 'Your Ludo table · ' + (ok.length + 1) + ' of 4' }), seats,
+          el('small', { text: seatsLeft() > 0 ? 'Tap "Invite to Ludo" next to someone online to add a player. Start when you like, or it starts by itself at 4.' : 'Table full: it starts as soon as everyone accepts.' })]),
+        el('span', { class: 'ar-acts' }, [
+          el('button', { type: 'button', class: 'btn', text: 'Start now', disabled: ok.length ? null : true, onclick: startTable }),
+          el('button', { type: 'button', class: 'btn outline', text: 'Cancel', onclick: closeTable })
+        ])
+      ]));
+    }
+    if (joined) {
+      box.appendChild(el('div', { class: 'ar-call out' }, [
+        el('span', { class: 'ar-spin', 'aria-hidden': 'true' }),
+        el('span', { class: 'ar-who' }, [el('b', { text: 'You\'re at ' + name(joined.from) + '\'s Ludo table' }), el('small', { text: 'The game opens as soon as ' + name(joined.from) + ' starts it.' })]),
+        el('span', { class: 'ar-acts' }, [el('button', { type: 'button', class: 'btn outline', text: 'Leave', onclick: leaveTable })])
       ]));
     }
 
@@ -543,7 +719,7 @@
       if (!found.length) list.appendChild(el('li', { class: 'ar-empty', text: ql ? 'No player with that name.' : 'No players yet.' }));
     }
     box.appendChild(list);
-    if (inGame) box.appendChild(el('p', { class: 'ar-sub', text: 'You\'re in a game with ' + name(inGame.opp) + ' (below).' }));
+    if (inGame) box.appendChild(el('p', { class: 'ar-sub', text: 'You\'re in a game with ' + [].concat(inGame.opp).map(name).join(', ') + ' (below).' }));
   }
 
   // ---------- start ----------
@@ -557,6 +733,8 @@
     setInterval(soon, 30000);
     window.addEventListener('pagehide', function () {
       if (outgoing) cancelChallenge();
+      if (table) closeTable();
+      if (joined) leaveTable();
       if (me.acc) publish(R + 'on/' + me.acc.k, '', true);
     });
     document.addEventListener('visibilitychange', function () { if (!document.hidden) { setOnline(); soon(); } });

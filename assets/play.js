@@ -93,6 +93,32 @@
     });
     return st;
   }
+  // Same, for a game of 3 or 4 (Ludo tables): ol.players[role] is each player.
+  function groupFrame(box, ol, api) {
+    var vs = el('div', { class: 'pl-vs', translate: 'no' });
+    ol.players.forEach(function (p, k) {
+      if (k) vs.appendChild(el('b', { text: '·' }));
+      vs.appendChild(el('span', {}, [el('i', { text: p.a, 'aria-hidden': 'true' }), ' ' + p.n]));
+    });
+    var line = el('p', { class: 'pl-net', 'aria-live': 'polite', text: 'Waiting for everyone to join…' });
+    var intro = box.querySelector('.pl-intro');
+    box.insertBefore(vs, intro.nextSibling);
+    box.insertBefore(line, vs.nextSibling);
+    var st = { gone: false }, hideT;
+    function show(t, cls, hideAfter) {
+      clearTimeout(hideT); line.hidden = false; line.textContent = t; line.className = 'pl-net ' + (cls || '');
+      if (hideAfter) hideT = setTimeout(function () { line.hidden = true; }, hideAfter);
+    }
+    ol.net.on(function (k, d) {
+      var who = typeof d === 'number' && ol.players[d] ? ol.players[d].n : 'A player';
+      if (k === 'ready') { show('Everyone is here. Good game!', 'ok', 3500); api.ready(); }
+      else if (k === 'back') { show(who + ' is back.', 'ok', 3000); api.back(); }
+      else if (k === 'lost') show(who + '’s connection dropped. Waiting for them…', 'warn');
+      else if (k === 'left') { show(who + ' left the game.', 'warn', ol.net.gone ? 0 : 6000); st.gone = !!ol.net.gone; api.left(d); }
+      else if (k === 'noshow') { st.gone = true; show('Nobody joined the game.', 'warn'); api.end(); }
+    });
+    return st;
+  }
   // Shared state for turn-based games: whoever moves sends the whole position.
   function Sync(ol, get, set) {
     var v = 0;
@@ -1590,7 +1616,9 @@
     for (i = 1; i <= 5; i++) { HOME[0].push([i, 7]); HOME[1].push([7, i]); HOME[2].push([14 - i, 7]); HOME[3].push([7, 14 - i]); }
 
     var mode = 'cpu', nCpu = 1, nPl = 2;
-    var ME = ol ? (ol.role === 0 ? 3 : 1) : 3, ROT = ol && ol.role === 1 ? 2 : 0;
+    // online: 2 players (a challenge) or 3-4 (a Ludo table); player k plays seatsFor(n)[k]
+    var PL = !ol ? null : ol.players || (ol.role === 0 ? [ol.me, ol.opp] : [ol.opp, ol.me]);
+    var ME = ol ? seatsFor(PL.length)[ol.role] : 3, ROT = { 3: 0, 0: 3, 1: 2, 2: 1 }[ME], out = [];
     var seats, pos, turn, dice = 6, phase, sixes, winner, ev, again, mv = null, mvN = 0, rollN = 0, gameNo = 0;
     var wins = [0, 0, 0, 0], timers = [], anim = null, busy = false, dirty = true, raf = 0, queue = [];
     var ready = !ol, net = null, sync = null, reported = -1, gone = false;
@@ -1627,7 +1655,7 @@
     function seatsFor(n) { return n === 2 ? [3, 1] : n === 3 ? [3, 0, 1] : [3, 0, 1, 2]; }
     function isHuman(c) { return ol ? c === ME : mode === 'two' || c === 3; }
     function canAct() { return ready && !gone && !anim && !busy && phase !== 'over' && phase !== 'pass' && isHuman(turn); }
-    function who(c) { return ol ? (c === ME ? 'You' : ol.opp.n) : mode === 'two' ? COL[c].n : (c === 3 ? 'You' : COL[c].n); }
+    function who(c) { return ol ? (c === ME ? 'You' : PL[seatsFor(PL.length).indexOf(c)].n) : mode === 'two' ? COL[c].n : (c === 3 ? 'You' : COL[c].n); }
     function vb(c, verb) { return who(c) === 'You' ? verb : verb + 's'; }
     function whose(c) { return who(c) === 'You' ? 'your' : who(c) + '’s'; }
 
@@ -1682,16 +1710,39 @@
     // ---------- turns ----------
     function newGame() {
       timers.forEach(clearTimeout); timers = []; anim = null; busy = false; queue = [];
-      seats = ol ? [3, 1] : seatsFor(mode === 'cpu' ? nCpu + 1 : nPl);
+      seats = ol ? seatsFor(PL.length) : seatsFor(mode === 'cpu' ? nCpu + 1 : nPl);
       pos = [[-1, -1, -1, -1], [-1, -1, -1, -1], [-1, -1, -1, -1], [-1, -1, -1, -1]];
-      turn = ol ? seats[gameNo % 2] : seats[0];
+      turn = ol ? seats[gameNo % seats.length] : seats[0];
+      if (out.indexOf(turn) >= 0) turn = following(turn);
       phase = 'roll'; sixes = 0; winner = -1; ev = null; again = false; mv = null;
       render(); step();
     }
     function nextTurn() {
       sixes = 0; again = false;
-      turn = seats[(seats.indexOf(turn) + 1) % seats.length];
+      turn = following(turn);
       phase = 'roll';
+    }
+    function following(c) {
+      var k = seats.indexOf(c);
+      for (var j = 1; j <= seats.length; j++) { var n = seats[(k + j) % seats.length]; if (out.indexOf(n) < 0) return n; }
+      return c;
+    }
+    // a player left a Ludo table: their turns are skipped; the last one in wins
+    function playerLeft(r) {
+      var c = seatsFor(PL.length)[r];
+      if (out.indexOf(c) < 0) out.push(c);
+      if (phase === 'over' || !ready) { render(); return; }
+      var act = seats.filter(function (x) { return out.indexOf(x) < 0; });
+      if (act.length === 1) {
+        timers.forEach(clearTimeout); timers = []; busy = false;
+        winner = act[0]; phase = 'over'; wins[winner]++; ev = null;
+        render(); overNow(); return;
+      }
+      if (turn === c && act[0] === ME && !anim) {
+        timers.forEach(clearTimeout); timers = []; busy = false;
+        nextTurn(); push();
+      }
+      render();
     }
     function doRoll() {
       if (phase !== 'roll' || winner >= 0 || busy || anim) return;
@@ -1785,7 +1836,7 @@
       strip.innerHTML = '';
       seats.forEach(function (c) {
         var home = pos[c].filter(function (r) { return r === 56; }).length;
-        var chip = el('span', { class: 'ludo-p' + (c === turn && phase !== 'over' ? ' on' : '') + (c === winner ? ' won' : ''), style: '--pc:' + COL[c].c }, [
+        var chip = el('span', { class: 'ludo-p' + (c === turn && phase !== 'over' ? ' on' : '') + (c === winner ? ' won' : '') + (out.indexOf(c) >= 0 ? ' out' : ''), style: '--pc:' + COL[c].c }, [
           el('i', { 'aria-hidden': 'true' }), el('b', { text: who(c) }), el('small', { text: home + '/4 home' })
         ]);
         strip.appendChild(chip);
@@ -1958,6 +2009,7 @@
       seats = st.seats; pos = st.pos; turn = st.turn; dice = st.dice; phase = st.phase; sixes = st.sixes;
       winner = st.winner; ev = st.ev; again = st.again; mv = st.mv; mvN = st.mvN; rollN = st.rollN;
       wins = st.wins; ready = true;
+      (Array.isArray(st.out) ? st.out : []).forEach(function (c) { if (out.indexOf(c) < 0 && seats.indexOf(c) >= 0) out.push(c); });
       if (st.gameNo !== gameNo) { gameNo = st.gameNo; anim = null; }
       var done = function () { queue.shift(); render(); if (phase === 'over') overNow(); nextQ(); };
       if (newRoll && !newMove) { showDie(dice); spin(dice); }
@@ -1967,12 +2019,13 @@
     if (ol) {
       sync = Sync(ol, function () {
         return { seats: seats, pos: pos, turn: turn, dice: dice, phase: phase, sixes: sixes, winner: winner, ev: ev, again: again,
-          mv: mv, mvN: mvN, rollN: rollN, wins: wins, gameNo: gameNo };
+          mv: mv, mvN: mvN, rollN: rollN, wins: wins, gameNo: gameNo, out: out };
       }, function (st) { if (st && Array.isArray(st.pos) && Array.isArray(st.seats)) receive(st); });
-      net = onlineFrame(box, ol, {
+      net = (ol.group ? groupFrame : onlineFrame)(box, ol, {
         ready: function () { ready = true; if (ol.role === 0 && !sync.has()) { newGame(); sync.push(); } else { sync.again(); render(); } },
         back: function () { sync.again(); },
         live: function () { return ready && phase !== 'over'; },
+        left: function (r) { if (ol.net.gone) gone = true; playerLeft(r); },
         end: function () { gone = true; timers.forEach(clearTimeout); render(); }
       });
     }
