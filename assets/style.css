@@ -1302,3 +1302,18 @@ usage-limit-dialog { display: none !important; }
 .ar-seats { display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 4px 0; }
 .ar-seats i { font-style: normal; font-size: .88rem; }
 .ar-seats i.wait { color: var(--muted); }
+
+/* Talk now: attachments */
+#attach { padding: 9px 11px; }
+.talk-tray { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.talk-tray .chip { display: flex; align-items: center; gap: 6px; border: 1px solid var(--ink); border-radius: 10px; padding: 4px 6px; font-size: .8rem; max-width: 100%; background: #fff; }
+.talk-tray .chip img { width: 34px; height: 34px; object-fit: cover; border-radius: 6px; }
+.talk-tray .chip span { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.talk-tray .chip button { border: 0 !important; padding: 2px 6px !important; background: none !important; font-size: .9rem; }
+.msg .att { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.msg .att img { max-width: 140px; max-height: 140px; border-radius: 8px; display: block; }
+.msg .att span { font-size: .8rem; opacity: .85; }
+
+/* Talk now: bigger message box on its own line, buttons underneath */
+.talk-form { flex-wrap: wrap; justify-content: flex-end; }
+.talk-form textarea { flex: 1 1 100%; height: auto; min-height: 110px; max-height: 260px; resize: vertical; font-size: 1rem; line-height: 1.45; padding: 12px; }
