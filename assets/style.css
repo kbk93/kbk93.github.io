@@ -1477,3 +1477,22 @@ usage-limit-dialog { display: none !important; }
 .st-fact.c { background: linear-gradient(160deg, #fbeee7, #fff); border-color: #f0d4c6; } .st-fact.c b { color: #c96442; }
 .st-duo-facts .st-fact b { font-size: 1.7rem; }
 .st-owner { font-style: italic; }
+/* GitHub storage (installer-like bar) */
+.st-gh { display: grid; gap: 16px; }
+.st-ghbox { background: var(--ink); color: #e9e6dd; border-radius: 18px; padding: 22px clamp(18px, 3vw, 28px); }
+.st-gh-top { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 16px; margin-bottom: 12px; }
+.st-gh-pc { font-family: var(--serif); font-size: 3rem; line-height: 1; color: #7dff9f; font-variant-numeric: tabular-nums; }
+.st-gh-top span { color: #bdbab0; }
+.st-gh-bar { position: relative; height: 26px; border-radius: 99px; background: #34332f; overflow: hidden; box-shadow: inset 0 1px 3px rgba(0, 0, 0, .5); }
+.st-gh-bar i { display: block; height: 100%; border-radius: 99px;
+  background: repeating-linear-gradient(-45deg, rgba(255, 255, 255, .18) 0 10px, transparent 10px 20px), linear-gradient(90deg, var(--green), #7dff9f);
+  background-size: 28px 28px, 100% 100%; animation: st-stripes 1s linear infinite; box-shadow: 0 0 14px rgba(125, 255, 159, .45); }
+@keyframes st-stripes { to { background-position: 28px 0, 0 0; } }
+.st-gh-split { display: flex; gap: 2px; height: 8px; border-radius: 99px; overflow: hidden; margin-top: 16px; }
+.st-gh-split i { display: block; min-width: 3px; }
+.st-ghbox .st-legend { color: #d9d6cc; }
+.st-ghbox .st-small { color: #9d9a90; }
+.st-fact.g { background: linear-gradient(160deg, #eaf4ee, #fff); border-color: #cfe3d6; } .st-fact.g b { color: var(--green-dark); font-size: 1.7rem; }
+#st-app[dir="rtl"] .st-gh-bar i { animation-direction: reverse; }
+@media (prefers-reduced-motion: reduce) { .st-gh-bar i { animation: none; } }
+@media (max-width: 560px) { .st-inn { grid-template-columns: 1fr 1fr; gap: 10px; } .st-fact { padding: 14px; } .st-gh-pc { font-size: 2.4rem; } }

@@ -41,6 +41,7 @@
       note: 'Views are counted with Abacus, a free public counter: only numbers go up (the page seen, phone or computer, browser language, a region guessed from the time zone, where the visit came from). No name, no IP address, no cookie. Images, articles and videos are counted from the site itself, and innovations from its public history on GitHub. Private pages are left out.',
       loading: 'Loading…', unavailable: 'unavailable for now',
       duo: 'Karim & Claude', duoSub: 'Who does what on the site: Karim publishes and visits, Claude builds and fixes. Karim\'s visits are counted on the browsers where he opened his Manage page.', kPosts: 'Karim · posts', kPostsSub: 'images, articles, videos sent from Manage', kVisits: 'Karim · visits', kVisitsSub: 'pages Karim opened', kEdits: 'Karim · changes', kEditsSub: 'pages, categories, design, files', cWork: 'Claude · changes', cWorkSub: 'features built and fixes', shareWork: 'Share of all changes', shareViews: 'Karim\'s share of all views', favSec: 'Karim\'s favourite part', cTopics: 'What Claude worked on most', cLast: 'Claude\'s last change', kLast: 'Karim\'s last post', cDays: 'days Claude worked on the site', undone: 'changes undone', notOwner: 'This browser isn\'t marked as Karim\'s yet: open Manage once, or this page with #karim at the end of the address.', isOwner: 'This browser is counted as Karim\'s.', secs: { home: 'Home', arts: 'Arts', read: 'Read', fun: 'Fun', services: 'Services', deen: 'و الحمد لله', other: 'Other pages' },
+      gh: 'GitHub storage', ghSub: 'Space used by the site on GitHub, against the 1 GB that GitHub Pages allows a site.', ghUsed: 'used', ghOf: 'of', ghLeft: 'left', ghSite: 'Site files today', ghRepo: 'With all its history', ghFiles: 'files', ghImgs: 'images stored on GitHub', ghPerImg: 'per image on average', ghRoom: 'room for about', ghMore: 'more images still fit', ghParts: { img: 'Images', pages: 'Pages', data: 'Data', code: 'Code', other: 'Other' },
       flash: ['caricatures in all', 'views today', 'visitors this month', 'articles', 'online now', 'pieces of art', 'updates this month', 'videos', 'views in all']
     },
     fr: {
@@ -72,6 +73,7 @@
       note: "Les vues sont comptées avec Abacus, un compteur public gratuit : seuls des nombres augmentent (la page vue, téléphone ou ordinateur, langue du navigateur, une région devinée d'après le fuseau horaire, d'où vient la visite). Pas de nom, pas d'adresse IP, pas de cookie. Images, articles et vidéos sont comptés à partir du site lui-même, et les innovations dans son historique public sur GitHub. Les pages privées ne sont pas comptées.",
       loading: 'Chargement…', unavailable: 'indisponible pour le moment',
       duo: 'Karim & Claude', duoSub: 'Qui fait quoi sur le site : Karim publie et visite, Claude construit et répare. Les visites de Karim sont comptées sur les navigateurs où il a ouvert sa page Manage.', kPosts: 'Karim · publications', kPostsSub: 'images, articles, vidéos envoyés depuis Manage', kVisits: 'Karim · visites', kVisitsSub: 'pages ouvertes par Karim', kEdits: 'Karim · changements', kEditsSub: 'pages, catégories, design, fichiers', cWork: 'Claude · changements', cWorkSub: 'fonctions construites et corrections', shareWork: 'Part de tous les changements', shareViews: 'Part de Karim dans toutes les vues', favSec: 'La partie préférée de Karim', cTopics: 'Ce sur quoi Claude a le plus travaillé', cLast: 'Dernier changement de Claude', kLast: 'Dernière publication de Karim', cDays: 'jours où Claude a travaillé sur le site', undone: 'changements annulés', notOwner: 'Ce navigateur n\'est pas encore marqué comme celui de Karim : ouvrez Manage une fois, ou cette page avec #karim à la fin de l\'adresse.', isOwner: 'Ce navigateur est compté comme celui de Karim.', secs: { home: 'Accueil', arts: 'Arts', read: 'Lire', fun: 'Détente', services: 'Services', deen: 'و الحمد لله', other: 'Autres pages' },
+      gh: 'Stockage GitHub', ghSub: 'Place prise par le site sur GitHub, sur les 1 Go que GitHub Pages accorde à un site.', ghUsed: 'utilisés', ghOf: 'sur', ghLeft: 'libres', ghSite: 'Fichiers du site aujourd\'hui', ghRepo: 'Avec tout son historique', ghFiles: 'fichiers', ghImgs: 'images stored on GitHub', ghPerImg: 'par image en moyenne', ghRoom: 'de la place pour environ', ghMore: 'images peuvent encore entrer', ghParts: { img: 'Images', pages: 'Pages', data: 'Données', code: 'Code', other: 'Autres' },
       flash: ['caricatures en tout', "vues aujourd'hui", 'visiteurs ce mois-ci', 'articles', 'en ligne', "œuvres d'art", 'mises à jour ce mois-ci', 'vidéos', 'vues en tout']
     },
     ar: {
@@ -103,6 +105,7 @@
       note: 'تُحسب المشاهدات بعدّاد عام مجاني (Abacus): تزيد أرقام فقط (الصفحة، هاتف أو حاسوب، لغة المتصفح، منطقة تقريبية حسب التوقيت، مصدر الزيارة). لا اسم ولا عنوان IP ولا كوكيز. الصور والمقالات والفيديوهات تُحسب من الموقع نفسه، والابتكارات من سجله العام على GitHub. الصفحات الخاصة غير محسوبة.',
       loading: 'جارٍ التحميل…', unavailable: 'غير متاح حاليًا',
       duo: 'كريم و Claude', duoSub: 'من يفعل ماذا في الموقع: كريم ينشر ويزور، و Claude يبني ويصلح. زيارات كريم تُحسب في المتصفحات التي فتح فيها صفحة Manage.', kPosts: 'كريم · منشورات', kPostsSub: 'صور ومقالات وفيديوهات من Manage', kVisits: 'كريم · زيارات', kVisitsSub: 'صفحات فتحها كريم', kEdits: 'كريم · تغييرات', kEditsSub: 'صفحات وأصناف وتصميم وملفات', cWork: 'Claude · تغييرات', cWorkSub: 'وظائف مبنية وإصلاحات', shareWork: 'حصة كل منهما من التغييرات', shareViews: 'حصة كريم من كل المشاهدات', favSec: 'القسم المفضل لكريم', cTopics: 'أكثر ما اشتغل عليه Claude', cLast: 'آخر تغيير من Claude', kLast: 'آخر منشور لكريم', cDays: 'يوم اشتغل فيه Claude على الموقع', undone: 'تغيير ملغى', notOwner: 'هذا المتصفح غير معلَّم كمتصفح كريم: افتح Manage مرة، أو هذه الصفحة مع ‎#karim في آخر العنوان.', isOwner: 'هذا المتصفح محسوب كمتصفح كريم.', secs: { home: 'الرئيسية', arts: 'فنون', read: 'اقرأ', fun: 'ترفيه', services: 'خدمات', deen: 'و الحمد لله', other: 'صفحات أخرى' },
+      gh: 'التخزين على GitHub', ghSub: 'المساحة التي يشغلها الموقع على GitHub، من أصل 1 جيغابايت يسمح بها GitHub Pages للموقع.', ghUsed: 'مستعمل', ghOf: 'من', ghLeft: 'متبقٍ', ghSite: 'ملفات الموقع اليوم', ghRepo: 'مع كل السجل', ghFiles: 'ملف', ghImgs: 'صورة مخزنة على GitHub', ghPerImg: 'لكل صورة كمعدل', ghRoom: 'مكان لحوالي', ghMore: 'صورة إضافية ما زالت ممكنة', ghParts: { img: 'صور', pages: 'صفحات', data: 'بيانات', code: 'برمجة', other: 'أخرى' },
       flash: ['كاريكاتير في المجموع', 'مشاهدة اليوم', 'زائر هذا الشهر', 'مقال', 'متصل الآن', 'عمل فني', 'تحديث هذا الشهر', 'فيديو', 'مشاهدة في المجموع']
     }
   };
@@ -279,18 +282,34 @@
       });
     }).catch(function () { return h.list.length ? h : null; });
   }
-  function pagesCount() {
-    var c = lsGet('kbk-stats-pages');
-    if (c && Date.now() - c.at < 6 * 3600000) return Promise.resolve(c.n);
-    return fetch('https://api.github.com/repos/kbk93/kbk93.github.io/git/trees/HEAD?recursive=1', { headers: { Accept: 'application/vnd.github+json' } })
-      .then(function (r) { if (!r.ok) throw 0; return r.json(); })
-      .then(function (t) {
-        var n = (t.tree || []).filter(function (f) {
-          return /(^|\/)index\.html$/.test(f.path) && !/^(admin|manage|build|assets|uploads|compteur)\//.test(f.path);
-        }).length;
-        lsSet('kbk-stats-pages', { at: Date.now(), n: n });
-        return n;
-      }).catch(function () { return c ? c.n : null; });
+  // Pages and storage: one read of the repo's file tree, plus the repo's size with its
+  // history. GitHub Pages allows a 1 GB site; the bar is drawn against that limit.
+  var GH_LIMIT = 1024 * 1024 * 1024;
+  function treeInfo() {
+    var c = lsGet('kbk-stats-tree');
+    if (c && Date.now() - c.at < 60 * 60000) return Promise.resolve(c);
+    var H = { headers: { Accept: 'application/vnd.github+json' } };
+    return Promise.all([
+      fetch('https://api.github.com/repos/kbk93/kbk93.github.io/git/trees/HEAD?recursive=1', H).then(function (r) { if (!r.ok) throw 0; return r.json(); }),
+      fetch('https://api.github.com/repos/kbk93/kbk93.github.io', H).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })
+    ]).then(function (r) {
+      var tree = r[0].tree || [], g = { img: 0, pages: 0, data: 0, code: 0, other: 0 }, bytes = 0, files = 0, imgs = 0;
+      var n = tree.filter(function (f) {
+        return /(^|\/)index\.html$/.test(f.path) && !/^(admin|manage|build|assets|uploads|compteur)\//.test(f.path);
+      }).length;
+      tree.forEach(function (f) {
+        if (f.type !== 'blob') return;
+        var z = f.size || 0; bytes += z; files++;
+        if (/\.(jpe?g|png|webp|gif|avif|svg)$/i.test(f.path)) { g.img += z; imgs++; }
+        else if (/\.html?$/i.test(f.path)) g.pages += z;
+        else if (/^build\//.test(f.path) || /\.json$/i.test(f.path)) g.data += z;
+        else if (/\.(js|css|py)$/i.test(f.path)) g.code += z;
+        else g.other += z;
+      });
+      var out = { at: Date.now(), n: n, bytes: bytes, files: files, imgs: imgs, g: g, repo: (r[1].size || 0) * 1024 };
+      lsSet('kbk-stats-tree', out);
+      return out;
+    }).catch(function () { return c || null; });
   }
 
   // ---------- state ----------
@@ -399,6 +418,8 @@
       '<div class="st-grid st-duo-grid" id="st-duo-cards"></div><div class="st-duo" id="st-duo"></div></section>' +
       '<section class="st-sec"><h2 id="st-h-inn"></h2><p class="st-sub" id="st-s-inn"></p>' +
       '<div class="st-inn" id="st-inn"></div></section>' +
+      '<section class="st-sec"><h2 id="st-h-gh"></h2><p class="st-sub" id="st-s-gh"></p>' +
+      '<div class="st-gh" id="st-gh"></div></section>' +
       '<p class="st-note" id="st-note"></p>';
   }
   function $(id) { return document.getElementById(id); }
@@ -413,6 +434,7 @@
     $('st-h-duo').textContent = L.duo; $('st-s-duo').textContent = L.duoSub;
     $('st-h-inn').textContent = L.innovTitle; $('st-s-inn').textContent = L.innovSub2;
     $('st-note').textContent = L.note;
+    $('st-h-gh').textContent = L.gh; $('st-s-gh').textContent = L.ghSub;
     var per = $('st-periods');
     per.innerHTML = ['auto'].concat(PERIODS).map(function (p, i) {
       var on = p === 'auto' ? !S.hold : (S.hold && PERIODS[S.period] === p);
@@ -657,6 +679,54 @@
     out += '<p class="st-small st-owner">' + esc(OWNER ? L.isOwner : L.notOwner) + '</p>';
     box.innerHTML = out;
   }
+  function size(b) {
+    if (b == null) return '—';
+    var u = lang === 'fr' ? ['o', 'Ko', 'Mo', 'Go'] : lang === 'ar' ? ['بايت', 'ك.ب', 'م.ب', 'ج.ب'] : ['B', 'KB', 'MB', 'GB'], i = 0;
+    while (b >= 1024 && i < 3) { b /= 1024; i++; }
+    return nf(b < 10 && i ? Math.round(b * 10) / 10 : Math.round(b)) + ' ' + u[i];
+  }
+  var ghShown = false;
+  function storage() {
+    var box = $('st-gh');
+    if (!box) return;
+    var t = S.tree;
+    if (!t) { box.innerHTML = '<p class="st-empty">' + esc(L.loading) + '</p>'; return; }
+    var used = Math.max(t.repo || 0, t.bytes), pc = used / GH_LIMIT * 100;
+    var pcTxt = nf(pc < 10 ? Math.round(pc * 10) / 10 : Math.round(pc)) + ' %';
+    var avg = t.imgs ? t.g.img / t.imgs : 0;
+    var room = avg ? Math.floor((GH_LIMIT - used) / avg) : null;
+    var parts = ['img', 'pages', 'data', 'code', 'other'];
+    var COL = { img: 'var(--green)', pages: 'var(--mustard)', data: '#3d6fb6', code: '#c96442', other: '#9a9a92' };
+    box.innerHTML =
+      '<div class="st-ghbox">' +
+      '<div class="st-gh-top"><b class="st-gh-pc" data-to="' + pc + '">0 %</b><span>' + esc(size(used)) + ' ' + esc(L.ghUsed) + ' · ' + esc(L.ghOf) + ' 1 ' + (lang === 'fr' ? 'Go' : lang === 'ar' ? 'ج.ب' : 'GB') + '</span></div>' +
+      '<div class="st-gh-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(pc) + '"><i style="width:0"></i></div>' +
+      '<div class="st-gh-split">' + parts.map(function (k) {
+        return t.g[k] ? '<i style="flex:' + t.g[k] + ';background:' + COL[k] + '"></i>' : '';
+      }).join('') + '</div>' +
+      '<ul class="st-legend">' + parts.map(function (k) {
+        return t.g[k] ? '<li><i style="background:' + COL[k] + '"></i>' + esc(L.ghParts[k]) + ' <b>' + esc(size(t.g[k])) + '</b></li>' : '';
+      }).join('') + '</ul>' +
+      '<p class="st-small">' + esc(size(GH_LIMIT - used)) + ' ' + esc(L.ghLeft) + '</p></div>' +
+      '<div class="st-inn">' +
+      '<div class="st-fact g"><b>' + esc(size(t.bytes)) + '</b><span>' + esc(L.ghSite) + ' · ' + nf(t.files) + ' ' + esc(L.ghFiles) + '</span></div>' +
+      '<div class="st-fact g"><b>' + esc(size(t.repo)) + '</b><span>' + esc(L.ghRepo) + '</span></div>' +
+      '<div class="st-fact g"><b>' + nf(t.imgs) + '</b><span>' + esc(L.ghImgs) + ' · ' + esc(size(avg)) + ' ' + esc(L.ghPerImg) + '</span></div>' +
+      (room != null ? '<div class="st-fact g"><b>≈ ' + nf(room) + '</b><span>' + esc(L.ghMore) + '</span></div>' : '') +
+      '</div>';
+    // fill like an installer: the bar and the percentage run up together
+    var bar = box.querySelector('.st-gh-bar i'), num = box.querySelector('.st-gh-pc');
+    var start = null, D = ghShown ? 0 : 1800;
+    ghShown = true;
+    function step(ts) {
+      if (start == null) start = ts;
+      var k = D ? Math.min(1, (ts - start) / D) : 1, e = 1 - Math.pow(1 - k, 3), v = pc * e;
+      bar.style.width = Math.max(pc > 0 ? 1.2 : 0, v) + '%';
+      num.textContent = nf(v < 10 ? Math.round(v * 10) / 10 : Math.round(v)) + ' %';
+      if (k < 1) requestAnimationFrame(step); else num.textContent = pcTxt;
+    }
+    requestAnimationFrame(step);
+  }
   function agoTxt(t) { return (lang !== 'en' ? esc(L.ago) + ' ' : '') + ago(t) + (lang === 'en' ? ' ' + L.ago : ''); }
   function ago(t) {
     var s = Math.max(0, (Date.now() - t) / 1000);
@@ -710,7 +780,7 @@
     track.className = 'st-mq-track run';
   }
 
-  function all() { heads(); cards(); duoCards(); audience(); top(); pct(); duo(); innov(); live(); marquee(); }
+  function all() { heads(); cards(); duoCards(); storage(); audience(); top(); pct(); duo(); innov(); live(); marquee(); }
   var redrawT = null;
   function redraw() {
     if (redrawT) return;
@@ -753,7 +823,7 @@
   });
 
   loadHistory().then(function (h) { S.git = h || false; innov(); pct(); cards(); duoCards(); duo(); marquee(); });
-  pagesCount().then(function (n) { S.pages = n; innov(); });
+  treeInfo().then(function (t) { S.tree = t; S.pages = t ? t.n : null; innov(); storage(); });
 
   (function waitOnline(tries) {
     if (window.KBKOnline) { window.KBKOnline.watch(function (n) { S.online = n; live(); marquee(); }); return; }
