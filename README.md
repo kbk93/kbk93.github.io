@@ -415,3 +415,10 @@ localStorage) ; on peut aussi ouvrir `/stats/#karim` sur un autre appareil (`#no
 pour retirer la marque). Sur ces navigateurs, `assets/hits.js` ajoute `own.pv.*` et
 `own.sec.<partie>` (home, arts, read, fun, services, deen, other). Ses visites restent
 aussi comptées dans les totaux publics ; la page montre sa part.
+
+### Stockage GitHub (sur /stats/)
+
+Barre façon installation : place prise par le dépôt (taille avec historique donnée par
+l'API GitHub, `size`), sur la limite de 1 Go d'un site GitHub Pages, avec la répartition
+images / pages / données / code (arbre des fichiers, une seule lecture, gardée 1 h dans le
+navigateur), le nombre d'images stockées et la place qu'il reste en images.
