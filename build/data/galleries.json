@@ -4274,6 +4274,12 @@
   "items": [
    {
     "src": "/uploads/2026/12/effacee.jpg",
+    "alt": "image",
+    "title": "image",
+    "caption": "image"
+   },
+   {
+    "src": "/uploads/2026/12/effacee.jpg",
     "alt": "AI-generated caricature, idea by Karim Ben Khalifa",
     "title": "",
     "caption": ""
