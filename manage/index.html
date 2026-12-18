@@ -270,20 +270,24 @@
   .gate .sub { color: var(--muted); margin: 10px 0 18px; }
 
   /* ---------- lisibilité : page plus grande, tuiles de catégories sans image de fond ---------- */
-  body { zoom: 1.18; }
-  @supports not (zoom: 1) { html { font-size: 118%; } }
+  body { zoom: 1.3; }
+  .top { gap: 6px; }
+  .top .who b, .top .who span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .top .iconbtn { padding: 6px 10px; white-space: nowrap; flex: none; }
+  @supports not (zoom: 1) { html { font-size: 130%; } }
   .tiles { grid-template-columns: repeat(2, 1fr); gap: 10px; }
   .tilecat { aspect-ratio: auto; min-height: 84px; background: #1d1d1b; border: 1.5px solid #1d1d1b; color: #fff; }
   .tilecat::after { display: none; }
   .tilecat img, .tilecat .ph { display: none; }
-  .tilecat .tl { left: 14px; right: 40px; bottom: auto; top: 50%; transform: translateY(-50%); }
-  .tilecat .tl b { font-size: 1.08rem; font-weight: 700; text-shadow: none; }
-  .tilecat .tl small { font-size: .85rem; color: rgba(255,255,255,.72); opacity: 1; }
+  .tilecat .tl { left: 10px; right: 8px; bottom: 9px; }
+  .tilecat .tl b { font-size: .86rem; font-weight: 700; text-shadow: none; }
+ .tilecat .tl small { white-space: nowrap; }
+  .tilecat .tl small { font-size: .78rem; color: rgba(255,255,255,.72); opacity: 1; }
   .tilecat.on { background: var(--green-dark); border-color: var(--green); box-shadow: 0 0 0 2px var(--green); }
   .tilecat.on .tl b { color: #fff; }
   .tilecat.on .ck { background: #fff; color: var(--green-dark); }
   .tilecat .lk { background: rgba(255,255,255,.18); }
-  .tilecat .ck { top: 50%; transform: translateY(-50%); right: 10px; box-shadow: none; }
+  .tilecat .ck { top: 7px; right: 7px; width: 20px; height: 20px; font-size: .72rem; box-shadow: none; }
   .tilecat .lk, .tilecat .new { top: 6px; left: auto; right: 8px; }
   .tilecat.on .lk { display: none; }
   .tilecat.add { min-height: 84px; }
