@@ -270,38 +270,14 @@
   .gate .sub { color: var(--muted); margin: 10px 0 18px; }
 
   /* ---------- lisibilité : page plus grande, tuiles de catégories sans image de fond ---------- */
-  body { zoom: 2.12; }
-  @supports not (zoom: 1) { html { font-size: 212%; } }
-  .tiles { grid-template-columns: 1fr; gap: 8px; }
-  /* zoom x2.12 : tout sur une colonne pour que rien ne déborde sur téléphone */
-  html, body { overflow-x: hidden; }
-  .admin { padding: 0 8px 40px; }
-  .top { margin: 0 -8px 12px; padding-left: 8px; padding-right: 8px; gap: 6px; flex-wrap: wrap; }
-  .top .who span { display: none; }
-  .top .logo { width: 30px; height: 30px; }
-  .top .iconbtn { padding: 5px 9px; font-size: .78rem; white-space: nowrap; }
-  .mnav { margin: 0 -8px 14px; padding: 2px 8px 6px; }
-  .kinds, .seg, .switch, .colors { grid-template-columns: 1fr !important; }
-  .kinds .kind.newk { grid-column: auto !important; }
-  .mgrid { grid-template-columns: 1fr 1fr; }
-  .item { grid-template-columns: 56px 1fr; } .item img { width: 56px; height: 56px; }
-  .vcard { grid-template-columns: 1fr; }
-  .row-item { grid-template-columns: 44px 1fr; } .row-item img, .row-item .noimg { width: 44px; height: 44px; }
-  .stile { grid-template-columns: 1fr auto; } .stile .si { display: none; }
-  .step .chosen { display: none; }
-  .admin .box { padding-left: 10px !important; padding-right: 10px !important; }
-  .grp summary .ic { display: none; }
-  .admin .box { padding-left: 8px !important; padding-right: 8px !important; }
-  .tilecat .ck { right: 8px; }
-  .admin * { min-width: 0; overflow-wrap: break-word; }
-  .top .who { flex: 1 1 auto; } .top .who b { white-space: nowrap; }
-  .actionbar { left: 0; right: 0; }
+  body { zoom: 1.18; }
+  @supports not (zoom: 1) { html { font-size: 118%; } }
+  .tiles { grid-template-columns: repeat(2, 1fr); gap: 10px; }
   .tilecat { aspect-ratio: auto; min-height: 84px; background: #1d1d1b; border: 1.5px solid #1d1d1b; color: #fff; }
   .tilecat::after { display: none; }
   .tilecat img, .tilecat .ph { display: none; }
-  .tilecat .tl { left: 10px; right: 8px; bottom: auto; top: 50%; transform: translateY(-50%); }
-  .tilecat.on .tl, .tilecat .lk ~ .tl { right: 32px; }
-  .tilecat .tl b { font-size: 1rem; font-weight: 700; text-shadow: none; }
+  .tilecat .tl { left: 14px; right: 40px; bottom: auto; top: 50%; transform: translateY(-50%); }
+  .tilecat .tl b { font-size: 1.08rem; font-weight: 700; text-shadow: none; }
   .tilecat .tl small { font-size: .85rem; color: rgba(255,255,255,.72); opacity: 1; }
   .tilecat.on { background: var(--green-dark); border-color: var(--green); box-shadow: 0 0 0 2px var(--green); }
   .tilecat.on .tl b { color: #fff; }
