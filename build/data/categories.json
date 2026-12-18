@@ -18,7 +18,11 @@
   {
    "slug": "misc",
    "name": "Misc",
-   "intro": "Everything else: caricatures that don't fit in one theme. Tap any caricature to open it full screen, then swipe or use the arrows."
+   "intro": "Everything else: caricatures that don't fit in one theme. Tap any caricature to open it full screen, then swipe or use the arrows.",
+   "lock": {
+    "salt": "ca38f0b632a00f713484211db594dde6",
+    "hash": "9d34b3c72092725ca43bbbe5e9a60c568b2dc6e417bcf81599c8625e61a3bc1f"
+   }
   },
   {
    "slug": "social",
