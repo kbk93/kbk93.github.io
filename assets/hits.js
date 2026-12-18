@@ -9,6 +9,8 @@
   if (window.__kbkHits) return;
   window.__kbkHits = 1;
   if (/^\/(manage|admin)\//.test(location.pathname)) return;
+  var OWNER = false;
+  try { OWNER = localStorage.getItem('kbk-owner') === '1'; } catch (e) {}
   if (navigator.webdriver || !window.fetch) return;
   if (/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)) return;
 
@@ -101,6 +103,14 @@
     // this page
     hit(pageKey(location.pathname));
     hit('pv.all'); hit('pv.y.' + t.y); hit('pv.m.' + t.m); hit('pv.d.' + t.d);
+    // Karim's own visits (his browsers are marked when he opens /manage/ or /stats/#karim)
+    if (OWNER) {
+      var sec = location.pathname.split('/')[1] || 'home';
+      var HUB = { arts: 'arts', caricatures: 'arts', videos: 'arts', read: 'read', articles: 'read', literature: 'read', news: 'read',
+        fun: 'fun', random: 'fun', play: 'fun', lisicafe: 'fun', services: 'services', teaching: 'services', 'talk-now': 'services',
+        shopping: 'services', 'web-design': 'services', stats: 'services', alhamdulillah: 'deen', home: 'home' };
+      hit('own.pv.all'); hit('own.pv.y.' + t.y); hit('own.pv.m.' + t.m); hit('own.pv.d.' + t.d); hit('own.sec.' + (HUB[sec] || 'other'));
+    }
     // once per visit (tab session)
     var inSession = false;
     try { inSession = !!sessionStorage.getItem('kbk-hit-s'); sessionStorage.setItem('kbk-hit-s', '1'); } catch (e) {}

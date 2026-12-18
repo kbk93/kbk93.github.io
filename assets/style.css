@@ -1463,3 +1463,17 @@ usage-limit-dialog { display: none !important; }
   .st-live { gap: 6px; } .st-pill { font-size: .8rem; padding: 5px 11px; }
   .st-big { padding: 14px; } .st-big b { font-size: 1.8rem; }
 }
+/* Karim & Claude */
+.st-av { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: .85rem; color: #fff; background: var(--c); }
+.st-d-karim { --c: #2e7d4f; }
+.st-d-claude { --c: #c96442; }
+.st-duo { margin-top: 18px; display: grid; gap: 16px; }
+.st-vsbar { display: flex; height: 40px; border-radius: 12px; overflow: hidden; gap: 3px; }
+.st-vsbar i { display: flex; align-items: center; padding: 0 14px; min-width: 110px; color: #fff; font-style: normal; white-space: nowrap; }
+.st-vsbar i.k { background: linear-gradient(90deg, var(--green-dark), var(--green)); }
+.st-vsbar i.c { background: linear-gradient(90deg, #c96442, #e08a5f); justify-content: flex-end; }
+.st-small { font-size: .82rem; color: var(--muted); margin: 8px 0 0; }
+.st-fact.k { background: linear-gradient(160deg, #eaf4ee, #fff); border-color: #cfe3d6; } .st-fact.k b { color: var(--green); }
+.st-fact.c { background: linear-gradient(160deg, #fbeee7, #fff); border-color: #f0d4c6; } .st-fact.c b { color: #c96442; }
+.st-duo-facts .st-fact b { font-size: 1.7rem; }
+.st-owner { font-style: italic; }

@@ -400,3 +400,18 @@ d'après le fuseau horaire) ; une fois par visiteur `v.all`, `v.y.*`, `v.m.*`, `
 Dates à l'heure de Tunis. Aucune donnée personnelle (ni IP, ni cookie). Abacus accepte
 30 appels / 10 s par adresse : les deux scripts partagent une limite de 24 (`kbk-abacus-ts`).
 Un compteur inutilisé 6 mois expire chez Abacus. Comptage depuis le 18 décembre 2026.
+
+### Karim & Claude (sur /stats/)
+
+Section « Karim & Claude » : qui fait quoi. Dans l'historique du dépôt, les commits
+signés « Claude » sont le travail de Claude, les autres celui de Karim (commits `Admin:`
+= publications depuis Manage, le reste = pages, catégories, design, fichiers). Cartes qui
+défilent (aujourd'hui / mois / année / depuis le début), partage Karim / Claude, sujets
+sur lesquels Claude a le plus travaillé (début du message de commit), dernière action de
+chacun.
+
+Visites de Karim : `manage/index.html` marque le navigateur (`kbk-owner` dans le
+localStorage) ; on peut aussi ouvrir `/stats/#karim` sur un autre appareil (`#notkarim`
+pour retirer la marque). Sur ces navigateurs, `assets/hits.js` ajoute `own.pv.*` et
+`own.sec.<partie>` (home, arts, read, fun, services, deen, other). Ses visites restent
+aussi comptées dans les totaux publics ; la page montre sa part.
