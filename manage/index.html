@@ -268,6 +268,25 @@
   .gate { padding-top: 8vh; }
   .gate h1 { font-size: 1.6rem; margin-bottom: 4px; }
   .gate .sub { color: var(--muted); margin: 10px 0 18px; }
+
+  /* ---------- lisibilité : page plus grande, tuiles de catégories sans image de fond ---------- */
+  body { zoom: 1.18; }
+  @supports not (zoom: 1) { html { font-size: 118%; } }
+  .tiles { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .tilecat { aspect-ratio: auto; min-height: 84px; background: #fff; border: 1.5px solid var(--line); color: var(--ink); }
+  .tilecat::after { display: none; }
+  .tilecat img, .tilecat .ph { display: none; }
+  .tilecat .tl { left: 14px; right: 40px; bottom: auto; top: 50%; transform: translateY(-50%); }
+  .tilecat .tl b { font-size: 1.08rem; font-weight: 700; text-shadow: none; }
+  .tilecat .tl small { font-size: .85rem; color: var(--muted); opacity: 1; }
+  .tilecat.on { background: #e6f2ea; border-color: var(--green); box-shadow: 0 0 0 2px var(--green); }
+  .tilecat.on .tl b { color: var(--green-dark); }
+  .tilecat .ck { top: 50%; transform: translateY(-50%); right: 10px; box-shadow: none; }
+  .tilecat .lk, .tilecat .new { top: 6px; left: auto; right: 8px; }
+  .tilecat.on .lk { display: none; }
+  .tilecat.add { min-height: 84px; }
+  .grp summary .t b { font-size: 1.15rem; }
+  .grp summary .t small, .grp .note { font-size: .9rem; }
 </style>
 </head>
 <body>
@@ -1218,7 +1237,7 @@
         (G ? ' · ' + total + ' image' + (total > 1 ? 's' : '') : '') + '</small></span><span class="arr">›</span></summary>' +
         '<p class="note">' + esc(g.note) + '</p><div class="tiles">' +
         g.cats.map(function (c) {
-          return '<button type="button" class="tilecat' + (c === curCat ? ' on' : '') + '" data-s="' + c.slug + '">' + tileImg(c) +
+          return '<button type="button" class="tilecat' + (c === curCat ? ' on' : '') + '" data-s="' + c.slug + '">' +
             (c.lock ? '<span class="lk">🔒</span>' : NEWSET[c.slug] && G && !(G[c.slug] && G[c.slug].items && G[c.slug].items.length) ? '<span class="new">NOUVEAU</span>' : '') +
             '<span class="ck">✓</span><span class="tl"><b>' + esc(c.name) + '</b><small>' + countOf(c) + '</small></span></button>';
         }).join('') + '<button type="button" class="tilecat add" data-new="' + g.key + '"><span><b>+</b><small>' +
@@ -1227,7 +1246,7 @@
     $('catChosen').textContent = fullName(curCat);
     var dc = CATS.filter(function (c) { return c.slug === DAFT; })[0];
     if (dc) {
-      $('daftTh').innerHTML = G && G[DAFT] && G[DAFT].items && G[DAFT].items.length ? tileImg(dc) : '🔒';
+      $('daftTh').innerHTML = '🔒';
       $('daftInfo').textContent = (G ? countOf(dc) + ' · ' : '') + (dc.pw ? 'page privée, protégée par ton mot de passe' : 'pas encore de mot de passe');
     }
     renderLock();
