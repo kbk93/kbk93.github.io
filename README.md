@@ -370,3 +370,33 @@ MQTT publics gratuits déjà utilisés par `assets/online.js` (`window.KBKMqtt`)
 Compte = pseudo + avatar + paire de clés faite dans le navigateur (gardée sur le
 téléphone ; « code de transfert » pour un autre appareil). Profils, demandes d'ami
 et défis sont signés. Sujets : `benkhalifa.tn/v1/arena/u|on|in|g/…`.
+
+## Stats (/stats/, dans Services)
+
+La page `/stats/` montre le site en chiffres, calculés dans le navigateur du visiteur
+par `assets/stats.js`. Rien n'est stocké sur GitHub, aucune GitHub Action, rien à faire
+pour Claude : les nouveautés publiées depuis `/manage/` y apparaissent toutes seules.
+
+- Ce qui est publié : Caricatures, Arts, Articles, Vidéos, و الحمد لله, Inspirations, Tout,
+  et Innovations. Chaque chiffre défile : aujourd'hui → ce mois-ci → cette année → depuis
+  le début (touch d'une période pour la garder). Lu dans `build/data/*.json` ; la date des
+  images vient de leur nom de fichier (`-AAAAMMJJ-HHMMSS`) ou, pour les anciennes images
+  WordPress, du dossier `/AAAA/MM/` de leur adresse. Les thèmes privés (Daft) sont exclus.
+- Audience : pages vues, visiteurs, visites, pages par visite, 7 derniers jours, en ligne
+  maintenant (même compte que Random, `assets/online.js`).
+- Les plus vues : top 10 des pages (articles, thèmes, collections, catégories, pages principales).
+- Pourcentages : parts des créations, par thème / collection / catégorie, évolution du mois,
+  part contenu / améliorations, appareils, provenance, langue du navigateur, région.
+- Innovations : historique public du dépôt (API GitHub sans clé) ; commits `Admin:` =
+  publications, `Ajout :` = nouvelles pages et catégories, les autres = améliorations.
+  Le navigateur garde l'historique déjà lu et ne relit que les nouveaux commits.
+
+Les vues viennent d'`assets/hits.js`, chargé par `assets/site.js` sur toutes les pages
+(sauf `/manage/` et `/admin/`) : il incrémente des compteurs publics gratuits Abacus
+(`abacus.jasoncameron.dev`, espace `benkhalifa-tn`, sans compte ni clé). Clés :
+`pv.all`, `pv.y.AAAA`, `pv.m.AAAAMM`, `pv.d.AAAAMMJJ`, `p.<chemin>` (une par page) ;
+une fois par visite `s.all`, `s.m.AAAAMM`, `dev.*`, `src.*`, `lang.*`, `geo.*` (région devinée
+d'après le fuseau horaire) ; une fois par visiteur `v.all`, `v.y.*`, `v.m.*`, `v.d.*`.
+Dates à l'heure de Tunis. Aucune donnée personnelle (ni IP, ni cookie). Abacus accepte
+30 appels / 10 s par adresse : les deux scripts partagent une limite de 24 (`kbk-abacus-ts`).
+Un compteur inutilisé 6 mois expire chez Abacus. Comptage depuis le 18 décembre 2026.

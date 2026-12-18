@@ -316,6 +316,14 @@
   document.body.appendChild(s);
 })();
 
+// Visit counter for the Stats page (/stats/): numbers only, nothing stored on GitHub
+(function () {
+  var s = document.createElement('script');
+  s.src = '/assets/hits.js?v=20261218';
+  s.defer = true;
+  document.body.appendChild(s);
+})();
+
 // Adhkar bar under the ticker: one dhikr every 7 seconds
 (function () {
   var s = document.createElement('script');

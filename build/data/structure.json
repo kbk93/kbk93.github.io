@@ -51,7 +51,8 @@
     "teaching",
     "talk-now",
     "shopping",
-    "web-design"
+    "web-design",
+    "stats"
    ]
   }
  ],
@@ -70,7 +71,8 @@
   "teaching": "Teaching",
   "talk-now": "Talk now",
   "shopping": "Shopping",
-  "web-design": "Websites"
+  "web-design": "Websites",
+  "stats": "Stats"
  },
  "hrefs": {
   "artworks": "/arts/artworks/",
@@ -86,6 +88,7 @@
   "teaching": "/teaching/",
   "talk-now": "/talk-now/",
   "shopping": "/shopping/",
-  "web-design": "/web-design/"
+  "web-design": "/web-design/",
+  "stats": "/stats/"
  }
 }
