@@ -40,6 +40,7 @@
       lastUpdate: 'last update', ago: 'ago', min: 'min', h: 'h', d: 'd', books: 'books in Literature', pages: 'pages on the site',
       note: 'Views are counted with Abacus, a free public counter: only numbers go up (the page seen, phone or computer, browser language, a region guessed from the time zone, where the visit came from). No name, no IP address, no cookie. Images, articles and videos are counted from the site itself, and innovations from its public history on GitHub. Private pages are left out.',
       loading: 'Loading…', unavailable: 'unavailable for now',
+      duo: 'Karim & Claude', duoSub: 'Who does what on the site: Karim publishes and visits, Claude builds and fixes. Karim\'s visits are counted on the browsers where he opened his Manage page.', kPosts: 'Karim · posts', kPostsSub: 'images, articles, videos sent from Manage', kVisits: 'Karim · visits', kVisitsSub: 'pages Karim opened', kEdits: 'Karim · changes', kEditsSub: 'pages, categories, design, files', cWork: 'Claude · changes', cWorkSub: 'features built and fixes', shareWork: 'Share of all changes', shareViews: 'Karim\'s share of all views', favSec: 'Karim\'s favourite part', cTopics: 'What Claude worked on most', cLast: 'Claude\'s last change', kLast: 'Karim\'s last post', cDays: 'days Claude worked on the site', undone: 'changes undone', notOwner: 'This browser isn\'t marked as Karim\'s yet: open Manage once, or this page with #karim at the end of the address.', isOwner: 'This browser is counted as Karim\'s.', secs: { home: 'Home', arts: 'Arts', read: 'Read', fun: 'Fun', services: 'Services', deen: 'و الحمد لله', other: 'Other pages' },
       flash: ['caricatures in all', 'views today', 'visitors this month', 'articles', 'online now', 'pieces of art', 'updates this month', 'videos', 'views in all']
     },
     fr: {
@@ -70,6 +71,7 @@
       lastUpdate: 'dernière mise à jour', ago: 'il y a', min: 'min', h: 'h', d: 'j', books: 'livres dans Literature', pages: 'pages sur le site',
       note: "Les vues sont comptées avec Abacus, un compteur public gratuit : seuls des nombres augmentent (la page vue, téléphone ou ordinateur, langue du navigateur, une région devinée d'après le fuseau horaire, d'où vient la visite). Pas de nom, pas d'adresse IP, pas de cookie. Images, articles et vidéos sont comptés à partir du site lui-même, et les innovations dans son historique public sur GitHub. Les pages privées ne sont pas comptées.",
       loading: 'Chargement…', unavailable: 'indisponible pour le moment',
+      duo: 'Karim & Claude', duoSub: 'Qui fait quoi sur le site : Karim publie et visite, Claude construit et répare. Les visites de Karim sont comptées sur les navigateurs où il a ouvert sa page Manage.', kPosts: 'Karim · publications', kPostsSub: 'images, articles, vidéos envoyés depuis Manage', kVisits: 'Karim · visites', kVisitsSub: 'pages ouvertes par Karim', kEdits: 'Karim · changements', kEditsSub: 'pages, catégories, design, fichiers', cWork: 'Claude · changements', cWorkSub: 'fonctions construites et corrections', shareWork: 'Part de tous les changements', shareViews: 'Part de Karim dans toutes les vues', favSec: 'La partie préférée de Karim', cTopics: 'Ce sur quoi Claude a le plus travaillé', cLast: 'Dernier changement de Claude', kLast: 'Dernière publication de Karim', cDays: 'jours où Claude a travaillé sur le site', undone: 'changements annulés', notOwner: 'Ce navigateur n\'est pas encore marqué comme celui de Karim : ouvrez Manage une fois, ou cette page avec #karim à la fin de l\'adresse.', isOwner: 'Ce navigateur est compté comme celui de Karim.', secs: { home: 'Accueil', arts: 'Arts', read: 'Lire', fun: 'Détente', services: 'Services', deen: 'و الحمد لله', other: 'Autres pages' },
       flash: ['caricatures en tout', "vues aujourd'hui", 'visiteurs ce mois-ci', 'articles', 'en ligne', "œuvres d'art", 'mises à jour ce mois-ci', 'vidéos', 'vues en tout']
     },
     ar: {
@@ -100,6 +102,7 @@
       lastUpdate: 'آخر تحديث', ago: 'منذ', min: 'د', h: 'س', d: 'ي', books: 'كتاب في الأدب', pages: 'صفحة في الموقع',
       note: 'تُحسب المشاهدات بعدّاد عام مجاني (Abacus): تزيد أرقام فقط (الصفحة، هاتف أو حاسوب، لغة المتصفح، منطقة تقريبية حسب التوقيت، مصدر الزيارة). لا اسم ولا عنوان IP ولا كوكيز. الصور والمقالات والفيديوهات تُحسب من الموقع نفسه، والابتكارات من سجله العام على GitHub. الصفحات الخاصة غير محسوبة.',
       loading: 'جارٍ التحميل…', unavailable: 'غير متاح حاليًا',
+      duo: 'كريم و Claude', duoSub: 'من يفعل ماذا في الموقع: كريم ينشر ويزور، و Claude يبني ويصلح. زيارات كريم تُحسب في المتصفحات التي فتح فيها صفحة Manage.', kPosts: 'كريم · منشورات', kPostsSub: 'صور ومقالات وفيديوهات من Manage', kVisits: 'كريم · زيارات', kVisitsSub: 'صفحات فتحها كريم', kEdits: 'كريم · تغييرات', kEditsSub: 'صفحات وأصناف وتصميم وملفات', cWork: 'Claude · تغييرات', cWorkSub: 'وظائف مبنية وإصلاحات', shareWork: 'حصة كل منهما من التغييرات', shareViews: 'حصة كريم من كل المشاهدات', favSec: 'القسم المفضل لكريم', cTopics: 'أكثر ما اشتغل عليه Claude', cLast: 'آخر تغيير من Claude', kLast: 'آخر منشور لكريم', cDays: 'يوم اشتغل فيه Claude على الموقع', undone: 'تغيير ملغى', notOwner: 'هذا المتصفح غير معلَّم كمتصفح كريم: افتح Manage مرة، أو هذه الصفحة مع ‎#karim في آخر العنوان.', isOwner: 'هذا المتصفح محسوب كمتصفح كريم.', secs: { home: 'الرئيسية', arts: 'فنون', read: 'اقرأ', fun: 'ترفيه', services: 'خدمات', deen: 'و الحمد لله', other: 'صفحات أخرى' },
       flash: ['كاريكاتير في المجموع', 'مشاهدة اليوم', 'زائر هذا الشهر', 'مقال', 'متصل الآن', 'عمل فني', 'تحديث هذا الشهر', 'فيديو', 'مشاهدة في المجموع']
     }
   };
@@ -108,6 +111,10 @@
     return 'en';
   }
   var lang = getLang(), L = TXT[lang];
+  if (/^#karim$/i.test(location.hash)) { try { localStorage.setItem('kbk-owner', '1'); } catch (e) {} }
+  if (/^#notkarim$/i.test(location.hash)) { try { localStorage.removeItem('kbk-owner'); } catch (e) {} }
+  var OWNER = false;
+  try { OWNER = localStorage.getItem('kbk-owner') === '1'; } catch (e) {}
   var START = '2026-12-18';
   var PERIODS = ['today', 'month', 'year', 'all'];
 
@@ -222,9 +229,14 @@
   // ---------- GitHub history (innovations) ----------
   var API = 'https://api.github.com/repos/kbk93/kbk93.github.io/commits?per_page=100&page=';
   function loadHistory() {
-    var h = lsGet('kbk-stats-git') || { head: null, list: [], at: 0 };
+    var h = lsGet('kbk-stats-git2') || { head: null, list: [], at: 0 };
     if (h.list.length && Date.now() - h.at < 20 * 60000) return Promise.resolve(h);
     var got = [], page = 1;
+    function entry(x) {
+      var msg = (x.commit.message || '').split('\n')[0], who = /claude/i.test(x.commit.author.name || '') ? 'c' : 'k';
+      var topic = msg.indexOf(':') > 0 && msg.indexOf(':') < 30 ? msg.slice(0, msg.indexOf(':')) : msg.split(/\s+/).slice(0, 2).join(' ');
+      return [new Date(x.commit.author.date).getTime(), kind(msg), who, topic.replace(/\s+$/, '').slice(0, 26)];
+    }
     function kind(msg) {
       if (/^Admin:/.test(msg)) return 'c';
       if (/^Merge /.test(msg) || /^Revert /.test(msg)) return 'x';
@@ -239,7 +251,7 @@
         var stop = false;
         for (var i = 0; i < arr.length; i++) {
           if (arr[i].sha === h.head) { stop = true; break; }
-          got.push([new Date(arr[i].commit.author.date).getTime(), kind(arr[i].commit.message || '')]);
+          got.push(entry(arr[i]));
         }
         if (!stop && arr.length === 100 && page < 25) { page++; return step(); }
       });
@@ -251,18 +263,18 @@
     }).then(function (arr) {
       if (!arr.length) return h;
       firstSha = arr[0].sha;
-      if (firstSha === h.head) { h.at = Date.now(); lsSet('kbk-stats-git', h); return h; }
+      if (firstSha === h.head) { h.at = Date.now(); lsSet('kbk-stats-git2', h); return h; }
       // newer commits: read pages until the last one we knew
       var stop = false;
       for (var i = 0; i < arr.length; i++) {
         if (arr[i].sha === h.head) { stop = true; break; }
-        got.push([new Date(arr[i].commit.author.date).getTime(), kind(arr[i].commit.message || '')]);
+        got.push(entry(arr[i]));
       }
       var p = Promise.resolve();
       if (!stop && arr.length === 100) { page = 2; p = step(); }
       return p.then(function () {
         h = { head: firstSha, list: got.concat(h.head ? h.list : []), at: Date.now() };
-        lsSet('kbk-stats-git', h);
+        lsSet('kbk-stats-git2', h);
         return h;
       });
     }).catch(function () { return h.list.length ? h : null; });
@@ -383,6 +395,8 @@
       '<ol class="st-top" id="st-top"></ol></section>' +
       '<section class="st-sec"><h2 id="st-h-pct"></h2><p class="st-sub" id="st-s-pct"></p>' +
       '<div class="st-pct" id="st-pct"></div></section>' +
+      '<section class="st-sec st-duo-sec"><h2 id="st-h-duo"></h2><p class="st-sub" id="st-s-duo"></p>' +
+      '<div class="st-grid st-duo-grid" id="st-duo-cards"></div><div class="st-duo" id="st-duo"></div></section>' +
       '<section class="st-sec"><h2 id="st-h-inn"></h2><p class="st-sub" id="st-s-inn"></p>' +
       '<div class="st-inn" id="st-inn"></div></section>' +
       '<p class="st-note" id="st-note"></p>';
@@ -396,6 +410,7 @@
     $('st-h-aud').textContent = L.audience; $('st-s-aud').textContent = L.audienceSub;
     $('st-h-top').textContent = L.mostViewed; $('st-s-top').textContent = L.mostViewedSub;
     $('st-h-pct').textContent = L.pct; $('st-s-pct').textContent = L.pctSub;
+    $('st-h-duo').textContent = L.duo; $('st-s-duo').textContent = L.duoSub;
     $('st-h-inn').textContent = L.innovTitle; $('st-s-inn').textContent = L.innovSub2;
     $('st-note').textContent = L.note;
     var per = $('st-periods');
@@ -415,7 +430,21 @@
     });
     return { imp: r, newp: n };
   }
+  function gitCount(test) {
+    if (!S.git) return null;
+    var r = { today: 0, month: 0, year: 0, all: 0 };
+    S.git.list.forEach(function (c) {
+      if (!test(c)) return;
+      var dt = tnParts(new Date(c[0]));
+      PERIODS.forEach(function (p) { if (inPeriod(dt, p)) r[p]++; });
+    });
+    return r;
+  }
   function cardData(k) {
+    if (k === 'kPosts') return gitCount(function (c) { return c[1] === 'c'; });
+    if (k === 'kEdits') return gitCount(function (c) { return c[2] === 'k' && c[1] !== 'c' && c[1] !== 'x'; });
+    if (k === 'cWork') return gitCount(function (c) { return c[2] === 'c' && c[1] !== 'x'; });
+    if (k === 'kVisits') return ('own.pv.all' in V) ? { today: V['own.pv.d.' + NOW.d] || 0, month: V['own.pv.m.' + NOW.m] || 0, year: V['own.pv.y.' + NOW.y] || 0, all: V['own.pv.all'] || 0 } : null;
     if (k === 'innov') { var ic = innovCounts(); return ic ? ic.imp : null; }
     return S.content ? S.content[k] : null;
   }
@@ -573,6 +602,62 @@
     box.innerHTML = out;
   }
 
+  var DUO_KEYS = ['kPosts', 'kVisits', 'kEdits', 'cWork'];
+  var SECS = ['home', 'arts', 'read', 'fun', 'services', 'deen', 'other'];
+  function duoCards() {
+    var box = $('st-duo-cards');
+    box.innerHTML = DUO_KEYS.map(function (k) {
+      var d = cardData(k);
+      var rows = PERIODS.map(function (p, i) {
+        return '<li data-i="' + i + '"><span>' + esc(L[p]) + '</span><b>' + (d ? nf(d[p]) : '…') + '</b></li>';
+      }).join('');
+      return '<article class="st-card st-d-' + (k === 'cWork' ? 'claude' : 'karim') + '" data-k="' + k + '">' +
+        '<header><span class="st-av">' + (k === 'cWork' ? '✳' : 'K') + '</span><h3>' + esc(L[k]) + '</h3></header>' +
+        '<div class="st-roll"><div class="st-roll-in" data-v></div></div>' +
+        '<p class="st-roll-l" data-l></p><p class="st-card-sub">' + esc(L[k + 'Sub']) + '</p>' +
+        '<ul class="st-mini">' + rows + '</ul></article>';
+    }).join('');
+    roll(true);
+  }
+  function duo() {
+    var box = $('st-duo'), out = '';
+    var list = S.git ? S.git.list : [];
+    var kc = 0, cc = 0, undone = 0, cDays = {}, topics = {}, cLast = 0, kLast = 0;
+    list.forEach(function (c) {
+      if (c[1] === 'x') { if (c[2] === 'c') undone++; return; }
+      if (c[2] === 'c') {
+        cc++; cDays[tnParts(new Date(c[0])).d] = 1; if (!cLast) cLast = c[0];
+        var t = c[3] || '';
+        if (t && !/^(Revert|Merge)/.test(t)) topics[t] = (topics[t] || 0) + 1;
+      } else { kc++; if (c[1] === 'c' && !kLast) kLast = c[0]; }
+    });
+    if (kc + cc) {
+      var kp = Math.round(kc / (kc + cc) * 100);
+      out += '<div class="st-box wide st-vs"><h3>' + esc(L.shareWork) + '</h3>' +
+        '<div class="st-vsbar"><i class="k" style="flex:' + kc + '"><b>Karim ' + nf(kp) + ' %</b></i><i class="c" style="flex:' + cc + '"><b>Claude ' + nf(100 - kp) + ' %</b></i></div>' +
+        '<p class="st-small">' + nf(kc) + ' · ' + nf(cc) + '</p></div>';
+    }
+    var own = V['own.pv.all'], allv = V['pv.all'];
+    var favN = 0, fav = null;
+    SECS.forEach(function (k) { var n = V['own.sec.' + k] || 0; if (n > favN) { favN = n; fav = k; } });
+    function fact(n, label, cls) { return '<div class="st-fact' + (cls ? ' ' + cls : '') + '"><b>' + n + '</b><span>' + esc(label) + '</span></div>'; }
+    out += '<div class="st-inn st-duo-facts">' +
+      fact(own != null && allv ? nf(Math.round(own / allv * 1000) / 10) + ' %' : '—', L.shareViews, 'k') +
+      fact(fav ? esc(L.secs[fav]) : '—', L.favSec, 'k') +
+      fact(kLast ? agoTxt(kLast) : '—', L.kLast, 'k') +
+      fact(cLast ? agoTxt(cLast) : '—', L.cLast, 'c') +
+      fact(nf(Object.keys(cDays).length), L.cDays, 'c') +
+      fact(nf(undone), L.undone, 'c') + '</div>';
+    var top = Object.keys(topics).map(function (t) { return { name: t, n: topics[t] }; }).sort(function (a, b) { return b.n - a.n; }).slice(0, 8);
+    var boxes = '';
+    if (top.length) boxes += bars(L.cTopics, top);
+    var secRows = SECS.map(function (k) { return { name: L.secs[k], n: V['own.sec.' + k] }; }).sort(function (a, b) { return (b.n || 0) - (a.n || 0); });
+    if (own) boxes += bars(L.favSec, secRows);
+    if (boxes) out += '<div class="st-boxes">' + boxes + '</div>';
+    out += '<p class="st-small st-owner">' + esc(OWNER ? L.isOwner : L.notOwner) + '</p>';
+    box.innerHTML = out;
+  }
+  function agoTxt(t) { return (lang !== 'en' ? esc(L.ago) + ' ' : '') + ago(t) + (lang === 'en' ? ' ' + L.ago : ''); }
   function ago(t) {
     var s = Math.max(0, (Date.now() - t) / 1000);
     if (s < 3600) return Math.max(1, Math.round(s / 60)) + ' ' + L.min;
@@ -625,11 +710,11 @@
     track.className = 'st-mq-track run';
   }
 
-  function all() { heads(); cards(); audience(); top(); pct(); innov(); live(); marquee(); }
+  function all() { heads(); cards(); duoCards(); audience(); top(); pct(); duo(); innov(); live(); marquee(); }
   var redrawT = null;
   function redraw() {
     if (redrawT) return;
-    redrawT = setTimeout(function () { redrawT = null; audience(); top(); pct(); live(); marquee(); }, 400);
+    redrawT = setTimeout(function () { redrawT = null; audience(); top(); pct(); duo(); duoCards(); live(); marquee(); }, 400);
   }
 
   // language buttons in the header
@@ -656,17 +741,18 @@
     var p2 = ['dev.mobile', 'dev.desktop', 'dev.tablet', 'src.direct', 'src.search', 'src.social', 'src.ai', 'src.site', 'src.other',
       'lang.ar', 'lang.fr', 'lang.en', 'lang.other', 'geo.tn', 'geo.fr', 'geo.eu', 'geo.arab', 'geo.am', 'geo.other'];
     var p3 = LAST7.slice(0, 6).map(function (d) { return 'pv.d.' + d; });
+    var pOwn = ['own.pv.all', 'own.pv.y.' + NOW.y, 'own.pv.m.' + NOW.m, 'own.pv.d.' + NOW.d].concat(SECS.map(function (k) { return 'own.sec.' + k; }));
     var p4 = S.candidates.map(function (c) { return pageKey(c.href); });
     if (fresh) { redraw(); return; }
     // wait a moment so this page's own visit (assets/hits.js) is counted first
     setTimeout(function () {
-      readCounters(p1, redraw).then(function () { return readCounters(p2.concat(p3), redraw); })
+      readCounters(p1, redraw).then(function () { return readCounters(pOwn.concat(p2, p3), redraw); })
         .then(function () { saveViews(); return readCounters(p4, redraw); })
         .then(function () { saveViews(); redraw(); });
     }, 1800);
   });
 
-  loadHistory().then(function (h) { S.git = h || false; innov(); pct(); cards(); marquee(); });
+  loadHistory().then(function (h) { S.git = h || false; innov(); pct(); cards(); duoCards(); duo(); marquee(); });
   pagesCount().then(function (n) { S.pages = n; innov(); });
 
   (function waitOnline(tries) {
