@@ -55,8 +55,15 @@
   .switch small { display: block; font-weight: 400; font-size: .75rem; }
 
   /* ---------- what do you publish? ---------- */
-  .kinds { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0 0 16px; }
-  @media (max-width: 520px) { .kinds { grid-template-columns: 1fr 1fr; } }
+  .kinds { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 0 0 16px; }
+  @media (max-width: 520px) { .kinds { grid-template-columns: 1fr 1fr; } .kinds .kind.newk { grid-column: span 2; } }
+  .kind.daftk svg { stroke: #1d1d1b; }
+  .kind.daftk.on { border-color: #1d1d1b; box-shadow: 0 0 0 2px #1d1d1b inset; background: #f4f4f2; }
+  .daftcard { display: flex; align-items: center; gap: 12px; }
+  .daftcard .th { width: 64px; height: 64px; border-radius: 14px; overflow: hidden; background: #1d1d1b; color: #fff; display: grid; place-items: center; font-size: 1.4rem; flex: none; }
+  .daftcard .th img { width: 100%; height: 100%; object-fit: cover; }
+  .daftcard b { display: block; font-size: 1.02rem; }
+  .daftcard small { color: var(--muted); font-size: .82rem; }
   .kind.newk svg { stroke: var(--mustard, #c9a227); }
   .kind { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; text-align: left; border: 1px solid var(--line); background: #fff;
     border-radius: 16px; padding: 12px 11px; font: inherit; cursor: pointer; color: var(--ink); transition: border-color .15s, box-shadow .15s; }
@@ -321,6 +328,9 @@
         <button type="button" class="kind on" id="tabImages">
           <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>
           <b>Images</b><small>Caricatures, Arts, Inspirations</small></button>
+        <button type="button" class="kind daftk" id="tabDaft">
+          <svg viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.3"/></svg>
+          <b>Daft</b><small>Mes caricatures privées, en 2 gestes</small></button>
         <button type="button" class="kind" id="tabArticle">
           <svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/></svg>
           <b>Article</b><small>Articles<br>ou <bdi lang="ar">و الحمد لله</bdi></small></button>
@@ -335,7 +345,12 @@
 
       <!-- Images -->
       <div id="modeImages">
-        <div class="box">
+        <div class="box hidden" id="daftBox">
+          <div class="daftcard"><span class="th" id="daftTh">🔒</span>
+            <div><b>Caricatures · Daft 🔒</b><small id="daftInfo">Page privée, protégée par ton mot de passe</small></div></div>
+          <div id="daftLock"></div>
+        </div>
+        <div class="box" id="catBox">
           <div class="step"><span class="n">1</span><b>Où ?</b><span class="chosen" id="catChosen"></span></div>
           <div id="cats"></div>
           <div id="lockBox"></div>
@@ -509,7 +524,8 @@
     { key: 'car', icon: '✏️', name: 'Caricatures', note: 'Générées par IA à partir de tes idées.', cats: [
       { slug: 'funny', name: 'Funny' }, { slug: 'politics', name: 'Politics' }, { slug: 'architecture', name: 'Architecture' },
       { slug: 'misc', name: 'Misc' }, { slug: 'social', name: 'Social' }, { slug: 'it', name: 'IT' },
-      { slug: 'work', name: 'Work' }, { slug: 'huh', name: 'Huh!' }, { slug: 'junk', name: 'Junk' }] },
+      { slug: 'work', name: 'Work' }, { slug: 'huh', name: 'Huh!' }, { slug: 'junk', name: 'Junk' },
+      { slug: 'daft', name: 'Daft', lock: true, pw: true }] },
     { key: 'art', icon: '🎨', name: 'Arts · Collections', note: 'Tes œuvres, générées par IA à partir de tes idées.', cats: [
       { slug: 'palestine', name: 'Palestine 🇵🇸' }, { slug: 'orient', name: 'Orient & miniatures' },
       { slug: 'patterns', name: 'Patterns & tiles' }, { slug: 'mediterranean', name: 'Mediterranean' },
@@ -533,6 +549,7 @@
     BCATS = c.articles.map(function (x) { return { slug: x.slug, name: x.name }; });
     if (window.KBKPure) window.KBKPure.setCats(c);
     if (curCat) curCat = catOf(curCat.slug);
+    $('tabDaft').classList.toggle('hidden', !hasDaft());
     renderBcats();
   }
   function catOf(slug) { return CATS.filter(function (c) { return c.slug === slug; })[0] || CATS[0]; }
@@ -1128,8 +1145,20 @@
     setBusy: function (v) { busy = !!v; } };
 
   // ---------- switches ----------
+  var DAFT = 'daft', prevCat = null;
+  function hasDaft() { return CATS.some(function (c) { return c.slug === DAFT; }); }
   function setMode(m) {
-    $('tabImages').classList.toggle('on', m === 'images');
+    if (m === 'daft' && !hasDaft()) m = 'images';
+    var daft = m === 'daft', wasDaft = $('tabDaft').classList.contains('on');
+    $('tabDaft').classList.toggle('hidden', !hasDaft());
+    $('tabDaft').classList.toggle('on', daft);
+    if (daft && !wasDaft) { prevCat = curCat; curCat = catOf(DAFT); }
+    if (!daft && wasDaft) { curCat = prevCat && prevCat.slug !== DAFT ? catOf(prevCat.slug) : curCat; }
+    $('catBox').classList.toggle('hidden', daft);
+    $('daftBox').classList.toggle('hidden', !daft);
+    if (daft) { m = 'images'; $('modeImages').setAttribute('data-daft', '1'); } else $('modeImages').removeAttribute('data-daft');
+    if (curCat) { renderCats(); renderList(); }
+    $('tabImages').classList.toggle('on', m === 'images' && !daft);
     $('tabArticle').classList.toggle('on', m === 'article');
     $('tabVideo').classList.toggle('on', m === 'video');
     $('tabNew').classList.toggle('on', m === 'new');
@@ -1140,8 +1169,10 @@
     if (m !== 'new') nReturn = null;
     if (m === 'new') nUpdate();
     msg('pubMsg');
-    try { localStorage.setItem('kbk-admin-mode', m); } catch (e) {}
+    try { localStorage.setItem('kbk-admin-mode', daft ? 'daft' : m); } catch (e) {}
   }
+  function isDaft() { return $('modeImages').hasAttribute('data-daft'); }
+  $('tabDaft').addEventListener('click', function () { setMode('daft'); });
   $('tabImages').addEventListener('click', function () { setMode('images'); });
   $('tabArticle').addEventListener('click', function () { setMode('article'); });
   $('tabVideo').addEventListener('click', function () { setMode('video'); });
@@ -1194,6 +1225,11 @@
           { car: 'Nouveau thème', art: 'Nouvelle collection', insp: 'Nouvelle catégorie' }[g.key] + '</small></span></button></div></details>';
     }).join('');
     $('catChosen').textContent = fullName(curCat);
+    var dc = CATS.filter(function (c) { return c.slug === DAFT; })[0];
+    if (dc) {
+      $('daftTh').innerHTML = G && G[DAFT] && G[DAFT].items && G[DAFT].items.length ? tileImg(dc) : '🔒';
+      $('daftInfo').textContent = (G ? countOf(dc) + ' · ' : '') + (dc.pw ? 'page privée, protégée par ton mot de passe' : 'pas encore de mot de passe');
+    }
     renderLock();
     Array.prototype.forEach.call($('cats').querySelectorAll('.tilecat'), function (b) {
       b.addEventListener('click', function () {
@@ -1214,9 +1250,13 @@
   // so its page gets assets/catlock.js and its card a padlock.
   var lockOpen = false;
   function renderLock() {
-    var box = $('lockBox'), c = curCat;
+    // The password is managed in the Daft tab. In Images, the box only shows for a
+    // theme that is already private (to change or remove its password): no more
+    // accidental password on a public theme.
+    var daft = isDaft(), box = $(daft ? 'daftLock' : 'lockBox'), c = curCat;
+    $(daft ? 'lockBox' : 'daftLock').innerHTML = '';
     if (!box) return;
-    if (!c || c.group.key !== 'car') { box.innerHTML = ''; return; }
+    if (!c || c.group.key !== 'car' || (!daft && !c.lock)) { box.innerHTML = ''; return; }
     var st = c.lock ? (c.pw ? 'Privée' : 'Privée · pas de mot de passe') : 'Publique';
     box.innerHTML = '<details class="lockbox"' + (lockOpen ? ' open' : '') + '><summary>🔒 Page privée (mot de passe)<span class="st' + (c.lock ? ' on' : '') + '">' + st + '</span></summary><div class="in">' +
       '<p class="small" style="margin:0 0 12px">' + (c.lock
