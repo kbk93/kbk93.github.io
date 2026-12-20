@@ -295,7 +295,7 @@
     ]).then(function (r) {
       var tree = r[0].tree || [], g = { img: 0, pages: 0, data: 0, code: 0, other: 0 }, bytes = 0, files = 0, imgs = 0;
       var n = tree.filter(function (f) {
-        return /(^|\/)index\.html$/.test(f.path) && !/^(admin|manage|build|assets|uploads|compteur)\//.test(f.path);
+        return /(^|\/)index\.html$/.test(f.path) && !/^(admin|manage|build|assets|uploads|compteur|kbk-affaires)\//.test(f.path);
       }).length;
       tree.forEach(function (f) {
         if (f.type !== 'blob') return;
