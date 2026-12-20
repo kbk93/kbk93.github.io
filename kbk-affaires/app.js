@@ -258,6 +258,9 @@ function start() {
   $('#nav').innerHTML = TABS.map(t => `<button data-a="tab" data-t="${t[0]}">${svg(t[2])}${t[1]}</button>`).join('');
   render();
 }
+const ZOOMS = [['1', 'Normal'], ['1.15', 'Grand'], ['1.3', 'Très grand'], ['1.5', 'Énorme']];
+const zoomNow = () => +(document.documentElement.style.zoom || 1);
+function applyZoom(z) { document.documentElement.style.zoom = z; document.documentElement.style.setProperty('--z', z); try { localStorage.setItem('kbk-aff-zoom', z); } catch (e) {} }
 function applyTheme() { const t = S.settings.theme; if (t === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.dataset.theme = t; }
 async function lockNow() { await flush(); await kvDel('devkey'); location.reload(); }
 
@@ -385,9 +388,9 @@ document.addEventListener('pointerdown', e => {
   e.preventDefault(); e.stopPropagation();
   const card = grip.closest('.kc'), id = card.dataset.id, board = $('#board');
   const g = card.cloneNode(true); g.className = 'kc ghost'; document.body.appendChild(g);
-  card.classList.add('drag');
+  card.classList.add('drag'); document.body.classList.add('dragging'); board.style.scrollSnapType = 'none';
   let x = e.clientX, y = e.clientY, over = null, raf;
-  const place = () => { g.style.left = (x - 130) + 'px'; g.style.top = (y - 24) + 'px'; };
+  const place = () => { const z = zoomNow(); g.style.left = (x / z - 130) + 'px'; g.style.top = (y / z - 24) + 'px'; };
   const pick = () => { const el = document.elementFromPoint(x, y); const c = el && el.closest('.col'); if (c !== over) { over && over.classList.remove('over'); over = c; over && over.classList.add('over'); } };
   const loop = () => {
     if (x < 50) board.scrollLeft -= 14; else if (x > innerWidth - 50) board.scrollLeft += 14;
@@ -398,7 +401,7 @@ document.addEventListener('pointerdown', e => {
   const mv = ev => { x = ev.clientX; y = ev.clientY; place(); };
   const up = ev => {
     removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
-    dragEnd = Date.now(); cancelAnimationFrame(raf); g.remove(); card.classList.remove('drag'); over && over.classList.remove('over');
+    dragEnd = Date.now(); cancelAnimationFrame(raf); g.remove(); card.classList.remove('drag'); document.body.classList.remove('dragging'); board.style.scrollSnapType = ''; over && over.classList.remove('over');
     if (ev.type === 'pointercancel') return;
     x = ev.clientX; y = ev.clientY; pick();
     const col = over || (document.elementFromPoint(x, y) || {closest: () => null}).closest('.col');
@@ -642,6 +645,9 @@ function rReglages() {
   const s = S.settings;
   $('#main').innerHTML = `
   ${installEvt ? `<div class="banner"><span>Installe l'appli sur ton écran d'accueil pour l'ouvrir comme une vraie appli.</span><button class="btn sm pri" data-a="install">Installer</button></div>` : ''}
+  <div class="sec">Taille du texte</div>
+  <div class="card" style="display:grid;gap:12px"><div class="seg g4">${ZOOMS.map(z => `<button data-a="zoom" data-z="${z[0]}" class="${String(zoomNow()) === z[0] ? 'on' : ''}">${z[1]}</button>`).join('')}</div>
+   <p class="mute" style="margin:0">Tout grandit ensemble : textes, boutons, cartes. Le réglage reste enregistré sur ce téléphone.</p></div>
   <div class="sec">Options de chaque paramètre</div>
   ${PARAMS.map(p => `<details class="set"><summary>${p[1]}<span class="mute" style="margin-left:auto;margin-right:10px;font-weight:500">${(S.opts[p[0]] || []).length}</span></summary><div>${optList(p[0])}</div></details>`).join('')}
   ${S.fields.map(f => f.kind === 'choix' ? `<details class="set"><summary>${esc(f.label)} (champ perso)<span class="mute" style="margin-left:auto;margin-right:10px;font-weight:500">${(S.opts['cf_' + f.id] || []).length}</span></summary><div>${optList('cf_' + f.id)}</div></details>` : '').join('')}
@@ -782,6 +788,7 @@ const ACT = {
     if (!r || !r.label) return; const f = {id: uid(), label: r.label, kind: r.kind}; S.fields.push(f); if (f.kind === 'choix') S.opts['cf_' + f.id] = []; save(); render();
   },
   delfield: async t => { const f = S.fields.find(x => x.id === t.dataset.id); if (!(await yes(`Supprimer le champ « ${f.label} » et ses valeurs dans tous les projets ?`))) return; S.fields = S.fields.filter(x => x !== f); delete S.opts['cf_' + f.id]; S.projects.forEach(p => { delete p.cf[f.id]; }); save(); render(); },
+  zoom: t => { applyZoom(t.dataset.z); render(); },
   export: exportJson, csv: exportCsv, import: importFile, lock: lockNow, chpw: changePw,
   install: async () => { if (!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt = null; render(); }
 };

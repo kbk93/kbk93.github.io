@@ -22,6 +22,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:400 var(--fs)/1.45 Inter,Roboto,"Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%}
+body.dragging{-webkit-user-select:none;user-select:none}
 body{overflow-x:hidden;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
@@ -31,7 +32,7 @@ h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.01em}
 /* ---------- verrou ---------- */
 #lock{position:fixed;inset:0;z-index:100;background:#0d0f0e;color:#eef1ee;display:grid;place-items:center;padding:24px}
 #lock .box{width:min(380px,100%);display:grid;gap:14px}
-#lock .mark{width:56px;height:56px;border-radius:14px;background:#2f8f62;display:grid;place-items:center;font-weight:800;letter-spacing:.02em;color:#fff;font-size:18px}
+#lock .mark{width:64px;height:64px;border-radius:16px;display:block}
 #lock h1{font-size:30px;line-height:1.1}
 #lock p{margin:0;color:#98a09a}
 #lock input[type=password],#lock input[type=text]{width:100%;padding:15px 16px;border-radius:14px;border:1px solid #2a2f2c;background:#161918;color:#eef1ee;font-size:18px;outline:none}
@@ -59,6 +60,7 @@ nav.bar button.on{color:var(--acc)}
 .grow{flex:1}
 .seg{display:flex;background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px}
 .seg button{flex:1;padding:8px 10px;border-radius:9px;font-weight:600;font-size:15px;color:var(--mute);white-space:nowrap}
+.seg.g4{display:grid;grid-template-columns:1fr 1fr}
 .seg button.on{background:var(--acc);color:var(--acc-ink)}
 .search{flex:1;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--sheet);outline:none}
 .search:focus,.in:focus{border-color:var(--acc)}
@@ -87,11 +89,11 @@ nav.bar button.on{color:var(--acc)}
 .soon{color:var(--warn);font-weight:700}
 /* ---------- kanban ---------- */
 .board{display:flex;gap:12px;overflow-x:auto;padding:12px 2px 24px;scroll-snap-type:x proximity;align-items:flex-start;margin:0 -14px;padding-left:14px;padding-right:14px}
-.col{flex:0 0 min(82vw,320px);scroll-snap-align:start;background:var(--sheet2);border:1px solid var(--line);border-radius:var(--r);padding:10px;display:grid;gap:8px;min-height:120px}
+.col{flex:0 0 min(calc(82vw / var(--z,1)),320px);scroll-snap-align:start;background:var(--sheet2);border:1px solid var(--line);border-radius:var(--r);padding:10px;display:grid;gap:8px;min-height:120px}
 .col.over{outline:2px dashed var(--acc);outline-offset:-2px}
 .col h3{display:flex;align-items:center;gap:8px;font-size:16px;padding:2px 4px}
 .col h3 small{color:var(--mute);font-weight:600;margin-left:auto;font-size:13px}
-.kc{background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:11px 12px;display:grid;gap:5px;position:relative;text-align:left;width:100%}
+.kc{-webkit-user-select:none;user-select:none;background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:11px 12px;display:grid;gap:5px;position:relative;text-align:left;width:100%}
 .kc .nm{font-weight:700;padding-right:30px;line-height:1.25}
 .kc .no{font-size:13px;color:var(--acc);font-weight:700}
 .kc .sub{font-size:14px;color:var(--mute)}
@@ -101,7 +103,7 @@ nav.bar button.on{color:var(--acc)}
 .kc.drag{opacity:.35}
 .addcol{flex:0 0 150px;border:1.5px dashed var(--line);border-radius:var(--r);padding:16px;color:var(--mute);font-weight:600;min-height:90px}
 /* ---------- tableau ---------- */
-.tw{overflow:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--sheet);margin-top:12px;max-height:calc(100vh - 230px)}
+.tw{overflow:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--sheet);margin-top:12px;max-height:calc(100vh / var(--z,1) - 230px)}
 table{border-collapse:separate;border-spacing:0;font-size:15px;min-width:100%}
 th,td{padding:10px 12px;text-align:left;white-space:nowrap;border-bottom:1px solid var(--line)}
 th{position:sticky;top:0;background:var(--sheet2);font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);cursor:pointer;z-index:2}
@@ -204,7 +206,7 @@ details.set>div{padding:0 15px 15px;display:grid;gap:10px}
 <body>
 <section id="lock">
   <form class="box" id="lockform" autocomplete="off">
-    <div class="mark">KBK</div>
+    <img class="mark" src="icons/icon-192.png" alt="">
     <h1>Affaires</h1>
     <p>Suivi privé des projets du cabinet. Entre ton mot de passe.</p>
     <input id="pw" type="password" placeholder="Mot de passe" autocomplete="current-password" enterkeyhint="go">
@@ -223,6 +225,7 @@ details.set>div{padding:0 15px 15px;display:grid;gap:10px}
 <div id="ov"></div>
 <section class="sheet" id="sh"></section>
 <div id="toast"></div>
+<script>try{var z=localStorage.getItem("kbk-aff-zoom")||"1.15";document.documentElement.style.zoom=z;document.documentElement.style.setProperty("--z",z)}catch(e){}</script>
 <script src="app.js"></script>
 </body>
 </html>
