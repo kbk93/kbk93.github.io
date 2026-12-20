@@ -201,7 +201,30 @@ details.set>div{padding:0 15px 15px;display:grid;gap:10px}
 #toast.on{opacity:1}
 .banner{display:flex;gap:10px;align-items:center;background:var(--acc-soft);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:15px}
 .banner span{flex:1}
+
+.fsz{gap:6px}.fsz .ib{width:auto;min-width:42px;padding:0 8px;font-weight:800;font-size:15px;color:var(--ink)}
+header.top #hacts{margin-left:auto}
+.kchips{display:flex;flex-wrap:wrap;gap:8px;padding:2px 0 10px;scrollbar-width:none}
+.kchip{flex:none;border:1px solid var(--line);background:var(--sheet);color:var(--ink);border-radius:999px;padding:9px 16px;font-weight:700;font-size:15px}
+.kchip small{opacity:.6;margin-left:4px}.kchip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ktool{margin-bottom:4px}.ktool .in{width:auto;border-radius:999px;font-weight:700;padding:10px 16px}
+.kgrid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr))}
+.kcard{position:relative;border:0;border-radius:24px;padding:20px 22px;text-align:left;color:#fff;background:var(--c);display:flex;flex-direction:column;gap:4px;font-family:Manrope,Inter,system-ui,sans-serif;box-shadow:0 10px 26px -16px var(--c);transition:transform .15s;width:100%}
+.kcard:active{transform:scale(.985)}
+.kcard .hd{display:flex;justify-content:space-between;gap:10px;font-size:15px;font-weight:600;opacity:.9}
+.kcard .hd .no{font-weight:800;opacity:.85}
+.kcard .tt{font-size:28px;font-weight:800;line-height:1.15;letter-spacing:-.01em;margin:2px 0 6px}
+.kcard .kq{padding-top:10px;border-top:1px solid rgba(255,255,255,.22);margin-top:6px}
+.kcard .kq:first-of-type{border-top:0;padding-top:2px}
+.kcard .kq-l{font-size:14px;font-weight:600;opacity:.85;margin-bottom:2px}
+.kcard .ymd{font-size:20px;font-weight:600;line-height:1.15}
+.kcard .ymd b{font-size:46px;font-weight:800;line-height:1;letter-spacing:-.03em}
+.kcard .ymd.sm b{font-size:34px}
+.kcard .unit{font-size:14px;font-weight:600;opacity:.88;margin-top:4px}
+.kcard .pg{height:5px;border-radius:9px;background:rgba(255,255,255,.28);margin-top:12px;overflow:hidden}
+.kcard .pg i{display:block;height:100%;background:#fff;border-radius:9px}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
 <section id="lock">
@@ -217,7 +240,7 @@ details.set>div{padding:0 15px 15px;display:grid;gap:10px}
 </section>
 
 <div id="app" class="hide">
-  <header class="top"><h1 id="ttl">Projets</h1><div id="hacts" class="row"></div></header>
+  <header class="top"><h1 id="ttl">Projets</h1><div id="hacts" class="row"></div><div class="row fsz"><button class="ib" data-a="fsm" aria-label="Texte plus petit">A−</button><button class="ib" data-a="fsp" aria-label="Texte plus grand">A+</button></div></header>
   <main id="main"></main>
   <button class="fab" id="fab" aria-label="Nouveau projet"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
   <nav class="bar" id="nav"></nav>

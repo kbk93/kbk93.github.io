@@ -1,6 +1,6 @@
 /* KBK · Affaires — service worker : tout fonctionne hors ligne.
    Stratégie : on sert le cache tout de suite, et on le met à jour en arrière-plan. */
-const V = 'kbk-affaires-v3';
+const V = 'kbk-affaires-v4';
 const SHELL = ['./', 'index.html', 'app.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

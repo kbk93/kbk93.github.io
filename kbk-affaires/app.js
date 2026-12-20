@@ -260,6 +260,7 @@ function start() {
 }
 const ZOOMS = [['1', 'Normal'], ['1.15', 'Grand'], ['1.3', 'Très grand'], ['1.5', 'Énorme']];
 const zoomNow = () => +(document.documentElement.style.zoom || 1);
+function stepZoom(d) { const z = Math.round(Math.min(2, Math.max(.8, zoomNow() + d)) * 100) / 100; applyZoom(z); render(); toast('Taille du texte : ' + Math.round(z * 100) + ' %'); }
 function applyZoom(z) { document.documentElement.style.zoom = z; document.documentElement.style.setProperty('--z', z); try { localStorage.setItem('kbk-aff-zoom', z); } catch (e) {} }
 function applyTheme() { const t = S.settings.theme; if (t === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.dataset.theme = t; }
 async function lockNow() { await flush(); await kvDel('devkey'); location.reload(); }
@@ -563,45 +564,44 @@ document.addEventListener('change', e => { const k = e.target.dataset && e.targe
 
 /* ================= onglet Compteur ================= */
 let CM = (() => { const d = new Date(); return {y: d.getFullYear(), m: d.getMonth(), sel: todayS()}; })();
+const CCOL = {late: '#e5484d', done: '#1f9d6b', wait: '#e08a00', run: '#3d5afe', none: '#5f6b66'};
+const ymdHtml = o => { const p = []; if (o.y) p.push([o.y, o.y > 1 ? 'ans' : 'an']); if (o.m) p.push([o.m, 'mois']); if (o.d || !p.length) p.push([o.d, o.d > 1 ? 'jours' : 'jour']); return p.length > 1 ? p.slice(0, -1).map(x => `<b>${x[0]}</b> ${x[1]}`).join(', ') + ' et ' + `<b>${p[p.length - 1][0]}</b> ${p[p.length - 1][1]}` : `<b>${p[0][0]}</b> ${p[0][1]}`; };
+const tot = n => n >= 30 ? ` · ${n.toLocaleString('fr-FR')} jours au total` : '';
+function cState(p, c) { if (c.done) return 'done'; if (c.lateDays != null) return 'late'; if (p.statut === 'En attente' || c.future) return 'wait'; return (p.dcontact || p.dlivr) ? 'run' : 'none'; }
 function rCompteur() {
-  const mode = S.settings.cmode;
-  const list = S.projects.filter(p => (p.dcontact || p.dlivr) && (mode === 'tous' || (mode === 'cours' ? !isDone(p) : isDone(p))));
-  list.sort((a, b) => { const ca = counter(a), cb = counter(b); const va = ca.lateDays != null ? -1e6 + (-ca.lateDays) : ca.resteDays ?? 1e9, vb = cb.lateDays != null ? -1e6 + (-cb.lateDays) : cb.resteDays ?? 1e9; return va - vb; });
-  $('#hacts').innerHTML = `<button class="btn sm" data-a="calnow">Aujourd'hui</button>`;
-  const first = new Date(CM.y, CM.m, 1), start = (first.getDay() + 6) % 7, dim = new Date(CM.y, CM.m + 1, 0).getDate();
-  const ev = {};
-  S.projects.forEach(p => {
-    if (p.dcontact) (ev[p.dcontact] = ev[p.dcontact] || []).push({p, t: 'c'});
-    if (p.dlivr) (ev[p.dlivr] = ev[p.dlivr] || []).push({p, t: !isDone(p) && p.dlivr < todayS() ? 'd' : 'l'});
-  });
-  let cells = '';
-  for (let i = 0; i < start; i++) cells += '<button class="o" disabled></button>';
-  for (let d = 1; d <= dim; d++) {
-    const s = `${CM.y}-${pad(CM.m + 1)}-${pad(d)}`, e = ev[s] || [];
-    const dots = [...new Set(e.map(x => x.t))].map(t => `<i class="${t === 'c' ? '' : t}"></i>`).join('');
-    cells += `<button data-a="calday" data-d="${s}" class="${s === todayS() ? 'today' : ''} ${s === CM.sel ? 'sel' : ''}">${d}<span class="dots">${dots}</span></button>`;
-  }
-  const selEv = ev[CM.sel] || [];
-  const mname = new Intl.DateTimeFormat('fr-FR', {month: 'long', year: 'numeric'}).format(first);
-  $('#main').innerHTML = `<div class="cal"><div class="hdm"><button class="ib" data-a="calprev">${svg('left')}</button><b>${mname}</b><button class="ib" data-a="calnext">${svg('right')}</button></div>
-   <div class="cg">${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(x => `<div class="dn">${x}</div>`).join('')}${cells}</div>
-   <div class="legend"><span><i></i>Contact</span><span><i style="background:var(--acc)"></i>Livraison</span><span><i style="background:var(--bad)"></i>Livraison dépassée</span></div></div>
-   <div class="sec">${esc(dfull.format(pd(CM.sel)))}</div>
-   ${selEv.length ? `<div class="plist">${selEv.map(x => `<button class="pc" data-a="open" data-id="${x.p.id}"><div class="t"><span class="no">${esc(x.p.aff) || '—'}</span><span class="nm grow">${esc(x.p.nom) || 'Sans nom'}</span></div><div class="sub">${x.t === 'c' ? 'Contact du maître d\'ouvrage' : x.t === 'l' ? 'Date de livraison' : 'Livraison dépassée'}</div></button>`).join('')}</div>` : '<div class="mute" style="padding:4px 2px">Rien ce jour-là.</div>'}
-   <div class="sec">Compteurs</div>
-   <div class="seg" style="margin-bottom:12px">${[['cours', 'En cours'], ['tous', 'Tous'], ['fini', 'Terminés']].map(v => `<button data-a="cmode" data-v="${v[0]}" class="${mode === v[0] ? 'on' : ''}">${v[1]}</button>`).join('')}</div>
-   <div class="plist">${list.length ? list.map(cCard).join('') : '<div class="empty">Aucun projet avec une date.</div>'}</div>`;
+  const mode = S.settings.cmode, sort = S.settings.csort || 'near';
+  const all = S.projects.filter(p => p.dcontact || p.dlivr);
+  const n = m => all.filter(p => m === 'tous' || (m === 'cours' ? !isDone(p) : isDone(p))).length;
+  let list = all.filter(p => mode === 'tous' || (mode === 'cours' ? !isDone(p) : isDone(p))).map(p => [p, counter(p)]);
+  const key = ([p, c]) => c.lateDays != null ? -1e6 - c.lateDays : c.resteDays != null ? c.resteDays : c.done ? 1e8 - (c.passeDays || 0) : 1e7;
+  if (sort === 'near') list.sort((a, b) => key(a) - key(b));
+  else if (sort === 'livr') list.sort((a, b) => (a[0].dlivr || '9999').localeCompare(b[0].dlivr || '9999'));
+  else if (sort === 'contact') list.sort((a, b) => (b[0].dcontact || '').localeCompare(a[0].dcontact || ''));
+  else list.sort((a, b) => (a[0].nom || '').localeCompare(b[0].nom || '', 'fr'));
+  const grp = {late: [], run: [], wait: [], done: [], none: []};
+  list.forEach(x => grp[cState(x[0], x[1])].push(x));
+  const block = (t, k) => grp[k].length ? `<div class="sec">${t}</div><div class="kgrid">${grp[k].map(x => kCard(...x)).join('')}</div>` : '';
+  $('#main').innerHTML = `<div class="kchips">${[['cours', 'En cours'], ['tous', 'Tous'], ['fini', 'Terminés']].map(v => `<button data-a="cmode" data-v="${v[0]}" class="kchip${mode === v[0] ? ' on' : ''}">${v[1]} <small>${n(v[0])}</small></button>`).join('')}</div>
+   <div class="ktool"><select class="in" id="csort" aria-label="Trier">${[['near', 'Les plus proches'], ['livr', 'Par date de livraison'], ['contact', 'Contact récent'], ['nom', 'Par nom']].map(o => `<option value="${o[0]}" ${sort === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></div>
+   ${list.length ? block('En retard', 'late') + block('En cours', 'run') + block('En attente', 'wait') + block('Sans date de livraison', 'none') + block('Terminés', 'done') : '<div class="empty">Aucun projet avec une date.</div>'}
+   <p class="mute" style="text-align:center;margin:22px 0 8px">${list.length} projet${list.length > 1 ? 's' : ''} · tout est enregistré sur ce téléphone</p>`;
+  const sel = $('#csort'); if (sel) sel.onchange = () => { S.settings.csort = sel.value; save(); rCompteur(); };
 }
-function cCard(p) {
-  const c = counter(p);
-  let left;
-  if (c.done) left = `<small>Livraison</small><b>${c.delta == null || !p.dlivr ? 'Terminé' : c.delta === 0 ? 'Dans les temps' : c.delta > 0 ? fmtYMD(c.deltaYmd) : fmtYMD(c.deltaYmd)}</b><span>${p.dlivr ? (c.delta > 0 ? 'de retard' : c.delta < 0 ? 'd\'avance' : '') : ''}${p.fin ? ' · terminé le ' + fd(p.fin) : ''}</span>`;
-  else if (c.lateDays != null) left = `<small>En retard de</small><b class="late">${fmtYMD(c.late)}</b><span>${c.lateDays} jours · prévu le ${fd(p.dlivr)}</span>`;
-  else if (c.resteDays != null) left = `<small>Temps restant</small><b class="${c.resteDays <= 14 ? 'soon' : ''}">${c.resteDays === 0 ? 'C\'est aujourd\'hui' : fmtYMD(c.reste)}</b><span>${c.resteDays} jours · livraison le ${fd(p.dlivr)}</span>`;
-  else left = `<small>Livraison</small><b>—</b><span>pas de date</span>`;
-  const right = c.future ? `<small>Démarre dans</small><b>${fmtYMD(c.startIn)}</b><span>contact le ${fd(p.dcontact)}</span>` : p.dcontact ? `<small>${c.done ? 'Durée totale' : 'Temps passé'}</small><b>${fmtYMD(c.passe)}</b><span>${c.passeDays} jours · depuis le ${fd(p.dcontact)}</span>` : `<small>Temps passé</small><b>—</b><span>pas de date de contact</span>`;
-  return `<button class="cn" data-a="open" data-id="${p.id}"><div class="h"><span class="nm">${esc(p.nom) || 'Sans nom'}</span><span class="no" style="color:var(--acc);font-weight:700;font-size:14px">${esc(p.aff)}</span></div>
-   <div class="two"><div class="tm">${right}</div><div class="tm">${left}</div></div>${c.pct != null ? `<div class="bar2"><b style="width:${c.pct}%;${c.lateDays != null ? 'background:var(--bad)' : ''}"></b></div>` : ''}</button>`;
+function kCard(p, c) {
+  const st = cState(p, c);
+  const head = [p.etude, p.loc].filter(Boolean).map(esc).join(' · ') || esc(p.statut || 'Projet');
+  let a = '', b = '';
+  if (c.future) a = `<div class="kq-l">Démarre dans</div><div class="ymd">${ymdHtml(c.startIn)}</div><div class="unit">contact le ${fd(p.dcontact)}</div>`;
+  else if (p.dcontact) a = `<div class="kq-l">${c.done ? 'Durée totale' : 'Depuis le ' + fd(p.dcontact)}</div><div class="ymd">${ymdHtml(c.passe)}</div><div class="unit">écoulés${tot(c.passeDays)}</div>`;
+  if (c.done) b = p.dlivr && c.delta ? `<div class="kq-l">Livré</div><div class="ymd sm">${ymdHtml(c.deltaYmd)}</div><div class="unit">${c.delta > 0 ? 'de retard' : 'd\'avance'}${p.fin ? ' · terminé le ' + fd(p.fin) : ''}</div>` : `<div class="kq-l">Terminé</div><div class="unit">${p.fin ? 'le ' + fd(p.fin) : ''}</div>`;
+  else if (c.lateDays != null) b = `<div class="kq-l">Livraison prévue le ${fd(p.dlivr)}</div><div class="ymd sm">${ymdHtml(c.late)}</div><div class="unit">de retard${tot(c.lateDays)}</div>`;
+  else if (c.resteDays != null) b = `<div class="kq-l">Livraison le ${fd(p.dlivr)}</div><div class="ymd sm">${c.resteDays === 0 ? '<b>Aujourd\'hui</b>' : ymdHtml(c.reste)}</div><div class="unit">${c.resteDays === 0 ? '' : 'restants' + tot(c.resteDays)}</div>`;
+  else b = `<div class="kq-l">Temps restant</div><div class="unit">pas de date de livraison</div>`;
+  return `<button class="kcard" style="--c:${CCOL[st]}" data-a="open" data-id="${p.id}">
+    <div class="hd"><span>${head}</span><span class="no">${esc(p.aff)}</span></div>
+    <div class="tt">${esc(p.nom) || 'Sans nom'}</div>
+    ${a ? `<div class="kq">${a}</div>` : ''}<div class="kq">${b}</div>
+    ${c.pct != null && !c.done ? `<div class="pg"><i style="width:${c.pct}%"></i></div>` : ''}</button>`;
 }
 
 /* ================= onglet Bilan ================= */
@@ -790,6 +790,7 @@ const ACT = {
   },
   delfield: async t => { const f = S.fields.find(x => x.id === t.dataset.id); if (!(await yes(`Supprimer le champ « ${f.label} » et ses valeurs dans tous les projets ?`))) return; S.fields = S.fields.filter(x => x !== f); delete S.opts['cf_' + f.id]; S.projects.forEach(p => { delete p.cf[f.id]; }); save(); render(); },
   zoom: t => { applyZoom(t.dataset.z); render(); },
+  fsm: () => stepZoom(-.1), fsp: () => stepZoom(.1),
   export: exportJson, csv: exportCsv, import: importFile, lock: lockNow, chpw: changePw,
   install: async () => { if (!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt = null; render(); }
 };
