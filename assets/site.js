@@ -130,7 +130,10 @@
   var ar = (txt.match(/[\u0600-\u06FF]/g) || []).length;
   var lat = (txt.match(/[A-Za-z\u00C0-\u017F]/g) || []).length;
   var pageLang = ar > lat ? 'ar' : 'en';
-  if (pageLang === 'ar') document.documentElement.lang = 'ar';
+  // An article can say its own language (<div data-src-lang="fr" hidden>): French posts
+  var forced = main && main.querySelector('[data-src-lang]');
+  if (forced && ['en', 'fr', 'ar'].indexOf(forced.getAttribute('data-src-lang')) > -1) pageLang = forced.getAttribute('data-src-lang');
+  if (pageLang !== 'en') document.documentElement.lang = pageLang;
   // The page's own language, kept apart: the translator later changes <html lang>
   document.documentElement.setAttribute('data-page-lang', pageLang);
 
@@ -217,7 +220,7 @@
   var LANGS = ['en', 'fr', 'ar'];
   function pick() {
     try { var v = localStorage.getItem('kbk-lang'); if (LANGS.indexOf(v) > -1) return v; } catch (e) {}
-    return document.documentElement.lang === 'ar' ? 'ar' : 'en';
+    var pl = document.documentElement.getAttribute('data-page-lang'); return pl === 'fr' ? 'fr' : (document.documentElement.lang === 'ar' ? 'ar' : 'en');
   }
   function apply() {
     var l = pick();
@@ -261,7 +264,7 @@
   document.body.appendChild(box);
   function lang() {
     try { var l = localStorage.getItem('kbk-lang'); if (TIP[l]) return l; } catch (e) {}
-    return document.documentElement.lang === 'ar' ? 'ar' : 'en';
+    var pl = document.documentElement.getAttribute('data-page-lang'); return pl === 'fr' ? 'fr' : (document.documentElement.lang === 'ar' ? 'ar' : 'en');
   }
   function apply() {
     main.style.zoom = STEPS[i] === 1 ? '' : STEPS[i];
@@ -336,7 +339,7 @@
 (function () {
   if (!document.querySelector('.wrap.narrow > article')) return;
   var s = document.createElement('script');
-  s.src = '/assets/listen.js?v=20261212';
+  s.src = '/assets/listen.js?v=20261220';
   s.defer = true;
   document.body.appendChild(s);
 })();

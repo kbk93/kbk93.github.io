@@ -14,7 +14,7 @@
   var LANGS = ['en', 'fr', 'ar'];
   function lang() {
     try { var v = localStorage.getItem('kbk-lang'); if (LANGS.indexOf(v) > -1) return v; } catch (e) {}
-    return document.documentElement.lang === 'ar' ? 'ar' : 'en';
+    var pl = document.documentElement.getAttribute('data-page-lang'); return pl === 'fr' ? 'fr' : (document.documentElement.lang === 'ar' ? 'ar' : 'en');
   }
   var T = {
     en: { listen: 'Listen', pause: 'Pause', stop: 'Stop', speed: 'Reading speed' },
