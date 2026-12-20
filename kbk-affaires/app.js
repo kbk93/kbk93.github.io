@@ -731,7 +731,8 @@ function importFile() {
     if (r === 'replace') { if (!(await yes('Tout remplacer par le contenu du fichier ? Les données actuelles seront perdues.'))) return; S = migrate(data); }
     else {
       const inc = migrate(clone(data));
-      inc.projects.forEach(p => { const j = S.projects.findIndex(q => q.id === p.id); if (j >= 0) S.projects[j] = p; else S.projects.push(p); });
+      // même projet = même identifiant, ou même N° d'affaire : on met à jour au lieu de créer un doublon
+      inc.projects.forEach(p => { let j = S.projects.findIndex(q => q.id === p.id); if (j < 0 && p.aff) j = S.projects.findIndex(q => String(q.aff).trim() === String(p.aff).trim()); if (j >= 0) S.projects[j] = Object.assign({}, p, {id: S.projects[j].id, jrn: (S.projects[j].jrn || []).concat(p.jrn || []), cf: Object.assign({}, S.projects[j].cf, p.cf)}); else S.projects.push(p); });
       for (const k of Object.keys(inc.opts)) { S.opts[k] = S.opts[k] || []; inc.opts[k].forEach(o => { if (!S.opts[k].some(x => x.n === o.n)) S.opts[k].push(o); }); }
       inc.fields.forEach(f => { if (!S.fields.some(x => x.id === f.id)) S.fields.push(f); });
     }
