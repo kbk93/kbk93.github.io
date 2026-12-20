@@ -4604,6 +4604,19 @@
  },
  "archidiary": {
   "intro": [],
-  "items": []
+  "items": [
+   {
+    "src": "/uploads/2026/12/archidiary-20261220-152329-1-claudethinking.jpg",
+    "alt": "AI-generated artwork, idea by Karim Ben Khalifa: Claudethinking",
+    "title": "Claudethinking",
+    "caption": "Im seriously thinking about getting Claude AI inshallah, for myself"
+   },
+   {
+    "src": "/uploads/2026/12/archidiary-20261220-152329-2-claude-winning-card.jpg",
+    "alt": "AI-generated artwork, idea by Karim Ben Khalifa: Claude winning card",
+    "title": "Claude winning card",
+    "caption": "Is Claude AI, the winning card ?..."
+   }
+  ]
  }
 }
