@@ -3,7 +3,7 @@
 <meta name="robots" content="noindex,nofollow"><title>État des IA · Talk now</title>
 <style>body{font:16px/1.5 Inter,system-ui,sans-serif;max-width:680px;margin:24px auto;padding:0 16px;color:#1d1d1b;background:#fbfaf6}
 button{font:inherit;padding:12px 20px;border:0;border-radius:12px;background:#2e7d4f;color:#fff}li{margin:8px 0;overflow-wrap:anywhere}</style></head>
-<body><h1>État des IA de Talk now</h1><p>Pose une petite question à chaque IA gratuite d'OVH, depuis ce navigateur. Limite : 2 questions par minute et par IA.</p>
+<body><h1>État des IA de Talk now</h1><p>Pose une petite question à chaque IA gratuite d'OVH, depuis ce navigateur. Limite : 2 questions par minute et par IA ; « 429 » veut dire « limite de la minute atteinte », pas « en panne ».</p>
 <button id="go">Tester</button><p id="sum" role="status"></p><ul id="out"></ul>
 <script>
 const B="https://oai.endpoints.kepler.ai.cloud.ovh.net/v1";
@@ -12,10 +12,16 @@ document.getElementById("go").onclick=async()=>{
   let ids;try{ids=(await(await fetch(B+"/models")).json()).data.filter(m=>m.max_completion_tokens>0&&!/guard|translate|summari|embed|ocr|tts/i.test(m.id)).map(m=>m.id);}catch(e){sum.textContent="Liste OVH injoignable : "+e.message;return;}
   await Promise.all(ids.map(async id=>{
     const li=document.createElement("li");li.textContent=id+" : …";out.append(li);const t=Date.now(),c=new AbortController(),k=setTimeout(()=>c.abort(),40000);
-    try{const r=await fetch(B+"/chat/completions",{method:"POST",signal:c.signal,headers:{"Content-Type":"application/json"},body:JSON.stringify({model:id,max_tokens:600,messages:[{role:"user",content:"Réponds en une phrase : quelle est la capitale de la Tunisie ?"}]})});
-      const s=await r.text();let a="";try{a=(JSON.parse(s).choices[0].message.content||"").trim()}catch(e){}
+    try{const r=await fetch(B+"/chat/completions",{method:"POST",signal:c.signal,headers:{"Content-Type":"application/json"},body:JSON.stringify({model:id,max_tokens:1500,stream:true,messages:[{role:"user",content:"Réponds en une phrase : quelle est la capitale de la Tunisie ?"}]})});
+      const s=await r.text();let a="";s.split("\n").forEach(l=>{if(/^data:\s*\{/.test(l))try{a+=JSON.parse(l.slice(5)).choices[0].delta.content||""}catch(e){}});a=a.trim();
       if(r.ok&&a)ok++;li.textContent=(r.ok&&a?"✅ ":"❌ ")+id+" · "+((Date.now()-t)/1000).toFixed(1)+" s · "+r.status+" · "+(a||s).slice(0,160);
     }catch(e){li.textContent="❌ "+id+" · "+((Date.now()-t)/1000).toFixed(1)+" s · "+e.message}finally{clearTimeout(k)}}));
+  // micro : une seconde de son, juste pour voir si le service accepte
+  const n=16000,v=new DataView(new ArrayBuffer(44+n*2)),w=(o,t)=>[...t].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+  w(0,"RIFF");v.setUint32(4,36+n*2,true);w(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,n,true);v.setUint32(28,n*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,n*2,true);
+  const mic=document.createElement("li");out.append(mic);
+  try{const f=new FormData();f.append("file",new Blob([v.buffer],{type:"audio/wav"}),"t.wav");f.append("model","whisper-large-v3-turbo");
+    const r=await fetch(B+"/audio/transcriptions",{method:"POST",body:f});mic.textContent=(r.ok?"✅":"❌")+" Micro (Whisper) · "+r.status+" · "+(await r.text()).slice(0,120);}catch(e){mic.textContent="❌ Micro (Whisper) · "+e.message}
   sum.textContent="Terminé : "+ok+" IA sur "+ids.length+" répondent.";
 };
 </script></body></html>
