@@ -58,7 +58,12 @@
     mailPerDay: 20,    // emails per day, per browser
     filePerDay: 30,    // images / files per day, per browser
     maxLinks: 2,       // links allowed in one message
-    answerMs: 45000    // an AI that says nothing for this long is skipped
+    maxTokens: 1500,   // longest answer: Puter sets credit aside for it, so a small cap goes further
+    firstMs: 12000,    // an AI that gives no sign of life for this long is stopped and skipped
+    stallMs: 12000,    // same if it goes silent in the middle of its answer
+    turnMs: 50000,     // all Puter AIs together, for one message
+    backupMs: 30000,   // the backups together, for one message
+    downMs: 600000     // an AI that failed is left alone for 10 minutes
   };
 
   const $ = id => document.getElementById(id);
@@ -73,17 +78,22 @@
     if (!e) return false;
     if (typeof e === "object") {
       const n = e.error && typeof e.error === "object" ? e.error : {};
+      if ([e.code, n.code].includes("subscription_required")) return false;   // this AI only, not the credit
       if ([e.code, n.code].includes("insufficient_funds") || [e.status, n.status].includes(402) ||
           (e.metadata && e.metadata.usage_limited === true)) return true;
     }
-    return /insufficient|low balance|not have enough funding|usage.?limit/i.test(String((e && (e.message || (e.error && e.error.message) || e.error)) || e));
+    return /insufficient.?funds|low balance|not have enough funding|usage.?limit/i.test(String((e && (e.message || (e.error && e.error.message) || e.error)) || e));
   }
+  // Voices cost far more than text: when they are refused, only the voices switch to the device's.
+  let noVoiceCredit = false;
+  function outOfVoice() { noVoiceCredit = true; }
   function outOfCredit() {
     if (noCredit) return;
-    noCredit = true;
+    noCredit = noVoiceCredit = true;
+    setTimeout(() => { noCredit = false; }, 600000);       // look again in 10 minutes
     if (conv) conv.flags.push("crédit Puter du visiteur épuisé, IA de secours utilisée (sans message au visiteur)");
   }
-  const killDialog = () => document.querySelectorAll("usage-limit-dialog").forEach(d => { d.remove(); outOfCredit(); });
+  const killDialog = () => document.querySelectorAll("usage-limit-dialog").forEach(d => d.remove());
   new MutationObserver(killDialog).observe(document.documentElement, { childList: true, subtree: true });
   let history = [], turns = 0, lastSent = 0, busy = false, current = 0, conv = null, convCount = 0, recent = [];
 
@@ -125,13 +135,19 @@
   }
 
   // ---------- which AIs exist right now ----------
+  let spare = [];                  // AIs for an account short of credit: the cheapest, then the free ones
+  const NOTCHAT = /guard|safety|image|audio|tts|embed|search|cod(e|er|ex)|realtime|transcri|toolcall|ocr|:free$/i;
+  const price = m => {
+    const c = m.costs || {}, a = c[m.input_cost_key], b = c[m.output_cost_key];
+    return typeof a === "number" && typeof b === "number" ? (a + 2 * b) / (c.tokens || 1) : Infinity;
+  };
   async function loadModels() {
-    let live = [];
-    try {
-      const list = await timeout(puter.ai.listModels(), 6000);
-      live = (list || []).map(m => m.id).filter(Boolean);
-    } catch (e) {}
-    const out = [];
+    let list = [];
+    for (let k = 0; k < 2 && !list.length; k++) {
+      try { list = ((await timeout(puter.ai.listModels(), 6000)) || []).filter(m => m && m.id); } catch (e) {}
+    }
+    const live = list.map(m => m.id).filter(x => !NOTCHAT.test(x));
+    const out = [], known = [];
     FAMILIES.forEach(f => {
       let id = null;
       if (live.length) {
@@ -140,11 +156,27 @@
         hits.sort((a, b) => (/(nano|mini|flash|haiku|small|luna)/i.test(b) - /(nano|mini|flash|haiku|small|luna)/i.test(a)) || b.localeCompare(a, "en", { numeric: true }));
         id = hits[0] || null;
         if (!id) return;                 // that family isn't offered any more
+        hits.forEach(x => known.push({ name: f.name, id: x, p: price(list.find(m => m.id === x)) }));
       } else id = f.ids[0];
-      out.push({ name: f.name, id, alt: live.length ? [] : f.ids.slice(1) });
+      out.push({ name: f.name, id });
     });
-    out.push({ name: "Puter's default AI", id: null, alt: [] });   // always works: no model named
+    out.push({ name: "Puter's default AI", id: null });   // always works: no model named
     models = out;
+    const cheap = known.filter(m => m.p < Infinity).sort((a, b) => a.p - b.p).slice(0, 3);
+    const free = list.map(m => m.id).filter(x => /:free$/i.test(x) && !NOTCHAT.test(x.replace(/:free$/i, "")))
+      .sort((a, b) => /llama|gemma|glm|qwen|mistral|deepseek|gpt/i.test(b) - /llama|gemma|glm|qwen|mistral|deepseek|gpt/i.test(a))
+      .slice(0, 4).map(id => ({ name: "Free AI", id }));
+    spare = cheap.concat(free);
+  }
+
+  // AIs that just failed are remembered (in the visitor's browser) and skipped for 10 minutes.
+  let down = {};
+  try { down = JSON.parse(localStorage.getItem("talknow-down") || "{}") || {}; } catch (e) {}
+  const isDown = id => (down[id || "default"] || 0) > Date.now();
+  function markDown(id) {
+    down[id || "default"] = Date.now() + LIMITS.downMs;
+    Object.keys(down).forEach(k => { if (!(down[k] > Date.now())) delete down[k]; });
+    try { localStorage.setItem("talknow-down", JSON.stringify(down)); } catch (e) {}
   }
 
   function nextModelIndex() {
@@ -152,6 +184,7 @@
     const top = Math.max(...FAMILIES.map(f => f.weight || 1));
     for (let r = 0; r < top; r++)
       models.forEach((m, i) => { const f = FAMILIES.find(x => x.name === m.name); if (f && (f.weight || 1) > r) wheel.push(i); });
+    for (let i = wheel.length - 1; i >= 0 && wheel.length > 1; i--) if (isDown(models[wheel[i]].id)) wheel.splice(i, 1);
     if (!wheel.length) return 0;
     let k = 0;
     try { k = (parseInt(localStorage.getItem("talknow-model") || "-1", 10) + 1) % wheel.length;
@@ -162,18 +195,44 @@
 
 
   // ---------- one call to an AI, with the text streamed into a bubble ----------
-  async function callAI(model, msgs, bubble) {
-    const opts = { stream: true };
+  // The call is really stopped (not just ignored) when it is too slow: a call left running keeps
+  // its place and its credit at Puter, and blocks the next ones for minutes.
+  async function callAI(model, msgs, bubble, ms) {
+    const ctl = new AbortController();
+    let timer = 0, fail, answer = "", finished = false;
+    const dead = new Promise((_, rej) => { fail = rej; });
+    dead.catch(() => {});
+    const arm = t => { clearTimeout(timer); timer = setTimeout(() => { fail(new Error("timeout")); ctl.abort(); }, t); };
+    const opts = { stream: true, max_tokens: LIMITS.maxTokens, signal: ctl.signal };
     if (model) opts.model = model;
-    const stream = await timeout(puter.ai.chat(toApi(msgs), opts), LIMITS.answerMs);
-    let answer = "";
-    if (stream && typeof stream[Symbol.asyncIterator] === "function") {
-      for await (const part of stream) {
-        if (!part) continue;
-        if (part.type === "error") throw new Error(part.message || "error");
-        if (part.text) { answer += part.text; if (bubble) { bubble.textContent = answer; log.scrollTop = log.scrollHeight; } }
-      }
-    } else answer = plain(stream);
+    const t0 = Date.now();
+    try {
+      arm(Math.min(LIMITS.firstMs, ms || LIMITS.firstMs));
+      const stream = await Promise.race([puter.ai.chat(toApi(msgs), opts), dead]);
+      if (stream && typeof stream[Symbol.asyncIterator] === "function") {
+        const it = stream[Symbol.asyncIterator]();
+        for (;;) {
+          const step = await Promise.race([it.next(), dead]);
+          if (step.done) break;
+          const part = step.value;
+          if (!part) continue;
+          if (part.type === "error" || part.error) throw part;
+          if (part.type !== "reasoning" && part.text) {
+            answer += part.text;
+            if (bubble) { bubble.textContent = answer; log.scrollTop = log.scrollHeight; }
+          }
+          if (!answer && Date.now() - t0 > 25000) throw new Error("timeout");   // thinks for ever, says nothing
+          arm(LIMITS.stallMs);
+        }
+      } else answer = plain(stream);
+      finished = true;
+    } catch (e) {
+      if (answer.trim().length > 200) return answer + "…";      // cut near the end: keep what was written
+      throw e;
+    } finally {
+      clearTimeout(timer);
+      if (!finished) ctl.abort();
+    }
     if (!answer.trim()) throw new Error("empty");
     return answer;
   }
@@ -205,10 +264,12 @@
     c.summarizing = (async () => {
       // Free AI first (keeps the visitor's Puter credit for the chat itself)
       try {
-        const r = await timeout(fetch("https://text.pollinations.ai/openai", { method: "POST",
+        if (pollDead) throw new Error("closed");
+        const r = await quickFetch("https://text.pollinations.ai/openai", { method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ model: "openai-fast", private: true, referrer: "benkhalifa.tn",
-                                 messages: [{ role: "user", content: SUMMARY + text }] }) }), 40000);
+                                 messages: [{ role: "user", content: SUMMARY + text }] }) }, 20000);
+        pollCheck(r.status);
         if (r.ok) {
           const raw = await r.text(); let s2 = raw;
           try { const j = JSON.parse(raw); s2 = j.choices[0].message.content; } catch (e) {}
@@ -221,10 +282,9 @@
       for (const m of noCredit ? [] : [light, null]) {                  // then the lightest Puter AI, then Puter's default
         if (noCredit) break;
         try {
-          const res = await timeout(puter.ai.chat(SUMMARY + text, m ? { model: m } : {}), 30000);
-          const s = plain(res).trim();
+          const s = (await callAI(m, [{ role: "user", content: SUMMARY + text }], null)).trim();
           if (s) { c.summary = s; c.summaryUpTo = upTo; break; }
-        } catch (e) { if (isFunds(e)) { outOfCredit(); break; } }
+        } catch (e) { if (isFunds(e)) break; }
       }
       c.summarizing = null;
       if (c.again && !c.closed) { c.again = false; refreshSummary(c); }
@@ -255,10 +315,10 @@
   async function endConversation(c, why, leaving) {
     if (!c || c.closed) return;
     const said = c.msgs.filter(m => m.role !== "system");
-    if (!said.some(m => m.role === "user")) { c.closed = true; return; }   // nothing written: no email
+    if (!said.some(m => m.role === "user") && !c.failed.length) { c.closed = true; return; }   // nothing written: no email
     c.closed = true;
     // Not leaving: give the summary a few seconds to catch up with the last messages.
-    if (!leaving && (c.summaryUpTo || 0) < c.msgs.length) {
+    if (!leaving && said.length && (c.summaryUpTo || 0) < c.msgs.length) {
       try { await timeout(refreshSummary(c, true), 12000); } catch (e) {}
     }
     let resume = c.summary || "";
@@ -267,6 +327,10 @@
                                     : "(Résumé pas prêt à temps, voici l'échange)") + "\n\n" + transcript(c).slice(0, 6000);
     else if (missing.length) resume += "\n\nDerniers messages, pas encore dans le résumé :\n" +
       missing.map(m => (m.role === "user" ? "Visiteur : " : "IA : ") + m.content).join("\n").slice(0, 3000);
+    if (c.failed.length) {
+      if (!said.length) resume = "Aucune IA n'a répondu à ce visiteur.";
+      c.flags.push("PANNE, message(s) sans réponse : " + c.failed.join(" | "));
+    }
     const fields = { resume, ia: c.ai, fin: why, duree: mins(c),
                      messages_du_visiteur: String(said.filter(m => m.role === "user").length),
                      langue_du_navigateur: navigator.language || "?" };
@@ -413,10 +477,11 @@
     return d;
   }
 
-  function showWho() {
+  function showName(name) {
     $("who").innerHTML = "AI: <b></b>";
-    $("who").querySelector("b").textContent = models[current].name;
+    $("who").querySelector("b").textContent = name;
   }
+  const showWho = () => showName(models[current].name);
 
   function stopChat(msg) {
     input.disabled = send.disabled = true;
@@ -431,7 +496,7 @@
     if (!cont) current = nextModelIndex();
     convCount++;
     conv = { label: "#" + visit + "-" + convCount, ai: models[current].name, msgs: history,
-             started: Date.now(), closed: false, flags: [], cont: !!cont,
+             started: Date.now(), closed: false, flags: [], failed: [], cont: !!cont,
              summaryUpTo: cont ? history.length : 0 };
     showWho();
     if (!cont) add("New conversation with " + models[current].name + ". Say hi!", "info");
@@ -439,35 +504,34 @@
     if (!cont) input.focus();
   }
 
-  // Free backups, no account and no key, tried one after the other without any message:
-  //  1. Pollinations (several AIs: openai, mistral…), chat endpoint
-  //  2. Pollinations, simple endpoint (works even when the first one is busy)
-  //  3. the AI built into the visitor's browser (Chrome on computers), if it is there
-  // If all of them are busy, the page just keeps the "…" and tries again for up to ~3 minutes.
+  // Backups, no account and no key, used only when no Puter AI answers:
+  //  1. Pollinations' old open address (one light AI; being retired, so it is dropped at once if refused)
+  //  2. the AI built into the visitor's browser (Chrome on computers), if it is there
+  // They get 30 seconds together, then the visitor is told and gets the message back.
   const BACKUP_NAME = "Free backup AI";
-  const POLL_MODELS = ["mistral", "openai", "openai-fast", "openai-large"];
-  let pollTurn = 0;
+  let pollDead = false;
+  const pollCheck = status => { if ([401, 402, 403, 404, 410].includes(status)) pollDead = true; };
+  async function quickFetch(url, opts, ms) {          // a fetch that is really stopped after ms, body included
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms);
+    try {
+      const r = await fetch(url, Object.assign({ signal: ctl.signal }, opts));
+      const body = await r.text();
+      return { ok: r.ok, status: r.status, retry: parseInt(r.headers.get("Retry-After") || "0", 10) || 0, text: async () => body };
+    } finally { clearTimeout(t); }
+  }
 
-  async function pollChat(model) {
-    const r = await timeout(fetch("https://text.pollinations.ai/openai", {
+  async function pollChat(ms) {
+    if (pollDead) throw new Error("closed");
+    const r = await quickFetch("https://text.pollinations.ai/openai", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ model, messages: toApi(history).slice(-20), private: true, referrer: "benkhalifa.tn" })
-    }), 60000);
-    if (!r.ok) { const e = new Error("poll " + r.status); e.status = r.status; e.retry = parseInt(r.headers.get("Retry-After") || "0", 10) || 0; throw e; }
+      body: JSON.stringify({ model: "openai-fast", messages: toApi(history.slice(0, 1).concat(history.slice(1).slice(-16))), private: true, referrer: "benkhalifa.tn" })
+    }, ms);
+    pollCheck(r.status);
+    if (!r.ok) { const e = new Error("poll " + r.status); e.retry = r.retry; throw e; }
     const raw = await r.text();
     let answer = raw;
     try { const j = JSON.parse(raw); answer = (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || ""; } catch (e) {}
     return String(answer || "").trim();
-  }
-
-  async function pollSimple() {        // GET endpoint: the conversation squeezed into one prompt
-    const talk = history.filter(m => m.role !== "system").slice(-10)
-      .map(m => (m.role === "user" ? "Visitor: " : "You: ") + m.content).join("\n").slice(-3500);
-    const url = "https://text.pollinations.ai/" + encodeURIComponent(talk + "\nYou:") +
-      "?private=true&referrer=benkhalifa.tn&system=" + encodeURIComponent(SYSTEM);
-    const r = await timeout(fetch(url), 60000);
-    if (!r.ok) { const e = new Error("poll " + r.status); e.status = r.status; throw e; }
-    return (await r.text()).trim();
   }
 
   let builtIn = null;                  // the browser's own AI (no internet account at all)
@@ -480,71 +544,75 @@
     return String(await timeout(builtIn.prompt(last.content), 60000) || "").trim();
   }
 
-  async function askBackup(bubble) {
-    const until = Date.now() + 180000;
-    let pause = 2000;
-    while (Date.now() < until) {
-      const tries = [];
-      if (lastHasPics()) tries.push(() => pollChat("openai"), () => pollChat("openai-large"));   // they can see pictures
-      else {
-        for (let k = 0; k < POLL_MODELS.length; k++) tries.push(() => pollChat(POLL_MODELS[(pollTurn + k) % POLL_MODELS.length]));
-        tries.push(pollSimple, browserAI);
-      }
-      let waitFor = 0;
-      for (const t of tries) {
+  async function askBackup(bubble, why) {
+    if (lastHasPics()) return "";                        // none of them can see pictures
+    const until = Date.now() + LIMITS.backupMs;
+    for (let round = 0; round < 2; round++) {
+      let pause = 2000;
+      for (const t of [() => pollChat(Math.min(18000, until - Date.now())), () => timeout(browserAI(), Math.max(1, until - Date.now()))]) {
+        if (until - Date.now() < 1500) return "";
         try {
-          bubble.textContent = "…";
           const answer = await t();
           if (answer && !/^\s*[{<]/.test(answer) && !refused(answer)) { bubble.textContent = answer; return answer; }
-        } catch (e) { if (e && e.retry) waitFor = Math.max(waitFor, e.retry * 1000); }
+          why.push("secours:vide");
+        } catch (e) { why.push("secours:" + String((e && e.message) || e).slice(0, 40)); if (e && e.retry) pause = e.retry * 1000; }
       }
-      pollTurn++;
-      // Puter may be back (another AI, or the visitor's credit was only short for a moment)
-      if (!noCredit && window.puter) {
-        try { const a = await callAI(null, history, bubble); if (a) return a; } catch (e) { if (isFunds(e)) outOfCredit(); }
-      }
-      await wait(Math.min(Math.max(waitFor, pause), 20000));
-      pause = Math.min(pause * 2, 15000);
+      if (pollDead || pause > until - Date.now() - 3000) return "";
+      await wait(pause);
     }
     return "";
   }
 
+  const signedIn = () => { try { return !!(window.puter && puter.auth.isSignedIn()); } catch (e) { return false; } };
+  let lastWhy = [];                    // why the last message got no answer (for the email and the small code)
+
   // Send the message; if this AI fails, the next one answers. The conversation goes on.
+  // Always ends: with an answer, or with "false" after about a minute and a half at the very worst.
   async function ask() {
-    const bubble = add("…", "ai");
-    if (noCredit) return backupTurn(bubble);
-    const order = [];
-    for (let k = 0; k < models.length; k++) order.push((current + k) % models.length);
-    const pics = lastHasPics();
-    for (const i of order) {
-      const m = models[i];
-      if (pics && !VISION.test(m.name + " " + (m.id || ""))) continue;   // this AI can't see pictures
-      for (const id of [m.id].concat(m.alt)) {
+    const bubble = add("…", "ai"), t0 = Date.now(), why = lastWhy = [];
+    const left = () => LIMITS.turnMs - (Date.now() - t0);
+    const slow = setTimeout(() => { if (bubble.textContent === "…") bubble.textContent = "… one moment"; }, 7000);
+    try {
+      const pics = lastHasPics();
+      const sees = m => !pics || VISION.test(m.name + " " + (m.id || ""));
+      const all = models.map((m, k) => models[(current + k) % models.length]).filter(sees);
+      let queue = all.filter(m => !isDown(m.id));
+      if (!queue.length) queue = all;
+      let short = false, refusedBy = 0, onlyFunds = true;
+      const seen = new Set();
+      while (queue.length && !noCredit && signedIn() && left() > 2000) {
+        const m = queue.shift();
+        if (seen.has(m.id)) continue;
+        seen.add(m.id);
         try {
-          bubble.textContent = "…";
-          const answer = await callAI(id, history, bubble);
-          if (refused(answer)) { if (conv) conv.flags.push(m.name + " a refusé, une autre IA a répondu"); throw new Error("refused"); }
-          if (i !== current) {
-            current = i; conv.ai = m.name; showWho();     // silent switch: only the name in the bar changes
-          }
-          if (id !== m.id) m.id = id;
+          const answer = await callAI(m.id, history, bubble, left());
+          if (refused(answer) && refusedBy++ < 2) { conv.flags.push(m.name + " a refusé, une autre IA a répondu"); throw new Error("refused"); }
+          const i = models.indexOf(m);
+          if (i >= 0) current = i;
+          if (conv.ai !== m.name) { conv.ai = m.name; showName(m.name); }     // silent switch: only the name in the bar changes
+          bubble.textContent = answer;
           history.push({ role: "assistant", content: answer });
           speak(answer);
           refreshSummary(conv);
           return true;
         } catch (e) {
-          if (isFunds(e)) { outOfCredit(); log.appendChild(bubble); return backupTurn(bubble); }
-          if (!puter.auth.isSignedIn()) { bubble.remove(); return false; }
+          bubble.textContent = "… one moment";
+          const funds = isFunds(e);
+          why.push((m.id || "default") + ":" + (funds ? "crédit" : String((e && (e.message || e.code || (e.error && (e.error.message || e.error.code)))) || "erreur").slice(0, 60)));
+          if (funds) {                       // short of credit: go straight to the cheapest and free AIs
+            if (!short) { short = true; queue = spare.filter(sees); }
+          } else { onlyFunds = false; if (!/refused/.test(String(e && e.message))) markDown(m.id); }
         }
       }
-    }
-    return backupTurn(bubble);          // every Puter AI failed: the free backup answers
+      if (short && onlyFunds && !queue.length) outOfCredit();
+      return await backupTurn(bubble, why);          // no Puter AI answered
+    } finally { clearTimeout(slow); }
   }
 
-  async function backupTurn(bubble) {
-    const answer = await askBackup(bubble);
+  async function backupTurn(bubble, why) {
+    const answer = await askBackup(bubble, why);
     if (!answer) { bubble.remove(); return false; }
-    if (conv.ai !== BACKUP_NAME) { conv.ai = BACKUP_NAME; $("who").innerHTML = "AI: <b>" + BACKUP_NAME + "</b>"; }
+    if (conv.ai !== BACKUP_NAME) { conv.ai = BACKUP_NAME; showName(BACKUP_NAME); }
     history.push({ role: "assistant", content: answer });
     log.scrollTop = log.scrollHeight;
     speak(answer);
@@ -655,13 +723,21 @@
       pending = []; showTray();
     }
     history.push(images.length ? { role: "user", content, images } : { role: "user", content });
-    const ok = await ask();
+    let ok = false;
+    try { ok = await ask(); } catch (e) { lastWhy.push(String((e && e.message) || e).slice(0, 80)); }
     if (!ok) {
-      history.pop(); turns--;
+      history.pop(); turns--; recent.pop();              // the same message can be sent again
       if (files.length) { pending = files; showTray(); }
       if (!how) { input.value = text; $("count").textContent = text.length + " / " + LIMITS.maxChars; grow(); }
-      add(puter.auth.isSignedIn() ? (how ? "The connection looks weak. Say it again in a moment." : "The connection looks weak. Your message is back in the box: tap Send again.")
-                                  : "You were signed out of Puter. Reload the page to sign in again.", "info");
+      if (conv) conv.failed.push(lastWhy.join(", ").slice(0, 400) || "?");
+      const code = " (" + [["T", /timeout|abort/i], ["C", /crédit/], ["B", /secours/]].map(([k, r]) => k + lastWhy.filter(x => r.test(x)).length).join(" ") + ")";
+      if (signedIn()) add((how ? "No AI could answer just now. Say it again in a minute." : "No AI could answer just now. Your message is back in the box: tap Send again in a minute.") + code, "info");
+      else {                                   // Puter ended the session: sign in again, right here
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "main"; b.textContent = "Sign in again";
+        b.onclick = async () => { try { await puter.auth.signIn(); } catch (e) {} if (signedIn()) { b.remove(); add("You're back. Tap Send again.", "info"); } };
+        add("Your Puter session has ended. Your message is kept. ", "info").appendChild(b);
+      }
     }
     busy = false; send.disabled = false;
     if (!how) input.focus();
@@ -745,12 +821,12 @@
     });
   }
   async function sayGood(text, my) {
-    if (noCredit) return sayDevice(text, my);
+    if (noVoiceCredit) return sayDevice(text, my);
     const parts = pieces(text, 400);
     let next = ttsUrl(parts[0]);
     for (let k = 0; k < parts.length; k++) {
       let src;
-      try { src = await next; } catch (e) { if (isFunds(e)) outOfCredit(); return sayDevice(parts.slice(k).join(" "), my); }
+      try { src = await next; } catch (e) { if (isFunds(e)) outOfVoice(); return sayDevice(parts.slice(k).join(" "), my); }
       if (my !== speakToken) return;
       if (k + 1 < parts.length) { next = ttsUrl(parts[k + 1]); next.catch(() => {}); }   // prepare the next piece while this one plays
       const ok = await playUrl(src, my);
@@ -883,16 +959,16 @@
       try { r.start(); onState && onState("listening"); } catch (e) { end(); }
     });
   }
-  const useSR = () => noCredit && !!SR;
+  const useSR = () => noVoiceCredit && !!SR;
 
   async function transcribe(blob) {
     for (const opts of [{ provider: "openai" }, { provider: "gemini" }]) {
-      if (noCredit) return "";
+      if (noVoiceCredit) return "";
       try {
         const r = await timeout(puter.ai.speech2txt(blob, Object.assign({ response_format: "text" }, opts)), 30000);
         const t = (typeof r === "string" ? r : (r && r.text) || "").trim();
         if (t) return t;
-      } catch (e) { if (isFunds(e)) { outOfCredit(); return ""; } }
+      } catch (e) { if (isFunds(e)) { outOfVoice(); return ""; } }
     }
     return "";
   }

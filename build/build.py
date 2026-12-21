@@ -1311,7 +1311,7 @@ and each browser can send two requests a day at most. I will never ask you for a
 Nothing is stored on this site, but the site owner receives one email per conversation with a short summary of it, written by AI,
 through <a href="https://formsubmit.co" target="_blank" rel="noopener">FormSubmit</a>. Your Puter username is not sent.
 To prevent abuse, there are limits per message, per conversation and per day. Messages go through <a href="https://puter.com" target="_blank" rel="noopener">Puter</a>
-(<a href="https://puter.com/terms" target="_blank" rel="noopener">Puter terms</a>, <a href="https://puter.com/privacy" target="_blank" rel="noopener">Puter privacy</a>). If an AI is busy or unavailable, another free one takes over by itself, in the middle of the conversation if needed: other AIs through Puter, then <a href="https://pollinations.ai" target="_blank" rel="noopener">Pollinations</a> (no account) or the AI built into your browser, with your device's voice and your browser's speech recognition.
+(<a href="https://puter.com/terms" target="_blank" rel="noopener">Puter terms</a>, <a href="https://puter.com/privacy" target="_blank" rel="noopener">Puter privacy</a>). If an AI is busy or unavailable, another free one takes over by itself, in the middle of the conversation if needed: other AIs through Puter, then, if none answers, <a href="https://pollinations.ai" target="_blank" rel="noopener">Pollinations</a> (no account) or the AI built into your browser, with your device's voice and your browser's speech recognition.
 Please don't share personal details (ID numbers, bank details, passwords, addresses). Any usage comes from your own Puter account allowance.</p>
 </div>
 <script src="https://js.puter.com/v2/"></script>
