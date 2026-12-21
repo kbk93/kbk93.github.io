@@ -1,4 +1,6 @@
-// Talk now: chat with an AI through Puter.js (no keys, no server, nothing stored on this site).
+// Talk now: chat with free AIs (no keys, no server, nothing stored on this site).
+// Main engine: OVHcloud AI Endpoints, open without account or credit (2 messages a minute per AI
+// and per visitor, so the page hops between about 15 AIs). Backup: Puter.js, on the visitor's account.
 //
 // Karim gets ONE email per conversation (through FormSubmit): a short summary of it,
 // written by the AI while the visitor chats. Nothing else (no sign-in email).
@@ -62,7 +64,7 @@
     firstMs: 12000,    // an AI that gives no sign of life for this long is stopped and skipped
     stallMs: 12000,    // same if it goes silent in the middle of its answer
     turnMs: 50000,     // all Puter AIs together, for one message
-    backupMs: 30000,   // the backups together, for one message
+    backupMs: 45000,   // then OVH is asked again (its limit is per minute, places come back)
     downMs: 600000     // an AI that failed is left alone for 10 minutes
   };
 
@@ -116,14 +118,14 @@
 
   // ---------- Puter: loaded? signed in? ----------
   async function puterReady() {
-    for (let i = 0; i < 60 && !window.puter; i++) await wait(250);       // up to 15 s
+    for (let i = 0; i < 24 && !window.puter; i++) await wait(250);       // up to 6 s
     if (!window.puter) {                                                  // try loading it once more
       await new Promise(res => {
         const s = document.createElement("script");
-        s.src = "https://js.puter.com/v2/"; s.onload = s.onerror = res;
+        s.src = "https://js.puter.com/v2/"; s.onload = s.onerror = res; setTimeout(res, 3000);
         document.head.appendChild(s);
       });
-      for (let i = 0; i < 20 && !window.puter; i++) await wait(250);
+      for (let i = 0; i < 4 && !window.puter; i++) await wait(250);
     }
     return !!window.puter;
   }
@@ -135,6 +137,53 @@
   }
 
   // ---------- which AIs exist right now ----------
+  // ---------- OVHcloud: free AIs, no account ----------
+  const OVH = "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1";
+  const OVH_KINDS = [                // frankest and best first; anything else OVH adds comes after
+    ["Mistral", /mistral/i], ["Llama (Meta)", /llama/i], ["DeepSeek", /deepseek/i], ["Qwen", /qwen3\.\d-27b/i],
+    ["Gemma (Google)", /gemma/i], ["GPT-OSS (OpenAI)", /gpt-oss-120b/i], ["Qwen", /qwen/i], ["Nemotron (NVIDIA)", /nemotron/i],
+    ["GPT-OSS (OpenAI)", /gpt-oss/i], ["Free AI", /./]
+  ];
+  const OVH_IDS = ["Mistral-Small-3.2-24B-Instruct-2506", "Meta-Llama-3_3-70B-Instruct", "Qwen3.8-27B", "gemma-4-26b-a4b", "gpt-oss-120b", "Qwen2.5-VL-72B-Instruct", "nemotron3-omni-30b", "qwen3-vl-30b-a3b"];
+  let ovhModels = [];
+  async function loadOvh() {
+    let ids = [];
+    try {
+      const r = await quickFetch(OVH + "/models", {}, 6000);
+      ids = JSON.parse(await r.text()).data.filter(m => m.max_completion_tokens > 0).map(m => m.id)
+        .filter(x => !/guard|embed|translate|summari|tts|ocr|coder|image/i.test(x));
+    } catch (e) {}
+    if (!ids.length) ids = OVH_IDS;                    // list out of reach: the ones known on 21 Dec. 2026
+    const rank = x => OVH_KINDS.findIndex(k => k[1].test(x));
+    ovhModels = ids.sort((a, b) => rank(a) - rank(b)).map(x => ({ name: OVH_KINDS[rank(x)][0], id: "ovh:" + x }));
+  }
+  const cool = {};                   // AI → when it can be asked again after "too many messages this minute"
+  // One OVH answer, piece by piece, in the same shape as Puter's.
+  async function* ovhStream(id, msgs, signal) {
+    const r = await fetch(OVH + "/chat/completions", { method: "POST", signal, headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ model: id, messages: msgs, max_tokens: LIMITS.maxTokens, stream: true }) });
+    if (!r.ok) { if (r.status === 429) cool["ovh:" + id] = Date.now() + 30000; throw new Error("ovh " + r.status); }
+    const rd = r.body.getReader(), dec = new TextDecoder();
+    let buf = "", all = "", shown = 0;
+    for (;;) {
+      const { done, value } = await rd.read();
+      buf += done ? "\n" : dec.decode(value, { stream: true });
+      const lines = buf.split("\n"); buf = lines.pop();
+      for (const l of lines) {
+        if (!/^data:\s*\{/.test(l)) continue;
+        let j; try { j = JSON.parse(l.slice(5)); } catch (e) { continue; }
+        if (j.error) throw new Error("ovh " + (j.error.message || "error"));
+        all += ((j.choices && j.choices[0] && j.choices[0].delta) || {}).content || "";
+        // some AIs write their private thinking between <think> tags: not shown
+        const open = /^\s*<(t(h(i(nk?)?)?)?)?$/.test(all) || (/^\s*<think>/.test(all) && !/<\/think>/.test(all));
+        const clean = open ? "" : all.replace(/^\s*<think>[\s\S]*?<\/think>\s*/, "");
+        if (clean.length > shown) { yield { type: "text", text: clean.slice(shown) }; shown = clean.length; }
+        else yield { type: "reasoning" };
+      }
+      if (done) return;
+    }
+  }
+
   let spare = [];                  // AIs for an account short of credit: the cheapest, then the free ones
   const NOTCHAT = /guard|safety|image|audio|tts|embed|search|cod(e|er|ex)|realtime|transcri|toolcall|ocr|:free$/i;
   const price = m => {
@@ -143,7 +192,8 @@
   };
   async function loadModels() {
     let list = [];
-    for (let k = 0; k < 2 && !list.length; k++) {
+    const ovh = loadOvh();
+    for (let k = 0; k < 2 && !list.length && signedIn(); k++) {
       try { list = ((await timeout(puter.ai.listModels(), 6000)) || []).filter(m => m && m.id); } catch (e) {}
     }
     const live = list.map(m => m.id).filter(x => !NOTCHAT.test(x));
@@ -161,7 +211,8 @@
       out.push({ name: f.name, id });
     });
     out.push({ name: "Puter's default AI", id: null });   // always works: no model named
-    models = out;
+    await ovh;
+    models = ovhModels.concat(out);
     const cheap = known.filter(m => m.p < Infinity).sort((a, b) => a.p - b.p).slice(0, 3);
     const free = list.map(m => m.id).filter(x => /:free$/i.test(x) && !NOTCHAT.test(x.replace(/:free$/i, "")))
       .sort((a, b) => /llama|gemma|glm|qwen|mistral|deepseek|gpt/i.test(b) - /llama|gemma|glm|qwen|mistral|deepseek|gpt/i.test(a))
@@ -172,6 +223,7 @@
   // AIs that just failed are remembered (in the visitor's browser) and skipped for 10 minutes.
   let down = {};
   try { down = JSON.parse(localStorage.getItem("talknow-down") || "{}") || {}; } catch (e) {}
+  const isOvh = id => /^ovh:/.test(id || "");
   const isDown = id => (down[id || "default"] || 0) > Date.now();
   function markDown(id) {
     down[id || "default"] = Date.now() + LIMITS.downMs;
@@ -183,7 +235,7 @@
     const wheel = [];                    // e.g. Grok, Mistral, DeepSeek, Grok, Mistral, Llama…
     const top = Math.max(...FAMILIES.map(f => f.weight || 1));
     for (let r = 0; r < top; r++)
-      models.forEach((m, i) => { const f = FAMILIES.find(x => x.name === m.name); if (f && (f.weight || 1) > r) wheel.push(i); });
+      models.forEach((m, i) => { const f = FAMILIES.find(x => x.name === m.name); if (isOvh(m.id) && ((f && f.weight) || 1) > r) wheel.push(i); });
     for (let i = wheel.length - 1; i >= 0 && wheel.length > 1; i--) if (isDown(models[wheel[i]].id)) wheel.splice(i, 1);
     if (!wheel.length) return 0;
     let k = 0;
@@ -208,7 +260,7 @@
     const t0 = Date.now();
     try {
       arm(Math.min(LIMITS.firstMs, ms || LIMITS.firstMs));
-      const stream = await Promise.race([puter.ai.chat(toApi(msgs), opts), dead]);
+      const stream = await Promise.race([isOvh(model) ? ovhStream(model.slice(4), toApi(msgs), ctl.signal) : puter.ai.chat(toApi(msgs), opts), dead]);
       if (stream && typeof stream[Symbol.asyncIterator] === "function") {
         const it = stream[Symbol.asyncIterator]();
         for (;;) {
@@ -262,24 +314,16 @@
     const upTo = c.msgs.length;
     const text = transcript(c).slice(-24000);
     c.summarizing = (async () => {
-      // Free AI first (keeps the visitor's Puter credit for the chat itself)
-      try {
-        if (pollDead) throw new Error("closed");
-        const r = await quickFetch("https://text.pollinations.ai/openai", { method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ model: "openai-fast", private: true, referrer: "benkhalifa.tn",
-                                 messages: [{ role: "user", content: SUMMARY + text }] }) }, 20000);
-        pollCheck(r.status);
-        if (r.ok) {
-          const raw = await r.text(); let s2 = raw;
-          try { const j = JSON.parse(raw); s2 = j.choices[0].message.content; } catch (e) {}
-          s2 = String(s2 || "").trim();
+      // OVH first, starting from the end of the list (the first ones are kept for the chat)
+      for (const m of ovhModels.slice().reverse().filter(m => !isDown(m.id) && !(cool[m.id] > Date.now())).slice(0, 6)) {
+        try {
+          const s2 = (await callAI(m.id, [{ role: "user", content: SUMMARY + text }], null)).trim();
           if (s2) { c.summary = s2; c.summaryUpTo = upTo; c.summarizing = null;
                     if (c.again && !c.closed) { c.again = false; refreshSummary(c); } return; }
-        }
-      } catch (e) {}
-      const light = (models.find(x => x.id && /(nano|lite|mini|haiku|small)/i.test(x.id)) || {}).id;
-      for (const m of noCredit ? [] : [light, null]) {                  // then the lightest Puter AI, then Puter's default
+        } catch (e) {}
+      }
+      const light = (models.find(x => x.id && !isOvh(x.id) && /(nano|lite|mini|haiku|small)/i.test(x.id)) || {}).id;
+      for (const m of noCredit || !signedIn() ? [] : [light, null]) {                  // then the lightest Puter AI, then Puter's default
         if (noCredit) break;
         try {
           const s = (await callAI(m, [{ role: "user", content: SUMMARY + text }], null)).trim();
@@ -354,7 +398,7 @@
   // Images are shrunk (max 1280 px, JPEG) and go to an AI that can see. Text, PDF and Word files
   // are turned into text in the browser; a scanned PDF (no text) is sent as page pictures.
   const MAXFILES = 4, MAXBYTES = 15 * 1024 * 1024, MAXTEXT = 15000;
-  const VISION = /grok|mistral|gemini|gpt|claude|openai/i;          // AIs that can see pictures
+  const VISION = /grok|mistral|gemini|gpt(?!-oss)|claude|openai\W|gemma|-vl-|omni/i;          // AIs that can see pictures
   let pending = [];                                                  // [{ name, kind, url?, text?, images? }]
   const tray = $("tray"), picker = $("files");
 
@@ -504,34 +548,14 @@
     if (!cont) input.focus();
   }
 
-  // Backups, no account and no key, used only when no Puter AI answers:
-  //  1. Pollinations' old open address (one light AI; being retired, so it is dropped at once if refused)
-  //  2. the AI built into the visitor's browser (Chrome on computers), if it is there
-  // They get 30 seconds together, then the visitor is told and gets the message back.
-  const BACKUP_NAME = "Free backup AI";
-  let pollDead = false;
-  const pollCheck = status => { if ([401, 402, 403, 404, 410].includes(status)) pollDead = true; };
-  async function quickFetch(url, opts, ms) {          // a fetch that is really stopped after ms, body included
+  // a fetch that is really stopped after ms, body included
+  async function quickFetch(url, opts, ms) {
     const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms);
     try {
       const r = await fetch(url, Object.assign({ signal: ctl.signal }, opts));
       const body = await r.text();
-      return { ok: r.ok, status: r.status, retry: parseInt(r.headers.get("Retry-After") || "0", 10) || 0, text: async () => body };
+      return { ok: r.ok, status: r.status, text: async () => body };
     } finally { clearTimeout(t); }
-  }
-
-  async function pollChat(ms) {
-    if (pollDead) throw new Error("closed");
-    const r = await quickFetch("https://text.pollinations.ai/openai", {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ model: "openai-fast", messages: toApi(history.slice(0, 1).concat(history.slice(1).slice(-16))), private: true, referrer: "benkhalifa.tn" })
-    }, ms);
-    pollCheck(r.status);
-    if (!r.ok) { const e = new Error("poll " + r.status); e.retry = r.retry; throw e; }
-    const raw = await r.text();
-    let answer = raw;
-    try { const j = JSON.parse(raw); answer = (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || ""; } catch (e) {}
-    return String(answer || "").trim();
   }
 
   let builtIn = null;                  // the browser's own AI (no internet account at all)
@@ -544,23 +568,23 @@
     return String(await timeout(builtIn.prompt(last.content), 60000) || "").trim();
   }
 
-  async function askBackup(bubble, why) {
-    if (lastHasPics()) return "";                        // none of them can see pictures
-    const until = Date.now() + LIMITS.backupMs;
-    for (let round = 0; round < 2; round++) {
-      let pause = 2000;
-      for (const t of [() => pollChat(Math.min(18000, until - Date.now())), () => timeout(browserAI(), Math.max(1, until - Date.now()))]) {
-        if (until - Date.now() < 1500) return "";
-        try {
-          const answer = await t();
-          if (answer && !/^\s*[{<]/.test(answer) && !refused(answer)) { bubble.textContent = answer; return answer; }
-          why.push("secours:vide");
-        } catch (e) { why.push("secours:" + String((e && e.message) || e).slice(0, 40)); if (e && e.retry) pause = e.retry * 1000; }
-      }
-      if (pollDead || pause > until - Date.now() - 3000) return "";
-      await wait(pause);
+  // Everybody was busy: OVH's limit is per minute, so its AIs are asked again as places come back.
+  async function askBackup(bubble, why, sees) {
+    const until = Date.now() + LIMITS.backupMs, left = () => until - Date.now();
+    if (!lastHasPics()) {
+      try { const a = await timeout(browserAI(), 20000); if (a) { bubble.textContent = a; return { name: "Your browser's AI", text: a }; } } catch (e) {}
     }
-    return "";
+    while (left() > 3000) {
+      for (const m of ovhModels.filter(sees)) {
+        if (left() < 1500) break;
+        if (cool[m.id] > Date.now() || isDown(m.id)) continue;
+        try { return { name: m.name, text: await callAI(m.id, history, bubble, left()) }; }
+        catch (e) { bubble.textContent = "… one moment"; why.push("secours " + m.id + ":" + String((e && e.message) || e).slice(0, 40)); if (!(cool[m.id] > Date.now())) markDown(m.id); }
+      }
+      if (ovhModels.filter(sees).every(m => isDown(m.id) && !(cool[m.id] > Date.now()))) break;   // OVH itself is out
+      await wait(Math.min(4000, Math.max(0, left())));
+    }
+    return null;
   }
 
   const signedIn = () => { try { return !!(window.puter && puter.auth.isSignedIn()); } catch (e) { return false; } };
@@ -575,14 +599,16 @@
     try {
       const pics = lastHasPics();
       const sees = m => !pics || VISION.test(m.name + " " + (m.id || ""));
-      const all = models.map((m, k) => models[(current + k) % models.length]).filter(sees);
+      const turned = models.map((m, k) => models[(current + k) % models.length]).filter(sees);
+      const all = turned.filter(m => isOvh(m.id)).concat(turned.filter(m => !isOvh(m.id)));     // no-credit AIs first
       let queue = all.filter(m => !isDown(m.id));
       if (!queue.length) queue = all;
       let short = false, refusedBy = 0, onlyFunds = true;
       const seen = new Set();
-      while (queue.length && !noCredit && signedIn() && left() > 2000) {
+      while (queue.length && left() > 2000) {
         const m = queue.shift();
-        if (seen.has(m.id)) continue;
+        if (seen.has(m.id) || cool[m.id] > Date.now()) continue;
+        if (!isOvh(m.id) && (noCredit || !signedIn())) continue;
         seen.add(m.id);
         try {
           const answer = await callAI(m.id, history, bubble, left());
@@ -601,18 +627,19 @@
           why.push((m.id || "default") + ":" + (funds ? "crédit" : String((e && (e.message || e.code || (e.error && (e.error.message || e.error.code)))) || "erreur").slice(0, 60)));
           if (funds) {                       // short of credit: go straight to the cheapest and free AIs
             if (!short) { short = true; queue = spare.filter(sees); }
-          } else { onlyFunds = false; if (!/refused/.test(String(e && e.message))) markDown(m.id); }
+          } else { if (!isOvh(m.id)) onlyFunds = false; if (!/refused|ovh 429/.test(String(e && e.message))) markDown(m.id); }
         }
       }
       if (short && onlyFunds && !queue.length) outOfCredit();
-      return await backupTurn(bubble, why);          // no Puter AI answered
+      return await backupTurn(bubble, why, sees);          // everybody was busy
     } finally { clearTimeout(slow); }
   }
 
-  async function backupTurn(bubble, why) {
-    const answer = await askBackup(bubble, why);
-    if (!answer) { bubble.remove(); return false; }
-    if (conv.ai !== BACKUP_NAME) { conv.ai = BACKUP_NAME; showName(BACKUP_NAME); }
+  async function backupTurn(bubble, why, sees) {
+    const got = await askBackup(bubble, why, sees);
+    if (!got) { bubble.remove(); return false; }
+    const answer = got.text;
+    if (conv.ai !== got.name) { conv.ai = got.name; showName(got.name); }
     history.push({ role: "assistant", content: answer });
     log.scrollTop = log.scrollHeight;
     speak(answer);
@@ -637,19 +664,16 @@
     gateMsg.textContent = "";
     unlockVoice();
     if (navigator.webdriver) { gateMsg.textContent = "Automated browsers can't use this chat."; return; }
-    if (!start.dataset.ready) {
-      setStart("Loading…", false);
-      const ok = await puterReady();
-      setStart(ok ? "Start chatting" : "Try again", ok);
-      if (!ok) gateMsg.textContent = "The AI service didn't load. Check your connection, then tap “Try again”.";
-      return;
-    }
-    try {
-      if (!puter.auth.isSignedIn()) await puter.auth.signIn();   // called straight from the tap, so the pop-up is allowed
-    } catch (e) {}
-    if (!puter.auth.isSignedIn()) {
-      gateMsg.textContent = "The sign-in window was closed or blocked. Allow pop-ups for this site if asked, then tap again.";
-      return;
+    if (!start.dataset.ready) return;                   // still loading: a few seconds at most
+    // Puter is only a filter against robots and a backup: if it is out of order, the chat opens without it.
+    if (window.puter && !signedIn() && !start.dataset.skip) {
+      try { await puter.auth.signIn(); } catch (e) {}      // called straight from the tap, so the pop-up is allowed
+      if (!signedIn()) {
+        start.dataset.skip = "1";
+        setStart("Continue without Puter", true);
+        gateMsg.textContent = "The sign-in didn't go through. You can still chat: tap the button.";
+        return;
+      }
     }
     openChat();
   });
@@ -657,14 +681,9 @@
   // When the page loads (or comes back from the browser's cache): get the button ready.
   async function prepare() {
     setStart("Loading…", false);
-    const ok = await puterReady();
-    if (!ok) {
-      setStart("Try again", false);
-      gateMsg.textContent = "The AI service didn't load. Check your connection, then tap “Try again”.";
-      return;
-    }
+    await puterReady();
     setStart("Start chatting", true);
-    try { if (puter.auth.isSignedIn() && !navigator.webdriver && $("chat").style.display !== "block") openChat(); } catch (e) {}
+    try { if (signedIn() && !navigator.webdriver && $("chat").style.display !== "block") openChat(); } catch (e) {}
   }
   window.addEventListener("pageshow", ev => { if (ev.persisted && !conv) prepare(); });
   prepare();
@@ -730,14 +749,8 @@
       if (files.length) { pending = files; showTray(); }
       if (!how) { input.value = text; $("count").textContent = text.length + " / " + LIMITS.maxChars; grow(); }
       if (conv) conv.failed.push(lastWhy.join(", ").slice(0, 400) || "?");
-      const code = " (" + [["T", /timeout|abort/i], ["C", /crédit/], ["B", /secours/]].map(([k, r]) => k + lastWhy.filter(x => r.test(x)).length).join(" ") + ")";
-      if (signedIn()) add((how ? "No AI could answer just now. Say it again in a minute." : "No AI could answer just now. Your message is back in the box: tap Send again in a minute.") + code, "info");
-      else {                                   // Puter ended the session: sign in again, right here
-        const b = document.createElement("button");
-        b.type = "button"; b.className = "main"; b.textContent = "Sign in again";
-        b.onclick = async () => { try { await puter.auth.signIn(); } catch (e) {} if (signedIn()) { b.remove(); add("You're back. Tap Send again.", "info"); } };
-        add("Your Puter session has ended. Your message is kept. ", "info").appendChild(b);
-      }
+      const code = " (" + [["T", /timeout|abort/i], ["C", /crédit/], ["O", /ovh/]].map(([k, r]) => k + lastWhy.filter(x => r.test(x)).length).join(" ") + ")";
+      add((how ? "No AI could answer just now. Say it again in a minute." : "No AI could answer just now. Your message is back in the box: tap Send again in a minute.") + code, "info");
     }
     busy = false; send.disabled = false;
     if (!how) input.focus();
@@ -821,7 +834,7 @@
     });
   }
   async function sayGood(text, my) {
-    if (noVoiceCredit) return sayDevice(text, my);
+    if (noVoiceCredit || !signedIn()) return sayDevice(text, my);
     const parts = pieces(text, 400);
     let next = ttsUrl(parts[0]);
     for (let k = 0; k < parts.length; k++) {
@@ -959,11 +972,22 @@
       try { r.start(); onState && onState("listening"); } catch (e) { end(); }
     });
   }
-  const useSR = () => noVoiceCredit && !!SR;
+  let ovhEars = true;                  // OVH's Whisper: speech → text, no account either
+  const useSR = () => !ovhEars && (noVoiceCredit || !signedIn()) && !!SR;
 
   async function transcribe(blob) {
+    if (ovhEars) {
+      try {
+        const f = new FormData();
+        f.append("file", blob, "voice." + (/mp4/.test(blob.type) ? "mp4" : /ogg/.test(blob.type) ? "ogg" : "webm"));
+        f.append("model", "whisper-large-v3-turbo");
+        const r = await quickFetch(OVH + "/audio/transcriptions", { method: "POST", body: f }, 20000);
+        if (r.ok) { const t = (JSON.parse(await r.text()).text || "").trim(); if (t) return t; }
+        else throw new Error("ovh " + r.status);
+      } catch (e) { ovhEars = false; setTimeout(() => { ovhEars = true; }, 60000); }
+    }
     for (const opts of [{ provider: "openai" }, { provider: "gemini" }]) {
-      if (noVoiceCredit) return "";
+      if (noVoiceCredit || !signedIn()) return "";
       try {
         const r = await timeout(puter.ai.speech2txt(blob, Object.assign({ response_format: "text" }, opts)), 30000);
         const t = (typeof r === "string" ? r : (r && r.text) || "").trim();
