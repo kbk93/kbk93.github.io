@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>État des IA · Talk now</title>
+<style>body{font:16px/1.5 Inter,system-ui,sans-serif;max-width:680px;margin:24px auto;padding:0 16px;color:#1d1d1b;background:#fbfaf6}
+button{font:inherit;padding:12px 20px;border:0;border-radius:12px;background:#2e7d4f;color:#fff}li{margin:8px 0;overflow-wrap:anywhere}</style></head>
+<body><h1>État des IA de Talk now</h1><p>Pose une petite question à chaque IA gratuite d'OVH, depuis ce navigateur. Limite : 2 questions par minute et par IA.</p>
+<button id="go">Tester</button><p id="sum" role="status"></p><ul id="out"></ul>
+<script>
+const B="https://oai.endpoints.kepler.ai.cloud.ovh.net/v1";
+document.getElementById("go").onclick=async()=>{
+  const out=document.getElementById("out"),sum=document.getElementById("sum");out.innerHTML="";sum.textContent="Test en cours…";let ok=0;
+  let ids;try{ids=(await(await fetch(B+"/models")).json()).data.filter(m=>m.max_completion_tokens>0&&!/guard|translate|summari|embed|ocr|tts/i.test(m.id)).map(m=>m.id);}catch(e){sum.textContent="Liste OVH injoignable : "+e.message;return;}
+  await Promise.all(ids.map(async id=>{
+    const li=document.createElement("li");li.textContent=id+" : …";out.append(li);const t=Date.now(),c=new AbortController(),k=setTimeout(()=>c.abort(),40000);
+    try{const r=await fetch(B+"/chat/completions",{method:"POST",signal:c.signal,headers:{"Content-Type":"application/json"},body:JSON.stringify({model:id,max_tokens:600,messages:[{role:"user",content:"Réponds en une phrase : quelle est la capitale de la Tunisie ?"}]})});
+      const s=await r.text();let a="";try{a=(JSON.parse(s).choices[0].message.content||"").trim()}catch(e){}
+      if(r.ok&&a)ok++;li.textContent=(r.ok&&a?"✅ ":"❌ ")+id+" · "+((Date.now()-t)/1000).toFixed(1)+" s · "+r.status+" · "+(a||s).slice(0,160);
+    }catch(e){li.textContent="❌ "+id+" · "+((Date.now()-t)/1000).toFixed(1)+" s · "+e.message}finally{clearTimeout(k)}}));
+  sum.textContent="Terminé : "+ok+" IA sur "+ids.length+" répondent.";
+};
+</script></body></html>
