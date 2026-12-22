@@ -139,13 +139,19 @@
 
   // ---------- the free AIs ----------
   var models = null, used = {}, down = {}, wheel = rnd(5);
+  // /play/?debug#choice lists, under the game, why an AI was skipped
+  function note(s) {
+    if (!/[?&]debug/.test(location.search)) return;
+    var p = document.createElement('p'); p.textContent = s;
+    document.getElementById('play').appendChild(p);
+  }
   function rank(id) { for (var i = 0; i < RANK.length; i++) if (RANK[i].test(id)) return i; }
   function call(url, opts, ms, outer) {
     var c = new AbortController(), timer = setTimeout(function () { c.abort(); }, ms);
     if (outer) outer.push(c);
     opts.signal = c.signal;
     return fetch(url, opts).then(function (r) {
-      if (!r.ok) { var e = new Error('http ' + r.status); e.status = r.status; throw e; }
+      if (!r.ok) return r.text().then(function (b) { var e = new Error('http ' + r.status + ' ' + b.slice(0, 200)); e.status = r.status; throw e; });
       return r.json();
     }).finally(function () { clearTimeout(timer); });
   }
@@ -209,6 +215,7 @@
             end(ok, v);
           }).catch(function (e) {
             running--;
+            if (!done) note(id + ' · ' + e.message);
             if (!done && e.status) down[id] = Date.now() + (e.status === 429 ? 30000 : 600000);
             start();
           });
