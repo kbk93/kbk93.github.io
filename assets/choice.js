@@ -139,10 +139,10 @@
   function t(k) { return T[k][L()]; }
 
   // ---------- the free AIs ----------
-  var models = null, wheel = rnd(5), state = load('kbk-yc-ai') || {}, used = state.u || {}, down = state.d || {};
+  var models = null, wheel = rnd(5), state = load('kbk-yc-ia') || {}, used = state.u || {}, down = state.d || {};
   function load(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
   function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
-  function keep() { save('kbk-yc-ai', { u: used, d: down }); }
+  function keep() { save('kbk-yc-ia', { u: used, d: down }); }
   // /play/?debug#choice lists, under the game, why an AI was skipped
   function note(s) {
     if (!/[?&]debug/.test(location.search)) return;
@@ -234,7 +234,7 @@
           }).catch(function (e) {
             running--;
             if (!done) note(id + ' · ' + e.message);
-            if (!done && e.status) { down[id] = Date.now() + (e.status === 429 ? 60000 : 600000); keep(); }
+            if (!done && e.status) { down[id] = Date.now() + (e.status === 429 ? 60000 : 180000); keep(); }
             start();
           });
         }
