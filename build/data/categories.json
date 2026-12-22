@@ -202,6 +202,11 @@
    "caption": "Articles about Logics."
   },
   {
+   "slug": "shorties",
+   "name": "Shorties",
+   "caption": "Just short stuff"
+  },
+  {
    "slug": "misc",
    "name": "Misc",
    "caption": "Everything else, on whatever comes to mind."
