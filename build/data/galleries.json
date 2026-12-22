@@ -4746,6 +4746,19 @@
  },
  "cards": {
   "intro": [],
-  "items": []
+  "items": [
+   {
+    "src": "/uploads/2026/12/cards-20261222-110703-1-cocooncard.jpg",
+    "alt": "AI-generated artwork, idea by Karim Ben Khalifa: Cocooncard",
+    "title": "Cocooncard",
+    "caption": "Winning card for winter, the cocooning one"
+   },
+   {
+    "src": "/uploads/2026/12/cards-20261222-110703-2-cocooning-the-card.jpg",
+    "alt": "AI-generated artwork, idea by Karim Ben Khalifa: Cocooning the card",
+    "title": "Cocooning the card",
+    "caption": "This card wins it all also"
+   }
+  ]
  }
 }
