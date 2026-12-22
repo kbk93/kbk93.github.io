@@ -107,9 +107,13 @@ post le plus récent vient en premier, les vides en dernier (`by_latest` de
 `build/build.py`, `sortHubs` de `manage/manage.js`, même règle). L'ordre est refait à
 chaque publication, déplacement ou suppression. La date d'une image est lue dans son
 nom de fichier ; à égalité, l'ordre de `categories.json` décide. Une image déplacée
-dans une autre catégorie se range à sa date. Même chose sur les pages des thèmes (Arts,
-Read…) pour les sections qui ont des posts (`sec_date`, `sortSections`) ; celles qui n'en
-ont pas (jeux, news, outils) suivent, dans l'ordre choisi dans Manage.
+dans une autre catégorie se range à sa date. Même chose
+partout ailleurs : cartes de l'accueil (et liste des sections sur chaque carte), pages des
+thèmes, و الحمد لله, pays de Literature, boutons « More … ». Une page sans posts (jeu, outil,
+roman) compte à sa date d'ajout, dans `build/data/added.json` : **y ajouter une ligne quand on
+crée une section** (les pages libres et les posts faits dans Manage ont leur date tout seuls :
+`added`, `at`). Le menu garde l'ordre choisi dans Manage. Code : `dates` dans
+`build/build.py`, `allDates` et `sortSections` dans `manage/manage.js`.
 
 ## Modifier / Supprimer (depuis le téléphone)
 

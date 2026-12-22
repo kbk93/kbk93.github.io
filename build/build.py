@@ -421,6 +421,20 @@ def img_date(src):
     return m.group(1) + m.group(2) + "00000000" if m else ""
 
 
+def post_date(p):
+    """When an article or a video was posted. "at" (exact time) is written by /manage/; before that,
+    the time comes from the name of the article's image when it is from the same day."""
+    day = p["date"].replace("-", "")
+    m = re.search(r"-(\d{8})-(\d{6}|\d{4})(?!\d)", p.get("image") or "")
+    for t in (p.get("at") or "", m.group(1) + m.group(2).ljust(6, "0") if m else ""):
+        if t.startswith(day):
+            return t
+    return day + "000000"
+
+
+MORE_ORDER = {}  # filled in by main()
+
+
 def by_latest(rows, key):
     """Categories on their parent page: the one with the latest post first, empty ones last.
     Ties keep the order of categories.json. Same rule as sortHub() in manage/manage.js."""
@@ -430,7 +444,7 @@ def by_latest(rows, key):
 def more_themes(skip, btns=None):
     if btns is None:
         btns = "".join(
-            f'<a class="btn outline" href="/caricatures/{s}/">{n}</a>' for s, n in THEMES if s != skip
+            f'<a class="btn outline" href="/caricatures/{s}/">{n}</a>' for s, n in MORE_ORDER.get("car", THEMES) if s != skip
         )
     return f'<div class="more"><p class="eyebrow">More caricatures</p><div class="btns">{btns}</div></div>'
 
@@ -576,9 +590,46 @@ def main():
         "services": ("Online software lessons with Karim, free AI chat, a search across Tunisian online shops, websites built from scratch, and the site's live stats.", "See the services"),
     }
 
+    # Order of the cards everywhere: the page with the latest post first; pages without posts
+    # (games, tools, novels…) count from the day they were added (build/data/added.json).
+    # Same rule as allDates() in manage/manage.js.
+    dates = json.load(open(os.path.join(DATA, "added.json"), encoding="utf-8"))
+
+    def last_of(keys):
+        return max((img_date(it["src"]) for k in keys for it in g.get(k, {}).get("items", [])), default="")
+
+    def last_day(rows):
+        return max((post_date(p) for p in rows), default="")
+
+    dates["/arts/artworks/"] = last_of([c[0] for c in ARTS_COLLECTIONS])
+    dates["/caricatures/"] = last_of([c[0] for c in THEMES])
+    dates["/arts/inspirations/"] = last_of(["insp-" + c[0] for c in INSPIRATIONS])
+    dates["/videos/"] = last_day(videos)
+    dates["/articles/"] = last_day(p for p in posts if p.get("section", "blog") == "blog")
+    dates["/alhamdulillah/maqalat/"] = last_day(p for p in posts if p.get("section") == "deen")
+    for pg in CATS.get("pages", []):
+        dates[f'/{pg["hub"]}/{pg["slug"]}/'] = pg.get("added", "")
+
+    def sec_date(k):
+        return dates.get(SEC[k][0], "")
+
+    def deen_date(row):
+        return dates.get(f"/alhamdulillah/{row[0]}/", "")
+
+    def hub_date(s):
+        return max(map(deen_date, DEEN_SUBS)) if s == "alhamdulillah" else max(map(sec_date, HUBS[s][1]))
+
+    # « More … » buttons: same order as the cards
+    MORE_ORDER["car"] = by_latest(THEMES, lambda c: last_of([c[0]]))
+    MORE_ORDER["insp"] = by_latest(INSPIRATIONS, lambda c: last_of(["insp-" + c[0]]))
+
     def hub_card(s):
+        if s == "alhamdulillah":
+            subs = " · ".join(n[2] for _, n, _ in by_latest(DEEN_SUBS, deen_date))
+            return f"""<div class="card hub-card"><h3 lang="ar"><a class="card-title" href="/alhamdulillah/">{DEEN_NAME}</a></h3><p class="inside"><span lang="ar">{subs}</span></p><p>Writing about our deen, a tafsir of the Quran and the Quran told as a story, as a thank-you to Allah for His mercy.</p>
+<div class="btns"><a class="btn" href="/alhamdulillah/">Open</a></div></div>"""
         name, secs, _ = HUBS[s]
-        inside = " · ".join(SEC[k][1] for k in secs)
+        inside = " · ".join(SEC[k][1] for k in by_latest(secs, sec_date))
         return (f'<div class="card hub-card"><h3><a class="card-title" href="/{s}/"><span{tr(*name)}</span></a></h3>'
                 f'<p class="inside">{inside}</p><p>{HUB_TEXT[s][0]}</p>\n'
                 f'<div class="btns"><a class="btn" href="/{s}/">{HUB_TEXT[s][1]}</a></div></div>')
@@ -605,35 +656,17 @@ def main():
 """ + LATEST_BLOCK + """<p class="lead">This is Karim Ben Khalifa's site: his arts, caricatures, videos and articles, plus a few games and tools. Pick a theme.</p>
 """)}
 <div class="cards hubs">
-{"".join(hub_card(s) for s in HUBS)}
-<div class="card hub-card"><h3 lang="ar"><a class="card-title" href="/alhamdulillah/">{DEEN_NAME}</a></h3><p class="inside"><span lang="ar">مقالات · تفسير القرآن · القرآن حكاية</span></p><p>Writing about our deen, a tafsir of the Quran and the Quran told as a story, as a thank-you to Allah for His mercy.</p>
-<div class="btns"><a class="btn" href="/alhamdulillah/">Open</a></div></div>
+{"".join(hub_card(s) for s in by_latest([*HUBS, "alhamdulillah"], hub_date))}
 </div>
 </div>""", "home")
 
-    # Theme pages: one card per section, the one with the latest post first; sections
-    # without posts (games, news, tools…) follow, in the order chosen in /manage/.
-    # Same rule as sortSections() in manage/manage.js.
-    def latest_of(keys):
-        return max((img_date(it["src"]) for k in keys for it in g.get(k, {}).get("items", [])), default="")
-
-    def day(dates):
-        return max((d.replace("-", "") + "000000" for d in dates), default="")
-
-    sec_date = {
-        "artworks": latest_of([c[0] for c in ARTS_COLLECTIONS]),
-        "caricatures": latest_of([c[0] for c in THEMES]),
-        "inspirations": latest_of(["insp-" + c[0] for c in INSPIRATIONS]),
-        "videos": day(v["date"] for v in videos),
-        "articles": day(p["date"] for p in posts if p.get("section", "blog") == "blog"),
-    }
-
+    # Theme pages: one card per section, the latest first (sec_date)
     for s, (name, secs, _) in HUBS.items():
         page(s, name[0], f"""<div class="wrap">
 <header class="page-head no-cover"><div><p class="eyebrow">{len(secs)} sections</p>
 <h1><span{tr(*name)}</span></h1>
 <p class="lead">{HUB_TEXT[s][0]}</p></div></header>
-<div class="cards">{"".join(sec_card(k) for k in by_latest(secs, lambda k: sec_date.get(k, "")))}</div>
+<div class="cards">{"".join(sec_card(k) for k in by_latest(secs, sec_date))}</div>
 </div>""", s, f"{name[0]}: {HUB_TEXT[s][0]}")
 
     # Arts (first item is the hero image)
@@ -754,7 +787,7 @@ def main():
         count = f" · {len(items)} images" if len(items) > 1 else ""
         if others is None:
             others = "".join(
-                f'<a class="btn outline" href="/arts/inspirations/{o}/">{on}</a>' for o, on in INSPIRATIONS if o != s
+                f'<a class="btn outline" href="/arts/inspirations/{o}/">{on}</a>' for o, on in MORE_ORDER["insp"] if o != s
             )
         return page_html(f"arts/inspirations/{s}", f"{html.unescape(n)} – Inspirations", f"""<div class="wrap">
 <p class="eyebrow"><a href="/arts/inspirations/">Inspirations</a> · {n}{count}</p>
@@ -856,7 +889,7 @@ def main():
         f'<a class="theme" href="/alhamdulillah/{s}/" dir="rtl" data-t-dir="1">'
         f'<span class="cover-empty deen-cover"{tr_ar(n, False)}</span>'
         f'<h3{tr_ar(n, False)}</h3><p class="caption"{tr_ar(c, False)}</p><small{tr_ar(deen_small(deen_count[s]), False)}</small></a>'
-        for s, n, c in DEEN_SUBS
+        for s, n, c in by_latest(DEEN_SUBS, deen_date)
     )
     page("alhamdulillah", DEEN_NAME, f"""<div class="wrap narrow deen" dir="rtl" data-t-dir="1">
 {deen_frame(("A page for our deen, and a small thank-you to Allah for His mercy and for making us His servants. Alhamdulillah.",
@@ -968,7 +1001,7 @@ def main():
 
     # 1. /literature/: one card per country, with its small flag
     countries = ""
-    for sh in lit["shelves"]:
+    for sh in by_latest(lit["shelves"], lambda x: dates.get(f'/literature/{x["slug"]}/', "")):
         nb, na = len(sh["books"]), len(sh["authors"])
         countries += (f'<a class="theme lit-country" href="/literature/{sh["slug"]}/">'
                       f'<span class="lit-cover-wrap">{lit_cover(sh["name"], n_word(na, "writer", "écrivain", "كتّاب"))}{lit_flag(sh["flag"])}</span>'

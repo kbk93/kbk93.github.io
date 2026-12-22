@@ -832,6 +832,7 @@
         if (ch.gal) paths = paths.concat(P.galPaths(ch.gal));
         if (ch.posts) paths = paths.concat(P.postPaths(), ['build/data/shell.json']);
         if (ch.videos) paths = paths.concat(P.videoPaths());
+        paths = paths.concat(P.orderPaths());
         paths = paths.filter(function (p, i) { return paths.indexOf(p) === i; });
         return Promise.all(paths.map(function (p) { return readText(p, head); })).then(function (texts) {
           var pages = {}, orig = {}, shells = null;
@@ -939,7 +940,7 @@
           // a slug already taken (in either section) gets -2, -3…
           var slug = base, n = 2, taken = d.posts.map(function (p) { return p.slug; });
           while (taken.indexOf(slug) >= 0) slug = base + '-' + n++;
-          var post = { slug: slug, title: a.title, date: isoToday(), image: imgPath, excerpt: a.excerpt, section: a.section };
+          var post = { slug: slug, title: a.title, date: isoToday(), at: window.KBKPure.nowStamp(), image: imgPath, excerpt: a.excerpt, section: a.section };
           if (a.section === 'blog') post.category = a.category;
           d.posts.unshift(post);
           a.slug = slug;
@@ -961,7 +962,7 @@
     return runJob({
       run: function (d) {
         if (d.videos.some(function (x) { return x.id === v.id; })) { var e = new Error('Cette vidéo est déjà sur le site.'); e.dup = true; throw e; }
-        d.videos.unshift({ id: v.id, title: v.title, short: v.short, date: v.date });
+        d.videos.unshift({ id: v.id, title: v.title, short: v.short, date: v.date, at: window.KBKPure.nowStamp() });
         return { videos: true };
       },
       message: function () { return 'video – ' + v.title; }
@@ -1441,7 +1442,7 @@
 })();
 </script>
 <script>try { localStorage.setItem('kbk-owner', '1'); } catch (e) {}</script>
-<script src="/manage/manage.js?v=8"></script>
-<script src="/manage/studio.js?v=4"></script>
+<script src="/manage/manage.js?v=9"></script>
+<script src="/manage/studio.js?v=5"></script>
 </body>
 </html>

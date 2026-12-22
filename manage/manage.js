@@ -159,22 +159,74 @@
     }
     if (posts) go('articles/index.html', BCATS.map(function (x) { return ['/articles/' + x[0] + '/', lastPost(posts, x[0])]; }));
   }
-  // Theme pages (Arts, Read…): the section with the latest post first, the sections without
-  // posts after, in their order. Same rule as sec_date in build.py. d: { galleries, posts, videos }
+  // When an article or a video was posted (post_date in build.py)
+  function postDate(p) {
+    var day = p.date.split('-').join(''), m = /-(\d{8})-(\d{6}|\d{4})(?!\d)/.exec(p.image || '');
+    if (String(p.at || '').indexOf(day) === 0) return p.at;
+    if (m && m[1] === day) return day + (m[2] + '00').slice(0, 6);
+    return day + '000000';
+  }
+  function nowStamp() {
+    var n = new Date(), z = function (x) { return String(x).padStart(2, '0'); };
+    return '' + n.getFullYear() + z(n.getMonth() + 1) + z(n.getDate()) + z(n.getHours()) + z(n.getMinutes()) + z(n.getSeconds());
+  }
+  function maxOf(list, fn) { return list.reduce(function (a, x) { var t = fn(x) || ''; return t > a ? t : a; }, ''); }
+  // Address of every section → date of its latest post, or the day it was added (added.json).
+  // Same rule as in build.py.
+  function allDates(d, added) {
+    var o = {}, img = function (x) { return lastImg(d.galleries, x[0]); };
+    Object.keys(added).forEach(function (k) { o[k] = added[k]; });
+    o['/arts/artworks/'] = maxOf(COLLS, img); o['/caricatures/'] = maxOf(THEMES, img); o['/arts/inspirations/'] = maxOf(INSP, img);
+    o['/videos/'] = maxOf(d.videos, postDate);
+    o['/articles/'] = maxOf(d.posts.filter(function (p) { return (p.section || 'blog') === 'blog'; }), postDate);
+    o['/alhamdulillah/maqalat/'] = maxOf(d.posts.filter(function (p) { return p.section === 'deen'; }), postDate);
+    PAGES.forEach(function (x) { o['/' + x.hub + '/' + x.slug + '/'] = x.added || ''; });
+    return o;
+  }
+  function byDate(a, b) { return a.t === b.t ? a.i - b.i : a.t < b.t ? 1 : -1; }
+  // Sorts the cards of a page, or leaves the page alone when something else is in there
+  function sortCards(html, open, re, date, edge) {
+    if (!html || html.indexOf(open) < 0) return html;
+    var block = getBlock(html, open), cards = [];
+    if (block.replace(re, '').trim()) return html;
+    block.replace(re, function (c, href) { cards.push({ i: cards.length, t: date(href) || '', c: c }); return c; });
+    return setBlock(html, open, edge + cards.sort(byDate).map(function (x) { return x.c; }).join('') + edge);
+  }
+  var DEEN_SUBS = [['مقالات', '/alhamdulillah/maqalat/'], ['تفسير القرآن', '/alhamdulillah/tafsir/'], ['القرآن حكاية', '/alhamdulillah/quran-story/']];
+  var ORDER_FILES = ['build/data/structure.json', 'build/data/added.json'];
+  // Files to read, on top of the pages of the change, to put everything back in order
+  function orderPaths() { return ['index.html'].concat(ORDER_FILES); }
+  // Home, theme pages, و الحمد لله: latest first. d: { galleries, posts, videos }
   function sortSections(d, pages) {
-    function imgs(rows) { return rows.reduce(function (a, x) { var t = lastImg(d.galleries, x[0]); return t > a ? t : a; }, ''); }
-    function day(list) { return list.reduce(function (a, x) { var t = x.date.split('-').join('') + '000000'; return t > a ? t : a; }, ''); }
-    var dates = { '/arts/artworks/': imgs(COLLS), '/caricatures/': imgs(THEMES), '/arts/inspirations/': imgs(INSP),
-      '/videos/': day(d.videos), '/articles/': day(d.posts.filter(function (p) { return (p.section || 'blog') === 'blog'; })) };
-    ['arts', 'read', 'fun', 'services'].forEach(function (s) {
-      var p = s + '/index.html', open = '<div class="cards">';
-      if (!pages[p] || pages[p].indexOf(open) < 0) return;
-      var block = getBlock(pages[p], open), re = /<div class="card"><h3><a class="card-title" href="([^"]*)">[\s\S]*?<\/div><\/div>/g, cards = [], m;
-      while ((m = re.exec(block))) cards.push({ i: cards.length, t: dates[m[1]] || '', c: m[0] });
-      if (block.replace(re, '').trim()) return;   // something else in there: leave the page alone
-      cards.sort(function (a, b) { return a.t === b.t ? a.i - b.i : a.t < b.t ? 1 : -1; });
-      pages[p] = setBlock(pages[p], open, cards.map(function (x) { return x.c; }).join(''));
+    if (!pages[ORDER_FILES[0]] || !pages[ORDER_FILES[1]]) return;
+    var st = JSON.parse(pages[ORDER_FILES[0]]), dates = allDates(d, JSON.parse(pages[ORDER_FILES[1]]));
+    ORDER_FILES.forEach(function (p) { delete pages[p]; });   // read only, never written here
+    var secs = {}, at = function (href) { return dates[href]; };
+    st.hubs.forEach(function (x) {
+      secs[x.slug] = x.secs.filter(function (k) { return k.indexOf('page:') !== 0; }).map(function (k) { return [esc(st.titles[k]), st.hrefs[k]]; });
     });
+    PAGES.forEach(function (x) { (secs[x.hub] = secs[x.hub] || []).push([esc(x.title), '/' + x.hub + '/' + x.slug + '/']); });
+    secs.alhamdulillah = DEEN_SUBS;
+    Object.keys(secs).forEach(function (s) {
+      var p = s + '/index.html';
+      if (!pages[p]) return;
+      if (s === 'alhamdulillah') pages[p] = sortCards(pages[p], '<div class="themes">', /<a class="theme" href="([^"]*)"[^>]*>[\s\S]*?<\/a>/g, at, '');
+      else pages[p] = sortCards(pages[p], '<div class="cards">', /<div class="card"><h3><a class="card-title" href="([^"]*)">[\s\S]*?<\/div><\/div>/g, at, '');
+    });
+    if (!pages['index.html']) return;
+    var home = sortCards(pages['index.html'], '<div class="cards hubs">',
+      /<div class="card hub-card"><h3[^>]*><a class="card-title" href="([^"]*)">[\s\S]*?<\/div><\/div>/g,
+      function (href) { return maxOf(secs[href.replace(/\//g, '')] || [], function (x) { return dates[x[1]]; }); }, '\n');
+    // the list of sections written on each card, in the same order
+    Object.keys(secs).forEach(function (s) {
+      var re = new RegExp('(<a class="card-title" href="/' + s + '/">(?:(?!<p class="inside">)[\\s\\S])*<p class="inside">(?:<span lang="ar">)?)([^<]*)');
+      home = home.replace(re, function (x, a, b) {
+        var t = b.split(' · '), names = secs[s].map(function (y) { return y[0]; });
+        if (t.length !== names.length || t.some(function (y) { return names.indexOf(y) < 0; })) return x;   // rewritten by hand
+        return a + secs[s].map(function (y, i) { return { i: i, t: dates[y[1]] || '', c: y[0] }; }).sort(byDate).map(function (y) { return y.c; }).join(' · ');
+      });
+    });
+    pages['index.html'] = home;
   }
   // Pictures moved to another category take their place by date (the others don't move)
   function insertByDate(items, moved) {
@@ -196,7 +248,18 @@
       var ins = find(INSP, s);
       if (ins) p.push('arts/inspirations/' + ins[1] + '/index.html', 'arts/inspirations/index.html');
     });
+    // the « More … » buttons of the sister pages follow the same order
+    if (slugs.some(function (s) { return find(THEMES, s); })) THEMES.forEach(function (x) { p.push('caricatures/' + x[0] + '/index.html'); });
+    if (slugs.some(function (s) { return find(INSP, s); })) INSP.forEach(function (x) { p.push('arts/inspirations/' + x[1] + '/index.html'); });
     return uniq(p);
+  }
+  function sortMore(g, pages) {
+    [['car', THEMES, 0, 'caricatures/'], ['insp', INSP, 1, 'arts/inspirations/']].forEach(function (k) {
+      k[1].forEach(function (x) {
+        var p = k[3] + x[k[2]] + '/index.html';
+        if (pages[p] && pages[p].indexOf(MORE_OPEN[k[0]]) >= 0) pages[p] = setBlock(pages[p], MORE_OPEN[k[0]], moreBtns(k[0], x[k[2]], g));
+      });
+    });
   }
   function itemsOf(g, s) { return (g[s] && g[s].items) || []; }
   function regenGal(g, slugs, pages) {
@@ -239,6 +302,7 @@
       }
     });
     sortHubs(pages, g, null);
+    sortMore(g, pages);
     var np = 0, nc = 0, ni = 0;
     COLLS.forEach(function (c) { np += itemsOf(g, c[0]).length; });
     THEMES.forEach(function (t) { nc += itemsOf(g, t[0]).length; });
@@ -395,10 +459,11 @@
     return '<div class="card"><h3><a class="card-title" href="' + href + '">' + t + '</a></h3><p>' + txt + '</p>\n' +
       '<div class="btns"><a class="btn" href="' + href + '">Open</a></div></div>';
   }
-  function moreBtns(kind, skip) {
+  function moreBtns(kind, skip, g) {
+    function latest(rows) { return rows.map(function (x, i) { return { i: i, t: lastImg(g, x[0]), x: x }; }).sort(byDate).map(function (y) { return y.x; }); }
     return kind === 'car'
-      ? THEMES.filter(function (t) { return t[0] !== skip; }).map(function (t) { return '<a class="btn outline" href="/caricatures/' + t[0] + '/">' + t[1] + '</a>'; }).join('')
-      : INSP.filter(function (x) { return x[1] !== skip; }).map(function (x) { return '<a class="btn outline" href="/arts/inspirations/' + x[1] + '/">' + x[2] + '</a>'; }).join('');
+      ? latest(THEMES).filter(function (t) { return t[0] !== skip; }).map(function (t) { return '<a class="btn outline" href="/caricatures/' + t[0] + '/">' + t[1] + '</a>'; }).join('')
+      : latest(INSP).filter(function (x) { return x[1] !== skip; }).map(function (x) { return '<a class="btn outline" href="/arts/inspirations/' + x[1] + '/">' + x[2] + '</a>'; }).join('');
   }
   var PARENT = { car: 'caricatures/index.html', art: 'arts/artworks/index.html', insp: 'arts/inspirations/index.html', blog: 'articles/index.html' };
   var MORE_OPEN = { car: '<div class="more"><p class="eyebrow">More caricatures</p><div class="btns">',
@@ -410,7 +475,7 @@
   }
   // Files to read before a change: op = { act: 'add' | 'del' | 'edit', kind, slug, hub }
   function structPaths(op, cats) {
-    if (op.kind === 'page') return [op.hub + '/index.html', 'index.html'].concat(op.act === 'add' ? [] : [pathOf('page', op.slug, op.hub)]);
+    if (op.kind === 'page') return [op.hub + '/index.html', 'index.html'].concat(ORDER_FILES, op.act === 'add' ? [] : [pathOf('page', op.slug, op.hub)]);
     var p = [PARENT[op.kind]].concat(siblings(op.kind, cats));
     if (op.kind !== 'blog') p.push('arts/index.html');
     return uniq(p);
@@ -459,13 +524,13 @@
         var href = urlOf('page', op.slug, op.hub), hh = pages[hubPath];
         var cre = new RegExp('<div class="card"><h3><a class="card-title" href="' + reEsc(href) + '">[\\s\\S]*?</div></div>');
         pages[hubPath] = hubCount(rep(hh, cre, '', 'carte de la page'));
-        pages['index.html'] = hubLine(pages['index.html'], op.hub, function (b) { return b.split(' · ' + esc(row.title)).join(''); });
+        pages['index.html'] = hubLine(pages['index.html'], op.hub, function (b) { return b.split(' · ').filter(function (t) { return t !== esc(row.title); }).join(' · '); });
         out.del.push(pathOf('page', op.slug, op.hub), 'build/data/pages/' + op.slug + '.html', 'build/data/pages/' + op.slug + '.md');
         setCats(cats);
         return out;
       }
       if (op.act === 'add') {
-        row = { slug: freeSlug(op.slug, takenSlugs('page', cats, d, op.hub)), hub: op.hub, title: op.title, summary: op.summary || '' };
+        row = { slug: freeSlug(op.slug, takenSlugs('page', cats, d, op.hub)), hub: op.hub, title: op.title, summary: op.summary || '', added: nowStamp() };
         cats.pages.push(row);
         var b = blockEnd(pages[hubPath], '<div class="cards">');
         pages[hubPath] = hubCount(pages[hubPath].slice(0, b.end) + secCard(urlOf('page', row.slug, op.hub), esc(row.title), escText(row.summary)) + pages[hubPath].slice(b.end));
@@ -477,7 +542,7 @@
         row.title = op.title; row.summary = op.summary || '';
         var cre2 = new RegExp('<div class="card"><h3><a class="card-title" href="' + reEsc(href2) + '">[\\s\\S]*?</div></div>');
         pages[hubPath] = rep(pages[hubPath], cre2, secCard(href2, esc(row.title), escText(row.summary)), 'carte de la page');
-        pages['index.html'] = hubLine(pages['index.html'], op.hub, function (x) { return x.split(' · ' + esc(oldT)).join(' · ' + esc(row.title)); });
+        pages['index.html'] = hubLine(pages['index.html'], op.hub, function (x) { return x.split(' · ').map(function (t) { return t === esc(oldT) ? esc(row.title) : t; }).join(' · '); });
       }
       path = pathOf('page', row.slug, row.hub);
       pages[path] = fill(shells['page:' + row.hub], { TITLE: esc(row.title), DESC: esc(row.summary || row.title), BODY: op.body + '\n' });
@@ -511,7 +576,7 @@
       pages[parent] = h0;
       var tpl = shells['cat:' + kind];
       var map = { NAME: n, INTRO: escText(r.intro || r.caption) };
-      if (kind === 'car' || kind === 'insp') map.MORE = moreBtns(kind, slug);
+      if (kind === 'car' || kind === 'insp') map.MORE = moreBtns(kind, slug, d.galleries);
       pages[pathOf(kind, slug)] = fill(tpl, map);
       out.slug = slug; out.url = urlOf(kind, slug); out.gal = kind === 'blog' ? null : gkey; out.row = r;
     } else {   // del: only an empty category
@@ -534,7 +599,7 @@
       siblings(kind, cats).forEach(function (p) {
         if (!pages[p] || p === pathOf(kind, out.slug)) return;
         var sl = p.split('/').slice(-2)[0];
-        pages[p] = setBlock(pages[p], MORE_OPEN[kind], moreBtns(kind, sl));
+        pages[p] = setBlock(pages[p], MORE_OPEN[kind], moreBtns(kind, sl, d.galleries));
       });
     }
     sortHubs(pages, d.galleries, d.posts);
@@ -558,7 +623,7 @@
 
   var pure = {
     esc: esc, thumb: thumb, fdate: fdate, setBlock: setBlock, THEMES: THEMES, COLLS: COLLS, INSP: INSP, BCATS: BCATS, SECTIONS: SECTIONS,
-    insertByDate: insertByDate, sortSections: sortSections, galPaths: galPaths, regenGal: regenGal, videoPaths: videoPaths, regenVideos: regenVideos,
+    insertByDate: insertByDate, sortSections: sortSections, orderPaths: orderPaths, nowStamp: nowStamp, galPaths: galPaths, regenGal: regenGal, videoPaths: videoPaths, regenVideos: regenVideos,
     postPaths: postPaths, regenPosts: regenPosts, fillShell: fillShell, used: used, cell: cell, listItem: listItem,
     setCats: setCats, structPaths: structPaths, structApply: structApply, takenSlugs: takenSlugs, pathOf: pathOf, urlOf: urlOf,
     PAGES: PAGES, HUBS: HUBS, KINDS: KINDS, unesc: unesc, escText: escText
@@ -619,7 +684,7 @@
         if (ch.gal) paths = paths.concat(galPaths(ch.gal));
         if (ch.posts) paths = paths.concat(postPaths(), ['build/data/shell.json']);
         if (ch.videos) paths = paths.concat(videoPaths());
-        paths = uniq(paths);
+        paths = uniq(paths.concat(orderPaths()));
         return Promise.all(paths.map(function (p) { return K.readText(p, head); })).then(function (texts) {
           var pages = {}, orig = {};
           paths.forEach(function (p, i) { pages[p] = orig[p] = texts[i]; });
@@ -696,6 +761,7 @@
           paths.forEach(function (p, i) { pages[p] = orig[p] = texts[i]; });
           var galBefore = JSON.stringify(d.galleries);
           res = structApply(op, cats, d, pages, shells);
+          sortSections(d, pages);
           var entries = blobEntries.slice();
           Object.keys(pages).forEach(function (p) { if (pages[p] !== orig[p]) entries.push(file(p, pages[p])); });
           entries.push(file('build/data/categories.json', JSON.stringify(cats, null, 1)));

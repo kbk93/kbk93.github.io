@@ -479,7 +479,7 @@
       return '<option value="">Déplacer vers…</option>' + X.hubs.filter(function (x) { return x.slug !== cur; }).map(function (x) { return '<option value="' + x.slug + '">' + h(x.name[0]) + '</option>'; }).join('');
     };
     return crumbs([['Site', 'home'], ['Menu et structure', '']]) +
-      '<p class="sub">Le menu montre les thèmes, dans cet ordre. Chaque thème a une carte par section : sur le site, celle qui a le post le plus récent passe en premier, celles sans posts suivent dans l’ordre d’ici. Les noms et les textes des thèmes se changent dans Textes et images des pages.</p>' +
+      '<p class="sub">Le menu montre les thèmes, dans cet ordre. Chaque thème a une carte par section : sur le site, la plus récente passe en premier (dernier post, ou date d’ajout pour les pages sans posts). Pareil pour les thèmes à l’accueil ; le menu, lui, suit l’ordre d’ici. Les noms et les textes des thèmes se changent dans Textes et images des pages.</p>' +
       X.hubs.map(function (hb, i) {
         return '<div class="box"><div class="bar"><b class="hubname">' + h(hb.name[0]) + '</b><span>' +
           '<button type="button" class="btn2 sm" data-a="hubUp" data-v="' + i + '"' + (i ? '' : ' disabled') + '>↑</button> ' +
