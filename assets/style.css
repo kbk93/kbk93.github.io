@@ -1515,7 +1515,8 @@ usage-limit-dialog { display: none !important; }
 .yc-card.off { opacity: .45; }
 .yc-k { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: var(--ink); color: #fff; font: 600 1.05rem var(--sans); }
 .yc-card[aria-pressed="true"] .yc-k { background: var(--green); }
-.yc-plus, .yc-minus { display: block; }
+.yc-card > span { min-width: 0; }
+.yc-plus, .yc-minus { display: block; overflow-wrap: anywhere; }
 .yc-plus { color: var(--green-dark); font-weight: 600; }
 .yc-minus { margin-top: 8px; color: #a8321f; }
 .yc-by { margin: 12px 0; color: var(--muted); font-size: .9rem; }
