@@ -194,7 +194,7 @@
       var line = ids.filter(free), top = Math.min(6, line.length);
       if (!top) throw new Error('busy');
       var k = wheel++ % top;                                   // the best ones take turns
-      line = line.slice(k, top).concat(line.slice(0, k), line.slice(top)).slice(0, 7);
+      line = line.slice(k, top).concat(line.slice(0, k), line.slice(top));   // a refusal is instant: all may be tried
       return new Promise(function (ok, no) {
         var i = 0, running = 0, done = false, ctl = [], timer;
         function end(f, v) { if (done) return; done = true; clearTimeout(timer); ctl.forEach(function (c) { c.abort(); }); f(v); }
@@ -209,8 +209,8 @@
             method: 'POST', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ model: id, temperature: 0.9, max_tokens: 1600, messages: [{ role: 'system', content: SYS() }, { role: 'user', content: prompt }] })
           }, 20000, ctl).then(function (j) {
-            var v = parse(clean(j.choices[0].message.content));
-            if (!v) throw new Error('unusable');
+            var said = clean(j.choices[0].message.content), v = parse(said);
+            if (!v) throw new Error('unusable (' + j.choices[0].finish_reason + '): ' + said.slice(0, 700));
             v.ai = nice(id);
             end(ok, v);
           }).catch(function (e) {
