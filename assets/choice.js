@@ -193,6 +193,21 @@
     }
     return go();
   }
+  // Some AIs think at length before they answer: they are asked not to. The ones that don't know
+  // this setting say so (error 400): the next one is tried, and remembered.
+  var EFFORT = ['none', 'low', ''], effort = {};
+  function send(id, prompt, ctl) {
+    var k = effort[id] === undefined ? (/qwen3|gpt-oss|deepseek|nemotron|gemma/i.test(id) ? (/gpt-oss/i.test(id) ? 1 : 0) : 2) : effort[id];
+    var body = { model: id, temperature: 0.9, max_tokens: 6000, messages: [{ role: 'system', content: SYS() }, { role: 'user', content: prompt }] };
+    if (EFFORT[k]) body.reasoning_effort = EFFORT[k];
+    return call(API + '/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }, 45000, ctl)
+      .catch(function (e) {
+        if (e.status !== 400 && e.status !== 422 || k > 1) throw e;
+        note(id + ' · ' + e.message);
+        effort[id] = k + 1;
+        return send(id, prompt, ctl);
+      });
+  }
   function once(prompt, parse) {
     return loadModels().then(function (ids) {
       var line = ids.filter(free), top = Math.min(6, line.length);
@@ -208,14 +223,9 @@
           if (i >= line.length) { if (!running) end(no, new Error('busy')); return; }
           var id = line[i++]; running++;
           (used[id] = used[id] || []).push(Date.now()); keep();
-          var t0 = Date.now(), body = { model: id, temperature: 0.9, max_tokens: 3000, messages: [{ role: 'system', content: SYS() }, { role: 'user', content: prompt }] };
-          if (/qwen3/i.test(id)) body.chat_template_kwargs = { enable_thinking: false };   // answer straight away
-          if (/gpt-oss/i.test(id)) body.reasoning_effort = 'low';
+          var t0 = Date.now();
           timer = setTimeout(start, 12000);
-          call(API + '/chat/completions', {
-            method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(body)
-          }, 40000, ctl).then(function (j) {
+          send(id, prompt, ctl).then(function (j) {
             var said = clean(j.choices[0].message.content), v = parse(said);
             if (!v) throw new Error('unusable (' + j.choices[0].finish_reason + '): ' + said.slice(0, 700));
             v.ai = nice(id);
