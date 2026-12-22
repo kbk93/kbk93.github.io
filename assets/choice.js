@@ -269,10 +269,11 @@
   // Three questions in one request, each with a guess and a reaction to every option.
   function makeQuestions(theme, own, log, seen) {
     var past = log.slice(-2).map(function (r) { return brief(r.o[r.c], 60); });
-    return ask(fit('Invent 3 questions. ' + (own ? 'Theme: ' + safe(own, 60) + ' (another if unsuitable). ' : theme ? 'Theme: ' + theme + '. ' : '') +
-      'Hints: ' + some(SEEDS, 3).join(', ') + '. Each: 3 different, balanced options. Perk: truly desirable. Catch: concrete, visual, surprising, 4 to 12 words. ' +
-      'say: 2 short sentences teasing the player who takes it, with a funny scene.\n' +
-      'JSON only: [{"question":"max 9 words","options":[{"plus":"perk","minus":"catch","say":""},x3],"guess":"letter the player will take"},x3]',
+    return ask(fit('Invent 3 dilemmas. ' + (own ? 'Theme: ' + safe(own, 60) + ' (another if unsuitable). ' : theme ? 'Theme: ' + theme + '. ' : '') +
+      'plus: a huge dream everyone wants (riches, power, talent, comfort...), all different. minus: absurd daily nuisance, concrete, visual. 5 to 13 words, full sentence to "you". ' +
+      'Like: "You get the most expensive cars in the world" / "two flies always circle your head". Some catches with: ' + some(SEEDS, 2).join(', ') + '. ' +
+      'say: 2 short funny sentences teasing who takes it.\n' +
+      'JSON only: [{"options":[{"plus":"","minus":"","say":""},x3],"guess":"letter the player will take"},x3]',
       [seen.length ? 'Not again: ' + seen.slice(-3).map(function (x) { return x.slice(0, 26); }).join('; ') : '', past.length ? 'Player took: ' + past.join('; ') : '']),
       function (s) {
         var list = objects(s).map(check).filter(Boolean);
@@ -301,7 +302,6 @@
     if (!j || !Array.isArray(j.options) || j.options.length !== 3) return null;
     if (!j.options.every(function (o) { return o && str(o.plus, 4, 130) && str(o.minus, 4, 130) && rightScript(o.plus + o.minus); })) return null;
     return {
-      q: str(j.question, 4, 140) && rightScript(j.question) ? j.question.trim() : t('qs'),
       g: KEYS.indexOf(String(j.guess || '').trim().charAt(0).toUpperCase()),
       o: j.options.map(function (o) {
         return { plus: tidy(o.plus), minus: tidy(o.minus).replace(/^(but|mais)\s+/i, '').replace(/^(لكن|ولكن)\s+/, ''), say: str(o.say, 8, 500) && rightScript(o.say) ? o.say.trim() : '' };
@@ -311,7 +311,7 @@
   function tidy(s) { return s.trim().replace(/[.。]+$/, ''); }
   function stock() {
     var l = L(), p = some(PLUS, 3), m = some(MINUS, 3);
-    return { q: t('qs'), g: -1, ai: null, o: p.map(function (x, i) { return { plus: x[l], minus: m[i][l] }; }) };
+    return { g: -1, ai: null, o: p.map(function (x, i) { return { plus: x[l], minus: m[i][l] }; }) };
   }
   function words(max) { return function (s) { s = s.replace(/^["«\s]+|["»\s]+$/g, '').replace(/\*+/g, ''); return str(s, 8, max) && rightScript(s) ? { text: s } : null; }; }
 
@@ -329,7 +329,7 @@
     function up(node) { node.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
     function wait(k) { return el('p', { class: 'yc-wait', role: 'status' }, [el('i', { 'aria-hidden': 'true' }), t(k)]); }
     // Questions ready to play, per language and theme, kept in the visitor's browser
-    var shelf = load('kbk-yc-q') || {};
+    var shelf = load('kbk-yc-q2') || {};
     function tag() { return lang() + '|' + theme + '|' + own.toLowerCase(); }
     function prepare() {
       var k = tag();
@@ -338,14 +338,14 @@
         shelf[k] = (shelf[k] || []).concat(list);
         var ks = Object.keys(shelf);
         while (ks.length > 12) delete shelf[ks.shift()];
-        save('kbk-yc-q', shelf);
+        save('kbk-yc-q2', shelf);
       }).catch(function () {}).then(function () { if (asking && asking.p === p) asking = null; });
       asking = { k: k, p: p };
       return p;
     }
     function take() {
       var l = shelf[tag()] || [], q = l.shift() || null;
-      save('kbk-yc-q', shelf);
+      save('kbk-yc-q2', shelf);
       if (l.length < 2) prepare();              // the next three are written while the player plays
       return q;
     }
@@ -397,7 +397,7 @@
     function show(place, q, my) {
       place.textContent = '';
       var sel = -1;
-      place.appendChild(el('h3', { class: 'yc-q', text: q.q }));
+      place.appendChild(el('h3', { class: 'yc-q', text: t('qs') }));
       var cs = cards(q, function (i) {
         sel = i;
         cs.forEach(function (c, k) { c.setAttribute('aria-pressed', String(k === i)); });
