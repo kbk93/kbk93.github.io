@@ -1,4 +1,4 @@
-// Play! — six games that run entirely in the visitor's browser.
+// Play! — seven games that run entirely in the visitor's browser.
 // No server and nothing saved here. Online games (challenges from assets/arena.js)
 // send their moves through the free public MQTT brokers of assets/online.js.
 (function () {
@@ -2038,7 +2038,11 @@
     };
   }
 
+  // Your choice, played with a free AI, lives in assets/choice.js (loaded before this file)
+  function yourChoice() { return window.KBKChoice({ el: el, seg: seg, frame: frame }); }
+
   var GAMES = { chess: chess, tictactoe: ticTacToe, pool: pool, penalties: penalties, uno: uno, ludo: ludo };
+  if (window.KBKChoice) GAMES.choice = yourChoice;
   window.KBKPlay = { open: open };
   var h = (location.hash || '').slice(1);
   if (GAMES[h]) open(h);

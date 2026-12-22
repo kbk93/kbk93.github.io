@@ -20,6 +20,7 @@ TALK_V = hashlib.md5(open(os.path.join(ROOT, "assets", "talk.js"), "rb").read())
 SHOP_V = hashlib.md5(open(os.path.join(ROOT, "assets", "shopping.js"), "rb").read()).hexdigest()[:8]
 LISI_V = hashlib.md5(open(os.path.join(ROOT, "assets", "lisicafe.js"), "rb").read()).hexdigest()[:8]
 ARENA_V = hashlib.md5(open(os.path.join(ROOT, "assets", "arena.js"), "rb").read()).hexdigest()[:8]
+CHOICE_V = hashlib.md5(open(os.path.join(ROOT, "assets", "choice.js"), "rb").read()).hexdigest()[:8]
 PLAY_V = hashlib.md5(open(os.path.join(ROOT, "assets", "play.js"), "rb").read()).hexdigest()[:8]
 QS_V = hashlib.md5(open(os.path.join(ROOT, "assets", "quran-story.js"), "rb").read()).hexdigest()[:8]
 LIT_V = hashlib.md5(open(os.path.join(ROOT, "assets", "lit-story.js"), "rb").read()).hexdigest()[:8]
@@ -516,7 +517,7 @@ def main():
         "literature": ("/literature/", "Literature", f"Great novels told as easy, detailed stories, part after part, with a read-aloud button. {n_books} books so far, Russian and Arabic, sorted by country and writer.", "Open the library"),
         "news": ("/news/", "News", f"Live headlines on politics, tech and more, from {sum(len(f) for *_, f in NEWS)} news sites.", "Read the news"),
         "random": ("/random/", "Random", "A beautiful image or artwork, videos, a headline, an article, and something scary after dark. New picks every 5 minutes.", "Try your luck"),
-        "play": ("/play/", "Play!", "Chess, tic-tac-toe, pool, penalties, UNO or Ludo, against the computer, a friend, or other players online with your own account.", "Pick a game"),
+        "play": ("/play/", "Play!", "Chess, tic-tac-toe, pool, penalties, UNO, Ludo or Your choice, against the computer, an AI, a friend, or other players online with your own account.", "Pick a game"),
         "lisicafe": ("/lisicafe/", "Lisicafé", "Short videos from Karim's Telegram channel, played right here: no app, no account. Swipe or use the arrows.", "Watch"),
         "teaching": ("/teaching/", "Teaching", "Online lessons by video call with Karim, an architect: Revit, SketchUp, AutoCAD and Photoshop.", "Ask for lessons"),
         "talk-now": ("/talk-now/", "Talk now", "Chat for free with an AI about anything, no taboo: type, speak, or talk live, and hear the answers. A different AI each time.", "Start talking"),
@@ -1180,7 +1181,7 @@ def main():
 <script src="/assets/random.js" defer></script>""".replace("{articles}", str(ARTICLES_COUNT)), "random",
          "A beautiful image or artwork, a video on Palestine, Islam, AI or the news, a headline, a Wikipedia article and a scary story, picked at random every 5 minutes.", back=True)
 
-    # Play!: six games written for this site (assets/play.js). They run in the
+    # Play!: seven games written for this site (assets/play.js). They run in the
     # visitor's browser: no server, nothing stored on GitHub, nothing to update.
     # Online play (assets/arena.js): accounts, friends and challenges through the
     # free public MQTT brokers already used by assets/online.js.
@@ -1201,6 +1202,7 @@ def main():
 {pick("penalties", "⚽", "Penalties", "Shoot-out")}
 {pick("uno", "🃏", "UNO", "1 to 3 computers")}
 {pick("ludo", "🎲", "Ludo", "2 to 4 players")}
+{pick("choice", "🤔", "Your choice", "With a real AI")}
 </div>
 <div id="play-stage" hidden></div>
 <section class="pl-about">
@@ -1212,6 +1214,7 @@ def main():
 <li><b>Penalties</b>: five kicks each, then sudden death. With two players, the shooter picks a spot, then passes the phone to the keeper.</li>
 <li><b>UNO</b>: against one, two or three computers. Match the colour or the symbol of the top card. Skip, Reverse and +2 work as usual; a Wild lets you pick the colour, and a Wild +4 also makes the next player draw four. If nothing matches, draw one card: you can play it right away if it fits. Tap "UNO!" before playing your second-to-last card, or you draw two.</li>
 <li><b>Ludo</b>: classic rules, like Ludo King. Against one, two or three computers, or 2 to 4 friends on the same phone, or 2 to 4 players online. A 6 brings a token out and gives another roll, but three 6s in a row lose the turn. Land on a rival's token to send it back home and roll again. Stars and start squares are safe. You need the exact number to reach the middle. First to bring all four tokens home wins.</li>
+<li><b>Your choice</b>: three options, each a dream with an annoying catch, and you must take one. A real AI invents the question, bets on your answer, then reacts to it; after every five choices it draws your portrait. Or swap roles: you write the options and the AI has to choose. Free, no account, no number of games to respect. Idea and rules by Karim Ben Khalifa; the questions are written by AI, so they can be odd. What you type is sent to the free AIs of OVHcloud to get an answer: don't write anything private.</li>
 </ul>
 <h2>Playing online</h2>
 <ul>
@@ -1227,8 +1230,9 @@ def main():
 </section>
 </div>
 <script src="/assets/arena.js?v={ARENA_V}" defer></script>
+<script src="/assets/choice.js?v={CHOICE_V}" defer></script>
 <script src="/assets/play.js?v={PLAY_V}" defer></script>""", "play",
-         "Free games right on the page: chess, tic-tac-toe, pool, a penalty shoot-out, UNO and Ludo, against the computer, a friend, or other players online.", back=True)
+         "Free games right on the page: chess, tic-tac-toe, pool, a penalty shoot-out, UNO, Ludo and Your choice, against the computer, an AI, a friend, or other players online.", back=True)
 
 
     # Lisicafé: videos of the public Telegram channel t.me/lisicafe (assets/lisicafe.js).
