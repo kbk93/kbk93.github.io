@@ -411,6 +411,21 @@ def grid(items):
     return '<div class="grid">' + "".join(cells) + "</div>"
 
 
+def img_date(src):
+    """When an image was posted, from its file name (-YYYYMMDD-HHMMSS), or the month for old WordPress ones."""
+    m = re.search(r"-(\d{8})-(\d{6})", src)
+    if m:
+        return m.group(1) + m.group(2)
+    m = re.search(r"/(20\d\d)/(\d\d)/", src)
+    return m.group(1) + m.group(2) + "00000000" if m else ""
+
+
+def by_latest(rows, key):
+    """Categories on their parent page: the one with the latest post first, empty ones last.
+    Ties keep the order of categories.json. Same rule as sortHub() in manage/manage.js."""
+    return sorted(rows, key=key, reverse=True)  # reverse keeps ties in their original order
+
+
 def more_themes(skip, btns=None):
     if btns is None:
         btns = "".join(
@@ -608,6 +623,9 @@ def main():
     for slug, _, _ in ARTS_COLLECTIONS:
         g.setdefault(slug, {"intro": [], "items": []})
 
+    def last_img(k):
+        return max((img_date(it["src"]) for it in g[k]["items"]), default="")
+
     def arts_cover(s, n, cls):
         items = g[s]["items"]
         if not items:
@@ -621,7 +639,7 @@ def main():
     collections = "".join(
         f'<a class="theme" href="/arts/{s}/">{arts_cover(s, n, cls)}'
         f'<h3>{n}</h3><small>{pieces_count(len(g[s]["items"]))}</small></a>'
-        for s, n, cls in ARTS_COLLECTIONS
+        for s, n, cls in by_latest(ARTS_COLLECTIONS, lambda c: last_img(c[0]))
     )
     arts = g["arts"]["items"]
     hero = arts[0]  # the rest of g["arts"] is the old flat list, kept as an archive
@@ -666,7 +684,7 @@ def main():
     cards = "".join(
         f'<a class="theme" href="/caricatures/{s}/">{cover(s, n)}'
         f'<h3>{n}</h3><small>{howmany(len(g[s]["items"]), s)}</small></a>'
-        for s, n in THEMES
+        for s, n in by_latest(THEMES, lambda c: last_img(c[0]))
     )
     page("caricatures", "Caricatures", f"""<div class="wrap">
 {page_head_open("caricatures")}<p class="eyebrow">Caricatures · {len(THEMES)} themes</p>
@@ -705,7 +723,7 @@ def main():
     insp_cards = "".join(
         f'<a class="theme" href="/arts/inspirations/{s}/">{insp_cover(s, n)}'
         f'<h3>{n}</h3><small>{insp_count(len(g["insp-" + s]["items"]))}</small></a>'
-        for s, n in INSPIRATIONS
+        for s, n in by_latest(INSPIRATIONS, lambda c: last_img("insp-" + c[0]))
     )
     page("arts/inspirations", "Inspirations – Arts", f"""<div class="wrap">
 {page_head_open("arts")}<p class="eyebrow">Inspirations · {len(INSPIRATIONS)} categories</p>
@@ -756,6 +774,9 @@ def main():
     # Blog: one card per category, each opening its own page
     by_cat = {s: [p for p in posts if p["section"] == "blog" and p.get("category", "misc") == s] for s, _, _ in BLOG_CATS}
 
+    def last_post(s):   # same day: the one higher in posts.json is the newer
+        return max(((p["date"], -posts.index(p)) for p in by_cat[s]), default=("", 0))
+
     def articles_count(k):
         return "Coming soon" if k == 0 else f'{k} article{"s" if k > 1 else ""}'
 
@@ -768,7 +789,7 @@ def main():
     cat_cards = "".join(
         f'<a class="theme" href="/articles/{s}/">{cat_cover(s, n)}'
         f'<h3>{n}</h3><p class="caption">{c}</p><small>{articles_count(len(by_cat[s]))}</small></a>'
-        for s, n, c in BLOG_CATS
+        for s, n, c in by_latest(BLOG_CATS, lambda c: last_post(c[0]))
     )
     page("articles", "Articles", f"""<div class="wrap">
 {page_head_open("articles")}<p class="eyebrow">Articles · {len(BLOG_CATS)} categories</p>

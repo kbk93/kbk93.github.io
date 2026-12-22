@@ -120,6 +120,56 @@
   var DEEN_EMPTY = '<p class="noposts"' + trAr(['No articles yet.', 'Pas encore d’articles.', 'لا توجد مقالات بعد.'], true) + '</p>';
   var BLOG_EMPTY = '<p class="noposts">No articles here yet.</p>';
 
+  // ---------- order of the categories on their parent page ----------
+  // The category with the latest post comes first, empty ones last; ties keep the order of
+  // categories.json. Same rule as by_latest() in build.py.
+  function imgDate(src) {
+    var m = /-(\d{8})-(\d{6})/.exec(src || '');
+    if (m) return m[1] + m[2];
+    m = /\/(20\d\d)\/(\d\d)\//.exec(src || '');
+    return m ? m[1] + m[2] + '00000000' : '';
+  }
+  function lastImg(g, s) {
+    return itemsOf(g, s).reduce(function (a, it) { var t = imgDate(it.src); return t > a ? t : a; }, '');
+  }
+  function lastPost(posts, s) {   // same day: the one higher in posts.json is the newer
+    return posts.reduce(function (a, p, i) {
+      if ((p.section || 'blog') !== 'blog' || (p.category || 'misc') !== s) return a;
+      var t = p.date + '-' + String(99999 - i).padStart(5, '0');
+      return t > a ? t : a;
+    }, '');
+  }
+  function sortHub(html, rows) {   // rows: [[href, date], …] in the order of categories.json
+    var open = '<div class="themes">', block = getBlock(html, open), left = block;
+    var cards = rows.map(function (r, i) {
+      var m = block.match(cardRe(r[0]));
+      if (m) left = left.replace(m[0], function () { return ''; });
+      return { i: i, t: r[1], c: m ? m[0] : '' };
+    });
+    if (left.trim()) return html;   // something else in there: leave the page alone
+    cards.sort(function (a, b) { return a.t === b.t ? a.i - b.i : a.t < b.t ? 1 : -1; });
+    return setBlock(html, open, cards.map(function (x) { return x.c; }).join(''));
+  }
+  function sortHubs(pages, g, posts) {
+    function go(p, rows) { if (pages[p]) pages[p] = sortHub(pages[p], rows); }
+    if (g) {
+      go('caricatures/index.html', THEMES.map(function (x) { return ['/caricatures/' + x[0] + '/', lastImg(g, x[0])]; }));
+      go('arts/artworks/index.html', COLLS.map(function (x) { return ['/arts/' + x[0] + '/', lastImg(g, x[0])]; }));
+      go('arts/inspirations/index.html', INSP.map(function (x) { return ['/arts/inspirations/' + x[1] + '/', lastImg(g, x[0])]; }));
+    }
+    if (posts) go('articles/index.html', BCATS.map(function (x) { return ['/articles/' + x[0] + '/', lastPost(posts, x[0])]; }));
+  }
+  // Pictures moved to another category take their place by date (the others don't move)
+  function insertByDate(items, moved) {
+    var out = items.slice();
+    moved.forEach(function (it) {
+      var t = imgDate(it.src), i = 0;
+      while (i < out.length && imgDate(out[i].src) >= t) i++;
+      out.splice(i, 0, it);
+    });
+    return out;
+  }
+
   // ---------- galleries ----------
   function galPaths(slugs) {
     var p = ['arts/index.html'];
@@ -171,6 +221,7 @@
         pages['arts/inspirations/index.html'] = rep(pages['arts/inspirations/index.html'], cardRe('/arts/inspirations/' + ins[1] + '/'), card, 'carte ' + ins[2]);
       }
     });
+    sortHubs(pages, g, null);
     var np = 0, nc = 0, ni = 0;
     COLLS.forEach(function (c) { np += itemsOf(g, c[0]).length; });
     THEMES.forEach(function (t) { nc += itemsOf(g, t[0]).length; });
@@ -221,6 +272,7 @@
       hub = hub.replace(m[0], function () { return card; });
     });
     pages['articles/index.html'] = hub;
+    sortHubs(pages, null, posts);
     pages['read/index.html'] = soft(pages['read/index.html'], /\d+ articles so far/, nBlog + ' articles so far');
 
     var deen = posts.filter(function (p) { return p.section === 'deen'; }), kd = deen.length, mq = 'alhamdulillah/maqalat/index.html';
@@ -468,6 +520,7 @@
         pages[p] = setBlock(pages[p], MORE_OPEN[kind], moreBtns(kind, sl));
       });
     }
+    sortHubs(pages, d.galleries, d.posts);
     recount(kind, pages);
     return out;
   }
@@ -488,7 +541,7 @@
 
   var pure = {
     esc: esc, thumb: thumb, fdate: fdate, setBlock: setBlock, THEMES: THEMES, COLLS: COLLS, INSP: INSP, BCATS: BCATS, SECTIONS: SECTIONS,
-    galPaths: galPaths, regenGal: regenGal, videoPaths: videoPaths, regenVideos: regenVideos,
+    insertByDate: insertByDate, galPaths: galPaths, regenGal: regenGal, videoPaths: videoPaths, regenVideos: regenVideos,
     postPaths: postPaths, regenPosts: regenPosts, fillShell: fillShell, used: used, cell: cell, listItem: listItem,
     setCats: setCats, structPaths: structPaths, structApply: structApply, takenSlugs: takenSlugs, pathOf: pathOf, urlOf: urlOf,
     PAGES: PAGES, HUBS: HUBS, KINDS: KINDS, unesc: unesc, escText: escText
@@ -975,7 +1028,7 @@
         var moved = srcs.map(function (src) { var r = galItem(d, slugFrom, src); return r.it; });
         d.galleries[slugFrom].items = itemsOf(d.galleries, slugFrom).filter(function (it) { return srcs.indexOf(it.src) < 0; });
         moved.forEach(function (it) { if (autoAlt(it.alt)) it.alt = altFor(it, isArt(to)); });
-        d.galleries[to].items = moved.concat(d.galleries[to].items);
+        d.galleries[to].items = insertByDate(d.galleries[to].items, moved);
         return { gal: [slugFrom, to] };
       },
       after: function () { S.item = null; S.picked = {}; S.multi = false; S.gal = to; },

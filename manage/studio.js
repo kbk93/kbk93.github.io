@@ -514,7 +514,7 @@
     }
     var top = crumbs([['Site', 'home'], ['Catégories', '']]);
     if (!C || C.loading) return top + '<div class="box"><p class="small">Chargement…</p></div>';
-    return top + '<p class="sub">Change les noms, les petites phrases et l’ordre. Pour créer : Publier › Nouveau. Pour supprimer une catégorie vide : Modifier › Catégories.</p>' +
+    return top + '<p class="sub">Change les noms, les petites phrases et l’ordre. Sur le site, la catégorie qui a le post le plus récent passe toujours en premier ; l’ordre d’ici sert aux boutons « More … » et aux égalités. Pour créer : Publier › Nouveau. Pour supprimer une catégorie vide : Modifier › Catégories.</p>' +
       CAT_GROUPS.map(function (g) {
         var list = C.data[g[0]] || [];
         return '<details class="box"' + (C.open === g[0] ? ' open' : '') + ' data-g="' + g[0] + '"><summary><b>' + g[1] + '</b> <small class="small">' + list.length + '</small></summary>' +

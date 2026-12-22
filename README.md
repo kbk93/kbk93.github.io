@@ -100,6 +100,15 @@ Ses images ne sont ni dans le défilement de l'accueil, ni dans le bandeau défi
 (`assets/latest.js`, `assets/ticker.js`). Même limite qu'Inspirations : verrou
 côté navigateur, les fichiers images restent publics pour qui connaît leur adresse.
 
+## Ordre des catégories
+
+Sur les pages Caricatures, Artworks, Inspirations et Articles, la catégorie qui a le
+post le plus récent vient en premier, les vides en dernier (`by_latest` de
+`build/build.py`, `sortHubs` de `manage/manage.js`, même règle). L'ordre est refait à
+chaque publication, déplacement ou suppression. La date d'une image est lue dans son
+nom de fichier ; à égalité, l'ordre de `categories.json` décide. Une image déplacée
+dans une autre catégorie se range à sa date.
+
 ## Modifier / Supprimer (depuis le téléphone)
 
 Dans `/manage/`, le bouton « Modifier / Supprimer » (code dans `manage/manage.js`)
@@ -130,7 +139,7 @@ Dans `/manage/`, Publier › « Nouveau » crée une catégorie ou une page en u
 commit (message « Ajout : … », pour que le bandeau défilant l'annonce) : la page
 de la catégorie (modèles `cat:*` de `build/data/shell.json`), sa carte sur la page
 parente, les compteurs, les boutons « More … » des pages sœurs, et l'entrée vide
-dans `galleries.json`. Une nouvelle catégorie se place juste avant Misc /
+dans `galleries.json`. Vide, elle s’affiche en dernier ; dans `categories.json`, elle se place juste avant Misc /
 Miscellaneous quand celle-ci est la dernière. Les tuiles « + » dans Images et la
 puce « + Nouvelle catégorie » dans Article mènent au même formulaire, puis
 reviennent à la publication avec la nouvelle catégorie déjà choisie.
