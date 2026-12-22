@@ -159,6 +159,23 @@
     }
     if (posts) go('articles/index.html', BCATS.map(function (x) { return ['/articles/' + x[0] + '/', lastPost(posts, x[0])]; }));
   }
+  // Theme pages (Arts, Read…): the section with the latest post first, the sections without
+  // posts after, in their order. Same rule as sec_date in build.py. d: { galleries, posts, videos }
+  function sortSections(d, pages) {
+    function imgs(rows) { return rows.reduce(function (a, x) { var t = lastImg(d.galleries, x[0]); return t > a ? t : a; }, ''); }
+    function day(list) { return list.reduce(function (a, x) { var t = x.date.split('-').join('') + '000000'; return t > a ? t : a; }, ''); }
+    var dates = { '/arts/artworks/': imgs(COLLS), '/caricatures/': imgs(THEMES), '/arts/inspirations/': imgs(INSP),
+      '/videos/': day(d.videos), '/articles/': day(d.posts.filter(function (p) { return (p.section || 'blog') === 'blog'; })) };
+    ['arts', 'read', 'fun', 'services'].forEach(function (s) {
+      var p = s + '/index.html', open = '<div class="cards">';
+      if (!pages[p] || pages[p].indexOf(open) < 0) return;
+      var block = getBlock(pages[p], open), re = /<div class="card"><h3><a class="card-title" href="([^"]*)">[\s\S]*?<\/div><\/div>/g, cards = [], m;
+      while ((m = re.exec(block))) cards.push({ i: cards.length, t: dates[m[1]] || '', c: m[0] });
+      if (block.replace(re, '').trim()) return;   // something else in there: leave the page alone
+      cards.sort(function (a, b) { return a.t === b.t ? a.i - b.i : a.t < b.t ? 1 : -1; });
+      pages[p] = setBlock(pages[p], open, cards.map(function (x) { return x.c; }).join(''));
+    });
+  }
   // Pictures moved to another category take their place by date (the others don't move)
   function insertByDate(items, moved) {
     var out = items.slice();
@@ -541,7 +558,7 @@
 
   var pure = {
     esc: esc, thumb: thumb, fdate: fdate, setBlock: setBlock, THEMES: THEMES, COLLS: COLLS, INSP: INSP, BCATS: BCATS, SECTIONS: SECTIONS,
-    insertByDate: insertByDate, galPaths: galPaths, regenGal: regenGal, videoPaths: videoPaths, regenVideos: regenVideos,
+    insertByDate: insertByDate, sortSections: sortSections, galPaths: galPaths, regenGal: regenGal, videoPaths: videoPaths, regenVideos: regenVideos,
     postPaths: postPaths, regenPosts: regenPosts, fillShell: fillShell, used: used, cell: cell, listItem: listItem,
     setCats: setCats, structPaths: structPaths, structApply: structApply, takenSlugs: takenSlugs, pathOf: pathOf, urlOf: urlOf,
     PAGES: PAGES, HUBS: HUBS, KINDS: KINDS, unesc: unesc, escText: escText
@@ -611,6 +628,7 @@
           if (ch.gal) regenGal(d.galleries, ch.gal, pages);
           if (ch.posts) regenPosts(d.posts, pages, shells, ch.bodies || {});
           if (ch.videos) regenVideos(d.videos, pages);
+          sortSections(d, pages);
           var entries = blobEntries.slice();
           Object.keys(pages).forEach(function (p) { if (pages[p] !== orig[p]) entries.push(file(p, pages[p])); });
           if (ch.gal) entries.push(file('build/data/galleries.json', JSON.stringify(d.galleries, null, 1)));

@@ -840,6 +840,7 @@
           if (ch.gal) P.regenGal(d.galleries, ch.gal, pages);
           if (ch.posts) P.regenPosts(d.posts, pages, shells, ch.bodies || {});
           if (ch.videos) P.regenVideos(d.videos, pages);
+          P.sortSections(d, pages);
           var entries = blobEntries.slice();
           Object.keys(pages).forEach(function (p) { if (pages[p] !== orig[p]) entries.push(file(p, pages[p])); });
           if (ch.gal) entries.push(file('build/data/galleries.json', JSON.stringify(d.galleries, null, 1)));
@@ -1440,7 +1441,7 @@
 })();
 </script>
 <script>try { localStorage.setItem('kbk-owner', '1'); } catch (e) {}</script>
-<script src="/manage/manage.js?v=7"></script>
-<script src="/manage/studio.js?v=3"></script>
+<script src="/manage/manage.js?v=8"></script>
+<script src="/manage/studio.js?v=4"></script>
 </body>
 </html>

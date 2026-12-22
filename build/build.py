@@ -610,13 +610,29 @@ def main():
 </div>
 </div>""", "home")
 
-    # Theme pages: one card per section
+    # Theme pages: one card per section, the one with the latest post first; sections
+    # without posts (games, news, tools…) follow, in the order chosen in /manage/.
+    # Same rule as sortSections() in manage/manage.js.
+    def latest_of(keys):
+        return max((img_date(it["src"]) for k in keys for it in g.get(k, {}).get("items", [])), default="")
+
+    def day(dates):
+        return max((d.replace("-", "") + "000000" for d in dates), default="")
+
+    sec_date = {
+        "artworks": latest_of([c[0] for c in ARTS_COLLECTIONS]),
+        "caricatures": latest_of([c[0] for c in THEMES]),
+        "inspirations": latest_of(["insp-" + c[0] for c in INSPIRATIONS]),
+        "videos": day(v["date"] for v in videos),
+        "articles": day(p["date"] for p in posts if p.get("section", "blog") == "blog"),
+    }
+
     for s, (name, secs, _) in HUBS.items():
         page(s, name[0], f"""<div class="wrap">
 <header class="page-head no-cover"><div><p class="eyebrow">{len(secs)} sections</p>
 <h1><span{tr(*name)}</span></h1>
 <p class="lead">{HUB_TEXT[s][0]}</p></div></header>
-<div class="cards">{"".join(sec_card(k) for k in secs)}</div>
+<div class="cards">{"".join(sec_card(k) for k in by_latest(secs, lambda k: sec_date.get(k, "")))}</div>
 </div>""", s, f"{name[0]}: {HUB_TEXT[s][0]}")
 
     # Arts (first item is the hero image)

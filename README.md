@@ -107,7 +107,9 @@ post le plus récent vient en premier, les vides en dernier (`by_latest` de
 `build/build.py`, `sortHubs` de `manage/manage.js`, même règle). L'ordre est refait à
 chaque publication, déplacement ou suppression. La date d'une image est lue dans son
 nom de fichier ; à égalité, l'ordre de `categories.json` décide. Une image déplacée
-dans une autre catégorie se range à sa date.
+dans une autre catégorie se range à sa date. Même chose sur les pages des thèmes (Arts,
+Read…) pour les sections qui ont des posts (`sec_date`, `sortSections`) ; celles qui n'en
+ont pas (jeux, news, outils) suivent, dans l'ordre choisi dans Manage.
 
 ## Modifier / Supprimer (depuis le téléphone)
 
