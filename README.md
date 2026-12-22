@@ -392,8 +392,8 @@ Jeu avec une vraie IA (`assets/choice.js`, ouvert par `assets/play.js`, `/play/#
 A / B / C, chacune un grand avantage et un défaut pénible mais vivable. L'IA invente la question, parie en
 secret sur la réponse, réagit, et fait un portrait tous les 5 choix ; ou bien le visiteur écrit les options
 et l'IA choisit. Mêmes IA gratuites qu'OVH pour Talk now (sans clé ni compte : 1000 caractères
-par demande au plus, 2 demandes par minute, par IA et par visiteur ; `/play/?debug#choice` dit pourquoi une IA est sautée) : la page passe de l'une à l'autre, lit leur liste en direct et prépare la question
-suivante d'avance. Si aucune ne répond, le jeu mélange lui-même ses listes (`PLUS` × `MINUS`, EN / FR / AR).
+par demande au plus, 2 demandes par minute, par IA et par visiteur ; `/play/?debug#choice` dit pourquoi une IA est sautée) : la page passe de l'une à l'autre, lit leur liste en direct. Une demande rapporte trois questions avec
+les réactions déjà écrites, gardées dans le navigateur du visiteur, et les trois suivantes sont demandées d'avance. Si aucune ne répond, le jeu mélange lui-même ses listes (`PLUS` × `MINUS`, EN / FR / AR).
 Rien n'est stocké, aucun travail pour Claude.
 
 ## Stats (/stats/, dans Services)

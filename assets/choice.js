@@ -4,9 +4,10 @@
 //    say why, and it answers you. Every 5 choices it writes your portrait.
 //  - "I ask the AI": you write the options, the AI has to choose.
 // The AIs are OVHcloud AI Endpoints, open without key, account or credit (as in assets/talk.js).
-// Limits: 1000 characters per request, 2 requests a minute, per AI and per visitor. The page hops between about 15 AIs, prepares the
-// next question ahead, and mixes one itself from the lists below if none answers: the game never stops.
-// Nothing is stored. assets/play.js opens it: window.KBKChoice(helpers).
+// Limits: 1000 characters per request, 2 requests a minute, per AI and per visitor. So one request brings three questions
+// with the AI's reactions already written; they wait in the visitor's browser, the next three are asked
+// for ahead of time, and the page hops between about 15 AIs. If none answers, the game mixes a question
+// itself from the lists below: it never stops. Nothing is stored on the site. assets/play.js opens it: window.KBKChoice(helpers).
 (function () {
   'use strict';
   var API = 'https://oai.endpoints.kepler.ai.cloud.ovh.net/v1';
@@ -138,7 +139,10 @@
   function t(k) { return T[k][L()]; }
 
   // ---------- the free AIs ----------
-  var models = null, used = {}, down = {}, wheel = rnd(5);
+  var models = null, wheel = rnd(5), state = load('kbk-yc-ai') || {}, used = state.u || {}, down = state.d || {};
+  function load(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+  function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function keep() { save('kbk-yc-ai', { u: used, d: down }); }
   // /play/?debug#choice lists, under the game, why an AI was skipped
   function note(s) {
     if (!/[?&]debug/.test(location.search)) return;
@@ -177,7 +181,7 @@
     return id.split('-')[0];
   }
   function clean(s) { return String(s || '').replace(/<think>[\s\S]*?<\/think>/g, '').replace(/^[\s\S]*<\/think>/, '').trim(); }
-  // Ask; if the answer is slow (6 s) or unusable, another AI gets the same request. First good answer wins.
+  // Ask; if the answer is slow (12 s) or unusable, another AI gets the same request. First good answer wins.
   // "patient": when every place of this minute is taken, wait for one (25 s at most) instead of giving up.
   function ask(prompt, parse, patient) {
     var end = Date.now() + 25000;
@@ -203,20 +207,24 @@
           clearTimeout(timer);
           if (i >= line.length) { if (!running) end(no, new Error('busy')); return; }
           var id = line[i++]; running++;
-          (used[id] = used[id] || []).push(Date.now());
-          timer = setTimeout(start, 6000);
+          (used[id] = used[id] || []).push(Date.now()); keep();
+          var t0 = Date.now(), body = { model: id, temperature: 0.9, max_tokens: 3000, messages: [{ role: 'system', content: SYS() }, { role: 'user', content: prompt }] };
+          if (/qwen3/i.test(id)) body.chat_template_kwargs = { enable_thinking: false };   // answer straight away
+          if (/gpt-oss/i.test(id)) body.reasoning_effort = 'low';
+          timer = setTimeout(start, 12000);
           call(API + '/chat/completions', {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ model: id, temperature: 0.9, max_tokens: 1600, messages: [{ role: 'system', content: SYS() }, { role: 'user', content: prompt }] })
-          }, 20000, ctl).then(function (j) {
+            body: JSON.stringify(body)
+          }, 40000, ctl).then(function (j) {
             var said = clean(j.choices[0].message.content), v = parse(said);
             if (!v) throw new Error('unusable (' + j.choices[0].finish_reason + '): ' + said.slice(0, 700));
             v.ai = nice(id);
+            note(id + ' · ok · ' + (Date.now() - t0) / 1000 + ' s');
             end(ok, v);
           }).catch(function (e) {
             running--;
             if (!done) note(id + ' · ' + e.message);
-            if (!done && e.status) down[id] = Date.now() + (e.status === 429 ? 30000 : 600000);
+            if (!done && e.status) { down[id] = Date.now() + (e.status === 429 ? 60000 : 600000); keep(); }
             start();
           });
         }
@@ -248,23 +256,47 @@
   function str(x, min, max) { return typeof x === 'string' && x.trim().length >= min && x.trim().length <= max; }
   function rightScript(s) { return (lang() === 'ar') === /[\u0600-\u06ff]/.test(s) && !/[\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af]/.test(s); }
 
-  function makeQuestion(theme, own, log, seen) {
+  // Three questions in one request, each with a guess and a reaction to every option.
+  function makeQuestions(theme, own, log, seen) {
     var past = log.slice(-2).map(function (r) { return brief(r.o[r.c], 60); });
-    return ask(fit('Invent one question. ' + (own ? 'Theme: ' + safe(own, 60) + ' (another if unsuitable). ' : theme ? 'Theme: ' + theme + '. ' : '') +
-      'Inspiration: ' + some(SEEDS, 2).join(', ') + '. 3 very different, balanced options. Perk: truly desirable. Catch: concrete, visual, surprising, funny. 4 to 14 words each.\n' +
-      'JSON only: {"question":"max 10 words","options":[{"plus":"perk","minus":"catch"},{"plus":"","minus":""},{"plus":"","minus":""}],"guess":"letter this player will take"}',
-      [past.length ? 'Player took before: ' + past.join('; ') : '', seen.length ? 'Not again: ' + seen.slice(-3).map(function (x) { return x.slice(0, 30); }).join('; ') : '']),
+    return ask(fit('Invent 3 questions. ' + (own ? 'Theme: ' + safe(own, 60) + ' (another if unsuitable). ' : theme ? 'Theme: ' + theme + '. ' : '') +
+      'Hints: ' + some(SEEDS, 3).join(', ') + '. Each: 3 different, balanced options. Perk: truly desirable. Catch: concrete, visual, surprising, 4 to 12 words. ' +
+      'say: 2 short sentences teasing the player who takes it, with a funny scene.\n' +
+      'JSON only: [{"question":"max 9 words","options":[{"plus":"perk","minus":"catch","say":""},x3],"guess":"letter the player will take"},x3]',
+      [seen.length ? 'Not again: ' + seen.slice(-3).map(function (x) { return x.slice(0, 26); }).join('; ') : '', past.length ? 'Player took: ' + past.join('; ') : '']),
       function (s) {
-        var j = json(s);
-        if (!j || !Array.isArray(j.options) || j.options.length !== 3) return null;
-        var good = j.options.every(function (o) { return o && str(o.plus, 4, 130) && str(o.minus, 4, 130) && rightScript(o.plus + o.minus); });
-        if (!good) return null;
-        var g = KEYS.indexOf(String(j.guess || '').trim().charAt(0).toUpperCase());
-        return {
-          q: str(j.question, 4, 140) && rightScript(j.question) ? j.question.trim() : t('qs'), g: g,
-          o: j.options.map(function (o) { return { plus: tidy(o.plus), minus: tidy(o.minus).replace(/^(but|mais)\s+/i, '').replace(/^(لكن|ولكن)\s+/, '') }; })
-        };
-      });
+        var list = objects(s).map(check).filter(Boolean);
+        return list.length ? { list: list } : null;
+      }).then(function (r) { r.list.forEach(function (q) { q.ai = r.ai; }); return r.list; });
+  }
+  // Every complete {"question":…} of the answer, even if the end is cut or badly written.
+  function objects(s) {
+    var out = [], i = s.indexOf('{');
+    while (i >= 0) {
+      var d = 0, q = false, j = i;
+      for (; j < s.length; j++) {
+        var c = s[j];
+        if (q) { if (c === '\\') j++; else if (c === '"') q = false; }
+        else if (c === '"') q = true; else if (c === '{') d++; else if (c === '}' && !--d) break;
+      }
+      var o = null;
+      try { o = JSON.parse(s.slice(i, j + 1)); } catch (e) {}
+      if (o && o.options) { out.push(o); i = s.indexOf('{', j + 1); }
+      else if (o && Array.isArray(o.questions)) return o.questions;
+      else i = s.indexOf('{', i + 1);
+    }
+    return out;
+  }
+  function check(j) {
+    if (!j || !Array.isArray(j.options) || j.options.length !== 3) return null;
+    if (!j.options.every(function (o) { return o && str(o.plus, 4, 130) && str(o.minus, 4, 130) && rightScript(o.plus + o.minus); })) return null;
+    return {
+      q: str(j.question, 4, 140) && rightScript(j.question) ? j.question.trim() : t('qs'),
+      g: KEYS.indexOf(String(j.guess || '').trim().charAt(0).toUpperCase()),
+      o: j.options.map(function (o) {
+        return { plus: tidy(o.plus), minus: tidy(o.minus).replace(/^(but|mais)\s+/i, '').replace(/^(لكن|ولكن)\s+/, ''), say: str(o.say, 8, 500) && rightScript(o.say) ? o.say.trim() : '' };
+      })
+    };
   }
   function tidy(s) { return s.trim().replace(/[.。]+$/, ''); }
   function stock() {
@@ -275,7 +307,7 @@
 
   // ---------- the game ----------
   window.KBKChoice = function (h) {
-    var el = h.el, alive = true, mode = 'me', theme = 0, own = '', cur = null, ahead = null, run = 0;
+    var el = h.el, alive = true, mode = 'me', theme = 0, own = '', cur = null, asking = null, run = 0;
     var log = [], seen = [], win = 0, lose = 0;
     var box = h.frame('', '');
     box.classList.add('yc');
@@ -286,9 +318,26 @@
 
     function up(node) { node.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
     function wait(k) { return el('p', { class: 'yc-wait', role: 'status' }, [el('i', { 'aria-hidden': 'true' }), t(k)]); }
+    // Questions ready to play, per language and theme, kept in the visitor's browser
+    var shelf = load('kbk-yc-q') || {};
+    function tag() { return lang() + '|' + theme + '|' + own.toLowerCase(); }
     function prepare() {
-      var tag = lang() + '|' + theme + '|' + own;
-      return { tag: tag, p: makeQuestion(THEMES[theme][0], own, log, seen).catch(function () { return null; }) };
+      var k = tag();
+      if (asking && asking.k === k) return asking.p;
+      var p = makeQuestions(THEMES[theme][0], own, log, seen).then(function (list) {
+        shelf[k] = (shelf[k] || []).concat(list);
+        var ks = Object.keys(shelf);
+        while (ks.length > 12) delete shelf[ks.shift()];
+        save('kbk-yc-q', shelf);
+      }).catch(function () {}).then(function () { if (asking && asking.p === p) asking = null; });
+      asking = { k: k, p: p };
+      return p;
+    }
+    function take() {
+      var l = shelf[tag()] || [], q = l.shift() || null;
+      save('kbk-yc-q', shelf);
+      if (l.length < 2) prepare();              // the next three are written while the player plays
+      return q;
     }
 
     function draw() {
@@ -301,12 +350,12 @@
       if (mode === 'ai') return drawAsk();
       var chips = el('div', { class: 'yc-chips', role: 'group', 'aria-label': t('theme') });
       THEMES.forEach(function (x, i) {
-        chips.appendChild(el('button', { type: 'button', 'aria-pressed': String(!own && i === theme), text: x[1] + ' ' + x[2 + L()], onclick: function () { theme = i; own = ''; ahead = null; draw(); } }));
+        chips.appendChild(el('button', { type: 'button', 'aria-pressed': String(!own && i === theme), text: x[1] + ' ' + x[2 + L()], onclick: function () { theme = i; own = ''; draw(); } }));
       });
       var inp = el('input', { type: 'text', maxlength: '60', placeholder: t('own'), 'aria-label': t('own') });
       inp.value = own;
       var f = el('form', { class: 'yc-own' }, [inp, el('button', { type: 'submit', class: 'btn outline', text: t('go') })]);
-      f.addEventListener('submit', function (e) { e.preventDefault(); if (inp.value.trim()) { own = inp.value.trim(); ahead = null; draw(); } });
+      f.addEventListener('submit', function (e) { e.preventDefault(); if (inp.value.trim()) { own = inp.value.trim(); draw(); } });
       body.appendChild(chips);
       body.appendChild(f);
       var place = el('div', { class: 'yc-round' });
@@ -317,15 +366,15 @@
     function round(place) {
       var my = ++run;
       place.textContent = '';
+      var q = take();
+      if (q) return play(q);
       place.appendChild(wait('think'));
-      var a = ahead && ahead.tag === lang() + '|' + theme + '|' + own ? ahead : prepare();
-      ahead = null;
-      a.p.then(function (q) {
-        if (!alive || my !== run) return;
-        cur = q || stock();
+      prepare().then(function () { if (alive && my === run) play(take() || stock()); });
+      function play(x) {
+        cur = x;
         cur.o.forEach(function (o) { seen.push(o.plus); });
         show(place, cur, my);
-      });
+      }
     }
 
     function cards(q, onpick) {
@@ -373,10 +422,12 @@
         place.appendChild(el('div', { class: 'btns' }, [el('button', { type: 'button', class: 'btn', text: t('next'), onclick: function () { round(place); up(box); } })]));
         up(say);
 
-        ask(fit('The player took: ' + brief(q.o[c], 260) + '. ' + (reason ? 'Why: ' + safe(reason, 140) + '. ' : '') +
+        // The reaction came with the question; the AI is asked again only to answer the player's own sentence.
+        if (!reason && q.o[c].say) say.textContent = q.o[c].say;
+        else ask(fit('The player took: ' + brief(q.o[c], 260) + '. ' + (reason ? 'Why: ' + safe(reason, 140) + '. ' : '') +
           'Talk to the player, 2 or 3 short sentences: tease them kindly about it, then one precise funny scene from their life with it. No question, no greeting.',
-          ['They refused: ' + q.o.filter(function (_, k) { return k !== c; }).map(function (o) { return brief(o, 60); }).join('; ')]), words(700), log.length > 1)
-          .catch(function () { return { text: SAID[rnd(SAID.length)][L()] }; })
+          ['They refused: ' + q.o.filter(function (_, k) { return k !== c; }).map(function (o) { return brief(o, 60); }).join('; ')]), words(700))
+          .catch(function () { return { text: q.o[c].say || SAID[rnd(SAID.length)][L()] }; })
           .then(function (r) { if (alive && my === run) { say.textContent = r.text; } });
         if (mirror) {
           ask(fit('Funny, kind portrait of this player, spoken to them, 3 or 4 short sentences, from these choices only: what they protect, what they put up with, one nickname. No diagnosis.',
@@ -384,7 +435,6 @@
             .then(function (r) { return r.text; }, function () { return t('busy'); })
             .then(function (s) { if (alive && my === run) { mirror.lastChild.remove(); mirror.appendChild(el('p', { text: s })); } });
         }
-        ahead = prepare();                      // the next question is written while the player reads
       }
     }
 
@@ -427,7 +477,7 @@
     var last = lang();
     function relang(e) {
       if (!(e.target.closest && e.target.closest('[data-gt-lang]'))) return;
-      setTimeout(function () { if (alive && lang() !== last) { last = lang(); ahead = null; run++; draw(); } }, 60);
+      setTimeout(function () { if (alive && lang() !== last) { last = lang(); run++; draw(); } }, 60);
     }
     document.addEventListener('click', relang);
     draw();
