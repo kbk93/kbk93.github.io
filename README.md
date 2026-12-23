@@ -359,7 +359,7 @@ lectures et les crédits de fin ne sont pas lus. Code : `assets/listen.js`, char
 
 Sur l'accueil, juste sous le titre « Karim's corner » et avant le texte d'accueil, un cadre
 16:9 fait monter les 20 dernières images du site (Arts et Caricatures, sans
-Inspirations), placées l'une sous l'autre en pleine largeur : la bande monte sans
+Inspirations ni Junk : liste `SKIP`), placées l'une sous l'autre en pleine largeur : la bande monte sans
 arrêt, lentement (une image toutes les 6 secondes, `SPEED_S`), sans pause, sans
 zoom ni fondu, et repart en boucle sans coupure. Les images sont passées en
 niveaux de vert par un filtre SVG (`#kbk-green`). Rien n'y est cliquable, et il n'y a

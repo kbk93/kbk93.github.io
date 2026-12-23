@@ -4,7 +4,8 @@
 // Nothing in it can be clicked: no link, no button.
 // The list is worked out in the visitor's browser from build/data/galleries.json,
 // kept up to date by /admin/: new images show up by themselves. Inspirations
-// (private, not by Karim) and private caricature themes are left out.
+// (private, not by Karim), private caricature themes and the themes in SKIP
+// (Junk) are left out.
 // Nothing is stored, Claude is not involved.
 // On a private theme's page (data-gallery="<slug>"), the same strip shows that
 // theme's caricatures only, all of them, once the page has been unlocked.
@@ -17,7 +18,9 @@
 
   function start() {
   var ONLY = box.getAttribute('data-gallery') || '';
-  var COUNT = ONLY ? 1000 : 20, SPEED_S = 6, CACHE = ONLY ? 'kbk-latest-' + ONLY : 'kbk-latest';
+  var COUNT = ONLY ? 1000 : 20, SPEED_S = 6, CACHE = ONLY ? 'kbk-latest-' + ONLY : 'kbk-latest-home2';
+  var SKIP = { junk: 1 };   // public themes that never show in the home page strip
+  try { localStorage.removeItem('kbk-latest'); } catch (e) {}   // old saved list, could hold Junk images
   var y = 0, last = 0, running = false, shown = false, strip = null;
 
   var GALLERIES = {
@@ -85,7 +88,7 @@
       (c.arts || []).forEach(function (x) { if (!GALLERIES[x.slug]) GALLERIES[x.slug] = ['arts', x.name, '/arts/' + x.slug + '/']; });
       var all = [];
       Object.keys(g || {}).forEach(function (k) {
-        if (ONLY && k !== ONLY) return;
+        if (ONLY ? k !== ONLY : SKIP[k]) return;
         var where = GALLERIES[k];
         if (!where || !g[k] || !g[k].items) return;   // insp-* and unknown galleries left out
         g[k].items.forEach(function (it, i) {
