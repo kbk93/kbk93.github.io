@@ -3078,10 +3078,40 @@
     "caption": "That scammer with no honor.."
    },
    {
+    "src": "/uploads/2026/12/effacee.jpg",
+    "alt": "AI-generated caricature, idea by Karim Ben Khalifa",
+    "title": "",
+    "caption": ""
+   },
+   {
     "src": "/uploads/2026/12/junk-20261217-161911-1-how-guys.jpg",
     "alt": "AI-generated caricature, idea by Karim Ben Khalifa: How guys",
     "title": "How guys",
     "caption": "\" How do guys pee ? \""
+   },
+   {
+    "src": "/uploads/2026/12/effacee.jpg",
+    "alt": "image",
+    "title": "image",
+    "caption": "image"
+   },
+   {
+    "src": "/uploads/2026/12/effacee.jpg",
+    "alt": "AI-generated caricature, idea by Karim Ben Khalifa",
+    "title": "",
+    "caption": ""
+   },
+   {
+    "src": "/uploads/2026/12/daft-20261215-183013-2.jpg",
+    "alt": "AI-generated caricature, idea by Karim Ben Khalifa",
+    "title": "",
+    "caption": ""
+   },
+   {
+    "src": "/uploads/2026/12/effacee.jpg",
+    "alt": "image",
+    "title": "image",
+    "caption": "image"
    },
    {
     "src": "/uploads/2026/12/junk-20261213-115658-1-influgone.jpg",
@@ -4631,38 +4661,7 @@
  },
  "daft": {
   "intro": [],
-  "items": [
-   {
-    "src": "/uploads/2026/12/effacee.jpg",
-    "alt": "AI-generated caricature, idea by Karim Ben Khalifa",
-    "title": "",
-    "caption": ""
-   },
-   {
-    "src": "/uploads/2026/12/effacee.jpg",
-    "alt": "image",
-    "title": "image",
-    "caption": "image"
-   },
-   {
-    "src": "/uploads/2026/12/effacee.jpg",
-    "alt": "AI-generated caricature, idea by Karim Ben Khalifa",
-    "title": "",
-    "caption": ""
-   },
-   {
-    "src": "/uploads/2026/12/daft-20261215-183013-2.jpg",
-    "alt": "AI-generated caricature, idea by Karim Ben Khalifa",
-    "title": "",
-    "caption": ""
-   },
-   {
-    "src": "/uploads/2026/12/effacee.jpg",
-    "alt": "image",
-    "title": "image",
-    "caption": "image"
-   }
-  ]
+  "items": []
  },
  "insp-feminine": {
   "intro": [],
