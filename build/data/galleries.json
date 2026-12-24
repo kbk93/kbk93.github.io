@@ -4770,5 +4770,16 @@
     "caption": "This card wins it all also"
    }
   ]
+ },
+ "insp-artsy": {
+  "intro": [],
+  "items": [
+   {
+    "src": "/uploads/2026/12/insp-artsy-20261224-202748-1.jpg",
+    "alt": "Inspiration found online, not by Karim Ben Khalifa",
+    "title": "",
+    "caption": ""
+   }
+  ]
  }
 }
