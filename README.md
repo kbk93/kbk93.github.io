@@ -381,6 +381,13 @@ pour être lues hors de l'appli Telegram sont retirées de la série (ni lecteur
 visiteur : si aucun relais ne répond, la page la reprend et lit les vidéos avec le
 lecteur intégré de Telegram. Rien n'est stocké dans le dépôt.
 
+## With them (/with-them/, dans Fun)
+
+Un café avec six habitués fictifs (Salah, Mouna, Yassine, Leïla, Hédi, Sarra), joués par les IA gratuites
+d'OVHcloud (sans clé ni compte : 2 demandes par minute, par IA et par visiteur ; environ 1000 caractères par
+demande, donc mémoire courte). Personnages dans `assets/cafe.js`, visages générés par IA (bibliothèque média
+WordPress), page générée par `build/build.py`. Conversation gardée dans le navigateur ; rien n'est envoyé à Karim.
+
 ## Play! en ligne (comptes, amis, défis)
 
 `assets/arena.js` (espace « Play online » de /play/) et le mode en ligne des cinq jeux

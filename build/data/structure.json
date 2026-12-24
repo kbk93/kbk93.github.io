@@ -37,7 +37,8 @@
    "secs": [
     "random",
     "play",
-    "lisicafe"
+    "lisicafe",
+    "with-them"
    ]
   },
   {
@@ -68,6 +69,7 @@
   "random": "Random",
   "play": "Play!",
   "lisicafe": "Lisicafé",
+  "with-them": "With them",
   "teaching": "Teaching",
   "talk-now": "Talk now",
   "shopping": "Shopping",
@@ -85,6 +87,7 @@
   "random": "/random/",
   "play": "/play/",
   "lisicafe": "/lisicafe/",
+  "with-them": "/with-them/",
   "teaching": "/teaching/",
   "talk-now": "/talk-now/",
   "shopping": "/shopping/",
