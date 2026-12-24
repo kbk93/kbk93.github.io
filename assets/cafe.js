@@ -4,21 +4,21 @@
 // of the conversation are left out. The conversation stays in the visitor's browser.
 (function () {
   "use strict";
-  var API = "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1", MAX = 960, KEY = "cafe-v1";
+  var API = "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1", MAX = 960, KEY = "cafe-v2";
   var PIC = "https://benkhalifas.wordpress.com/wp-content/uploads/2026/12/with-them-";
   var PEOPLE = [
-    { id: "salah", name: "Salah", age: 67, job: "retired postman", line: "Knows everyone. Grumbles, then helps.",
-      who: "67, retired postman, Bizerte. Grumpy, tender, loves CAB football and cards, old stories" },
-    { id: "mouna", name: "Mouna", age: 44, job: "runs the café", line: "Says what she thinks. Laughs loud.",
-      who: "44, runs the café, divorced, one son. Blunt, warm, big laugh, gossips, practical" },
-    { id: "yassine", name: "Yassine", age: 29, job: "developer, between jobs", line: "Jokes first, thinks after.",
-      who: "29, jobless developer. Ironic, night owl, dreams of Canada, teases, hides his worries" },
-    { id: "leila", name: "Leïla", age: 36, job: "night nurse", line: "Dark humour, soft heart.",
-      who: "36, night-shift nurse. Dry dark humour, tired, direct, listens well, hates nonsense" },
-    { id: "hedi", name: "Hédi", age: 53, job: "fisherman", line: "Slow talker. Sees things.",
-      who: "53, fisherman. Calm, few words, sea images, stubborn, quietly wise, smokes too much" },
-    { id: "sarra", name: "Sarra", age: 24, job: "art student", line: "Argues about everything.",
-      who: "24, art student. Passionate, curious, argues, changes her mind, draws on napkins" }
+    { id: "giulia", name: "Giulia", age: 34, job: "runs the café", line: "Italian. Warm, direct, a bit of a flirt.",
+      who: "34, Italian, runs the café. Warm, blunt, sexy, flirty, big laugh, gossips" },
+    { id: "chloe", name: "Chloé", age: 29, job: "night nurse", line: "French. Dry humour, red lipstick.",
+      who: "29, French night nurse. Playful, sharp dark humour, teases, listens well" },
+    { id: "freja", name: "Freja", age: 31, job: "photographer", line: "Swedish. Calm, curious, mysterious.",
+      who: "31, Swedish photographer. Calm, frank, mysterious, curious, quietly flirty" },
+    { id: "mateo", name: "Mateo", age: 36, job: "sails boats", line: "Spanish. Charmer with sea stories.",
+      who: "36, Spanish skipper. Charming, spontaneous, sea stories, loves food and football" },
+    { id: "adam", name: "Adam", age: 32, job: "developer, between jobs", line: "British. Jokes first, thinks after.",
+      who: "32, British jobless developer. Ironic, night owl, self-mocking, hides worries" },
+    { id: "luca", name: "Luca", age: 47, job: "architect", line: "Italian. Few words, much charm.",
+      who: "47, Italian architect. Elegant, calm, few words, wry, romantic, stubborn" }
   ];
   var $ = function (i) { return document.getElementById(i); };
   if (!$("cafe")) return;
@@ -55,7 +55,7 @@
   function say(who, text) { S.lines.push({ w: who, t: text }); save(); return bubble(who, text); }
   function fresh() {
     log.textContent = "";
-    if (!S.lines.length) say("mouna", "Ahla ! Viens, assieds-toi, il reste une chaise. Tu prends quoi ? Et c'est quoi ton prénom ?");
+    if (!S.lines.length) say("giulia", "Ciao ! Viens, il reste une chaise près de moi. Tu prends quoi ? Et c'est quoi ton prénom ?");
     else S.lines.forEach(function (l) { bubble(l.w, l.t); });
   }
 
@@ -72,7 +72,7 @@
   }
 
   function prompt(who, ask) {
-    var sys = "Café in Bizerte, adults. Play " + who.map(function (p) { return p.name + " (" + p.who + ")"; }).join(" and ") +
+    var sys = "Seaside café, adults. Play " + who.map(function (p) { return p.name + " (" + p.who + ")"; }).join(" and ") +
       ". Real spoken talk, short, the guest's language, any topic, frank, own opinions, no lists, never assistant-like, no explicit sex. " +
       "If asked sincerely, admit you're AI characters. If the guest is in danger, be serious and kind, urge emergency help (Tunisia 190). " +
       "Format: Name: words";
