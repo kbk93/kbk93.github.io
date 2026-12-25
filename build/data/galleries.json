@@ -3118,12 +3118,6 @@
     "alt": "AI-generated caricature, idea by Karim Ben Khalifa: Usu",
     "title": "Usu",
     "caption": "Stamps beggar.. a big .."
-   },
-   {
-    "src": "/uploads/2026/12/junk-20261213-115658-1-influgone.jpg",
-    "alt": "AI-generated caricature, idea by Karim Ben Khalifa: Influgone",
-    "title": "Influgone",
-    "caption": "Those were kinda famous back then.."
    }
   ]
  },
@@ -4929,6 +4923,13 @@
  },
  "archive": {
   "intro": [],
-  "items": []
+  "items": [
+   {
+    "src": "/uploads/2026/12/junk-20261213-115658-1-influgone.jpg",
+    "alt": "AI-generated caricature, idea by Karim Ben Khalifa: Influgone",
+    "title": "Influgone",
+    "caption": "Those were kinda famous back then.."
+   }
+  ]
  }
 }
