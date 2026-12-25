@@ -3084,12 +3084,6 @@
     "caption": "Demandeur de cachets"
    },
    {
-    "src": "/uploads/2026/12/daft-20261215-183013-2.jpg",
-    "alt": "AI-generated caricature, idea by Karim Ben Khalifa",
-    "title": "",
-    "caption": ""
-   },
-   {
     "src": "/uploads/2026/12/junk-20261213-115658-1-influgone.jpg",
     "alt": "AI-generated caricature, idea by Karim Ben Khalifa: Influgone",
     "title": "Influgone",
@@ -4703,7 +4697,14 @@
  },
  "daft": {
   "intro": [],
-  "items": []
+  "items": [
+   {
+    "src": "/uploads/2026/12/daft-20261215-183013-2.jpg",
+    "alt": "AI-generated caricature, idea by Karim Ben Khalifa",
+    "title": "",
+    "caption": ""
+   }
+  ]
  },
  "insp-feminine": {
   "intro": [],
