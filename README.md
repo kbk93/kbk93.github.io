@@ -75,25 +75,7 @@ pages sont aussi en `noindex`, et le bandeau défilant ne les annonce pas. Limit
 c'est un verrou côté navigateur ; les fichiers images restent publics dans le
 dépôt et dans `uploads/` pour qui connaît leur adresse.
 
-## Daft : coffre chiffré
-
-Un thème dont l'entrée porte `"lock": {"v": 2, salt, iter, iv, key, pub}` est un coffre :
-ses images sont vraiment chiffrées, pas seulement cachées.
-
-- `assets/vault.js` : le chiffrement. Chaque image a sa clé AES-256-GCM, elle-même fermée
-  par la clé publique du coffre (RSA-OAEP 3072) : publier ne demande pas la phrase. La clé
-  privée est chiffrée par la phrase secrète (PBKDF2, 600 000 tours) : ouvrir la demande.
-- `manage/vault-admin.js` : créer le coffre, chiffrer sur le téléphone avant l'envoi,
-  ouvrir dans Modifier / Supprimer, changer la phrase. Phrase tirée au hasard par la page,
-  jamais enregistrée ni envoyée. Phrase perdue = images perdues.
-- `assets/vault-page.js` : la page publique, qui ne contient rien et déchiffre dans le
-  navigateur. `build/build.py` lui met une Content-Security-Policy : aucun script extérieur.
-- Dans `galleries.json` : `{ src: "/uploads/vault/<hasard>.bin", m: <titre, légende chiffrés>, d: <date> }`.
-- Tant qu'un thème privé n'a pas de coffre, Manage refuse d'y publier.
-- Règle : ne jamais mettre une image, un titre ou une légende de Daft en clair dans le
-  dépôt ni dans un message de commit.
-
-## Thèmes de caricatures privés (ancien verrou, avant le coffre)
+## Thèmes de caricatures privés (mot de passe)
 
 Un thème de caricatures peut être privé : dans `build/data/categories.json`, son
 entrée porte `"lock": {"salt": …, "hash": …}` (hash PBKDF2 salé du mot de passe,

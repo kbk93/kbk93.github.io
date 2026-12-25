@@ -277,10 +277,6 @@ def page_html(path, title, body, active="", description="", back=False):
     head = LOCK_HEAD if path.startswith("arts/inspirations") else ""
     parts = path.split("/")
     if len(parts) == 2 and parts[0] == "caricatures" and parts[1] in THEME_LOCKS:
-        if parts[1] in VAULTS:
-            doc = render(title, (crumb(active) if back else "") + body, active, description, "")
-            doc = doc.replace('<meta charset="utf-8">\n', '<meta charset="utf-8">\n' + VAULT_HEAD, 1)
-            return re.sub(r'<script src="/assets/(site|online)\.js[^\n]*\n', "", doc)
         head = cat_lock_head(parts[1])
     return render(title, (crumb(active) if back else "") + body, active, description, head)
 
@@ -334,18 +330,6 @@ LOCK_HEAD = f'<meta name="robots" content="noindex, nofollow">\n<script src="/as
 
 
 CATLOCK_V = hashlib.md5(open(os.path.join(ROOT, "assets", "catlock.js"), "rb").read()).hexdigest()[:8]
-
-
-# Vault themes ("lock": {"v": 2, …}, see assets/vault.js): the pictures are really
-# encrypted, and the page holds none of them. No outside script may run on it.
-VAULTS = {s for s, l in THEME_LOCKS.items() if l.get("v") == 2}
-_vf = lambda n: hashlib.md5(open(os.path.join(ROOT, "assets", n), "rb").read()).hexdigest()[:8]
-VAULT_V, VAULTP_V = _vf("vault.js"), _vf("vault-page.js")
-VAULT_CSP = ("default-src 'none'; script-src 'self'; connect-src 'self'; img-src 'self' blob: https://benkhalifas.wordpress.com; "
-             "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; "
-             "base-uri 'none'; form-action 'none'; object-src 'none'")
-VAULT_HEAD = (f'<meta http-equiv="Content-Security-Policy" content="{VAULT_CSP}">\n'
-              '<meta name="robots" content="noindex, nofollow, noarchive">\n<meta name="referrer" content="no-referrer">\n')
 
 
 def cat_lock_head(slug):
@@ -614,7 +598,7 @@ def main():
     dates = json.load(open(os.path.join(DATA, "added.json"), encoding="utf-8"))
 
     def last_of(keys):
-        return max((it.get("d") or img_date(it["src"]) for k in keys for it in g.get(k, {}).get("items", [])), default="")
+        return max((img_date(it["src"]) for k in keys for it in g.get(k, {}).get("items", [])), default="")
 
     def last_day(rows):
         return max((post_date(p) for p in rows), default="")
@@ -692,7 +676,7 @@ def main():
         g.setdefault(slug, {"intro": [], "items": []})
 
     def last_img(k):
-        return max((it.get("d") or img_date(it["src"]) for it in g[k]["items"]), default="")
+        return max((img_date(it["src"]) for it in g[k]["items"]), default="")
 
     def arts_cover(s, n, cls):
         items = g[s]["items"]
@@ -762,21 +746,7 @@ def main():
 </div>""", "caricatures", "AI-generated caricatures from ideas by Karim Ben Khalifa, sorted by theme.", back=True)
 
     intros = THEME_INTROS
-    def vault_page(s, n, intro, btns=None):
-        strip = re.sub(r"<script[^\n]*\n", "", latest_block(s)).replace('<section id="latest"', '<section hidden id="latest"')
-        return page_html(f"caricatures/{s}", f"{html.unescape(n)} caricatures", f"""<div class="wrap">
-<p class="eyebrow">Caricatures · {n}</p>
-<h1>{n}</h1>
-<p class="lead">{intro}</p>
-{strip}<div id="vault" data-cat="{e(s)}" data-name="{n}"></div>
-{more_themes(s, btns)}
-</div>
-<script src="/assets/vault.js?v={VAULT_V}" defer></script>
-<script src="/assets/vault-page.js?v={VAULTP_V}" defer></script>""", "caricatures/" + s, f"{html.unescape(n)}: private page.")
-
     def theme_page(s, n, intro, items, btns=None):
-        if s in VAULTS:
-            return vault_page(s, n, intro, btns)
         count = f" · {len(items)} caricatures" if len(items) > 1 else ""
         return page_html(f"caricatures/{s}", f"{html.unescape(n)} caricatures", f"""<div class="wrap">
 <p class="eyebrow">Caricatures · {n}{count}</p>
