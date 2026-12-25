@@ -4739,14 +4739,7 @@
  },
  "daft": {
   "intro": [],
-  "items": [
-   {
-    "src": "/uploads/2026/12/daft-20261215-183013-2.jpg",
-    "alt": "AI-generated caricature, idea by Karim Ben Khalifa",
-    "title": "",
-    "caption": ""
-   }
-  ]
+  "items": []
  },
  "insp-feminine": {
   "intro": [],
@@ -4918,6 +4911,12 @@
     "alt": "AI-generated caricature, idea by Karim Ben Khalifa: Fartgirls",
     "title": "Fartgirls",
     "caption": "They do and did.."
+   },
+   {
+    "src": "/uploads/2026/12/daft-20261215-183013-2.jpg",
+    "alt": "AI-generated caricature, idea by Karim Ben Khalifa",
+    "title": "",
+    "caption": ""
    }
   ]
  },
