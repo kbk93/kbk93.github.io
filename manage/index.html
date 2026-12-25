@@ -372,7 +372,7 @@
       <div id="modeImages">
         <div class="box hidden" id="daftBox">
           <div class="daftcard"><span class="th" id="daftTh">🔒</span>
-            <div><b>Caricatures · Daft 🔒</b><small id="daftInfo">Page privée, protégée par ton mot de passe</small></div></div>
+            <div><b>Caricatures · Daft 🔒</b><small id="daftInfo">Page privée</small></div></div>
           <div id="daftLock"></div>
         </div>
         <div class="box" id="catBox">
@@ -561,13 +561,14 @@
       { slug: 'insp-misc', name: 'Misc' }, { slug: 'insp-social', name: 'Social' },
       { slug: 'insp-artsy', name: 'Artsy' }, { slug: 'insp-it', name: 'IT' }] }
   ];
-  var CATS = [];
+  var CATS = [], catsRead = false;   // catsRead: which themes are private is known for sure
   function indexCats() { CATS = []; GROUPS.forEach(function (g) { g.cats.forEach(function (c) { c.group = g; CATS.push(c); }); }); }
   indexCats();
   var NEWSET = {};   // categories created during this visit (tile marked NOUVEAU while empty)
   // build/data/categories.json: the real lists (Publier › Nouveau adds to them)
   function applyCats(c) {
-    GROUPS[0].cats = c.caricatures.map(function (x) { return { slug: x.slug, name: x.name, lock: !!(x.lock && typeof x.lock === 'object'), pw: !!(x.lock && x.lock.hash) }; });
+    GROUPS[0].cats = c.caricatures.map(function (x) { return { slug: x.slug, name: x.name, lock: !!(x.lock && typeof x.lock === 'object'), pw: !!(x.lock && (x.lock.hash || x.lock.pub)), vault: x.lock && x.lock.v === 2 ? x.lock : null }; });
+    catsRead = true;
     GROUPS[1].cats = c.arts.map(function (x) { return { slug: x.slug, name: x.name }; });
     GROUPS[2].cats = c.inspirations.map(function (x) { return { slug: 'insp-' + x.slug, name: x.name }; });
     indexCats();
@@ -693,6 +694,7 @@
   }
   window.addEventListener('beforeunload', function (e) { if (busy) { e.preventDefault(); e.returnValue = ''; } });
   function failText(e, kept) {
+    if (e.vault || e.gone) return e.message;
     if (e.status === 401) return 'La clé GitHub n’est plus valide (expirée ?). Déconnecte-toi et recommence avec une nouvelle clé.';
     if (e.net) return 'La connexion avec GitHub a coupé plusieurs fois (réseau faible ou écran éteint). Rien n’a été modifié'
       + (kept ? ', ton texte est gardé' : '') + '. Vérifie ton réseau et réessaie.';
@@ -874,11 +876,20 @@
     var stamp = '' + now.getFullYear() + pad(now.getMonth() + 1) + pad(now.getDate()) + '-' + pad(now.getHours()) + pad(now.getMinutes()) + pad(now.getSeconds());
     var who = cat.group.key === 'insp' ? 'Inspiration found online, not by ' + AUTHOR
       : cat.group.key === 'art' ? 'AI-generated artwork, idea by ' + AUTHOR : 'AI-generated caricature, idea by ' + AUTHOR;
-    var newItems = [], files = [], chain = Promise.resolve();
+    var newItems = [], files = [], chain = Promise.resolve(), vault = cat.vault, VA = window.KBKVaultAdmin;
+    // nothing meant for a private theme ever leaves the phone in clear
+    if (!catsRead) return Promise.reject(vErr('La liste des catégories n’est pas encore chargée. Attends deux secondes et réessaie.'));
+    if (cat.lock && !vault) return Promise.reject(vErr('Crée d’abord ton coffre, juste au-dessus. Rien n’a été envoyé.'));
     list.forEach(function (it, i) {
       chain = chain.then(function () {
         status('Préparation de l’image ' + (i + 1) + ' / ' + list.length + '…');
         return prepare(it.file).then(function (b) {
+          if (vault) {
+            var vt = it.title.trim();
+            return VA.put(vault, unb64(b[0]), unb64(b[1]), { alt: vt ? who + ': ' + vt : who, title: vt, caption: it.caption.trim() }, stamp.replace('-', '')).then(function (r) {
+              files = files.concat(VA.b64files(r.files)); newItems.push(r.item);
+            });
+          }
           var base = folder + cat.slug + '-' + stamp + '-' + (i + 1) + (slugify(it.title) ? '-' + slugify(it.title) : '');
           files.push({ path: base + '.jpg', b64: b[0] }, { path: base + '-thumb.jpg', b64: b[1] });
           var title = it.title.trim(), caption = it.caption.trim();
@@ -890,14 +901,17 @@
       return runJob({
         blobs: files,
         run: function (d) {
+          var now = window.KBKPure.vaultOf(cat.slug);
+          if ((now && now.pub) !== (vault && vault.pub)) throw vErr('La protection de cette catégorie vient de changer. Recharge la page. Rien n’a été publié.');
           var g = d.galleries[cat.slug] = d.galleries[cat.slug] || { intro: [], items: [] };
           g.items = newItems.concat(g.items || []);   // newest first
           return { gal: [cat.slug] };
         },
-        message: function () { return fullName(cat) + ' – ' + (newItems.length > 1 ? newItems.length + ' images' : (newItems[0].title || 'image')); }
+        message: function () { return fullName(cat) + ' – ' + (newItems.length > 1 ? newItems.length + ' images' : (!vault && newItems[0].title || 'image')); }
       }, status);
     });
   }
+  function vErr(t) { var e = new Error(t); e.vault = true; return e; }
   function pageOf(cat) {
     if (cat.group.key === 'car') return '/caricatures/' + cat.slug + '/';
     if (cat.group.key === 'art') return '/arts/' + cat.slug + '/';
@@ -1255,7 +1269,7 @@
     var dc = CATS.filter(function (c) { return c.slug === DAFT; })[0];
     if (dc) {
       $('daftTh').innerHTML = '🔒';
-      $('daftInfo').textContent = (G ? countOf(dc) + ' · ' : '') + (dc.pw ? 'page privée, protégée par ton mot de passe' : 'pas encore de mot de passe');
+      $('daftInfo').textContent = (G ? countOf(dc) + ' · ' : '') + (dc.vault ? 'coffre chiffré : illisible sans ta phrase secrète' : 'pas encore chiffré : crée ton coffre');
     }
     renderLock();
     Array.prototype.forEach.call($('cats').querySelectorAll('.tilecat'), function (b) {
@@ -1284,6 +1298,7 @@
     $(daft ? 'lockBox' : 'daftLock').innerHTML = '';
     if (!box) return;
     if (!c || c.group.key !== 'car' || (!daft && !c.lock)) { box.innerHTML = ''; return; }
+    if (c.lock) { if (catsRead) renderVault(box, c); else box.innerHTML = ''; return; }
     var st = c.lock ? (c.pw ? 'Privée' : 'Privée · pas de mot de passe') : 'Publique';
     box.innerHTML = '<details class="lockbox"' + (lockOpen ? ' open' : '') + '><summary>🔒 Page privée (mot de passe)<span class="st' + (c.lock ? ' on' : '') + '">' + st + '</span></summary><div class="in">' +
       '<p class="small" style="margin:0 0 12px">' + (c.lock
@@ -1298,6 +1313,49 @@
     if ($('lkOff')) $('lkOff').addEventListener('click', function () {
       if ($('lkOff').getAttribute('data-sure')) return lockSave(c, true);
       $('lkOff').setAttribute('data-sure', '1'); $('lkOff').textContent = 'Oui, rendre « ' + c.name + ' » publique';
+    });
+  }
+  // ---------- the vault (manage/vault-admin.js) ----------
+  function renderVault(box, c) {
+    // drawn once: a refresh of the screen must not change a phrase already copied
+    var key = c.slug + (c.vault ? c.vault.salt : '');
+    if (box.getAttribute('data-k') === key && box.innerHTML) return;
+    box.setAttribute('data-k', key);
+    var made = !!c.vault, phrase = window.KBKVault.suggest();
+    var fresh = '<label for="vkNew">' + (made ? 'Ta nouvelle phrase secrète' : 'Ta phrase secrète') + '</label>' +
+      '<input type="text" id="vkNew" readonly autocomplete="off" spellcheck="false" style="font-family:monospace;font-size:.86rem;letter-spacing:-.02em;padding-left:8px;padding-right:8px;text-align:center">' +
+      '<div class="btns2" style="margin-bottom:12px"><button type="button" id="vkCopy">Copier</button><button type="button" id="vkOther">Une autre</button></div>' +
+      '<p class="small" style="margin:0 0 12px"><b>Garde-la tout de suite</b> dans ton gestionnaire de mots de passe ou sur papier. Personne ne peut la retrouver : si tu la perds, les images de Daft sont perdues.</p>' +
+      '<label for="vkAgain">Recolle-la ici, depuis l’endroit où tu l’as gardée</label><input type="password" id="vkAgain" autocomplete="new-password">';
+    box.innerHTML = '<details class="lockbox"' + (!made || lockOpen ? ' open' : '') + '><summary>🔐 ' + (made ? 'Changer la phrase secrète' : 'Créer mon coffre') +
+      '<span class="st' + (made ? ' on' : '') + '">' + (made ? 'Chiffré' : 'À faire') + '</span></summary><div class="in">' +
+      '<p class="small" style="margin:0 0 12px">' + (made ? 'Les images restent les mêmes, seule la phrase change.' : 'Les images de Daft seront chiffrées sur ton téléphone avant de partir. Sur GitHub, il ne restera que des fichiers illisibles.') + '</p>' +
+      (made ? '<label for="vkOld">Phrase actuelle</label><input type="password" id="vkOld" autocomplete="current-password">' : '') + fresh +
+      '<div class="btns2"><button type="button" class="go" id="vkGo">' + (made ? 'Changer la phrase' : 'Chiffrer Daft') + '</button></div></div></details>';
+    $('vkNew').value = phrase;
+    box.querySelector('details').addEventListener('toggle', function (e) { lockOpen = e.target.open; });
+    $('vkOther').addEventListener('click', function () { $('vkNew').value = phrase = window.KBKVault.suggest(); });
+    $('vkCopy').addEventListener('click', function () {
+      var b = $('vkCopy'), ok = function () { b.textContent = 'Copié ✓'; };
+      $('vkNew').select();
+      if (navigator.clipboard) navigator.clipboard.writeText(phrase).then(ok, function () { document.execCommand('copy'); ok(); }); else { document.execCommand('copy'); ok(); }
+    });
+    $('vkGo').addEventListener('click', function () {
+      if (busy) return;
+      if ($('vkAgain').value.trim() !== phrase) return msg('pubMsg', 'err', 'La phrase recollée n’est pas la même. Copie-la, garde-la, puis recolle-la.');
+      if (!window.KBKStudio) return msg('pubMsg', 'err', 'manage/studio.js pas chargé, recharge la page.');
+      var status = function (t) { msg('pubMsg', 'info', t); }, VA = window.KBKVaultAdmin, old = made ? $('vkOld').value : '';
+      holdOn(); $('vkGo').disabled = $('vkOther').disabled = true;
+      (made ? VA.rephrase(c.slug, old, phrase, status) : VA.create(c.slug, phrase, status)).then(function (r) {
+        letGo(); lockOpen = false; phrase = '';
+        if (r.galleries) G = r.galleries;
+        applyCats(r.cats); if (window.KBKManage) window.KBKManage.stale();
+        renderCats(); renderList();
+        msg('pubMsg', 'ok', made ? 'Phrase changée. Active d’ici 1 à 2 minutes.' : 'Coffre créé : les images de Daft sont chiffrées. En ligne d’ici 1 à 2 minutes.', '/caricatures/' + c.slug + '/');
+      }).catch(function (e) {
+        letGo(); $('vkGo').disabled = $('vkOther').disabled = false;
+        msg('pubMsg', 'err', e && (e.build || /moteur/.test(e.message || '')) ? e.message : failText(e));
+      });
     });
   }
   function lockSave(c, off) {
@@ -1416,6 +1474,7 @@
   $('resetBtn').addEventListener('click', function () { forget(); token = null; show('setup'); });
   $('logoutBtn').addEventListener('click', function () {
     if (busy) return;
+    if (window.KBKVaultAdmin) window.KBKVaultAdmin.close();
     token = null; show(store() ? 'login' : 'setup');
   });
 
@@ -1442,7 +1501,9 @@
 })();
 </script>
 <script>try { localStorage.setItem('kbk-owner', '1'); } catch (e) {}</script>
-<script src="/manage/manage.js?v=9"></script>
+<script src="/assets/vault.js?v=1"></script>
+<script src="/manage/vault-admin.js?v=1"></script>
+<script src="/manage/manage.js?v=10"></script>
 <script src="/manage/studio.js?v=5"></script>
 </body>
 </html>

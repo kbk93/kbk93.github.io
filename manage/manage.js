@@ -50,7 +50,7 @@
   // html.escape(t, quote=False) of build.py: for intros and captions
   function escText(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   function isUp(src) { return String(src || '').indexOf('/uploads/') === 0; }
-  function thumb(src) { return isUp(src) ? src.replace(/\.[^./]+$/, '') + '-thumb.jpg' : src + '?w=480&h=480&crop=1'; }
+  function thumb(src) { if (/\.bin$/.test(src || '')) return src.replace(/\.bin$/, '-thumb.bin'); return isUp(src) ? src.replace(/\.[^./]+$/, '') + '-thumb.jpg' : src + '?w=480&h=480&crop=1'; }
   function big(src) { return isUp(src) ? src : src + '?w=1600'; }
   function coverSrc(src) { return isUp(src) ? thumb(src) : src + '?w=800'; }
   function fdate(iso) { var p = String(iso).split('-'); return MONTHS[+p[1] - 1] + ' ' + (+p[2]) + ', ' + p[0]; }
@@ -129,8 +129,9 @@
     m = /\/(20\d\d)\/(\d\d)\//.exec(src || '');
     return m ? m[1] + m[2] + '00000000' : '';
   }
+  function itDate(it) { return it.d || imgDate(it.src); }   // vault pictures have no date in their name
   function lastImg(g, s) {
-    return itemsOf(g, s).reduce(function (a, it) { var t = imgDate(it.src); return t > a ? t : a; }, '');
+    return itemsOf(g, s).reduce(function (a, it) { var t = itDate(it); return t > a ? t : a; }, '');
   }
   function lastPost(posts, s) {   // same day: the one higher in posts.json is the newer
     return posts.reduce(function (a, p, i) {
@@ -232,8 +233,8 @@
   function insertByDate(items, moved) {
     var out = items.slice();
     moved.forEach(function (it) {
-      var t = imgDate(it.src), i = 0;
-      while (i < out.length && imgDate(out[i].src) >= t) i++;
+      var t = itDate(it), i = 0;
+      while (i < out.length && itDate(out[i]) >= t) i++;
       out.splice(i, 0, it);
     });
     return out;
@@ -261,13 +262,15 @@
       });
     });
   }
+  function vaultOf(s) { var t = find(THEMES, s); return (t && t[3]) || null; }
   function itemsOf(g, s) { return (g[s] && g[s].items) || []; }
   function regenGal(g, slugs, pages) {
     uniq(slugs).forEach(function (s) {
       var items = itemsOf(g, s), k = items.length, th = find(THEMES, s), co = find(COLLS, s), ins = find(INSP, s), p, card, cov;
       if (th) {
         p = 'caricatures/' + s + '/index.html';
-        pages[p] = soft(setBlock(pages[p], '<div class="grid">', items.map(cell).join('')),
+        // vault (encrypted theme): its page never holds anything about its pictures
+        if (!th[3]) pages[p] = soft(setBlock(pages[p], '<div class="grid">', items.map(cell).join('')),
           /<p class="eyebrow">Caricatures · [^<]*<\/p>/,
           '<p class="eyebrow">Caricatures · ' + th[1] + (k > 1 ? ' · ' + k + ' caricatures' : '') + '</p>');
         // private theme (password): a padlock instead of its latest picture, like build.py
@@ -379,7 +382,7 @@
   // build/data/categories.json → the lists above (in place: other parts keep references)
   function setCats(c) {
     function fill(arr, rows) { arr.length = 0; rows.forEach(function (r) { arr.push(r); }); }
-    fill(THEMES, (c.caricatures || []).map(function (x) { return [x.slug, esc(x.name), !!(x.lock && typeof x.lock === 'object')]; }));
+    fill(THEMES, (c.caricatures || []).map(function (x) { return [x.slug, esc(x.name), !!(x.lock && typeof x.lock === 'object'), x.lock && x.lock.v === 2 ? x.lock : null]; }));
     fill(COLLS, (c.arts || []).map(function (x) { return [x.slug, esc(x.name), x.cls || '']; }));
     fill(INSP, (c.inspirations || []).map(function (x) { return ['insp-' + x.slug, x.slug, esc(x.name)]; }));
     fill(BCATS, (c.articles || []).map(function (x) { return [x.slug, esc(x.name)]; }));
@@ -626,6 +629,7 @@
     insertByDate: insertByDate, sortSections: sortSections, orderPaths: orderPaths, nowStamp: nowStamp, galPaths: galPaths, regenGal: regenGal, videoPaths: videoPaths, regenVideos: regenVideos,
     postPaths: postPaths, regenPosts: regenPosts, fillShell: fillShell, used: used, cell: cell, listItem: listItem,
     setCats: setCats, structPaths: structPaths, structApply: structApply, takenSlugs: takenSlugs, pathOf: pathOf, urlOf: urlOf,
+    imgDate: imgDate, vaultOf: vaultOf,
     PAGES: PAGES, HUBS: HUBS, KINDS: KINDS, unesc: unesc, escText: escText
   };
   if (typeof window !== 'undefined') window.KBKPure = pure;
@@ -634,7 +638,7 @@
   // =====================================================================
   // 2. The screen « Modifier / Supprimer »
   // =====================================================================
-  var K = window.KBK, BRANCH = 'main';
+  var K = window.KBK, BRANCH = 'main', VA = window.KBKVaultAdmin;
   var RAW = 'https://raw.githubusercontent.com/kbk93/kbk93.github.io/main';
   var D = null;            // { galleries, posts, videos } as on GitHub
   var S = { tab: 'images', gal: null, item: null, multi: false, picked: {}, list: 'blog:social', post: null, vid: null, busy: false };
@@ -652,7 +656,7 @@
     var x = find(INSP, s); return x ? 'Inspirations · ' + unesc(x[2]) : s;
   }
   function isArt(s) { return !!find(COLLS, s); }
-  function img(src) { return '<img src="' + h(thumb(src)) + '" alt="" loading="lazy" onerror="if(!this.dataset.r&&this.src.indexOf(\'/uploads/\')>0){this.dataset.r=1;this.src=\'' + RAW + '\'+this.src.replace(/^https?:\\/\\/[^\\/]+/,\'\')}">'; }
+  function img(src) { if (VA.isBin(src)) return '<img data-vs="' + h(thumb(src)) + '" alt="">'; return '<img src="' + h(thumb(src)) + '" alt="" loading="lazy" onerror="if(!this.dataset.r&&this.src.indexOf(\'/uploads/\')>0){this.dataset.r=1;this.src=\'' + RAW + '\'+this.src.replace(/^https?:\\/\\/[^\\/]+/,\'\')}">'; }
   function stamp() {
     var d = new Date(), p = K.pad;
     return { folder: 'uploads/' + d.getFullYear() + '/' + p(d.getMonth() + 1) + '/',
@@ -808,8 +812,9 @@
         D = { galleries: JSON.parse(t[0]), posts: JSON.parse(t[1]), videos: JSON.parse(t[2]), cats: JSON.parse(t[3]) };
         setCats(D.cats);
         D.posts.forEach(function (p) { p.section = p.section || 'blog'; });
-        say(); render();
-      }, function (e) { say('err', K.failText(e)); root.innerHTML = '<button class="btn" type="button" data-a="reload">Réessayer</button>'; });
+        var vl = vaultOf(S.gal);
+        return (vl && VA.isOpen(vl) ? VA.readMetas(vl, itemsOf(D.galleries, S.gal)) : Promise.resolve()).then(function () { say(); render(); });
+      }).catch(function (e) { say('err', K.failText(e)); root.innerHTML = '<button class="btn" type="button" data-a="reload">Réessayer</button>'; });
   }
 
   // ---------- drawing ----------
@@ -820,6 +825,7 @@
       : S.tab === 'articles' ? (S.post ? postEdit() : postList())
       : (S.vid ? videoEdit() : videoList());
     root.innerHTML = out;
+    if (S.tab === 'images' && S.gal) VA.hydrate(root, vaultOf(S.gal));
     root.classList.toggle('busy', S.busy);
     Array.prototype.forEach.call(root.querySelectorAll('button, input, select, textarea, [contenteditable]'), function (x) {
       if (S.busy) { if (x.isContentEditable) x.contentEditable = 'false'; else x.disabled = true; }
@@ -850,7 +856,10 @@
       INSP.map(function (x) { return chip(x[2], itemsOf(g, x[0]).length, 'gal', x[0]); }).join('') + '</div></div>';
   }
   function imageGrid() {
-    var items = itemsOf(D.galleries, S.gal), n = Object.keys(S.picked).length;
+    var items = itemsOf(D.galleries, S.gal), n = Object.keys(S.picked).length, vl = vaultOf(S.gal);
+    if (vl && !VA.isOpen(vl)) return crumb([['Images', 'home'], [galName(S.gal), '']]) + '<div class="box"><p class="group">🔒 Coffre fermé</p>' +
+      '<label for="vPh">Ta phrase secrète</label><input type="password" id="vPh" autocomplete="current-password">' +
+      '<button type="button" class="btn" data-a="vopen">Ouvrir le coffre</button></div>';
     var top = crumb([['Images', 'home'], [galName(S.gal), '']]) +
       '<div class="bar"><span class="small">' + items.length + ' image' + (items.length > 1 ? 's' : '') + ', la plus récente en premier</span>' +
       (items.length ? '<button type="button" class="link" data-a="multi">' + (S.multi ? 'Terminer la sélection' : 'Sélectionner plusieurs') + '</button>' : '') + '</div>' +
@@ -889,9 +898,10 @@
     var items = itemsOf(D.galleries, S.gal), i = -1;
     items.forEach(function (x, k) { if (x.src === S.item) i = k; });
     if (i < 0) { S.item = null; return imageGrid(); }
-    var it = items[i];
+    var it = items[i], bin = VA.isBin(it.src);
+    if (bin) { if (!VA.isOpen(vaultOf(S.gal))) { S.item = null; return imageGrid(); } var mt = VA.meta(it.src); it = { src: it.src, title: mt.title, caption: mt.caption }; }
     return crumb([['Images', 'home'], [galName(S.gal), 'back'], ['Image ' + (i + 1), '']]) +
-      '<div class="box"><div class="hero">' + '<img src="' + h(isUp(it.src) ? it.src : it.src + '?w=800') + '" alt="">' + '</div>' +
+      '<div class="box"><div class="hero">' + (bin ? '<img data-vs="' + h(it.src) + '" alt="">' : '<img src="' + h(isUp(it.src) ? it.src : it.src + '?w=800') + '" alt="">') + '</div>' +
       '<p class="group">Texte</p>' +
       '<label for="mTitle">Titre</label><input type="text" id="mTitle" dir="auto" value="' + h(it.title || '') + '">' +
       '<label for="mCap">Légende</label><textarea id="mCap" dir="auto">' + h(it.caption || '') + '</textarea>' +
@@ -1103,8 +1113,49 @@
     for (var i = 0; i < items.length; i++) if (items[i].src === src) return { items: items, i: i, it: items[i] };
     throw gone('Cette image');
   }
+  // In or out of a vault: the picture is encrypted (or opened) on the phone, then sent as a new file
+  function moveVault(slugFrom, srcs, to) {
+    var n = srcs.length, vf = vaultOf(slugFrom), vt = vaultOf(to), art = isArt(to), files = [], fresh;
+    S.busy = true; K.holdOn(); render();
+    var todo; try { todo = srcs.map(function (s) { return galItem(D, slugFrom, s).it; }); } catch (e) { S.busy = false; K.letGo(); render(); return say('err', e.message); }
+    return VA.serial(todo, function (it, i) {
+      say('info', (vt ? 'Chiffrement' : 'Préparation') + ' de l’image ' + (i + 1) + ' / ' + n + '…');
+      return VA.plain(it, vf).then(function (p) {
+        var m = p.meta, d = p.d || nowStamp();
+        if (autoAlt(m.alt)) m.alt = altFor(m, art);
+        if (vt) return VA.put(vt, p.big, p.small, m, d).then(function (r) { files = files.concat(VA.b64files(r.files)); return r.item; });
+        var st = stamp(), when = d.slice(8) === '000000' || d.length < 14 ? st.s : d.slice(0, 8) + '-' + d.slice(8);
+        var base = st.folder + to + '-' + when + '-' + Math.random().toString(16).slice(2, 8);
+        files.push({ path: base + '.jpg', b64: K.b64(p.big) }, { path: base + '-thumb.jpg', b64: K.b64(p.small) });
+        return { src: '/' + base + '.jpg', alt: m.alt, title: m.title, caption: m.caption };
+      });
+    }).then(function (x) {
+      fresh = x;
+      return commit({
+        message: 'move ' + n + ' image' + (n > 1 ? 's' : '') + ' ' + slugFrom + ' → ' + to, blobs: files,
+        run: function (d) {
+          sameVault(slugFrom, vf); sameVault(to, vt);
+          if (!d.galleries[to]) d.galleries[to] = { intro: [], items: [] };
+          srcs.forEach(function (s) { galItem(d, slugFrom, s); });
+          d.galleries[slugFrom].items = itemsOf(d.galleries, slugFrom).filter(function (it) { return srcs.indexOf(it.src) < 0; });
+          d.galleries[to].items = insertByDate(d.galleries[to].items, fresh);
+          return { gal: [slugFrom, to], drop: srcs };
+        },
+        after: function () { S.item = null; S.picked = {}; S.multi = false; S.gal = to; },
+        done: (n > 1 ? n + ' images déplacées' : 'Image déplacée') + ' dans ' + galName(to) + '.' +
+          (vt ? ' Attention : elle' + (n > 1 ? 's ont été publiques' : ' a été publique') + ', l’ancienne copie reste dans l’historique de GitHub.' : '')
+      });
+    }, function (e) { S.busy = false; K.letGo(); render(); say('err', e.gone ? e.message : K.failText(e)); });
+  }
+  // The theme must still be locked (or public) the same way as when the pictures were prepared
+  function sameVault(slug, lock) {
+    var now = vaultOf(slug);
+    if ((now && now.pub) !== (lock && lock.pub)) { var e = new Error('La protection de cette catégorie vient de changer. Recharge la page.'); e.gone = true; throw e; }
+  }
   function moveTo(slugFrom, srcs, to) {
-    var n = srcs.length;
+    var n = srcs.length, tt = find(THEMES, to);
+    if (tt && tt[2] && !tt[3]) return say('err', 'Crée d’abord le coffre de ' + galName(to) + ' : Publier › Daft.');
+    if (vaultOf(slugFrom) || vaultOf(to)) return moveVault(slugFrom, srcs, to);
     commit({
       message: 'move ' + n + ' image' + (n > 1 ? 's' : '') + ' ' + slugFrom + ' → ' + to,
       run: function (d) {
@@ -1160,12 +1211,28 @@
       }
       // images
       case 'gal': S.gal = v; S.item = null; S.multi = false; S.picked = {}; say(); window.scrollTo(0, 0); return render();
+      case 'vopen': {
+        var vl = vaultOf(S.gal), ph = $('vPh').value;
+        if (!ph) return;
+        say('info', 'Ouverture…'); el.disabled = true;
+        return VA.open(vl, ph, itemsOf(D.galleries, S.gal)).then(function () { say(); render(); }, function () { el.disabled = false; say('err', 'Ce n’est pas la bonne phrase.'); });
+      }
       case 'multi': S.multi = !S.multi; S.picked = {}; return render();
       case 'item':
         if (S.multi) { if (S.picked[v]) delete S.picked[v]; else S.picked[v] = 1; return render(); }
         S.item = v; repl = null; say(); window.scrollTo(0, 0); return render();
       case 'saveItem': {
         var src = S.item, gal = S.gal, title = $('mTitle').value.trim(), cap = $('mCap').value.trim();
+        var vs = vaultOf(gal);
+        if (vs) {
+          var m1 = Object.assign({}, VA.meta(src));
+          if (title !== (m1.title || '') && autoAlt(m1.alt)) { m1.title = title; m1.alt = altFor(m1, false); }
+          m1.title = title; m1.caption = cap;
+          return window.KBKVault.sealMeta(vs, src, m1).then(function (sealed) {
+            return commit({ message: galName(gal) + ' – edit', done: 'Texte de l’image enregistré.',
+              run: function (d) { sameVault(gal, vs); galItem(d, gal, src).it.m = sealed; VA.setMeta(src, m1); return { gal: [gal] }; } });
+          });
+        }
         return commit({
           message: galName(gal) + ' – edit “' + (title || 'image') + '”',
           run: function (d) {
@@ -1184,6 +1251,12 @@
         S.busy = true; render();
         return K.prepare(f).then(function (b) {
           S.busy = false;
+          var vr = vaultOf(gal2);
+          if (vr) return VA.put(vr, K.unb64(b[0]), K.unb64(b[1]), VA.meta(src2), galItem(D, gal2, src2).it.d || nowStamp()).then(function (r) {
+            return commit({ message: galName(gal2) + ' – replace', blobs: VA.b64files(r.files), done: 'Image remplacée.',
+              run: function (d) { sameVault(gal2, vr); var o = galItem(d, gal2, src2); o.items[o.i] = r.item; return { gal: [gal2], drop: [src2] }; },
+              after: function () { S.item = r.item.src; if (repl) URL.revokeObjectURL(repl.preview); repl = null; } });
+          });
           var it0 = galItem(D, gal2, src2).it;
           var base = st.folder + gal2 + '-' + st.s + (K.slugify(it0.title) ? '-' + K.slugify(it0.title) : '');
           blobs.push({ path: base + '.jpg', b64: b[0] }, { path: base + '-thumb.jpg', b64: b[1] });

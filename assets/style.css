@@ -1530,3 +1530,11 @@ usage-limit-dialog { display: none !important; }
 .yc .btn:disabled { opacity: .5; cursor: default; }
 .yc-form { display: grid; gap: 10px; }
 .yc-form label { display: flex; align-items: flex-start; gap: 10px; }
+
+/* Private vault page (assets/vault-page.js) */
+.vgate { max-width: 380px; margin: 28px auto; padding: 28px 24px; border: 1px solid #111; border-radius: 14px; background: #fff; text-align: center; }
+.vgate h2 { margin: 0 0 16px; font-size: 1.3rem; }
+.vgate input:not([hidden]) { width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid #bbb; border-radius: 10px; font-size: 1rem; margin-bottom: 12px; }
+.vgate button { width: 100%; padding: 12px; border: 0; border-radius: 10px; background: #1f7a3f; color: #fff; font-size: 1rem; cursor: pointer; }
+.vgate .err { min-height: 1.2em; margin-top: 10px; font-size: .9rem; color: #b00020; }
+.vclose { text-align: center; margin: 26px 0; }
