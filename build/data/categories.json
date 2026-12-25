@@ -58,6 +58,11 @@
    "slug": "intimate",
    "name": "Intimate",
    "intro": "You know... Tap any caricature to open it full screen, then swipe or use the arrows."
+  },
+  {
+   "slug": "archive",
+   "name": "Archive",
+   "intro": "Tap any caricature to open it full screen, then swipe or use the arrows."
   }
  ],
  "arts": [
