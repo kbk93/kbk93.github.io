@@ -298,36 +298,29 @@
 <body>
 <div class="admin">
 
-  <!-- First time on this phone: GitHub key + choose a password -->
-  <section id="setup" class="gate hidden">
-    <p class="eyebrow">AB · Manage</p>
-    <h1>Première connexion</h1>
-    <p class="sub">À faire une seule fois sur ce téléphone.</p>
-    <div id="setupMsg"></div>
-    <div class="box">
-      <label for="token">Clé GitHub</label>
-      <input type="password" id="token" autocomplete="off" placeholder="github_pat_…">
-      <label for="newPass">Choisis ton mot de passe</label>
-      <input type="password" id="newPass" autocomplete="new-password">
-      <label for="newPass2">Répète le mot de passe</label>
-      <input type="password" id="newPass2" autocomplete="new-password">
-      <button class="btn" id="setupBtn">Enregistrer</button>
-    </div>
-    <p class="small">La clé reste sur ce téléphone, chiffrée avec ton mot de passe. Personne d'autre ne peut publier sans elle.</p>
-  </section>
-
-  <!-- Next times: just the password -->
+  <!-- Karim's Google account, nothing to type -->
   <section id="login" class="gate hidden">
     <p class="eyebrow">AB · Manage</p>
     <h1>Connexion</h1>
-    <p class="sub">Entre ton mot de passe pour publier.</p>
+    <p class="sub">Avec ton compte Google, rien à taper.</p>
     <div id="loginMsg"></div>
     <div class="box">
-      <label for="pass">Mot de passe</label>
-      <input type="password" id="pass" autocomplete="current-password">
-      <button class="btn" id="loginBtn">Entrer</button>
+      <button class="btn" id="loginBtn" type="button" style="background:#fff;color:var(--ink);border:1px solid var(--line);display:flex;align-items:center;gap:10px"><span id="gIcon" style="display:flex"></span>Continuer avec Google</button>
     </div>
-    <button class="link" id="resetBtn">Mot de passe oublié ? Recommencer avec une nouvelle clé</button>
+    <p class="small">Seul karimbenkhalifa@gmail.com peut entrer.</p>
+  </section>
+
+  <!-- Once: the GitHub key, then kept in Karim's Google Drive -->
+  <section id="setup" class="gate hidden">
+    <p class="eyebrow">AB · Manage</p>
+    <h1>Ta clé GitHub</h1>
+    <p class="sub">Colle-la une seule fois. Elle sera rangée dans ton Google Drive, et tu n’auras plus à la remettre, même sur un autre téléphone.</p>
+    <div id="setupMsg"></div>
+    <div class="box">
+      <label for="token">Clé GitHub</label>
+      <input type="text" id="token" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…">
+      <button class="btn" id="setupBtn" type="button">Enregistrer</button>
+    </div>
   </section>
 
   <section id="publish" class="hidden">
@@ -372,7 +365,7 @@
       <div id="modeImages">
         <div class="box hidden" id="daftBox">
           <div class="daftcard"><span class="th" id="daftTh">🔒</span>
-            <div><b>Caricatures · Daft 🔒</b><small id="daftInfo">Page privée, protégée par ton mot de passe</small></div></div>
+            <div><b>Caricatures · Daft 🔒</b><small id="daftInfo">Page privée, ouverte avec ton compte Google</small></div></div>
           <div id="daftLock"></div>
         </div>
         <div class="box" id="catBox">
@@ -533,13 +526,13 @@
   </section>
 </div>
 
-<script src="/compteur/admin-sync.js"></script>
+<script src="/assets/google.js?v=1"></script>
+<script src="/compteur/admin-sync.js?v=2"></script>
 <script>
 (function () {
   var OWNER = 'kbk93', REPO = 'kbk93.github.io', BRANCH = 'main';
   var API = 'https://api.github.com/repos/' + OWNER + '/' + REPO;
   var RAW = 'https://raw.githubusercontent.com/' + OWNER + '/' + REPO + '/' + BRANCH;
-  var STORE = 'kbk-admin-key';
   var AUTHOR = 'Karim Ben Khalifa';
 
   // Where images can go, in three groups. Same lists as THEMES, ARTS_COLLECTIONS and
@@ -550,7 +543,7 @@
       { slug: 'funny', name: 'Funny' }, { slug: 'politics', name: 'Politics' }, { slug: 'architecture', name: 'Architecture' },
       { slug: 'misc', name: 'Misc' }, { slug: 'social', name: 'Social' }, { slug: 'it', name: 'IT' },
       { slug: 'work', name: 'Work' }, { slug: 'huh', name: 'Huh!' }, { slug: 'junk', name: 'Junk' },
-      { slug: 'daft', name: 'Daft', lock: true, pw: true }] },
+      { slug: 'daft', name: 'Daft', lock: true }] },
     { key: 'art', icon: '🎨', name: 'Arts · Collections', note: 'Tes œuvres, générées par IA à partir de tes idées.', cats: [
       { slug: 'palestine', name: 'Palestine 🇵🇸' }, { slug: 'orient', name: 'Orient & miniatures' },
       { slug: 'patterns', name: 'Patterns & tiles' }, { slug: 'mediterranean', name: 'Mediterranean' },
@@ -567,7 +560,7 @@
   var NEWSET = {};   // categories created during this visit (tile marked NOUVEAU while empty)
   // build/data/categories.json: the real lists (Publier › Nouveau adds to them)
   function applyCats(c) {
-    GROUPS[0].cats = c.caricatures.map(function (x) { return { slug: x.slug, name: x.name, lock: !!(x.lock && typeof x.lock === 'object'), pw: !!(x.lock && x.lock.hash) }; });
+    GROUPS[0].cats = c.caricatures.map(function (x) { return { slug: x.slug, name: x.name, lock: !!(x.lock && typeof x.lock === 'object') }; });
     GROUPS[1].cats = c.arts.map(function (x) { return { slug: x.slug, name: x.name }; });
     GROUPS[2].cats = c.inspirations.map(function (x) { return { slug: 'insp-' + x.slug, name: x.name }; });
     indexCats();
@@ -600,31 +593,9 @@
     if (kind !== 'info' && box.scrollIntoView) box.scrollIntoView({ block: 'center', behavior: 'smooth' });
   }
 
-  function store() { try { return JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (e) { return null; } }
-  function save(v) { try { localStorage.setItem(STORE, JSON.stringify(v)); return true; } catch (e) { return false; } }
-  function forget() { try { localStorage.removeItem(STORE); } catch (e) {} }
-
-  // ---------- encryption of the GitHub key with the password ----------
   var enc = new TextEncoder(), dec = new TextDecoder();
   function b64(buf) { var s = '', b = new Uint8Array(buf); for (var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return btoa(s); }
   function unb64(s) { var bin = atob(s), b = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i); return b; }
-  function deriveKey(pass, salt) {
-    return crypto.subtle.importKey('raw', enc.encode(pass), 'PBKDF2', false, ['deriveKey']).then(function (k) {
-      return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: salt, iterations: 250000, hash: 'SHA-256' }, k,
-        { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
-    });
-  }
-  function lock(tok, pass) {
-    var salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
-    return deriveKey(pass, salt).then(function (k) {
-      return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, k, enc.encode(tok));
-    }).then(function (ct) { return { salt: b64(salt), iv: b64(iv), ct: b64(ct) }; });
-  }
-  function unlock(data, pass) {
-    return deriveKey(pass, unb64(data.salt)).then(function (k) {
-      return crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(data.iv) }, k, unb64(data.ct));
-    }).then(function (pt) { return dec.decode(pt); });
-  }
 
   // ---------- GitHub API ----------
   // Mobile networks drop requests (weak signal, screen turning off, Wi-Fi to 4G…), and the browser
@@ -693,7 +664,7 @@
   }
   window.addEventListener('beforeunload', function (e) { if (busy) { e.preventDefault(); e.returnValue = ''; } });
   function failText(e, kept) {
-    if (e.status === 401) return 'La clé GitHub n’est plus valide (expirée ?). Déconnecte-toi et recommence avec une nouvelle clé.';
+    if (e.status === 401) return 'La clé GitHub n’est plus valide (expirée ?). Va dans Réglages › Changer de clé GitHub.';
     if (e.net) return 'La connexion avec GitHub a coupé plusieurs fois (réseau faible ou écran éteint). Rien n’a été modifié'
       + (kept ? ', ton texte est gardé' : '') + '. Vérifie ton réseau et réessaie.';
     return 'La publication a échoué, rien n’a été modifié.' + (kept ? ' Ton texte est gardé,' : '') + ' Réessaie. (' + e.message + ')';
@@ -1166,9 +1137,8 @@
   window.KBK = { gh: gh, readText: readText, uploadBlobs: uploadBlobs, moveRef: moveRef, prepare: prepare, prepareCover: prepareCover,
     toHtml: toHtml, slugify: slugify, pad: pad, msg: msg, failText: failText, holdOn: holdOn, letGo: letGo,
     loadBitmap: loadBitmap, blobB64: blobB64, b64: b64, unb64: unb64,
-    // Réglages: new password for this phone, new GitHub key
-    rekey: function (pass) { return lock(token, pass).then(function (data) { if (!save(data)) throw new Error('storage'); }); },
-    reset: function () { forget(); token = null; show('setup'); },
+    // Réglages: new GitHub key (the old one stays in the safe until the new one works)
+    reset: function () { token = null; msg('setupMsg'); show('setup'); },
     setBusy: function (v) { busy = !!v; } };
 
   // ---------- switches ----------
@@ -1255,7 +1225,7 @@
     var dc = CATS.filter(function (c) { return c.slug === DAFT; })[0];
     if (dc) {
       $('daftTh').innerHTML = '🔒';
-      $('daftInfo').textContent = (G ? countOf(dc) + ' · ' : '') + (dc.pw ? 'page privée, protégée par ton mot de passe' : 'pas encore de mot de passe');
+      $('daftInfo').textContent = (G ? countOf(dc) + ' · ' : '') + (dc.lock ? 'page privée, ouverte avec ton compte Google' : 'page publique');
     }
     renderLock();
     Array.prototype.forEach.call($('cats').querySelectorAll('.tilecat'), function (b) {
@@ -1271,73 +1241,52 @@
     });
   }
 
-  // ---------- Page privée: a password on a caricature theme ----------
-  // Stored as "lock": {salt, hash} (salted PBKDF2, never the password) in
-  // build/data/categories.json; then the whole site is rebuilt (manage/studio.js),
-  // so its page gets assets/catlock.js and its card a padlock.
+  // ---------- Page privée: a caricature theme only Karim's Google account opens ----------
+  // Stored as "lock": {"google": true} in build/data/categories.json; then the whole site is
+  // rebuilt (manage/studio.js), so its page gets assets/gate.js and its card a padlock.
   var lockOpen = false;
   function renderLock() {
-    // The password is managed in the Daft tab. In Images, the box only shows for a
-    // theme that is already private (to change or remove its password): no more
-    // accidental password on a public theme.
+    // Daft has its own tab. In Images, the box only shows for a theme that is already
+    // private: no accidental lock on a public theme.
     var daft = isDaft(), box = $(daft ? 'daftLock' : 'lockBox'), c = curCat;
     $(daft ? 'lockBox' : 'daftLock').innerHTML = '';
     if (!box) return;
     if (!c || c.group.key !== 'car' || (!daft && !c.lock)) { box.innerHTML = ''; return; }
-    var st = c.lock ? (c.pw ? 'Privée' : 'Privée · pas de mot de passe') : 'Publique';
-    box.innerHTML = '<details class="lockbox"' + (lockOpen ? ' open' : '') + '><summary>🔒 Page privée (mot de passe)<span class="st' + (c.lock ? ' on' : '') + '">' + st + '</span></summary><div class="in">' +
+    box.innerHTML = '<details class="lockbox"' + (lockOpen ? ' open' : '') + '><summary>🔒 Page privée<span class="st' + (c.lock ? ' on' : '') + '">' + (c.lock ? 'Privée' : 'Publique') + '</span></summary><div class="in">' +
       '<p class="small" style="margin:0 0 12px">' + (c.lock
-        ? 'La page « ' + esc(c.name) + ' » ne s’ouvre qu’avec le mot de passe. Elle n’apparaît ni dans le bandeau, ni dans le défilement de l’accueil, et sa carte montre un cadenas.' + (c.pw ? ' Tu peux changer le mot de passe : ceux qui l’avaient déjà ouverte devront taper le nouveau.' : ' <b>Aucun mot de passe pour l’instant : personne ne peut l’ouvrir. Choisis-en un.</b>')
-        : 'Mets un mot de passe sur « ' + esc(c.name) + ' » : la page ne s’ouvrira plus qu’avec lui.') + '</p>' +
-      '<label for="lkP1">' + (c.pw ? 'Nouveau mot de passe' : 'Mot de passe') + '</label><input type="password" id="lkP1" autocomplete="new-password">' +
-      '<label for="lkP2">Répète-le</label><input type="password" id="lkP2" autocomplete="new-password">' +
-      '<div class="btns2"><button type="button" class="go" id="lkSave">' + (c.pw ? 'Changer le mot de passe' : 'Enregistrer le mot de passe') + '</button>' +
-      (c.lock ? '<button type="button" id="lkOff">Rendre la page publique</button>' : '') + '</div></div></details>';
+        ? 'La page « ' + esc(c.name) + ' » ne s’ouvre qu’avec ton compte Google. Elle n’apparaît ni dans le bandeau, ni dans le défilement de l’accueil, et sa carte montre un cadenas.'
+        : 'Tout le monde peut voir « ' + esc(c.name) + ' ». Tu peux la réserver à ton compte Google.') + '</p>' +
+      '<div class="btns2"><button type="button"' + (c.lock ? '' : ' class="go"') + ' id="lkBtn">' + (c.lock ? 'Rendre la page publique' : 'Rendre la page privée') + '</button></div></div></details>';
     box.querySelector('details').addEventListener('toggle', function (e) { lockOpen = e.target.open; });
-    $('lkSave').addEventListener('click', function () { lockSave(c, false); });
-    if ($('lkOff')) $('lkOff').addEventListener('click', function () {
-      if ($('lkOff').getAttribute('data-sure')) return lockSave(c, true);
-      $('lkOff').setAttribute('data-sure', '1'); $('lkOff').textContent = 'Oui, rendre « ' + c.name + ' » publique';
+    $('lkBtn').addEventListener('click', function () {
+      if (!c.lock || $('lkBtn').getAttribute('data-sure')) return lockSave(c, c.lock);
+      $('lkBtn').setAttribute('data-sure', '1'); $('lkBtn').textContent = 'Oui, rendre « ' + c.name + ' » publique';
     });
   }
   function lockSave(c, off) {
-    var S = window.KBKStudio, salt, hash = null;
+    var S = window.KBKStudio, cats;
     if (!S || !S.rebuild) return msg('pubMsg', 'err', 'manage/studio.js pas chargé, recharge la page.');
-    var prep = Promise.resolve();
-    if (!off) {
-      var p1 = $('lkP1').value, p2 = $('lkP2').value;
-      if (p1.length < 4) return msg('pubMsg', 'err', 'Le mot de passe doit avoir au moins 4 caractères.');
-      if (p1 !== p2) return msg('pubMsg', 'err', 'Les deux mots de passe ne sont pas pareils.');
-      salt = crypto.getRandomValues(new Uint8Array(16));
-      prep = crypto.subtle.importKey('raw', new TextEncoder().encode(p1), 'PBKDF2', false, ['deriveBits']).then(function (k) {
-        return crypto.subtle.deriveBits({ name: 'PBKDF2', salt: salt, iterations: 150000, hash: 'SHA-256' }, k, 256);
-      }).then(function (bits) { hash = hexOf(new Uint8Array(bits)); });
-    }
     if (busy) return;
-    var status = function (t) { msg('pubMsg', 'info', t); }, cats;
-    holdOn(); $('lkSave').disabled = true; if ($('lkOff')) $('lkOff').disabled = true;
-    prep.then(function () {
-      status('Lecture des catégories…');
-      return readText('build/data/categories.json', BRANCH);
-    }).then(function (t) {
+    var status = function (t) { msg('pubMsg', 'info', t); };
+    holdOn(); $('lkBtn').disabled = true;
+    status('Lecture des catégories…');
+    readText('build/data/categories.json', BRANCH).then(function (t) {
       cats = JSON.parse(t);
       var row = (cats.caricatures || []).filter(function (x) { return x.slug === c.slug; })[0];
       if (!row) throw new Error('Thème introuvable : ' + c.slug);
-      if (off) delete row.lock; else row.lock = { salt: hexOf(salt), hash: hash };
+      if (off) delete row.lock; else row.lock = { google: true };
       return S.rebuild({ 'build/data/categories.json': JSON.stringify(cats, null, 1) },
-        'Manage : ' + (off ? 'Caricatures · ' + c.name + ' redevient publique' : 'mot de passe pour Caricatures · ' + c.name), status);
+        'Manage : Caricatures · ' + c.name + (off ? ' redevient publique' : ' devient privée'), status);
     }).then(function () {
       letGo(); lockOpen = false;
       applyCats(cats); if (window.KBKManage) window.KBKManage.stale();
       renderCats();
-      msg('pubMsg', 'ok', off ? '« ' + c.name + ' » est de nouveau publique. En ligne d’ici 1 à 2 minutes.'
-        : 'Mot de passe enregistré pour « ' + c.name + ' ». En ligne d’ici 1 à 2 minutes.', '/caricatures/' + c.slug + '/');
+      msg('pubMsg', 'ok', '« ' + c.name + ' » est maintenant ' + (off ? 'publique' : 'privée') + '. En ligne d’ici 1 à 2 minutes.', '/caricatures/' + c.slug + '/');
     }).catch(function (e) {
       letGo(); renderLock();
       msg('pubMsg', 'err', e && (e.build || /moteur/.test(e.message || '')) ? e.message : failText(e));
     });
   }
-  function hexOf(u) { return Array.prototype.map.call(u, function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); }
   function loadGalleries() {
     return readText('build/data/galleries.json', BRANCH).then(function (t) { G = JSON.parse(t); renderCats(); }, function () {});
   }
@@ -1386,37 +1335,55 @@
   });
 
   // ---------- connection ----------
+  // Google opens the safe in Karim's Drive (assets/google.js); the GitHub key is in it.
+  // It is only kept in memory here, never written on the phone.
+  var GO = window.KBKGoogle, secret = null;
+  function keyError(e) {
+    return e.g ? GO.text(e) : e.net ? 'Pas de réseau, ou GitHub ne répond pas. Réessaie.'
+      : e.message === 'nopush' ? 'Cette clé ne peut pas modifier le site. Vérifie qu’elle a bien le droit « Contents : Read and write » sur kbk93.github.io.'
+      : e.status === 401 ? 'Clé refusée par GitHub : elle a expiré, ou elle n’est pas copiée en entier.'
+      : 'GitHub a répondu une erreur, réessaie. (' + e.message + ')';
+  }
   $('setupBtn').addEventListener('click', function () {
-    var tok = $('token').value.trim(), p1 = $('newPass').value, p2 = $('newPass2').value;
+    var tok = $('token').value.trim(), btn = $('setupBtn');
     if (!tok) return msg('setupMsg', 'err', 'Colle ta clé GitHub.');
-    if (p1.length < 6) return msg('setupMsg', 'err', 'Le mot de passe doit faire au moins 6 caractères.');
-    if (p1 !== p2) return msg('setupMsg', 'err', 'Les deux mots de passe ne sont pas pareils.');
-    msg('setupMsg', 'info', 'Vérification de la clé…');
-    checkToken(tok).then(function () { return lock(tok, p1); }).then(function (data) {
-      if (!save(data)) throw new Error('storage');
-      $('token').value = $('newPass').value = $('newPass2').value = '';
-      msg('setupMsg'); enter();
+    msg('setupMsg', 'info', 'Vérification de la clé…'); btn.disabled = true;
+    checkToken(tok).then(function () {
+      msg('setupMsg', 'info', 'Je la range dans ton Google Drive…');
+      return GO.writeSafe({ gh: tok });
+    }).then(function (safe) {
+      secret = safe.sync;
+      try { localStorage.removeItem('kbk-admin-key'); } catch (e) {}   // old key locked with a password
+      $('token').value = ''; msg('setupMsg'); enter();
     }).catch(function (e) {
       token = null;
-      msg('setupMsg', 'err', e.message === 'nopush' ? 'Cette clé ne peut pas modifier le site. Vérifie qu’elle a bien le droit « Contents : Read and write » sur kbk93.github.io.'
-        : e.message === 'storage' ? 'Ce navigateur bloque l’enregistrement (mode privé ?). Ouvre la page dans Chrome normal.'
-        : 'Clé refusée par GitHub. Vérifie que tu l’as copiée en entier.');
-    });
+      if (e.g === 'expired') { show('login'); return msg('loginMsg', 'err', GO.text(e)); }
+      msg('setupMsg', 'err', keyError(e));
+    }).then(function () { btn.disabled = false; });
   });
 
-  $('loginBtn').addEventListener('click', doLogin);
-  $('pass').addEventListener('keydown', function (e) { if (e.key === 'Enter') doLogin(); });
-  function doLogin() {
-    var data = store(); if (!data) return show('setup');
-    msg('loginMsg', 'info', 'Ouverture…');
-    unlock(data, $('pass').value).then(function (tok) {
-      token = tok; $('pass').value = ''; msg('loginMsg'); enter();
-    }).catch(function () { msg('loginMsg', 'err', 'Mot de passe incorrect.'); });
-  }
-  $('resetBtn').addEventListener('click', function () { forget(); token = null; show('setup'); });
+  $('gIcon').innerHTML = GO.ICON;
+  $('loginBtn').addEventListener('click', function () {
+    var btn = $('loginBtn'), safe;
+    msg('loginMsg', 'info', 'Ouverture…'); btn.disabled = true;
+    GO.signIn(true).then(GO.readSafe).then(function (s) {
+      safe = s;
+      if (safe.sync) return;
+      return GO.writeSafe({ sync: b64(crypto.getRandomValues(new Uint8Array(32))) }).then(function (n) { safe = n; });
+    }).then(function () {
+      secret = safe.sync;
+      if (!safe.gh) { msg('loginMsg'); msg('setupMsg'); return show('setup'); }
+      return checkToken(safe.gh).then(function () { msg('loginMsg'); enter(); }, function (e) {
+        token = null;
+        if (e.status !== 401 && e.message !== 'nopush') throw e;
+        msg('loginMsg'); show('setup'); msg('setupMsg', 'err', keyError(e));
+      });
+    }).catch(function (e) { token = null; msg('loginMsg', 'err', keyError(e)); })
+      .then(function () { btn.disabled = false; });
+  });
   $('logoutBtn').addEventListener('click', function () {
     if (busy) return;
-    token = null; show(store() ? 'login' : 'setup');
+    token = secret = null; GO.forget(); show('login');
   });
 
   function enter() {
@@ -1431,18 +1398,18 @@
     readText('build/data/categories.json', BRANCH).then(function (t) { applyCats(JSON.parse(t)); renderCats(); renderList(); }, function () {});
 
     // Sauvegarde automatique de l'appli Compteur (chiffrée, branche compteur-data, hors du site)
-    setTimeout(function () { if (window.compteurBackup) window.compteurBackup(gh, token).catch(function () {}); }, 2500);
+    setTimeout(function () { if (window.compteurBackup) window.compteurBackup(gh, token, secret).catch(function () {}); }, 2500);
   }
 
   if (!window.crypto || !crypto.subtle) {
     document.querySelector('.admin').insertAdjacentHTML('beforeend', '<p class="msg err">Ouvre cette page avec l’adresse en https.</p>');
   } else {
-    show(store() ? 'login' : 'setup');
+    show('login'); GO.ready().catch(function () {});
   }
 })();
 </script>
 <script>try { localStorage.setItem('kbk-owner', '1'); } catch (e) {}</script>
-<script src="/manage/manage.js?v=9"></script>
-<script src="/manage/studio.js?v=5"></script>
+<script src="/manage/manage.js?v=10"></script>
+<script src="/manage/studio.js?v=6"></script>
 </body>
 </html>

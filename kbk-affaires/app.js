@@ -42,12 +42,13 @@ function addDur(s, n, unit) {
 
 /* ================= stockage chiffré ================= */
 const enc = new TextEncoder(), dec = new TextDecoder();
-const VER_DEFAUT = 'bf143986484e20c67f78a33b92b111224e798b1e3481ce946a657d4c64897d9f'; // empreinte du mot de passe d'origine (jamais le mot de passe lui-même)
+// Ancien verrou par mot de passe : sert une dernière fois à relire des données d'avant Google.
+const VER_DEFAUT = 'bf143986484e20c67f78a33b92b111224e798b1e3481ce946a657d4c64897d9f';
 const SEL_DEFAUT = 'kbk-affaires-v1';
 const hex = u => [...u].map(b => b.toString(16).padStart(2, '0')).join('');
 const b64 = u => btoa(String.fromCharCode(...u));
 const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-let KEY = null;
+let KEY = null, GLINK = false;
 
 const idb = new Promise((res, rej) => { const r = indexedDB.open('kbk-affaires', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
 const kvGet = async k => { const d = await idb; return new Promise(r => { const q = d.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => r(q.result); q.onerror = () => r(undefined); }); };
@@ -225,34 +226,64 @@ async function boot() {
       KEY = null; await kvDel('devkey');
     }
   } catch (e) {}
-  $('#pw').focus();
+  if (window.KBKGoogle) { $('#gicon').innerHTML = KBKGoogle.ICON; KBKGoogle.ready().catch(() => {}); }
 }
 async function loadData() {
   const blob = await kvGet('data');
   if (!blob) { S = defaults(); return true; }
   try { S = migrate(await unseal(blob)); const prev = await kvGet('data'); await kvSet('data_prev', prev); return true; } catch (e) { return false; }
 }
-let tries = 0;
-$('#lockform').addEventListener('submit', async e => {
-  e.preventDefault();
-  const btn = $('#gobtn'), err = $('#lockerr'), pw = $('#pw').value;
-  if (!pw) return;
-  btn.disabled = true; err.textContent = '';
+/* La clé qui chiffre les données est rangée dans le Google Drive de Karim (assets/google.js).
+   Le téléphone en garde une copie non lisible (devkey) : l'appli s'ouvre donc aussi hors ligne. */
+const importRaw = raw => crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']);
+const kvPut = async o => { const d = await idb; return new Promise((res, rej) => { const t = d.transaction('kv', 'readwrite'), s = t.objectStore('kv'); for (const k in o) s.put(o[k], k); t.oncomplete = res; t.onerror = t.onabort = () => rej(t.error); }); };
+async function driveKey() {
+  let safe = await KBKGoogle.readSafe();
+  if (!safe.aff) safe = await KBKGoogle.writeSafe({aff: b64(crypto.getRandomValues(new Uint8Array(32)))});
+  return importRaw(unb64(safe.aff));
+}
+// S est chargé : on le rechiffre avec la clé Google. Tout s'écrit d'un coup, ou rien.
+async function moveToGoogle(k) {
+  clearTimeout(saveT); await saveChain;
+  KEY = k;
+  await kvPut({data: await seal(S), devkey: k, meta: {google: 1}});
+}
+const lockMsg = t => { $('#lockerr').textContent = t || ''; };
+let gkey = null;
+$('#gobtn').addEventListener('click', async () => {
+  const btn = $('#gobtn');
+  if (!window.KBKGoogle) return lockMsg('Pas de réseau. Recharge la page une fois connecté.');
+  btn.disabled = true; lockMsg('Ouverture…');
   try {
-    if (tries >= 3) await new Promise(r => setTimeout(r, Math.min(8000, (tries - 2) * 1500)));
+    await KBKGoogle.signIn(true);
+    gkey = await driveKey();
+    KEY = gkey;
+    if (await loadData()) { await kvPut({devkey: gkey, meta: {google: 1}}); lockMsg(); return start(); }
+    KEY = null;
     const meta = await kvGet('meta');
-    const salt = meta ? unb64(meta.salt) : enc.encode(SEL_DEFAUT);
-    const want = meta ? meta.ver : VER_DEFAUT;
-    const {ver, key} = await derive(pw, salt);
-    if (ver !== want) { tries++; err.textContent = 'Mot de passe incorrect.'; btn.disabled = false; $('#pw').select(); return; }
-    KEY = key;
-    if (!(await loadData())) { KEY = null; err.textContent = 'Données illisibles avec ce mot de passe.'; btn.disabled = false; return; }
-    if ($('#stay').checked) await kvSet('devkey', key); else await kvDel('devkey');
-    tries = 0; $('#pw').value = '';
-    start();
-  } catch (x) { err.textContent = 'Erreur : ' + x.message; btn.disabled = false; }
+    if (meta && meta.google) lockMsg('Tes données sont là mais ne s’ouvrent pas avec cette clé. Ne supprime rien, et demande de l’aide.');
+    else { lockMsg(); $('#gbox').classList.add('hide'); $('#oldform').classList.remove('hide'); }
+  } catch (x) { KEY = null; lockMsg(KBKGoogle.text(x)); }
+  btn.disabled = false;
+});
+// Une seule fois, si des projets ont été enregistrés avec l'ancien mot de passe.
+$('#oldform').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = $('#oldbtn'), pw = $('#pw').value; if (!pw) return;
+  btn.disabled = true; lockMsg();
+  try {
+    const meta = await kvGet('meta'), n = await derive(pw, meta ? unb64(meta.salt) : enc.encode(SEL_DEFAUT));
+    if (n.ver !== (meta ? meta.ver : VER_DEFAUT)) lockMsg('Ce n’est pas l’ancien mot de passe.');
+    else {
+      KEY = n.key;
+      if (await loadData()) { await moveToGoogle(gkey); $('#pw').value = ''; return start(); }
+      KEY = null; lockMsg('Données illisibles avec ce mot de passe.');
+    }
+  } catch (x) { KEY = null; lockMsg('Erreur : ' + x.message); }
+  btn.disabled = false;
 });
 function start() {
+  kvGet('meta').then(m => { GLINK = !!(m && m.google); if (window.KBKGoogle && !GLINK) KBKGoogle.ready().catch(() => {}); if (S.settings.tab === 'reglages') render(); });
   $('#lock').classList.add('hide'); $('#app').classList.remove('hide');
   applyTheme();
   $('#nav').innerHTML = TABS.map(t => `<button data-a="tab" data-t="${t[0]}">${svg(t[2])}${t[1]}</button>`).join('');
@@ -660,7 +691,7 @@ function rReglages() {
   <div class="card" style="display:grid;gap:10px"><p class="mute" style="margin:0">Tes données restent dans ce téléphone, chiffrées. Aucun serveur. Exporte régulièrement un fichier de secours et garde-le en lieu sûr (Drive, mail, ordinateur).${s.lastBackup ? ' Dernier export : ' + esc(dtfmt.format(new Date(s.lastBackup))) + '.' : ''}</p>
    <div class="row wrap"><button class="btn pri" data-a="export">Exporter (JSON)</button><button class="btn" data-a="csv">Exporter (Excel / CSV)</button><button class="btn" data-a="import">Importer un fichier</button></div></div>
   <div class="sec">Sécurité</div>
-  <div class="card row wrap"><button class="btn" data-a="lock">Verrouiller maintenant</button><button class="btn" data-a="chpw">Changer le mot de passe</button></div>
+  <div class="card row wrap">${GLINK ? '<button class="btn" data-a="lock">Verrouiller maintenant</button><span class="mute">S’ouvre avec ton compte Google.</span>' : '<button class="btn pri" data-a="glink">Relier à mon compte Google</button><span class="mute">À faire une fois : plus de mot de passe ensuite.</span>'}</div>
   <p class="mute" style="text-align:center;margin:26px 0 0;font-size:14px">KBK · Affaires — ${S.projects.length} projet${S.projects.length > 1 ? 's' : ''} enregistré${S.projects.length > 1 ? 's' : ''}</p>`;
 }
 document.addEventListener('input', e => {
@@ -740,18 +771,11 @@ function importFile() {
   };
   i.click();
 }
-async function changePw() {
-  const r = await dlg('Changer le mot de passe', `<div class="f"><label>Mot de passe actuel</label><input class="in" type="password" id="p0"></div><div class="f"><label>Nouveau mot de passe</label><input class="in" type="password" id="p1"></div><div class="f"><label>Nouveau mot de passe (encore)</label><input class="in" type="password" id="p2"></div>`, [{t: 'Annuler', v: () => null}, {t: 'Changer', cls: 'pri', v: d => [$('#p0', d).value, $('#p1', d).value, $('#p2', d).value]}]);
-  if (!r) return;
-  const meta = await kvGet('meta');
-  const {ver} = await derive(r[0], meta ? unb64(meta.salt) : enc.encode(SEL_DEFAUT));
-  if (ver !== (meta ? meta.ver : VER_DEFAUT)) return toast('Mot de passe actuel incorrect.');
-  if (r[1].length < 8) return toast('Au moins 8 caractères.');
-  if (r[1] !== r[2]) return toast('Les deux saisies diffèrent.');
-  const salt = crypto.getRandomValues(new Uint8Array(16)), n = await derive(r[1], salt);
-  KEY = n.key; await kvSet('meta', {salt: b64(salt), ver: n.ver}); await kvSet('data', await seal(S));
-  if (await kvGet('devkey')) await kvSet('devkey', KEY);
-  toast('Mot de passe changé');
+// Appli encore ouverte avec l'ancien verrou : on passe à Google sans rien demander d'autre.
+async function linkGoogle() {
+  if (!window.KBKGoogle) return toast('Il faut du réseau pour ça.');
+  try { await KBKGoogle.signIn(true); await moveToGoogle(await driveKey()); GLINK = true; render(); toast('Relié à ton compte Google'); }
+  catch (x) { toast(KBKGoogle.text(x)); }
 }
 
 /* ================= clics ================= */
@@ -791,7 +815,7 @@ const ACT = {
   delfield: async t => { const f = S.fields.find(x => x.id === t.dataset.id); if (!(await yes(`Supprimer le champ « ${f.label} » et ses valeurs dans tous les projets ?`))) return; S.fields = S.fields.filter(x => x !== f); delete S.opts['cf_' + f.id]; S.projects.forEach(p => { delete p.cf[f.id]; }); save(); render(); },
   zoom: t => { applyZoom(t.dataset.z); render(); },
   fsm: () => stepZoom(-.1), fsp: () => stepZoom(.1),
-  export: exportJson, csv: exportCsv, import: importFile, lock: lockNow, chpw: changePw,
+  export: exportJson, csv: exportCsv, import: importFile, lock: lockNow, glink: linkGoogle,
   install: async () => { if (!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt = null; render(); }
 };
 function keepOpen(k) { const idx = PARAMS.findIndex(p => p[0] === k); render(); const d = $$('details.set')[idx >= 0 ? idx : 0]; if (d) d.open = true; }

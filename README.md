@@ -8,8 +8,7 @@ Le site est généré par `python3 build/build.py` à partir de `build/data/`.
 
 `/manage/` est la page privée où Karim fait tout le site sans passer par Claude
 (`/admin/` y renvoie). Invisible : liée nulle part, `noindex`, ignorée par le
-bandeau défilant, et inutile sans la clé GitHub et le mot de passe. Même
-connexion que l'ancien `/admin/` (clé chiffrée sur le téléphone).
+bandeau défilant, et ouverte par le compte Google de Karim seulement (voir « Connexion »).
 
 - Publier / Modifier : voir plus bas (`manage/index.html`, `manage/manage.js`).
 - Site (`manage/studio.js`) : ouvrir n'importe quelle page, toucher un texte ou une
@@ -23,7 +22,7 @@ connexion que l'ancien `/admin/` (clé chiffrée sur le téléphone).
   renommer, supprimer (dossiers compris). JSON vérifié avant l'envoi.
 - Historique : les 40 derniers changements ; annuler l'un d'eux, ou remettre tout le
   site comme il était à un moment donné.
-- Réglages : mot de passe de Manage, clé GitHub, mot de passe d'Inspirations.
+- Réglages : clé GitHub, reconstruction complète.
 
 Ce qui est changé dans Manage est gardé en données que lit `build/build.py`, donc
 rien n'est perdu quand le site est reconstruit :
@@ -43,9 +42,18 @@ La page privée `/manage/` (ex-`/admin/`) (non liée au menu, non indexée) perm
 images dans Arts ou dans un thème de caricatures. Elle redimensionne l'image sur
 le téléphone, puis envoie en un seul commit : l'image et sa miniature dans
 `uploads/`, `build/data/galleries.json` et les pages de galerie mises à jour.
-Elle s'ouvre avec une clé GitHub (fine-grained, accès « Contents : Read and
-write » sur ce dépôt uniquement), gardée chiffrée sur le téléphone avec un mot
-de passe.
+
+## Connexion : le compte Google de Karim, aucun mot de passe
+
+`assets/google.js` ouvre Manage, les pages privées (`assets/gate.js` : Inspirations, Daft) et
+l'appli Affaires. Seul `EMAIL` (karimbenkhalifa@gmail.com) entre. `CLIENT` est l'identifiant
+public de l'appli « AB » dans son Google Cloud (origine autorisée : https://benkhalifa.tn, API
+Google Drive activée, permission `drive.appdata`). Le « coffre » est un petit fichier dans le
+dossier caché de l'appli, dans son Google Drive : `gh` (clé GitHub fine-grained, « Contents :
+Read and write » sur ce dépôt), `aff` (clé qui chiffre les données d'Affaires), `sync` (clé de
+la sauvegarde du Compteur). Ne jamais effacer ces données de l'appli dans Google Drive :
+les projets d'Affaires deviendraient illisibles. La clé GitHub n'est plus écrite sur le téléphone.
+Sauvegarde du Compteur illisible = gardée à côté (`compteur-ancien-*.json`), jamais écrasée.
 
 Arts est rangé en collections (Palestine 🇵🇸, Orient & miniatures, Patterns & tiles,
 Mediterranean, Cubism, Dada & pop, Retro posters, Classics revisited, Abstract,
@@ -67,29 +75,19 @@ catégories « Inspirations · … » publient ces images (texte alt : « Inspir
 found online, not by Karim Ben Khalifa »), et « Modifier / Supprimer » les range
 dans un groupe à part.
 
-Inspirations est protégée par un mot de passe : `assets/lock.js`, chargé dans
-le `<head>` de ces pages seulement (ajouté par `render()` de `build/build.py`),
-cache la page tant que le bon mot de passe n'est pas tapé, puis le navigateur
-s'en souvient. Seul un hash PBKDF2 salé du mot de passe est dans le dépôt. Ces
-pages sont aussi en `noindex`, et le bandeau défilant ne les annonce pas. Limite :
-c'est un verrou côté navigateur ; les fichiers images restent publics dans le
+Inspirations ne s'ouvre qu'avec le compte Google de Karim (`gate_head()` de
+`build/build.py`). Ces pages sont en `noindex`, et le bandeau défilant ne les annonce pas.
+Limite : c'est un verrou côté navigateur ; les fichiers images restent publics dans le
 dépôt et dans `uploads/` pour qui connaît leur adresse.
 
-## Thèmes de caricatures privés (mot de passe)
+## Thèmes de caricatures privés
 
-Un thème de caricatures peut être privé : dans `build/data/categories.json`, son
-entrée porte `"lock": {"salt": …, "hash": …}` (hash PBKDF2 salé du mot de passe,
-jamais le mot de passe lui-même). Karim le choisit dans `/manage/`, Publier ›
-Images : quand un thème de caricatures est choisi, la boîte « 🔒 Page privée »
-enregistre ou change le mot de passe, ou rend la page publique ; puis tout le site
-est reconstruit (`KBKStudio.rebuild`). `"lock"` avec un hash vide = page fermée à
-tous tant qu'aucun mot de passe n'est choisi.
+Un thème de caricatures peut être privé : dans `build/data/categories.json`, son entrée porte
+`"lock": {"google": true}`. Karim le choisit dans `/manage/`, Publier, boîte « 🔒 Page privée » ;
+puis tout le site est reconstruit (`KBKStudio.rebuild`).
 
 Pour un thème privé, `build/build.py` :
-- ajoute dans le `<head>` de sa page `assets/catlock.js` (avec `data-cat`,
-  `data-name`, `data-salt`, `data-hash`) et `noindex` ; la page reste cachée tant
-  que le bon mot de passe n'est pas tapé, puis le navigateur s'en souvient
-  (`kbk-lock-<slug>`) jusqu'au prochain changement de mot de passe ;
+- ajoute dans le `<head>` de sa page `assets/google.js`, `assets/gate.js` et `noindex` ;
 - met un cadenas (« 🔒 Daft », « Private ») sur sa carte de la page Caricatures au
   lieu de sa dernière image (`regenGal` de `manage/manage.js` fait pareil) ;
 - place sous le texte d'intro de sa page le même défilement 16:9 que l'accueil

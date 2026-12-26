@@ -58,9 +58,9 @@ _x = lambda t: html.escape(t, quote=False)
 # (first item of its gallery); /admin/ swaps it on every new upload.
 THEMES = [(c["slug"], e(c["name"])) for c in CATS["caricatures"]]
 THEME_INTROS = {c["slug"]: _x(c["intro"]) for c in CATS["caricatures"]}
-# Private themes: "lock": {"salt": …, "hash": …} in categories.json (salted PBKDF2
-# hash of the password Karim sets in /manage/, Publier › Images › « Page privée »).
-# Their page is hidden behind assets/catlock.js, kept out of search engines, the
+# Private themes: "lock": {"google": true} in categories.json, set in /manage/ (Publier ›
+# Images › « Page privée »). Their page opens with Karim's Google account only
+# (assets/gate.js), and is kept out of search engines, the
 # ticker and the home strip, and their card shows a padlock instead of the image.
 THEME_LOCKS = {c["slug"]: c["lock"] for c in CATS["caricatures"] if isinstance(c.get("lock"), dict)}
 
@@ -324,22 +324,23 @@ def page(path, title, body, active="", description="", back=False):
     write(path, page_html(path, title, body, active, description, back))
 
 
-# Inspirations pages are password protected (assets/lock.js) and kept out of search engines.
-LOCK_V = hashlib.md5(open(os.path.join(ROOT, "assets", "lock.js"), "rb").read()).hexdigest()[:8]
-LOCK_HEAD = f'<meta name="robots" content="noindex, nofollow">\n<script src="/assets/lock.js?v={LOCK_V}"></script>\n'
+# Private pages (Inspirations, private caricature themes): opened by Karim's Google account
+# only (assets/google.js + assets/gate.js), and kept out of search engines.
+GOOGLE_V = hashlib.md5(open(os.path.join(ROOT, "assets", "google.js"), "rb").read()).hexdigest()[:8]
+GATE_V = hashlib.md5(open(os.path.join(ROOT, "assets", "gate.js"), "rb").read()).hexdigest()[:8]
 
 
-CATLOCK_V = hashlib.md5(open(os.path.join(ROOT, "assets", "catlock.js"), "rb").read()).hexdigest()[:8]
+def gate_head(name, back):
+    return ('<meta name="robots" content="noindex, nofollow">\n'
+            f'<script src="/assets/google.js?v={GOOGLE_V}"></script>\n'
+            f'<script src="/assets/gate.js?v={GATE_V}" data-name="{e(name)}" data-back="{back}"></script>\n')
+
+
+LOCK_HEAD = gate_head("Inspirations", "/arts/")
 
 
 def cat_lock_head(slug):
-    lk = THEME_LOCKS[slug]
-    name = next((c["name"] for c in CATS["caricatures"] if c["slug"] == slug), slug)
-    salt = re.sub(r"[^0-9a-f]", "", str(lk.get("salt", "")))
-    hsh = re.sub(r"[^0-9a-f]", "", str(lk.get("hash", "")))
-    return ('<meta name="robots" content="noindex, nofollow">\n'
-            f'<script src="/assets/catlock.js?v={CATLOCK_V}" data-cat="{e(slug)}" data-name="{e(name)}" '
-            f'data-salt="{salt}" data-hash="{hsh}"></script>\n')
+    return gate_head(next((c["name"] for c in CATS["caricatures"] if c["slug"] == slug), slug), "/caricatures/")
 
 
 def render(title, body, active="", description="", head=""):

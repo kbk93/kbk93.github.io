@@ -270,7 +270,7 @@
         pages[p] = soft(setBlock(pages[p], '<div class="grid">', items.map(cell).join('')),
           /<p class="eyebrow">Caricatures · [^<]*<\/p>/,
           '<p class="eyebrow">Caricatures · ' + th[1] + (k > 1 ? ' · ' + k + ' caricatures' : '') + '</p>');
-        // private theme (password): a padlock instead of its latest picture, like build.py
+        // private theme: a padlock instead of its latest picture, like build.py
         cov = th[2] ? '<span class="cover-empty cover-lock">🔒 ' + th[1] + '</span>'
           : k ? '<img src="' + esc(coverSrc(items[0].src)) + '" alt="' + th[1] + ' caricatures" loading="lazy">'
           : '<span class="cover-empty">' + th[1] + '</span>';

@@ -9,7 +9,7 @@
  *              (assets/custom.css), with a live preview.
  *  Fichiers    every file of the site: read, edit, upload, replace, rename, delete.
  *  Historique  the last changes: undo one, or put the whole site back as it was.
- *  Réglages    password of this phone, GitHub key, password of Inspirations.
+ *  Réglages    GitHub key, full rebuild.
  *
  * Everything is a commit through the GitHub API with the key of /manage/.
  * « Rebuild » runs build/build.py itself in the browser (Pyodide, Python compiled
@@ -732,20 +732,12 @@
   // =====================================================================
   function setView() {
     return crumbs([['Réglages', '']]) +
-      '<div class="box"><p class="group">Mot de passe de Manage sur ce téléphone</p>' +
-      '<label for="sP1">Nouveau mot de passe</label><input type="password" id="sP1" autocomplete="new-password">' +
-      '<label for="sP2">Répète-le</label><input type="password" id="sP2" autocomplete="new-password">' +
-      '<button type="button" class="btn2" data-a="setPass">Changer le mot de passe</button></div>' +
-      '<div class="box"><p class="group">Mot de passe de la page Inspirations</p>' +
-      '<p class="small">Celui que les visiteurs doivent taper pour voir Inspirations. Ceux qui l’avaient déjà ouverte devront taper le nouveau.</p>' +
-      '<label for="sI1">Nouveau mot de passe</label><input type="password" id="sI1" autocomplete="off">' +
-      '<label for="sI2">Répète-le</label><input type="password" id="sI2" autocomplete="off">' +
-      '<button type="button" class="btn2" data-a="setInsp">Changer et reconstruire le site</button></div>' +
-      '<div class="box"><p class="group">Clé GitHub</p><p class="small">Si la clé a expiré ou pour en mettre une autre : tu devras la coller de nouveau et choisir un mot de passe.</p>' +
-      confirmBtn('setKey', 'Changer de clé GitHub', 'Oui, oublier la clé de ce téléphone') + '</div>' +
+      '<div class="box"><p class="group">Connexion</p><p class="small">Manage, Daft, Inspirations et Affaires s’ouvrent avec ton compte Google (karimbenkhalifa@gmail.com). Aucun mot de passe.</p></div>' +
+      '<div class="box"><p class="group">Clé GitHub</p><p class="small">Rangée dans ton Google Drive. Si elle a expiré, colle la nouvelle ici : elle remplacera l’ancienne.</p>' +
+      confirmBtn('setKey', 'Changer de clé GitHub', 'Oui, mettre une nouvelle clé') + '</div>' +
       '<div class="box"><p class="group">Le site</p>' +
       '<button type="button" class="btn2" data-a="rebuild">⟳ Reconstruire tout le site</button>' +
-      '<p class="small" style="margin-top:10px">Adresse de cette page : benkhalifa.tn/manage/ — invisible sur le site, non indexée, et inutile sans la clé et ton mot de passe. ' +
+      '<p class="small" style="margin-top:10px">Adresse de cette page : benkhalifa.tn/manage/ — invisible sur le site, non indexée, et fermée à tous sauf à ton compte Google. ' +
       '<a href="https://github.com/kbk93/kbk93.github.io" target="_blank" rel="noopener">Le dépôt sur GitHub ↗</a></p></div>';
   }
 
@@ -925,13 +917,6 @@
         }, function (e) { setBusy(false); render(); say('err', K.failText(e)); });
       }
       // ----- settings -----
-      case 'setPass': {
-        var p1 = $('sP1').value, p2 = $('sP2').value;
-        if (p1.length < 6) return say('err', 'Au moins 6 caractères.');
-        if (p1 !== p2) return say('err', 'Les deux mots de passe ne sont pas pareils.');
-        return K.rekey(p1).then(function () { $('sP1').value = $('sP2').value = ''; say('ok', 'Mot de passe changé sur ce téléphone.'); }, function () { say('err', 'Impossible d’enregistrer (mode privé ?).'); });
-      }
-      case 'setInsp': return setInspPass();
       case 'setKey': return K.reset();
     }
   }
@@ -1056,24 +1041,6 @@
     return file.arrayBuffer().then(function (b) {
       return simple('Manage : ' + p + ' remplacé', function () { return [{ path: p, bytes: new Uint8Array(b) }]; }, 'Fichier remplacé.', function () { S.T = null; headTree().then(function (T) { S.T = T; openFile(p); }); });
     });
-  }
-
-  // ----- Inspirations password: new salt and PBKDF2 hash in assets/lock.js -----
-  function setInspPass() {
-    var p1 = $('sI1').value, p2 = $('sI2').value;
-    if (p1.length < 4) return say('err', 'Au moins 4 caractères.');
-    if (p1 !== p2) return say('err', 'Les deux mots de passe ne sont pas pareils.');
-    var salt = crypto.getRandomValues(new Uint8Array(16)), hex = function (u) { return Array.prototype.map.call(u, function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); };
-    return crypto.subtle.importKey('raw', enc.encode(p1), 'PBKDF2', false, ['deriveBits']).then(function (k) {
-      return crypto.subtle.deriveBits({ name: 'PBKDF2', salt: salt, iterations: 150000, hash: 'SHA-256' }, k, 256);
-    }).then(function (bits) {
-      return headTree().then(function (T) { return fileText(T, 'assets/lock.js', null); }).then(function (js) {
-        if (!js || !/var SALT = '[0-9a-f]+';/.test(js)) throw new Error('assets/lock.js non reconnu');
-        js = js.replace(/var SALT = '[0-9a-f]+';/, "var SALT = '" + hex(salt) + "';").replace(/var HASH = '[0-9a-f]+';/, "var HASH = '" + hex(new Uint8Array(bits)) + "';");
-        $('sI1').value = $('sI2').value = '';
-        return save({ 'assets/lock.js': js }, 'Manage : nouveau mot de passe pour Inspirations', 'Mot de passe d’Inspirations changé.');
-      });
-    }).catch(function (e) { say('err', e.message); });
   }
 
   // =====================================================================

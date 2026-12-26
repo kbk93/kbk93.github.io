@@ -221,7 +221,7 @@
       getJson('/build/data/categories.json')
     ]).then(function (r) {
       var out = [], cats = r[4] || {}, hidden = {};
-      // private themes (password): never announced, neither their page nor their images
+      // private themes: never announced, neither their page nor their images
       (cats.caricatures || []).forEach(function (x) { if (x.lock) { hidden['/caricatures/' + x.slug + '/'] = 1; delete GALLERIES[x.slug]; } });
       // themes and collections added later from /admin/
       (cats.caricatures || []).forEach(function (x) { if (!x.lock && !GALLERIES[x.slug]) GALLERIES[x.slug] = ['Caricatures · ' + x.name, '/caricatures/' + x.slug + '/']; });
