@@ -42,7 +42,8 @@ function addDur(s, n, unit) {
 
 /* ================= stockage chiffré ================= */
 const enc = new TextEncoder(), dec = new TextDecoder();
-const VER_DEFAUT = 'bf143986484e20c67f78a33b92b111224e798b1e3481ce946a657d4c64897d9f'; // empreinte du mot de passe d'origine (jamais le mot de passe lui-même)
+const VER_DEFAUT = '5d9ebffb17fd6002cbc0a24d204874dc5bf2298d07dae9b13b636a2e6f9ef8b5'; // empreinte du mot de passe de départ (jamais le mot de passe lui-même)
+const VER_ANCIEN = 'bf143986484e20c67f78a33b92b111224e798b1e3481ce946a657d4c64897d9f'; // ancien mot de passe de départ : accepté seulement s'il reste des données chiffrées avec lui
 const SEL_DEFAUT = 'kbk-affaires-v1';
 const hex = u => [...u].map(b => b.toString(16).padStart(2, '0')).join('');
 const b64 = u => btoa(String.fromCharCode(...u));
@@ -244,7 +245,8 @@ $('#lockform').addEventListener('submit', async e => {
     const salt = meta ? unb64(meta.salt) : enc.encode(SEL_DEFAUT);
     const want = meta ? meta.ver : VER_DEFAUT;
     const {ver, key} = await derive(pw, salt);
-    if (ver !== want) { tries++; err.textContent = 'Mot de passe incorrect.'; btn.disabled = false; $('#pw').select(); return; }
+    const ancien = !meta && ver === VER_ANCIEN && !!(await kvGet('data'));
+    if (ver !== want && !ancien) { tries++; err.textContent = 'Mot de passe incorrect.'; btn.disabled = false; $('#pw').select(); return; }
     KEY = key;
     if (!(await loadData())) { KEY = null; err.textContent = 'Données illisibles avec ce mot de passe.'; btn.disabled = false; return; }
     if ($('#stay').checked) await kvSet('devkey', key); else await kvDel('devkey');
@@ -745,7 +747,7 @@ async function changePw() {
   if (!r) return;
   const meta = await kvGet('meta');
   const {ver} = await derive(r[0], meta ? unb64(meta.salt) : enc.encode(SEL_DEFAUT));
-  if (ver !== (meta ? meta.ver : VER_DEFAUT)) return toast('Mot de passe actuel incorrect.');
+  if (ver !== (meta ? meta.ver : VER_DEFAUT) && (meta || ver !== VER_ANCIEN)) return toast('Mot de passe actuel incorrect.');
   if (r[1].length < 8) return toast('Au moins 8 caractères.');
   if (r[1] !== r[2]) return toast('Les deux saisies diffèrent.');
   const salt = crypto.getRandomValues(new Uint8Array(16)), n = await derive(r[1], salt);
