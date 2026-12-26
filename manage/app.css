@@ -283,3 +283,17 @@ input[type=range] { width: 100%; margin: 0 0 1rem; accent-color: var(--green); h
 #aiBox .btn { margin-top: 1.1rem; } #aiNote { margin: .9rem 0 0; }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition: none !important; } .msg.spin::before, .aiwait i { animation-duration: 1.6s !important; } }
+
+/* Publier › Liens (manage/links.js) */
+.lkp { aspect-ratio: 16/10; border-radius: .9rem; overflow: hidden; display: grid; place-items: center; background: #fbfaf7; box-shadow: 0 0 0 1px var(--line) inset; margin-bottom: .8rem; text-align: center; }
+.lkp img { width: 100%; height: 100%; object-fit: cover; object-position: top; opacity: .8; display: block; }
+.lkp.no { background: #ece9e1; box-shadow: none; padding: 1rem; } .lkp .lkt { font-family: var(--serif); font-size: 1.4rem; color: #6f6b62; overflow-wrap: anywhere; }
+.lkw { color: var(--muted); font-size: .9rem; display: grid; justify-items: center; gap: .6rem; }
+.lkw i { width: 1.6rem; height: 1.6rem; border-radius: 50%; border: 3px solid var(--soft); border-top-color: var(--green); animation: lkspin 1s linear infinite; }
+@keyframes lkspin { to { transform: rotate(1turn); } }
+.lkn:empty { display: none; } .lkn { margin: 0 0 .7rem; }
+.lkacts { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; } .lkrow .cats { margin-bottom: .3rem; } .lkrow > .lkacts { margin-bottom: .8rem; } .lkacts label.link { margin: 0; }
+.lkrow .addr { overflow-wrap: anywhere; } .lkrm { color: var(--red); }
+.lkon > .lkacts { grid-column: 1 / -1; gap: .4rem; } .lkbusy { opacity: .6; pointer-events: none; }
+.mlist .lkrow { background: #f4f7f5; box-shadow: none; margin: 0; }
+.lkon .btn2.sm { padding: .3rem .65rem; min-width: 2.4rem; font-size: .92rem; }

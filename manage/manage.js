@@ -548,7 +548,7 @@
         pages['index.html'] = hubLine(pages['index.html'], op.hub, function (x) { return x.split(' · ').map(function (t) { return t === esc(oldT) ? esc(row.title) : t; }).join(' · '); });
       }
       path = pathOf('page', row.slug, row.hub);
-      pages[path] = fill(shells['page:' + row.hub], { TITLE: esc(row.title), DESC: esc(row.summary || row.title), BODY: op.body + '\n' });
+      pages[path] = fill(shells['page:' + row.hub], { TITLE: esc(row.title), DESC: esc(row.summary || row.title), BODY: (window.KBKLinks && window.KBKLinks.isPage(row.hub, row.slug) ? window.KBKLinks.block(d.links || []) + '\n' : '') + op.body + '\n' });
       out.slug = row.slug; out.url = urlOf('page', row.slug, row.hub); out.row = row;
       setCats(cats);
       return out;
@@ -757,8 +757,10 @@
         cats = JSON.parse(t[3]);
         ['caricatures', 'arts', 'inspirations', 'articles', 'pages'].forEach(function (k) { cats[k] = cats[k] || []; });
         setCats(cats);
-        var shells = JSON.parse(t[4]), paths = structPaths(op, cats);
-        return Promise.all(paths.map(function (p) { return K.readText(p, head); })).then(function (texts) {
+        var shells = JSON.parse(t[4]), paths = structPaths(op, cats), LK = window.KBKLinks;
+        // the page Links keeps its cards (manage/links.js) when its text changes
+        return (op.kind === 'page' && op.act !== 'del' && LK && LK.isPage(op.hub, op.slug)
+          ? K.readText(LK.DATA, head).then(JSON.parse, function (e) { if (e.status === 404) return []; throw e; }) : Promise.resolve([])).then(function (l) { d.links = l; return Promise.all(paths.map(function (p) { return K.readText(p, head); })); }).then(function (texts) {
           var pages = {}, orig = {};
           paths.forEach(function (p, i) { pages[p] = orig[p] = texts[i]; });
           var galBefore = JSON.stringify(d.galleries);
@@ -950,7 +952,8 @@
     var head = crumb([['Catégories & pages', 'home'], [x.title, '']]) +
       '<p class="sub"><a href="' + urlOf('page', x.slug, x.hub) + '" target="_blank" rel="noopener">benkhalifa.tn' + urlOf('page', x.slug, x.hub) + '</a></p>';
     if (S.pg.md == null) return head + '<div class="box"><p class="small">Chargement du texte…</p></div>';
-    return head + '<div class="box"><label for="pTitle">Titre</label><input type="text" id="pTitle" dir="auto" value="' + h(S.pg.title) + '">' +
+    return head + (window.KBKLinks && window.KBKLinks.isPage(x.hub, x.slug) ? '<div class="box"><p class="small" style="margin-top:0">Les cartes de cette page se gèrent à part.</p><button type="button" class="btn2" data-a="links">Gérer les liens</button></div>' : '') +
+      '<div class="box"><label for="pTitle">Titre</label><input type="text" id="pTitle" dir="auto" value="' + h(S.pg.title) + '">' +
       '<label for="pSum">Phrase de la carte</label><textarea id="pSum" dir="auto">' + h(S.pg.summary) + '</textarea>' +
       '<label for="pBody">Texte</label><div class="help">Ligne vide = nouveau paragraphe.<br><code>## </code> titre de partie · <code>&gt; </code> citation · <code>- </code> liste<br>' +
       '<code>**gras**</code> · <code>*italique*</code> · <code>[texte](https://lien)</code></div>' +
@@ -1139,6 +1142,7 @@
     }
     switch (a) {
       case 'reload': return load();
+      case 'links': K.setTop('pub'); K.setMode('links'); window.scrollTo(0, 0); return;
       case 'tab': S.pg = null; S.tab = v; S.item = null; S.post = null; S.vid = null; S.multi = false; S.picked = {}; repl = null; say(); return render();
       case 'home': S.pg = null; S.gal = null; S.item = null; S.post = null; S.vid = null; S.multi = false; S.picked = {}; repl = null; say(); return render();
       case 'back': S.item = null; S.post = null; repl = null; say(); return render();

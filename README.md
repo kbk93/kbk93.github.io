@@ -338,6 +338,17 @@ du Coran (8 tailles) ; le choix est gardé dans le navigateur du visiteur
 Chaque verset ouvert a aussi ses boutons − et + pour la taille du texte du tafsir
 (et du sens en EN / FR), gardée de la même façon (`kbk-tafsir-size`).
 
+## Links (/read/links/) : liens en cartes
+
+Dans AB, Publier › Liens (`manage/links.js`) : coller un ou plusieurs liens, vérifier les cartes, publier
+en un seul commit. Même écran pour modifier, monter / descendre, supprimer. « Partager › AB » depuis une
+page web arrive aussi là. Données : `build/data/links.json` (le premier est en haut) ; cartes placées entre
+`<!--links-->` et `<!--/links-->`, au-dessus du texte de la page (`block()` de `manage/links.js` =
+`links_block()` de `build/build.py`, à garder identiques). Image de la carte : capture du site passée sur le
+téléphone en une seule encre verte sur fond transparent (`uploads/…/link-….webp`), ou image de Karim traitée
+pareil, ou carte vide. Captures : Microlink (donne aussi titre et description), puis thum.io, gratuits et sans
+clé ; si un site refuse, la carte est vide.
+
 ## Taille du texte (toutes les pages)
 
 En bas à gauche de chaque page, deux petits boutons discrets A− et A+ agrandissent ou

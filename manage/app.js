@@ -24,6 +24,7 @@
     article: svg('<path d="M6 3.5h8.5L18.5 7.5V20.5H6z"/><path d="M14 3.5V8h4.500M9 12.5h6.500M9 16h6.5"/>'),
     video: svg('<rect x="3" y="5.5" width="18" height="13" rx="3.5"/><path d="m10.5 9.5 4.5 2.5-4.5 2.500z"/>'),
     daft: svg('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 20h7"/>'),
+    link: svg('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.700 5.700l1-1"/>'),
     folder: svg('<path d="M3.5 18.5v-12h6l2 2.5h9v9.500z"/><path d="M12 11.5v4.500M9.750 13.750h4.5"/>'),
     design: svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M12 7.5h5.500M12 12h8.500M12 16.5h5.5"/>'),
     files: svg('<path d="M3.5 18.5v-12h6l2 2.5h9v9.500z"/>'),
@@ -229,7 +230,7 @@
   }
   function plus() {
     openSheet('<h2>Publier</h2><div class="list">' + [['images', I.image, 'Des images', 'Caricatures, Arts, Inspirations'], ['daft', I.daft, 'Dans Daft', 'Directement, sans choisir'], ['article', I.article, 'Un article', 'Articles ou و الحمد لله'],
-      ['video', I.video, 'Une vidéo', 'Avec son lien YouTube'], ['new', I.folder, 'Une catégorie ou une page', 'Nouvelle, à toi de la remplir']].map(function (x) {
+      ['video', I.video, 'Une vidéo', 'Avec son lien YouTube'], ['links', I.link, 'Des liens', 'En cartes, sur la page Links'], ['new', I.folder, 'Une catégorie ou une page', 'Nouvelle, à toi de la remplir']].map(function (x) {
       return '<button type="button" data-pub="' + x[0] + '">' + x[1] + '<span>' + x[2] + '<small>' + x[3] + '</small></span></button>'; }).join('') + '</div>');
   }
   function pub(m) {
@@ -310,7 +311,7 @@
     var go = new URLSearchParams(location.search).get('go');
     if (go) history.replaceState(null, '', '/manage/');
     if (go === 'man') return K.setTop('man');
-    if (go === 'images' || go === 'article' || go === 'video') return pub(go);
+    if (go === 'images' || go === 'article' || go === 'video' || go === 'links') return pub(go);
     if (go === 'shared' && window.caches) shared();
   }
   function shared() {
@@ -323,6 +324,11 @@
           var text = [m.title, m.text, m.url].filter(Boolean).join('\n'), yt = /https?:\/\/(?:www\.|m\.)?(?:youtu\.be|youtube\.com)\/\S+/.exec(text);
           if (blobs.length) { pub('images'); K.addImages(blobs); toast('ok', plural(blobs.length, 'image') + ' reçue' + (blobs.length > 1 ? 's' : '') + '. Choisis où, puis publie.'); }
           else if (yt) { pub('video'); K.video(yt[0]); }
+          // a web page shared from the browser: its address, with at most its title around it
+          else if (window.KBKLinks && window.KBKLinks.urlsIn(text).length === 1 && (m.text || '').replace(/https?:\/\/\S+/g, '').trim().length < 160) {
+            var first = window.KBKLinks.urlsIn(text)[0], name = (m.title || (m.text || '').replace(/https?:\/\/\S+/g, '')).replace(/https?:\/\/\S+/g, '').replace(/\s+/g, ' ').trim();
+            pub('links'); if (window.KBKLinks.add(first, name.slice(0, 90))) toast('ok', 'Lien reçu. Vérifie la carte, puis publie.');
+          }
           else if (text) {
             pub('article');
             var b = $('aBody'); b.value = (b.value.trim() ? b.value.trim() + '\n\n' : '') + (m.text || text); b.dispatchEvent(new Event('input'));

@@ -24,7 +24,8 @@
    "secs": [
     "articles",
     "literature",
-    "news"
+    "news",
+    "page:links"
    ]
   },
   {
@@ -74,7 +75,8 @@
   "talk-now": "Talk now",
   "shopping": "Shopping",
   "web-design": "Websites",
-  "stats": "Stats"
+  "stats": "Stats",
+  "page:links": "Links"
  },
  "hrefs": {
   "artworks": "/arts/artworks/",
@@ -92,6 +94,7 @@
   "talk-now": "/talk-now/",
   "shopping": "/shopping/",
   "web-design": "/web-design/",
-  "stats": "/stats/"
+  "stats": "/stats/",
+  "page:links": "/read/links/"
  }
 }

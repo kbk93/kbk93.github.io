@@ -953,8 +953,22 @@ def main():
 <div class="more"><a class="btn outline" href="/{hub}/"><span{tr(*("← " + n for n in hn))}</span></a></div>
 </div>""", f"{hub}/{slug}", html.unescape(desc) or html.unescape(title), back=True)
 
+    # Read › Links: cards added from /manage/ (Publier › Liens, manage/links.js), above the text.
+    # Same markup as block() in manage/links.js.
+    def links_block():
+        cards = []
+        for l in _opt_json("links.json", []):
+            t = f'<b dir="auto">{e(l["title"])}</b>'
+            pic = (f'<span class="lk-pic"><img src="{e(l["image"])}" alt="" loading="lazy" width="800" height="500"></span>{t}'
+                   if l.get("image") else f'<span class="lk-pic lk-no">{t}</span>')
+            txt = f'<span class="lk-txt" dir="auto">{e(l["text"])}</span>' if l.get("text") else ""
+            cards.append(f'<a class="lk" href="{e(l["url"])}" target="_blank" rel="noopener">{pic}{txt}<small translate="no">{e(l["host"])} ↗</small></a>')
+        return "<!--links-->" + ('<div class="lks">' + "".join(cards) + "</div>" if cards else "") + "<!--/links-->\n"
+
     for pg in CATS.get("pages", []):
         body = open(os.path.join(DATA, "pages", pg["slug"] + ".html"), encoding="utf-8").read()
+        if (pg["hub"], pg["slug"]) == ("read", "links"):
+            body = links_block() + body
         write(f'{pg["hub"]}/{pg["slug"]}', free_page(pg["hub"], pg["slug"], e(pg["title"]), _x(pg.get("summary", "")), body))
 
     # Templates for /admin/, which writes new articles, categories and pages without
