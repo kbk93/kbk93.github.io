@@ -402,6 +402,16 @@ Tout est fait par `assets/latest.js` dans le navigateur du visiteur, à partir d
 `build/data/galleries.json` (la date est lue dans le nom du fichier) : les images
 publiées depuis `/manage/` y apparaissent toutes seules. Rien n'est stocké en plus.
 
+## Ouverture de l'accueil (4 secondes)
+
+`assets/intro.js`, chargé juste après `<body>` sur l'accueil seulement (`intro` dans `render`,
+`build/build.py`) : le logo K en couleurs survole une page blanche, une ville de BD en noir et
+blanc pousse dessous, puis disparaît, et le logo se pose à sa place dans l'en-tête. 4 secondes
+(`TOTAL`), une fois par visite (`sessionStorage`, clé `kbk-intro`), rien de cliquable. C'est un
+calque posé sur la page puis retiré : adresse, titre, textes et balises ne changent pas. Tout est
+dessiné par le script, sans image. Pas joué si l'appareil demande moins d'animations.
+Pour la revoir : `/?intro`. Pour la retirer : vider `intro` dans `render`, puis reconstruire.
+
 ## Lisicafé (/lisicafe/, dans Fun)
 
 Lit les vidéos de la chaîne Telegram publique `t.me/lisicafe` dans le navigateur du
