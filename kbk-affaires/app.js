@@ -99,13 +99,13 @@ function migrate(s) {
 }
 
 /* ================= calculs ================= */
-const isDone = p => !!(opt('statut', p.statut) || {}).done;
+const annule = p => /annul|avort/i.test(p.statut || '');
+const isDone = p => annule(p) || !!(opt('statut', p.statut) || {}).done;
 // la TVA est une simple case à cocher : elle n'entre dans AUCUN calcul (demande de Karim, 26 déc. 2026)
 const total = p => r3(num(p.hon));
 const paye = p => r3((p.vers || []).reduce((a, v) => a + num(v.m), 0));
 const reste = p => r3(total(p) - paye(p));
 const aMontant = p => p.hon !== '' && p.hon != null;
-const annule = p => /annul|avort/i.test(p.statut || '');
 const du = p => aMontant(p) && !annule(p) ? Math.max(0, reste(p)) : 0; // ce qui reste vraiment à encaisser
 const anneeDe = p => (p.dcontact || iso(new Date(p.created || Date.now()))).slice(0, 4);
 // total / payé / reste : affiché sur toutes les cartes, toujours
@@ -127,7 +127,8 @@ function counter(p) {
     out.startIn = out.future ? ymd(pd(ref), pd(p.dcontact)) : null;
   }
   if (p.dlivr) {
-    if (out.done) {
+    if (annule(p)) { /* annulé : ni en retard, ni livré */ }
+    else if (out.done) {
       const delta = p.fin ? dayDiff(p.dlivr, p.fin) : 0;
       out.delta = delta;
       out.deltaYmd = delta === 0 ? null : (delta > 0 ? ymd(pd(p.dlivr), pd(p.fin)) : ymd(pd(p.fin), pd(p.dlivr)));
@@ -242,6 +243,14 @@ async function boot() {
     S = defaults(); await flush(); start();
   } catch (x) { $('#lockerr').textContent = 'Ouverture impossible : ' + x.message; }
 }
+// 26 déc. 2026, accord de Karim : ces affaires avortées et jamais payées passent en « Annulé » (une seule fois)
+const AVORTEES = ['12631', '112614', '112626', '112617', '62507'];
+function corrige() {
+  if (!S.projects.length || S.settings.avortees) return;
+  if (!S.opts.statut.some(o => o.n === 'Annulé')) S.opts.statut.push(O('Annulé', PALETTE[5]));
+  S.projects.forEach(p => { if (AVORTEES.includes(String(p.aff).trim()) && p.statut === 'Terminé' && !paye(p)) p.statut = 'Annulé'; });
+  S.settings.avortees = true; save();
+}
 async function loadData() {
   const blob = await kvGet('data');
   if (!blob) { S = defaults(); return true; }
@@ -249,6 +258,7 @@ async function loadData() {
 }
 function start() {
   $('#lock').classList.add('hide'); $('#app').classList.remove('hide');
+  corrige();
   applyTheme();
   kvGet('verrou').then(v => { if (v) toast('Anciennes données retrouvées et gardées de côté'); });
   $('#nav').innerHTML = TABS.map(t => `<button data-a="tab" data-t="${t[0]}">${svg(t[2])}${t[1]}</button>`).join('');
@@ -587,7 +597,8 @@ function kCard(p, c) {
   let a = '', b = '';
   if (c.future) a = `<div class="kq-l">Démarre dans</div><div class="ymd">${ymdHtml(c.startIn)}</div><div class="unit">contact le ${fd(p.dcontact)}</div>`;
   else if (p.dcontact) a = `<div class="kq-l">${c.done ? 'Durée totale' : 'Depuis le ' + fd(p.dcontact)}</div><div class="ymd">${ymdHtml(c.passe)}</div><div class="unit">écoulés${tot(c.passeDays)}</div>`;
-  if (c.done) b = p.dlivr && c.delta ? `<div class="kq-l">Livré</div><div class="ymd sm">${ymdHtml(c.deltaYmd)}</div><div class="unit">${c.delta > 0 ? 'de retard' : 'd\'avance'}${p.fin ? ' · terminé le ' + fd(p.fin) : ''}</div>` : `<div class="kq-l">Terminé</div><div class="unit">${p.fin ? 'le ' + fd(p.fin) : ''}</div>`;
+  if (annule(p)) b = '<div class="kq-l">Annulé</div>';
+  else if (c.done) b = p.dlivr && c.delta ? `<div class="kq-l">Livré</div><div class="ymd sm">${ymdHtml(c.deltaYmd)}</div><div class="unit">${c.delta > 0 ? 'de retard' : 'd\'avance'}${p.fin ? ' · terminé le ' + fd(p.fin) : ''}</div>` : `<div class="kq-l">Terminé</div><div class="unit">${p.fin ? 'le ' + fd(p.fin) : ''}</div>`;
   else if (c.lateDays != null) b = `<div class="kq-l">Livraison prévue le ${fd(p.dlivr)}</div><div class="ymd sm">${ymdHtml(c.late)}</div><div class="unit">de retard${tot(c.lateDays)}</div>`;
   else if (c.resteDays != null) b = `<div class="kq-l">Livraison le ${fd(p.dlivr)}</div><div class="ymd sm">${c.resteDays === 0 ? '<b>Aujourd\'hui</b>' : ymdHtml(c.reste)}</div><div class="unit">${c.resteDays === 0 ? '' : 'restants' + tot(c.resteDays)}</div>`;
   else b = `<div class="kq-l">Temps restant</div><div class="unit">pas de date de livraison</div>`;
@@ -786,7 +797,7 @@ function importFile() {
       for (const k of Object.keys(inc.opts)) { S.opts[k] = S.opts[k] || []; inc.opts[k].forEach(o => { if (!S.opts[k].some(x => x.n === o.n)) S.opts[k].push(o); }); }
       inc.fields.forEach(f => { if (!S.fields.some(x => x.id === f.id)) S.fields.push(f); });
     }
-    save(); applyTheme(); render(); toast('Import terminé');
+    corrige(); save(); applyTheme(); render(); toast('Import terminé');
   };
   i.click();
 }
