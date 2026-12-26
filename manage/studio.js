@@ -285,7 +285,7 @@
       tile('cats', '▦', 'Catégories', 'Noms, petites phrases et ordre des thèmes, collections et catégories.') +
       tile('rebuild', '⟳', 'Reconstruire tout le site', 'Refait toutes les pages à partir des données. Utile après une modification dans Fichiers.') +
       '</div>' +
-      '<p class="small">Pour publier : <b>Publier</b>. Pour créer une catégorie ou une page : Publier › Nouveau. Pour supprimer : <b>Modifier</b>.</p>';
+      '';
   }
 
   // ---------- list of the pages ----------
@@ -487,7 +487,7 @@
           (hb.secs.length ? '' : '<p class="small">Vide : ce thème disparaît du menu et de l’accueil.</p>') +
           '<div class="mlist">' + hb.secs.map(function (k, j) {
             var page = k.indexOf('page:') === 0;
-            return '<div class="row-item srow sec"><span><b>' + h(X.titles[k] || k) + '</b><small>' + (page ? 'page créée depuis Manage' : 'section') + '</small></span><span class="ops">' +
+            return '<div class="row-item srow sec"><span><b>' + h(X.titles[k] || k) + '</b><small>' + (page ? 'page créée dans l’appli' : 'section') + '</small></span><span class="ops">' +
               '<button type="button" class="btn2 sm" data-a="secUp" data-v="' + i + ':' + j + '"' + (j ? '' : ' disabled') + '>↑</button>' +
               '<button type="button" class="btn2 sm" data-a="secDown" data-v="' + i + ':' + j + '"' + (j < hb.secs.length - 1 ? '' : ' disabled') + '>↓</button>' +
               (page ? '' : '<select class="mv" data-v="' + i + ':' + j + '">' + hubOpts(hb.slug) + '</select>' +
@@ -499,7 +499,7 @@
         return '<div class="row-item srow sec"><span><b>' + h(X.titles[k] || k) + '</b><small>ses pages ne sont plus sur le site</small></span><span class="ops">' +
           '<select class="back" data-v="' + j + '"><option value="">Remettre dans…</option>' + X.hubs.map(function (x) { return '<option value="' + x.slug + '">' + h(x.name[0]) + '</option>'; }).join('') + '</select></span></div>';
       }).join('') + '</div>' : '<p class="small">Aucune. « Retirer » enlève une section et ses pages du site ; ses données (images, articles) restent, et on peut la remettre ici.</p>') + '</div>' +
-      '<p class="small">Une page créée depuis Manage se supprime dans Modifier › Catégories.</p>' +
+      '<p class="small">Une page créée dans l’appli se supprime dans Modifier › Catégories.</p>' +
       '<div class="actionbar"><button class="btn" data-a="saveStruct"' + (X.dirty ? '' : ' disabled') + '>' + (X.dirty ? 'Enregistrer et reconstruire le site' : 'Rien à enregistrer') + '</button></div>';
   }
 
@@ -514,7 +514,7 @@
     }
     var top = crumbs([['Site', 'home'], ['Catégories', '']]);
     if (!C || C.loading) return top + '<div class="box"><p class="small">Chargement…</p></div>';
-    return top + '<p class="sub">Change les noms, les petites phrases et l’ordre. Sur le site, la catégorie qui a le post le plus récent passe toujours en premier ; l’ordre d’ici sert aux boutons « More … » et aux égalités. Pour créer : Publier › Nouveau. Pour supprimer une catégorie vide : Modifier › Catégories.</p>' +
+    return top + '<p class="sub">Change les noms, les petites phrases et l’ordre. Sur le site, la catégorie qui a le post le plus récent passe toujours en premier ; l’ordre d’ici sert aux boutons « More … » et aux égalités. Pour créer : le bouton + › Catégorie ou page. Pour supprimer une catégorie vide : Modifier › Catégories.</p>' +
       CAT_GROUPS.map(function (g) {
         var list = C.data[g[0]] || [];
         return '<details class="box"' + (C.open === g[0] ? ' open' : '') + ' data-g="' + g[0] + '"><summary><b>' + g[1] + '</b> <small class="small">' + list.length + '</small></summary>' +
@@ -732,7 +732,7 @@
   // =====================================================================
   function setView() {
     return crumbs([['Réglages', '']]) +
-      '<div class="box"><p class="group">Mot de passe de Manage sur ce téléphone</p>' +
+      '<div class="box"><p class="group">Mot de passe sur ce téléphone</p>' +
       '<label for="sP1">Nouveau mot de passe</label><input type="password" id="sP1" autocomplete="new-password">' +
       '<label for="sP2">Répète-le</label><input type="password" id="sP2" autocomplete="new-password">' +
       '<button type="button" class="btn2" data-a="setPass">Changer le mot de passe</button></div>' +
@@ -740,7 +740,7 @@
       confirmBtn('setKey', 'Changer de clé GitHub', 'Oui, oublier la clé de ce téléphone') + '</div>' +
       '<div class="box"><p class="group">Le site</p>' +
       '<button type="button" class="btn2" data-a="rebuild">⟳ Reconstruire tout le site</button>' +
-      '<p class="small" style="margin-top:10px">Adresse de cette page : benkhalifa.tn/manage/ — invisible sur le site, non indexée, et inutile sans la clé et ton mot de passe. ' +
+      '<p class="small" style="margin-top:10px">Adresse de l’appli : benkhalifa.tn/manage/. Elle est invisible sur le site, absente de Google, et inutile sans la clé et ton mot de passe. ' +
       '<a href="https://github.com/kbk93/kbk93.github.io" target="_blank" rel="noopener">Le dépôt sur GitHub ↗</a></p></div>';
   }
 
@@ -1002,7 +1002,7 @@
     if (window.KBKStudio) setTopArea('files');
     return openFile(path);
   }
-  function setTopArea(t) { var b = document.querySelector('#mnav button[data-top="' + t + '"]'); if (b) b.click(); }
+  function setTopArea(t) { K.setTop(t); }
   function openFile(p) {
     var F = S.files, meta = S.T && S.T.files[p];
     F.q = '';
@@ -1118,6 +1118,13 @@
   }
 
   window.KBKStudio = {
+    root: function (t) {
+      if (BUSY) return;
+      if (t === 'site') { S.site.view = 'home'; S.site.struct = null; S.site.cats = null; }
+      if (t === 'files') { S.files.dir = ''; S.files.file = null; S.files.q = ''; }
+      if (t === 'hist') S.hist.open = null;
+    },
+    openPage: function (path) { act('openPage', path); },
     open: function (t) {
       if (!root) init();
       if (area !== t) { say(); confirming = null; }

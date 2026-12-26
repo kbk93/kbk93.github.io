@@ -325,7 +325,10 @@
     return ['articles/index.html', 'read/index.html', 'alhamdulillah/index.html', 'alhamdulillah/maqalat/index.html']
       .concat(BCATS.map(function (c) { return 'articles/' + c[0] + '/index.html'; }));
   }
+  // who signs an article (same rule as byline() in build/build.py)
+  var BYS = { ai: 'AI · Ideator: Karim Ben Khalifa', me: 'Karim Ben Khalifa' };
   function fillShell(shell, p, body) {
+    if (BYS[p.by]) shell = shell.replace(/(<span class="date">@@DATE@@ · )[^<]*/, function (m, a) { return a + BYS[p.by]; });
     var blog = p.section === 'blog', cat = p.category || 'misc', c = find(BCATS, cat);
     return shell.split('@@TITLE@@').join(esc(p.title)).split('@@DESC@@').join(esc(p.excerpt || p.title))
       .split('@@CATNAME@@').join(blog ? (c ? c[1] : cat) : '').split('@@CAT@@').join(blog ? cat : '')
@@ -644,7 +647,6 @@
   function h(s) { return esc(s == null ? '' : s); }
   function say(kind, text) {
     K.msg('manMsg', kind, text);
-    if (text && kind !== 'info') { var b = $('manMsg'); if (b.scrollIntoView) b.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
   }
   function galName(s) {
     var t = find(THEMES, s); if (t) return unesc(t[1]);
@@ -800,16 +802,19 @@
   function gone(what) { var e = new Error(what + ' n’existe plus sur le site (déjà supprimé ?). Recharge la liste.'); e.gone = true; return e; }
 
   // ---------- loading ----------
-  function load() {
-    say('info', 'Chargement de ce qui est en ligne…');
-    root.innerHTML = '';
+  function fetchData() {
     return Promise.all(['galleries', 'posts', 'videos', 'categories'].map(function (n) { return K.readText('build/data/' + n + '.json', BRANCH); }))
       .then(function (t) {
         D = { galleries: JSON.parse(t[0]), posts: JSON.parse(t[1]), videos: JSON.parse(t[2]), cats: JSON.parse(t[3]) };
         setCats(D.cats);
         D.posts.forEach(function (p) { p.section = p.section || 'blog'; });
-        say(); render();
-      }, function (e) { say('err', K.failText(e)); root.innerHTML = '<button class="btn" type="button" data-a="reload">Réessayer</button>'; });
+        return D;
+      });
+  }
+  function load() {
+    say('info', 'Chargement de ce qui est en ligne…');
+    root.innerHTML = '';
+    return fetchData().then(function () { say(); render(); }, function (e) { say('err', K.failText(e)); root.innerHTML = '<button class="btn" type="button" data-a="reload">Réessayer</button>'; });
   }
 
   // ---------- drawing ----------
@@ -928,11 +933,11 @@
     }
     var nPosts = function (x) { return D.posts.filter(function (p) { return p.section === 'blog' && (p.category || 'misc') === x.slug; }).length; };
     return crumb([['Catégories & pages', '']]) +
-      '<p class="sub">Une catégorie se supprime seulement quand elle est vide. Pour en créer une : Publier › Nouveau.</p>' +
+      '<p class="sub">Une catégorie se supprime seulement quand elle est vide. Pour en créer une : le bouton + › Catégorie ou page.</p>' +
       '<div class="box"><p class="group">Pages</p>' + (c.pages.length ? '<div class="mlist">' + c.pages.map(function (x) {
         return '<button type="button" class="row-item srow" data-a="pg" data-v="' + h(x.hub + '/' + x.slug) + '"><span><b dir="auto">' + h(x.title) + '</b><small>' +
           HUBS[x.hub][0] + ' · /' + h(x.hub + '/' + x.slug) + '/</small></span><span class="small">Modifier ›</span></button>';
-      }).join('') + '</div>' : '<p class="small">Aucune page créée depuis l’admin pour l’instant.</p>') + '</div>' +
+      }).join('') + '</div>' : '<p class="small">Aucune page créée dans l’appli pour l’instant.</p>') + '</div>' +
       '<div class="box"><p class="group">Caricatures · thèmes</p>' + rows('car', c.caricatures, function (x) { return itemsOf(g, x.slug).length; }) +
       '<p class="group">Arts · collections</p>' + rows('art', c.arts, function (x) { return itemsOf(g, x.slug).length; }) +
       '<p class="group">Arts · inspirations</p>' + rows('insp', c.inspirations, function (x) { return itemsOf(g, 'insp-' + x.slug).length; }) +
@@ -950,6 +955,7 @@
       '<label for="pBody">Texte</label><div class="help">Ligne vide = nouveau paragraphe.<br><code>## </code> titre de partie · <code>&gt; </code> citation · <code>- </code> liste<br>' +
       '<code>**gras**</code> · <code>*italique*</code> · <code>[texte](https://lien)</code></div>' +
       '<textarea id="pBody" dir="auto" style="min-height:300px"></textarea>' +
+      '<button type="button" class="aibtn" data-ai="pgedit">✦ M’aider à écrire</button>' +
       '<button type="button" class="btn" data-a="savePg">Enregistrer la page</button></div>' +
       '<div class="box zone"><p class="group">Supprimer</p>' + confirmBtn('delPg', 'Supprimer cette page', 'Oui, supprimer cette page') + '</div>';
   }
@@ -999,7 +1005,9 @@
       chip('Articles', null, 'esec', 'blog', E.sec === 'blog') + chip('<span lang="ar">' + DEEN_NAME + '</span>', null, 'esec', 'deen', E.sec === 'deen') + '</div>' +
       (E.sec === 'blog' ? '<label style="margin-top:10px">Catégorie</label><div class="chips">' +
         BCATS.map(function (c) { return chip(c[1], null, 'ecat', c[0], E.cat === c[0]); }).join('') + '</div>' : '') +
-      '<p class="small">Il sera rangé dans : <b>' + where + '</b></p></div>' +
+      '<p class="small">Il sera rangé dans : <b>' + where + '</b></p>' +
+      '<label style="margin-top:10px">Signature</label><div class="chips">' + chip(E.sec === 'blog' ? 'Claude · idée de Karim' : 'Karim', null, 'eby', '-', !E.by || (E.by === 'me' && E.sec === 'deen')) +
+      chip('IA · idée de Karim', null, 'eby', 'ai', E.by === 'ai') + (E.sec === 'blog' ? chip('Karim', null, 'eby', 'me', E.by === 'me') : '') + '</div></div>' +
 
       '<div class="box"><p class="group">Titre et résumé</p>' +
       '<label for="eTitle">Titre</label><input type="text" id="eTitle" dir="auto" value="' + h(E.title) + '">' +
@@ -1016,7 +1024,7 @@
       (E.md != null
         ? '<div class="help">Ligne vide = nouveau paragraphe.<br><code>## </code> titre de partie · <code>&gt; </code> citation, verset · <code>- </code> liste<br>' +
           '<code>**gras**</code> · <code>*italique*</code> · <code>[texte](https://lien)</code></div>' +
-          '<textarea id="eBody" dir="auto"></textarea><button type="button" class="link" data-a="eprev">Voir l’aperçu</button><div id="ePrev" class="preview hidden"></div>'
+          '<textarea id="eBody" dir="auto"></textarea><button type="button" class="aibtn" data-ai="edit">✦ M’aider à écrire</button> <button type="button" class="link" data-a="eprev">Voir l’aperçu</button><div id="ePrev" class="preview hidden"></div>'
         : '<p class="help">Touche le texte ci-dessous et corrige-le directement, comme dans un document.</p><div id="eRich" class="rich" contenteditable="true"></div>') +
       '</div>' +
       '<button type="button" class="btn" data-a="savePost">Enregistrer les modifications</button>' +
@@ -1038,7 +1046,7 @@
   function openPost(slug) {
     var p = D.posts.filter(function (x) { return x.slug === slug; })[0];
     if (!p) return;
-    S.post = { slug: slug, sec: p.section, cat: p.category || 'misc', title: p.title, excerpt: p.excerpt || '', cover: 'keep', body: null, md: null, dirty: false };
+    S.post = { slug: slug, sec: p.section, cat: p.category || 'misc', title: p.title, excerpt: p.excerpt || '', by: p.by || '', cover: 'keep', body: null, md: null, dirty: false };
     confirming = null; render();
     var E = S.post;
     Promise.all([K.readText('build/data/posts/' + slug + '.html', BRANCH),
@@ -1237,6 +1245,7 @@
       case 'post': window.scrollTo(0, 0); say(); return openPost(v);
       case 'esec': E.sec = v; return render();
       case 'ecat': E.cat = v; return render();
+      case 'eby': E.by = v === '-' ? '' : v; return render();
       case 'ecoverNone': if (E.newCover) URL.revokeObjectURL(E.newCover.preview); E.newCover = null; E.cover = 'none'; return render();
       case 'ecoverKeep': if (E.newCover) URL.revokeObjectURL(E.newCover.preview); E.newCover = null; E.cover = 'keep'; return render();
       case 'eprev': {
@@ -1329,7 +1338,7 @@
         S.busy = false;
       });
     }
-    var slug = E.slug, sec = E.sec, cat = E.cat, md = E.md != null ? E.mdNow.trim() : null, cover = E.cover;
+    var slug = E.slug, sec = E.sec, cat = E.cat, by = E.by, md = E.md != null ? E.mdNow.trim() : null, cover = E.cover;
     prep.then(function () {
       var body = fig ? fig + '\n' + inner : inner;
       commit({
@@ -1340,6 +1349,7 @@
           var oldSec = p.section || 'blog', oldImg = p.image || '', ch = { posts: true, bodies: {}, md: {}, drop: [], del: [] };
           p.title = title; p.excerpt = excerpt; p.section = sec;
           if (sec === 'blog') p.category = cat; else delete p.category;
+          if (by && !(by === 'me' && sec === 'deen')) p.by = by; else delete p.by;
           if (cover === 'new') p.image = newImg;
           if (cover === 'none') p.image = '';
           if (cover !== 'keep' && oldImg) ch.drop.push(oldImg);
@@ -1386,6 +1396,21 @@
     open: function () { if (!root) init(); if (!D && !S.busy) load(); else render(); },
     reload: function () { if (!S.busy) { D = null; load(); } },
     structCommit: structCommit, readCats: readCats,
+    // manage/app.js: what is on the site (home, search), and a direct way to one item
+    data: function () { return D ? Promise.resolve(D) : fetchData(); },
+    galName: galName, busy: function () { return S.busy; },
+    root: function () { if (root && D && !S.busy) act('home'); },
+    show: function (kind, id, gal) {
+      if (!root) init();
+      if (S.busy || !D) return;
+      act('home');
+      if (kind === 'image') { S.tab = 'images'; S.gal = gal; S.item = id; }
+      if (kind === 'gal') { S.tab = 'images'; S.gal = id; }
+      if (kind === 'video') { S.tab = 'videos'; S.vid = id; }
+      if (kind === 'post') { S.tab = 'articles'; var p = D.posts.filter(function (x) { return x.slug === id; })[0]; if (p) S.list = listKey(p); openPost(id); return; }
+      if (kind === 'page') { S.tab = 'struct'; act('pg', id); return; }
+      render();
+    },
     // after Publier › Nouveau: the lists here must be read again
     stale: function () { D = null; }
   };

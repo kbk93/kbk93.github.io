@@ -163,6 +163,9 @@ _RJS = open(os.path.join(ROOT, "assets", "random.js"), encoding="utf-8").read()
 # Number of Wikipedia articles listed in ARTICLES in assets/random.js
 ARTICLES_COUNT = len(re.findall(r"""(?:'[^']*'|"[^"]*")(?=\s*[,\]])""", _RJS.split("var ARTICLES = {")[1].split("};")[0]))
 NEWS_WAIT = {"ar": "جارٍ تحميل الأخبار…", "en": "Loading headlines…"}
+# "by" in posts.json: "ai" (written with another AI) or "me" (by Karim himself); none: as below.
+# Same rule as BYS in manage/manage.js.
+BYLINE_BY = {"ai": "AI · Ideator: Karim Ben Khalifa", "me": "Karim Ben Khalifa"}
 BYLINE = {"blog": "Claude · Ideator: Karim Ben Khalifa", "deen": "Karim Ben Khalifa"}
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
           "August", "September", "October", "November", "December"]
@@ -488,7 +491,7 @@ def list_item(p):
             f'<span class="date">{fdate(p["date"])}</span>{exc}</div></div>')
 
 
-def article(section, title, date, body, desc, cat="misc", catname=None):
+def article(section, title, date, body, desc, cat="misc", catname=None, by=None):
     """Full page of one article. Called with @@…@@ placeholders, it also gives
     /admin/ its template (build/data/shell.json)."""
     sec = SECTIONS[section]
@@ -506,7 +509,7 @@ def article(section, title, date, body, desc, cat="misc", catname=None):
 {band}<article>
 <p class="eyebrow">{eyebrow}</p>
 <h1 dir="auto">{e(title)}</h1>
-<span class="date">{date} · {BYLINE[section]}</span>
+<span class="date">{date} · {BYLINE_BY.get(by) or BYLINE[section]}</span>
 {body}
 </article>
 <div class="more">{back}</div>
@@ -824,7 +827,7 @@ def main():
         lists[sec].append(list_item(p))
         body = open(os.path.join(DATA, "posts", p["slug"] + ".html"), encoding="utf-8").read()
         write(f'{SECTIONS[sec]["path"]}/{p["slug"]}',
-              article(sec, p["title"], fdate(p["date"]), body, p.get("excerpt") or p["title"], p.get("category", "misc")))
+              article(sec, p["title"], fdate(p["date"]), body, p.get("excerpt") or p["title"], p.get("category", "misc"), by=p.get("by")))
 
     # Blog: one card per category, each opening its own page
     by_cat = {s: [p for p in posts if p["section"] == "blog" and p.get("category", "misc") == s] for s, _, _ in BLOG_CATS}

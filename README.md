@@ -37,6 +37,23 @@ depuis cdn.jsdelivr.net la première fois, environ 10 Mo), puis envoie en un seu
 commit uniquement les fichiers qui ont changé, et supprime les pages des sections
 retirées. Le résultat est exactement celui du script lancé à la main.
 
+### L'appli AB (depuis le 26 déc. 2026)
+
+`/manage/` est une appli installable (Chrome › Installer), pour Karim seul : même mot de passe,
+même clé GitHub chiffrée sur le téléphone. Les outils décrits ci-dessus n'ont pas changé ; autour :
+- `manage/app.css` : toute l'allure (tout en `rem`, A− / A+ dans Plus change la taille) ;
+- `manage/app.js` : accueil (recherche dans tout ce qui est en ligne, dernières publications,
+  brouillon, état du site), bouton « + », onglet Plus, bouton retour d'Android, installation,
+  raccourcis (`?go=images|article|video|man`), suivi « en ligne » après chaque commit
+  (liste publique des GitHub Actions, sans clé), aide à l'écriture ;
+- `manage/sw.js` : ouverture hors ligne, et « Partager › AB » (images, lien YouTube, texte).
+  **Changer `V` et les numéros `?v=` dans `sw.js` et `index.html` à chaque modification de ces fichiers.**
+
+Aide à l'écriture : IA gratuites d'OVHcloud, sans clé ni compte (comme Talk now ; 1000 caractères
+par demande). L'article est alors signé « AI · Ideator: Karim Ben Khalifa ». Champ `by` de
+`posts.json` : `ai`, `me` (Karim), ou absent (signature d'avant) ; même règle dans
+`BYLINE_BY` (`build/build.py`) et `BYS` (`manage/manage.js`).
+
 ## Publier depuis le téléphone
 
 La page privée `/manage/` (ex-`/admin/`) (non liée au menu, non indexée) permet d'ajouter des
