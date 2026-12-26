@@ -297,7 +297,7 @@ function rPBox() {
   const s = S.settings, l = visible(), box = $('#pbox');
   const sortSel = `<select class="in" data-a="sort" style="min-height:42px;padding:8px 10px;width:auto;max-width:100%">${Object.entries(SORTS).map(([k, v]) => `<option value="${k}" ${s.sort === k ? 'selected' : ''}>${esc(v[0])}</option>`).join('')}</select>`;
   const head = `<div class="row wrap" style="margin-top:12px;justify-content:space-between"><span class="mute">${l.length} projet${l.length > 1 ? 's' : ''}${l.length !== S.projects.length ? ' sur ' + S.projects.length : ''}</span>${s.view === 'kanban' ? kgroupSel() : sortSel}</div>`;
-  if (!S.projects.length) { box.innerHTML = `<div class="empty"><p style="font-size:19px;color:var(--ink);font-weight:700;margin:0 0 6px">Aucun projet pour l'instant</p>Touche le bouton + pour ajouter ta première affaire.</div>`; return; }
+  if (!S.projects.length) { box.innerHTML = `<div class="empty"><p style="font-size:19px;color:var(--ink);font-weight:700;margin:0 0 6px">Aucun projet pour l'instant</p>Touche le bouton + pour ajouter une affaire, ou reprends ton fichier de sauvegarde.<br><button class="btn pri" data-a="import" style="margin-top:18px;width:100%">Charger mon fichier</button></div>`; return; }
   if (!l.length) { box.innerHTML = head + `<div class="empty">Aucun projet ne correspond aux filtres.</div>`; return; }
   box.innerHTML = head + (s.view === 'kanban' ? kanban(l) : s.view === 'tableau' ? tableau(l) : liste(l));
 }
@@ -701,7 +701,7 @@ function importFile() {
   i.onchange = async () => {
     const f = i.files[0]; if (!f) return;
     let data; try { data = JSON.parse(await f.text()); if (!Array.isArray(data.projects)) throw 0; } catch (e) { toast('Fichier non reconnu.'); return; }
-    const r = await choose('Importer', `${data.projects.length} projet(s) dans le fichier, ${S.projects.length} dans l'appli.`, [['Fusionner', 'merge', 'pri'], ['Remplacer tout', 'replace', 'bad']]);
+    const r = !S.projects.length ? 'merge' : await choose('Importer', `${data.projects.length} projet(s) dans le fichier, ${S.projects.length} dans l'appli.`, [['Fusionner', 'merge', 'pri'], ['Remplacer tout', 'replace', 'bad']]);
     if (!r) return;
     if (r === 'replace') { if (!(await yes('Tout remplacer par le contenu du fichier ? Les données actuelles seront perdues.'))) return; S = migrate(data); }
     else {
