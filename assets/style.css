@@ -1535,6 +1535,12 @@ usage-limit-dialog { display: none !important; }
    green ink on a transparent background, or an empty cover like the other cards of the site. */
 .lks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 26px 0 36px; }
 @media (min-width: 640px) { .lks { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; } }
+/* The page of a category: a section of the page Links, shown alone when its address is open */
+.lk-sec { display: none; scroll-margin-top: 100vh; }
+.lk-sec:target { display: block; }
+article:has(> .lk-sec:target) > :not(.lk-sec), main:has(.lk-sec:target) > .crumb, main:has(.lk-sec:target) .more { display: none; }
+.lk-sec > h2 { font-size: clamp(2rem, 5vw, 3rem); margin: 0 0 .4em; }
+.lk-back { margin: 0 0 18px; font-size: .9rem; font-weight: 600; } .lk-back a { text-decoration: none; }
 .lk { display: flex; flex-direction: column; gap: 6px; padding: 10px 10px 12px; border: 1px solid var(--line); border-radius: var(--radius); color: var(--ink); text-decoration: none; transition: border-color .2s; }
 .lk:hover, .lk:focus-visible { border-color: var(--green); color: var(--ink); }
 .lk-pic { display: block; aspect-ratio: 16/10; border-radius: 8px; overflow: hidden; margin-bottom: 4px; }

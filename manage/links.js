@@ -3,7 +3,8 @@
  * Data: build/data/links.json, a list (first = first on the page) of
  *   { id, url, host, title, text, image, cat }     image: '' = empty card in the style of the site
  * Categories: build/data/link-cats.json, { slug, en, fr, ar } or { slug, name } (made or renamed here).
- * Every link has one. On the page: one section per category, the one with the newest link first.
+ * Every link has one. On the page: one card per category, the one with the newest link first;
+ * each opens its own page, /read/links/#c-<slug>, a section of the same file (.lk-sec in assets/style.css).
  * One action = one commit: links.json, link-cats.json, read/links/index.html (between <!--links--> and
  * <!--/links-->) and the pictures. block() writes the same markup as links_block() in
  * build/build.py: keep them in step.
@@ -33,11 +34,20 @@
       return { c: c, items: items, last: items.reduce(function (m, l) { return l.id > m ? l.id : m; }, '') };
     }).filter(function (g) { return g.items.length; }).sort(function (a, b) { return a.last < b.last ? 1 : a.last > b.last ? -1 : 0; });
   }
-  function heading(c) {
-    return c.en ? '<h2 translate="no" data-t-en="' + esc(c.en) + '" data-t-fr="' + esc(c.fr) + '" data-t-ar="' + esc(c.ar) + '" lang="en">' + esc(c.en) + '</h2>' : '<h2 dir="auto">' + esc(c.name) + '</h2>';
+  function tr(en, fr, ar) { return ' translate="no" data-t-en="' + esc(en) + '" data-t-fr="' + esc(fr) + '" data-t-ar="' + esc(ar) + '" lang="en">' + esc(en); }
+  function nameOf(c) { return c.en ? tr(c.en, c.fr, c.ar) : ' dir="auto">' + esc(c.name); }
+  function tile(g) {
+    var n = g.items.length, l = g.items.filter(function (x) { return x.id === g.last; })[0];
+    return '<a class="theme" href="#c-' + g.c.slug + '">' + (l.image ? '<img src="' + esc(l.image) + '" alt="" loading="lazy">' : '<span class="cover-empty" translate="no">' + esc(l.host) + '</span>') +
+      '<h3' + nameOf(g.c) + '</h3><small' + (n === 1 ? tr('1 link', '1 lien', 'رابط واحد') : tr(n + ' links', n + ' liens', 'عدد الروابط: ' + n)) + '</small></a>';
+  }
+  function section(g) {
+    return '<section class="lk-sec" id="c-' + g.c.slug + '"><p class="lk-back"><a href="#"' + tr('← Links', '← Liens', '← روابط') + '</a></p>' +
+      '<h2' + nameOf(g.c) + '</h2><div class="lks">' + g.items.map(card).join('') + '</div></section>';
   }
   function block(list, cats) {
-    return OPEN + groups(list, cats).map(function (g) { return heading(g.c) + '<div class="lks">' + g.items.map(card).join('') + '</div>'; }).join('') + CLOSE;
+    var gs = groups(list, cats);
+    return OPEN + (gs.length ? '<div class="themes">' + gs.map(tile).join('') + '</div>' + gs.map(section).join('') : '') + CLOSE;
   }
   // both files as they are at one commit
   function readAll(ref) {
@@ -240,7 +250,7 @@
   }
   function draw() { $('lkNew').innerHTML = news.map(rowHtml).join(''); news.forEach(pic); bar(); if (L) drawOn(); }
   function drawOn() {
-    $('lkOn').innerHTML = !L.length ? '<p class="small">Aucun lien pour l’instant.</p>' : groups(L, C).map(function (g) { return '<p class="small"><b>' + esc(label(g.c)) + '</b> · ' + g.items.length + '</p><div class="mlist">' + g.items.map(function (l, gi) {
+    $('lkOn').innerHTML = !L.length ? '<p class="small">Aucun lien pour l’instant.</p>' : groups(L, C).map(function (g) { return '<p class="small"><b>' + esc(label(g.c)) + '</b> · ' + g.items.length + ' · <a href="/read/links/#c-' + g.c.slug + '" target="_blank" rel="noopener">voir la page</a></p><div class="mlist">' + g.items.map(function (l, gi) {
       var i = L.indexOf(l);
       if (edit && edit.id === l.id) return rowHtml(edit);
       return '<div class="row-item lkon" data-i="' + i + '">' + (l.image ? '<img src="' + esc(l.image) + '" data-raw="' + esc(RAW + l.image) + '" alt="" loading="lazy">' : '<span class="noimg"></span>') +

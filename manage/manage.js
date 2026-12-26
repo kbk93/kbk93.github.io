@@ -551,7 +551,7 @@
       // the picture at the top of the page is not in the text: keep it when the text changes
       var fig = op.act === 'edit' && !/<figure class="post-img">/.test(op.body) && (pages[path] || '').match(/<figure class="post-img">[\s\S]*?<\/figure>/);
       if (fig) op.body = fig[0] + (op.body ? '\n' + op.body : '');
-      pages[path] = fill(shells['page:' + row.hub], { TITLE: esc(row.title), DESC: esc(row.summary || row.title), BODY: (window.KBKLinks && window.KBKLinks.isPage(row.hub, row.slug) ? d.links + '\n' : '') + op.body + '\n' });
+      pages[path] = fill(shells['page:' + row.hub], { TITLE: esc(row.title), DESC: esc(row.summary || row.title), BODY: op.body + '\n' + (window.KBKLinks && window.KBKLinks.isPage(row.hub, row.slug) ? d.links + '\n' : '') });
       out.slug = row.slug; out.url = urlOf('page', row.slug, row.hub); out.row = row;
       setCats(cats);
       return out;

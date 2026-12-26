@@ -953,8 +953,10 @@ def main():
 <div class="more"><a class="btn outline" href="/{hub}/"><span{tr(*("← " + n for n in hn))}</span></a></div>
 </div>""", f"{hub}/{slug}", html.unescape(desc) or html.unescape(title), back=True)
 
-    # Read › Links: cards added from /manage/ (Publier › Liens, manage/links.js), above the text.
-    # One section per category (link-cats.json), the one with the newest link first; a link
+    # Read › Links: cards added from /manage/ (Publier › Liens, manage/links.js), below the picture.
+    # One card per category (link-cats.json), the one with the newest link first. Each opens the
+    # page of the category, /read/links/#c-<slug>: a section of this same file, shown alone by
+    # the stylesheet (.lk-sec:target), so a new category needs no file and no script. A link
     # without a known category goes to "misc". Same markup as block() in manage/links.js.
     def links_block():
         def card(l):
@@ -968,15 +970,22 @@ def main():
         for c in cats:
             mine = [l for l in links if (l.get("cat") if l.get("cat") in known else "misc") == c["slug"]]
             if mine:
-                name = f'<h2{tr(c["en"], c["fr"], c["ar"])}</h2>' if c.get("en") else f'<h2 dir="auto">{e(c["name"])}</h2>'
-                out.append((max(l["id"] for l in mine), name + '<div class="lks">' + "".join(map(card, mine)) + "</div>"))
+                name = tr(c["en"], c["fr"], c["ar"]) if c.get("en") else f' dir="auto">{e(c["name"])}'
+                last, n = max(mine, key=lambda l: l["id"]), len(mine)
+                pic = (f'<img src="{e(last["image"])}" alt="" loading="lazy">' if last.get("image")
+                       else f'<span class="cover-empty" translate="no">{e(last["host"])}</span>')
+                many = tr("1 link", "1 lien", "رابط واحد") if n == 1 else tr(f"{n} links", f"{n} liens", f"عدد الروابط: {n}")
+                out.append((last["id"],
+                            f'<a class="theme" href="#c-{c["slug"]}">{pic}<h3{name}</h3><small{many}</small></a>',
+                            f'<section class="lk-sec" id="c-{c["slug"]}"><p class="lk-back"><a href="#"{tr("← Links", "← Liens", "← روابط")}</a></p>'
+                            f'<h2{name}</h2><div class="lks">{"".join(map(card, mine))}</div></section>'))
         out.sort(key=lambda x: x[0], reverse=True)
-        return "<!--links-->" + "".join(x[1] for x in out) + "<!--/links-->\n"
+        return "<!--links-->" + ('<div class="themes">' + "".join(x[1] for x in out) + "</div>" + "".join(x[2] for x in out) if out else "") + "<!--/links-->\n"
 
     for pg in CATS.get("pages", []):
         body = open(os.path.join(DATA, "pages", pg["slug"] + ".html"), encoding="utf-8").read()
         if (pg["hub"], pg["slug"]) == ("read", "links"):
-            body = links_block() + body
+            body = body + links_block()
         write(f'{pg["hub"]}/{pg["slug"]}', free_page(pg["hub"], pg["slug"], e(pg["title"]), _x(pg.get("summary", "")), body))
 
     # Templates for /admin/, which writes new articles, categories and pages without

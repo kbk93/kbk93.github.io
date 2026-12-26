@@ -343,7 +343,7 @@ Chaque verset ouvert a aussi ses boutons − et + pour la taille du texte du taf
 Dans AB, Publier › Liens (`manage/links.js`) : coller un ou plusieurs liens, vérifier les cartes, publier
 en un seul commit. Même écran pour modifier, monter / descendre, supprimer. « Partager › AB » depuis une
 page web arrive aussi là. Données : `build/data/links.json` (le premier est en haut) ; cartes placées entre
-`<!--links-->` et `<!--/links-->`, au-dessus du texte de la page (`block()` de `manage/links.js` =
+`<!--links-->` et `<!--/links-->`, sous l'image et le texte de la page (`block()` de `manage/links.js` =
 `links_block()` de `build/build.py`, à garder identiques). Image de la carte : capture du site passée sur le
 téléphone en une seule encre verte sur fond transparent (`uploads/…/link-….webp`), ou image de Karim traitée
 pareil, ou carte vide. Captures : Microlink (donne aussi titre et description), puis thum.io, gratuits et sans
@@ -351,7 +351,9 @@ clé ; si un site refuse, la carte est vide.
 
 Chaque lien a une catégorie, à choisir avant de publier (`cat` dans `links.json`). Catégories :
 `build/data/link-cats.json` ; on peut en créer, renommer et supprimer (si vide) dans le même écran. La page montre
-une section par catégorie non vide, celle du lien le plus récent en premier. La page n'a pas de texte.
+son image, puis une carte par catégorie non vide, celle du lien le plus récent en premier. Chaque carte ouvre la page de
+la catégorie, `/read/links/#c-<slug>` : une section du même fichier, affichée seule par `assets/style.css`
+(`.lk-sec:target`). Une nouvelle catégorie a donc sa page toute seule, sans fichier en plus.
 
 ## Taille du texte (toutes les pages)
 
