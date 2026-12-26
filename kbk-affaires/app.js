@@ -100,9 +100,19 @@ function migrate(s) {
 
 /* ================= calculs ================= */
 const isDone = p => !!(opt('statut', p.statut) || {}).done;
-const total = p => r3(num(p.hon) * (1 + (p.tva ? num(S.settings.tva) / 100 : 0)));
+// la TVA est une simple case à cocher : elle n'entre dans AUCUN calcul (demande de Karim, 26 déc. 2026)
+const total = p => r3(num(p.hon));
 const paye = p => r3((p.vers || []).reduce((a, v) => a + num(v.m), 0));
 const reste = p => r3(total(p) - paye(p));
+const aMontant = p => p.hon !== '' && p.hon != null;
+const annule = p => /annul|avort/i.test(p.statut || '');
+const du = p => aMontant(p) && !annule(p) ? Math.max(0, reste(p)) : 0; // ce qui reste vraiment à encaisser
+const anneeDe = p => (p.dcontact || iso(new Date(p.created || Date.now()))).slice(0, 4);
+// total / payé / reste : affiché sur toutes les cartes, toujours
+function m3(p) {
+  const ok = aMontant(p), x = reste(p);
+  return `<div class="m3"><div><small>Total</small><b>${ok ? fm(total(p)) : '—'}</b></div><div><small>Payé</small><b class="${paye(p) > 0 ? 'ok' : ''}">${fm(paye(p))}</b></div><div><small>${ok && x < 0 ? 'Trop-perçu' : 'Reste'}</small><b class="${!ok ? '' : x > 0 ? 'du' : 'ok'}">${ok ? fm(Math.abs(x)) : '—'}</b></div></div>`;
+}
 const fm = n => (n === '' || n == null || isNaN(n)) ? '—' : r3(n).toLocaleString('fr-FR', {maximumFractionDigits: 3}) + '\u00a0' + S.settings.devise;
 function counter(p) {
   const t = new Date(); t.setHours(0, 0, 0, 0);
@@ -149,6 +159,7 @@ function chip(k, n) {
 const ICON = {
   folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  money: '<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/>',
   chart: '<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',
   gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
   filter: '<path d="M3 5h18l-7 8v6l-4-2v-4z"/>',
@@ -156,7 +167,7 @@ const ICON = {
   left: '<path d="M15 5l-7 7 7 7"/>', right: '<path d="M9 5l7 7-7 7"/>'
 };
 const svg = k => `<svg viewBox="0 0 24 24">${ICON[k]}</svg>`;
-const TABS = [['projets', 'Projets', 'folder'], ['compteur', 'Compteur', 'clock'], ['bilan', 'Bilan', 'chart'], ['reglages', 'Réglages', 'gear']];
+const TABS = [['projets', 'Projets', 'folder'], ['compteur', 'Compteur', 'clock'], ['financier', 'Financier', 'money'], ['bilan', 'Bilan', 'chart'], ['reglages', 'Réglages', 'gear']];
 
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2400); }
 
@@ -206,7 +217,14 @@ let installEvt = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (S && S.settings.tab === 'reglages') render(); });
 
 async function boot() {
-  navigator.serviceWorker && navigator.serviceWorker.register('sw.js').catch(() => {});
+  if (navigator.serviceWorker) {
+    navigator.serviceWorker.addEventListener('message', async e => { // nouvelle version prête : on recharge, sauf si une fiche est ouverte
+      if (e.data !== 'maj') return;
+      if (e.ports[0]) e.ports[0].postMessage('ok');
+      if (!sheetOpen && !document.querySelector('.dbody')) { await flush(); location.reload(); }
+    });
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
   navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {});
   // pas de mot de passe (demande de Karim, 26 déc. 2026) : la clé est créée et gardée sur l'appareil
   try {
@@ -247,9 +265,9 @@ function render() {
   const tab = S.settings.tab;
   $$('#nav button').forEach(b => b.classList.toggle('on', b.dataset.t === tab));
   $('#fab').classList.toggle('hide', !(tab === 'projets' || tab === 'compteur'));
-  $('#ttl').textContent = {projets: 'Projets', compteur: 'Compteur', bilan: 'Bilan', reglages: 'Réglages'}[tab];
+  $('#ttl').textContent = {projets: 'Projets', compteur: 'Compteur', financier: 'Financier', bilan: 'Bilan', reglages: 'Réglages'}[tab];
   $('#hacts').innerHTML = '';
-  ({projets: rProjets, compteur: rCompteur, bilan: rBilan, reglages: rReglages})[tab]();
+  ({projets: rProjets, compteur: rCompteur, financier: rFinancier, bilan: rBilan, reglages: rReglages})[tab]();
 }
 
 /* ---------- filtres, tri ---------- */
@@ -304,20 +322,19 @@ function rPBox() {
 const kgroupSel = () => `<select class="in" data-a="kgroup" style="min-height:42px;padding:8px 10px;width:auto">${[['statut', 'Colonnes : statut'], ['cat', 'Colonnes : catégorie'], ['type', 'Colonnes : type de marché'], ['etude', 'Colonnes : type d\'études']].map(v => `<option value="${v[0]}" ${S.settings.kgroup === v[0] ? 'selected' : ''}>${v[1]}</option>`).join('')}</select>`;
 
 function pCard(p, kan) {
-  const r = reste(p), c = counter(p);
+  const c = counter(p);
   const liv = p.liv.length ? `${p.liv.filter(x => x.ok).length}/${p.liv.length} livrables` : '';
   if (kan) return `<div class="kc" data-id="${p.id}" data-a="open">
     <span class="grip" data-grip="1" aria-label="Déplacer"><svg viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg></span>
     <span class="no">${esc(p.aff) || '—'}</span><span class="nm">${esc(p.nom) || 'Sans nom'}</span>
     <span class="sub">${[p.moa, p.loc].filter(Boolean).map(esc).join(' · ')}</span>
     <div class="row wrap">${S.settings.kgroup !== 'cat' ? chip('cat', p.cat) : ''}${S.settings.kgroup !== 'etude' ? chip('etude', p.etude) : ''}</div>
-    <div class="sub row" style="justify-content:space-between"><span>${p.hon !== '' && p.hon != null ? fm(total(p)) : ''}</span>${delivChip(p)}</div>
-    ${r > 0 && p.hon !== '' ? `<span class="sub">Reste ${fm(r)}</span>` : ''}</div>`;
+    ${m3(p)}${delivChip(p) ? `<div class="sub" style="text-align:right">${delivChip(p)}</div>` : ''}</div>`;
   return `<button class="pc" data-a="open" data-id="${p.id}">
     <div class="t"><span class="no">${esc(p.aff) || '—'}</span><span class="nm grow">${esc(p.nom) || 'Sans nom'}</span>${delivChip(p)}</div>
     <div class="sub">${[p.moa, p.loc].filter(Boolean).map(esc).join(' · ') || '&nbsp;'}</div>
     <div class="row wrap">${chip('statut', p.statut)}${chip('cat', p.cat)}${chip('type', p.type)}${chip('etude', p.etude)}</div>
-    ${p.hon !== '' && p.hon != null ? `<div class="money"><span>${fm(total(p))}${p.tva ? ' TTC' : ''}</span><span class="${r > 0 ? '' : 'mute'}">${r > 0 ? 'Reste ' + fm(r) : 'Soldé'}</span></div>` : ''}
+    ${m3(p)}
     ${c.pct != null ? `<div class="bar"><b style="width:${c.pct}%"></b></div>` : ''}
     ${liv ? `<div class="sub">${liv}</div>` : ''}</button>`;
 }
@@ -340,7 +357,7 @@ function colsDef() {
     ['Études', p => esc(p.etude), p => p.etude], ['Lieu', p => esc(p.loc), p => p.loc],
     ['Contact', p => fd(p.dcontact), p => p.dcontact || ''], ['Livraison', p => fd(p.dlivr), p => p.dlivr || '9999'],
     ['Honoraires', p => p.hon === '' ? '—' : fm(num(p.hon)), p => num(p.hon), 'num'], ['TVA', p => p.tva ? 'Oui' : 'Non', p => +!!p.tva],
-    ['Déclaré', p => p.decl ? 'Oui' : 'Non', p => +!!p.decl], ['Total TTC', p => p.hon === '' ? '—' : fm(total(p)), p => total(p), 'num'],
+    ['Déclaré', p => p.decl ? 'Oui' : 'Non', p => +!!p.decl], 
     ['Avance dem.', p => p.avance === '' ? '—' : fm(num(p.avance)), p => num(p.avance), 'num'], ['Payé', p => fm(paye(p)), p => paye(p), 'num'], ['Reste', p => p.hon === '' ? '—' : fm(reste(p)), p => reste(p), 'num'],
     ['Visite', p => p.visite ? 'Oui' : 'Non', p => +!!p.visite], ['Note', p => p.score === '' || p.score == null ? '—' : p.score + '/100', p => num(p.score), 'num']
   ];
@@ -352,7 +369,7 @@ function tableau(l) {
   const cols = colsDef();
   const rows = [...l].sort((a, b) => { const x = cols[tsort.i][2](a), y = cols[tsort.i][2](b); return (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), 'fr', {numeric: true})) * tsort.d; });
   const sum = i => fm(rows.reduce((a, p) => a + cols[i][2](p), 0));
-  const tot = {10: 1, 13: 1, 14: 1, 15: 1, 16: 1};
+  const tot = {10: 1, 13: 1, 14: 1, 15: 1};
   return `<div class="tw"><table><thead><tr>${cols.map((c, i) => `<th class="${c[3] || ''}" data-a="tsort" data-i="${i}">${esc(c[0])}${tsort.i === i ? (tsort.d > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('')}</tr></thead>
   <tbody>${rows.map(p => `<tr class="r" data-a="open" data-id="${p.id}">${cols.map(c => `<td class="${c[3] || ''}">${c[1](p)}</td>`).join('')}</tr>`).join('')}</tbody>
   <tfoot><tr>${cols.map((c, i) => `<td class="${c[3] || ''}">${i === 0 ? rows.length : tot[i] ? sum(i) : ''}</td>`).join('')}</tr></tfoot></table></div>`;
@@ -435,8 +452,8 @@ function openEditor(id) {
      ${tg('visite', 'Visite sur site', D.visite)}<div class="f" id="visrow"><label>Date de visite</label><input type="date" data-k="dvisite" value="${esc(D.dvisite)}"></div>
      <div id="cnt"></div></div>
    <div class="fs"><h3>Honoraires</h3>
-     <div class="f"><label>Honoraires HT (${esc(S.settings.devise)})</label><input type="number" inputmode="decimal" data-k="hon" value="${esc(D.hon)}" min="0" step="any"></div>
-     ${tg('decl', 'Honoraires déclarés', D.decl)}${tg('tva', 'TVA applicable (' + S.settings.tva + ' %)', D.tva)}
+     <div class="f"><label>Honoraires totaux (${esc(S.settings.devise)})</label><input type="number" inputmode="decimal" data-k="hon" value="${esc(D.hon)}" min="0" step="any"></div>
+     ${tg('decl', 'Honoraires déclarés', D.decl)}${tg('tva', 'TVA', D.tva)}
      <div class="f"><label>Avance demandée (${esc(S.settings.devise)})</label><input type="number" inputmode="decimal" data-k="avance" value="${esc(D.avance)}" min="0" step="any"></div>
      <div><div class="lbl">Versements reçus</div><div id="vers"></div><button type="button" class="btn sm" data-a="addvers" style="margin-top:8px">＋ Ajouter un versement</button></div>
      <div class="sum" id="sum"></div></div>
@@ -467,7 +484,7 @@ function eRefresh() {
   $('#callrow', sh).innerHTML = tel ? `<a class="btn sm" style="text-decoration:none;display:inline-block;justify-self:start" href="tel:${tel}">Appeler le MOA</a>` : '';
   const sc = $('#scv', sh); sc.textContent = D.score === '' ? '—' : D.score + '/100';
   const t = total(D), pa = paye(D), r = reste(D);
-  $('#sum', sh).innerHTML = `<div><span>Total ${D.tva ? 'TTC' : 'HT'}</span><b>${fm(t)}</b></div>${D.tva ? `<div><span>dont TVA</span><b>${fm(r3(t - num(D.hon)))}</b></div>` : ''}<div><span>Déjà payé</span><b>${fm(pa)}</b></div><div><span>Reste à payer</span><b style="color:${r > 0 ? 'var(--warn)' : 'var(--ok)'}">${fm(r)}</b></div>${num(D.avance) > 0 ? `<div><span>Avance demandée</span><b>${pa >= num(D.avance) ? 'reçue ✓' : 'manque ' + fm(r3(num(D.avance) - pa))}</b></div>` : ''}`;
+  $('#sum', sh).innerHTML = `<div><span>Honoraires totaux</span><b>${fm(t)}</b></div><div><span>Déjà payé</span><b>${fm(pa)}</b></div><div><span>Reste à payer</span><b style="color:${r > 0 ? 'var(--warn)' : 'var(--ok)'}">${fm(r)}</b></div>${num(D.avance) > 0 ? `<div><span>Avance demandée</span><b>${pa >= num(D.avance) ? 'reçue ✓' : 'manque ' + fm(r3(num(D.avance) - pa))}</b></div>` : ''}`;
   const c = counter(D);
   $('#cnt', sh).innerHTML = (c.passe || c.reste || c.late || c.done) ? `<div class="sum"><div><span>Temps passé</span><b>${c.passe ? fmtYMD(c.passe) : c.future ? 'pas commencé' : '—'}</b></div>${c.done ? `<div><span>Livraison</span><b>${c.delta == null ? '' : c.delta === 0 ? 'dans les temps' : c.delta > 0 ? 'en retard de ' + fmtYMD(c.deltaYmd) : 'en avance de ' + fmtYMD(c.deltaYmd)}</b></div>` : c.reste ? `<div><span>Temps restant</span><b>${fmtYMD(c.reste)}</b></div>` : c.late ? `<div><span>En retard de</span><b class="late">${fmtYMD(c.late)}</b></div>` : ''}</div>` : '';
 }
@@ -577,11 +594,68 @@ function kCard(p, c) {
   return `<button class="kcard" style="--c:${CCOL[st]}" data-a="open" data-id="${p.id}">
     <div class="hd"><span>${head}</span><span class="no">${esc(p.aff)}</span></div>
     <div class="tt">${esc(p.nom) || 'Sans nom'}</div>
-    ${a ? `<div class="kq">${a}</div>` : ''}<div class="kq">${b}</div>
+    ${a ? `<div class="kq">${a}</div>` : ''}<div class="kq">${b}</div>${m3(p)}
     ${c.pct != null && !c.done ? `<div class="pg"><i style="width:${c.pct}%"></i></div>` : ''}</button>`;
 }
 
 /* ================= onglet Bilan ================= */
+/* ================= onglet Financier ================= */
+const MOIS = new Intl.DateTimeFormat('fr-FR', {month: 'short'});
+const FF = [['reste', 'À encaisser', p => du(p) > 0], ['solde', 'Soldés', p => aMontant(p) && total(p) > 0 && reste(p) <= 0], ['tous', 'Tous', () => true], ['sans', 'Sans montant', p => !aMontant(p)], ['annule', 'Annulés', annule]];
+function rFinancier() {
+  const years = [...new Set(S.projects.map(anneeDe))].sort().reverse(), yr = S.settings.fAnnee || '';
+  $('#hacts').innerHTML = `<select class="in" data-a="year" style="min-height:42px;padding:8px 10px;width:auto"><option value="">Tout</option>${years.map(y => `<option ${y === yr ? 'selected' : ''}>${y}</option>`).join('')}</select>`;
+  const l = S.projects.filter(p => !yr || anneeDe(p) === yr);
+  if (!l.length) { $('#main').innerHTML = '<div class="empty">Pas encore de projet à compter.</div>'; return; }
+  const sum = (f, a = l) => r3(a.reduce((x, p) => x + f(p), 0));
+  const act = l.filter(p => !annule(p)), ann = l.filter(annule);
+  const ht = sum(total, act), pay = sum(paye, act), rst = sum(du), pct = ht ? Math.min(100, Math.round(pay / ht * 100)) : 0;
+  const nb = (a, m = 'projet') => `${a.length} ${m}${a.length > 1 ? 's' : ''}`;
+  const dec = act.filter(p => p.decl), nde = act.filter(p => !p.decl), tva = act.filter(p => p.tva);
+  const avs = act.filter(p => num(p.avance) > paye(p) && !isDone(p));
+  // versements reçus, classés par date de paiement
+  const vs = l.flatMap(p => (p.vers || []).filter(v => num(v.m)).map(v => ({p, d: v.d || '', m: num(v.m)}))).sort((a, b) => b.d.localeCompare(a.d));
+  const now = new Date(), ms = [];
+  for (let i = 11; i >= 0; i--) { const d = new Date(now.getFullYear(), now.getMonth() - i, 1), k = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; ms.push({k, n: MOIS.format(d).replace('.', ''), v: r3(vs.filter(x => x.d.startsWith(k)).reduce((a, x) => a + x.m, 0))}); }
+  const mx = Math.max(1, ...ms.map(m => m.v)), t12 = r3(ms.reduce((a, m) => a + m.v, 0));
+  const cur = FF.find(f => f[0] === S.settings.ff) || FF[0];
+  const list = l.filter(cur[2]).sort((a, b) => du(b) - du(a) || total(b) - total(a));
+  $('#main').innerHTML = `<div class="fin">
+    <small>Honoraires totaux</small><strong>${fm(ht)}</strong>
+    <div class="fbar"><i style="width:${pct}%"></i></div>
+    <div class="f2"><div><small>Payé · ${pct} %</small><b>${fm(pay)}</b></div><div><small>Reste à encaisser</small><b>${fm(rst)}</b></div></div></div>
+   ${ann.length ? `<p class="mute" style="margin:8px 4px 0;font-size:14px">${nb(ann)} annulé${ann.length > 1 ? 's' : ''} (${fm(sum(total, ann))}) : pas compté${ann.length > 1 ? 's' : ''} ici.</p>` : ''}
+   <div class="sec">Projet par projet</div>
+   <div class="kchips">${FF.map(f => { const n = l.filter(f[2]).length; return n || f === cur ? `<button class="kchip ${f === cur ? 'on' : ''}" data-a="ff" data-v="${f[0]}">${f[1]}<small>${n}</small></button>` : ''; }).join('')}</div>
+   <div class="plist" style="margin-top:0">${list.length ? list.map(fCard).join('') : `<div class="empty">${cur[0] === 'reste' ? 'Tout est encaissé 🎉' : 'Rien ici.'}</div>`}</div>
+   <div class="sec">Reçu sur 12 mois · ${fm(t12)}</div>
+   <div class="card mbars">${ms.map(m => `<div><em>${m.v ? Math.round(m.v) : ''}</em><i style="height:${m.v ? Math.max(4, Math.round(m.v / mx * 90)) : 2}px"${m.v ? '' : ' class="z"'}></i><span>${m.n}</span></div>`).join('')}</div>
+   <div class="sec">Déclaré et TVA</div>
+   <div class="kpis"><div class="kpi"><small>Déclaré</small><b>${fm(sum(total, dec))}</b><span class="mute">${nb(dec)}</span></div>
+    <div class="kpi"><small>Non déclaré</small><b>${fm(sum(total, nde))}</b><span class="mute">${nb(nde)}</span></div>
+    <div class="kpi"><small>TVA cochée</small><b>${nb(tva)}</b><span class="mute">jamais calculée</span></div>
+    <div class="kpi"><small>Avances attendues</small><b>${fm(sum(p => num(p.avance) - paye(p), avs))}</b><span class="mute">${nb(avs)}</span></div></div>
+   <div class="sec">Derniers versements reçus</div>
+   <div class="card">${vs.length ? vs.slice(0, 10).map(v => `<button class="vl" data-a="open" data-id="${v.p.id}"><span class="grow"><b>${esc(v.p.nom) || 'Sans nom'}</b><small>${v.d ? fd(v.d) : 'sans date'}</small></span><b class="ok">+ ${fm(v.m)}</b></button>`).join('') : '<span class="mute">Aucun versement.</span>'}</div>`;
+}
+function fCard(p) {
+  const pct = total(p) > 0 ? Math.min(100, Math.round(paye(p) / total(p) * 100)) : 0;
+  const ck = (k, t) => `<button class="ck ${p[k] ? 'on' : ''}" data-a="fck" data-k="${k}" data-id="${p.id}" role="checkbox" aria-checked="${!!p[k]}"><i></i>${t}</button>`;
+  return `<div class="pc" data-a="open" data-id="${p.id}">
+    <div class="t"><span class="no">${esc(p.aff) || '—'}</span><span class="nm grow">${esc(p.nom) || 'Sans nom'}</span></div>
+    <div class="sub">${[p.moa, p.statut].filter(Boolean).map(esc).join(' · ') || '&nbsp;'}</div>
+    ${m3(p)}${aMontant(p) && total(p) > 0 ? `<div class="bar"><b style="width:${pct}%"></b></div>` : ''}
+    <div class="row wrap">${ck('decl', 'Déclaré')}${ck('tva', 'TVA')}<button class="btn sm pri" data-a="fvers" data-id="${p.id}" style="margin-left:auto">＋ Versement</button></div></div>`;
+}
+async function addVersement(id) {
+  const p = S.projects.find(q => q.id === id); if (!p) return;
+  const v = await dlg('Versement reçu', `<p class="mute" style="margin:0">${esc(p.nom) || 'Sans nom'}${du(p) > 0 ? ' · reste ' + fm(du(p)) : ''}</p><div class="f"><label>Montant (${esc(S.settings.devise)})</label><input class="in" type="number" inputmode="decimal" step="any" min="0" id="vm"></div><div class="f"><label>Date</label><input class="in" type="date" id="vd" value="${todayS()}"></div>`, [{t: 'Annuler', v: () => null}, {t: 'Ajouter', cls: 'pri', ok: 1, v: w => ({m: num($('#vm', w).value), d: $('#vd', w).value})}]);
+  if (!v) return;
+  if (!(v.m > 0)) return toast('Écris un montant.');
+  (p.vers = p.vers || []).push({id: uid(), d: v.d, m: v.m});
+  save(); render(); toast('Versement ajouté');
+}
+
 function rBilan() {
   const years = [...new Set(S.projects.map(p => (p.dcontact || iso(new Date(p.created || Date.now()))).slice(0, 4)))].sort().reverse();
   const yr = S.settings.fAnnee || '';
@@ -589,7 +663,8 @@ function rBilan() {
   $('#hacts').innerHTML = `<select class="in" data-a="year" style="min-height:42px;padding:8px 10px;width:auto"><option value="">Toutes années</option>${years.map(y => `<option ${y === yr ? 'selected' : ''}>${y}</option>`).join('')}</select>`;
   if (!l.length) { $('#main').innerHTML = '<div class="empty">Pas encore de données à compter.</div>'; return; }
   const sum = (f, a = l) => r3(a.reduce((x, p) => x + f(p), 0));
-  const ht = sum(p => num(p.hon)), ttc = sum(total), pay = sum(paye), rst = sum(reste), dec = sum(p => p.decl ? num(p.hon) : 0);
+  const ok = l.filter(p => !annule(p)); // les projets annulés ne comptent pas dans l'argent
+  const ht = sum(total, ok), pay = sum(paye, ok), rst = sum(du), dec = sum(p => p.decl ? total(p) : 0, ok);
   const avs = l.filter(p => num(p.avance) > paye(p) && !isDone(p));
   const scored = l.filter(p => p.score !== '' && p.score != null);
   const group = (k, nm) => {
@@ -598,11 +673,11 @@ function rBilan() {
     const mx = Math.max(1, ...rows.map(r => r.v));
     return `<div class="sec">${nm}</div><div class="card hb">${rows.map(r => `<div><div class="l"><span>${esc(r.n)} <span class="mute">· ${r.c.length}</span></span><b>${fm(r.v)}</b></div><div class="bar2"><b style="width:${Math.round(r.v / mx * 100)}%;background:${(opt(k, r.n) || {c: 'var(--acc)'}).c}"></b></div></div>`).join('')}</div>`;
   };
-  const imp = l.filter(p => reste(p) > 0 && p.hon !== '').sort((a, b) => reste(b) - reste(a));
+  const imp = l.filter(p => du(p) > 0).sort((a, b) => du(b) - du(a));
   $('#main').innerHTML = `<div class="kpis">
     <div class="kpi"><small>Projets</small><b>${l.length}</b><span class="mute">${l.filter(p => !isDone(p)).length} en cours</span></div>
-    <div class="kpi"><small>Honoraires HT</small><b>${fm(ht)}</b><span class="mute">${fm(ttc)} TTC</span></div>
-    <div class="kpi"><small>Encaissé</small><b>${fm(pay)}</b><span class="mute">${ttc ? Math.round(pay / ttc * 100) : 0} % du total</span></div>
+    <div class="kpi"><small>Honoraires</small><b>${fm(ht)}</b><span class="mute">hors annulés</span></div>
+    <div class="kpi"><small>Encaissé</small><b>${fm(pay)}</b><span class="mute">${ht ? Math.round(pay / ht * 100) : 0} % du total</span></div>
     <div class="kpi"><small>Reste à encaisser</small><b style="color:var(--warn)">${fm(rst)}</b><span class="mute">${imp.length} projet${imp.length > 1 ? 's' : ''}</span></div>
     <div class="kpi"><small>Déclaré</small><b>${ht ? Math.round(dec / ht * 100) : 0} %</b><span class="mute">${fm(dec)} déclarés</span></div>
     <div class="kpi"><small>Non déclaré</small><b>${fm(r3(ht - dec))}</b></div>
@@ -631,7 +706,7 @@ function rReglages() {
   <div class="sec">Champs personnalisés</div>
   <div class="card" style="display:grid;gap:10px">${S.fields.map(f => `<div class="oi"><span class="nm">${esc(f.label)} <span class="mute">· ${esc(f.kind)}</span></span><button class="btn sm bad" data-a="delfield" data-id="${f.id}">Supprimer</button></div>`).join('') || '<span class="mute">Ajoute tes propres champs (texte, nombre, date, choix, oui/non) : ils apparaissent dans la fiche et dans le tableau.</span>'}<button class="btn sm" data-a="addfield" style="justify-self:start">＋ Nouveau champ</button></div>
   <div class="sec">Calculs et affichage</div>
-  <div class="card" style="display:grid;gap:12px"><div class="g2"><div class="f"><label>Taux de TVA (%)</label><input type="number" inputmode="decimal" data-s="tva" value="${esc(s.tva)}"></div><div class="f"><label>Devise</label><input type="text" data-s="devise" value="${esc(s.devise)}"></div></div>
+  <div class="card" style="display:grid;gap:12px"><div><div class="f"><label>Devise</label><input type="text" data-s="devise" value="${esc(s.devise)}"></div></div>
    <div class="f"><label>Thème</label><select data-s="theme">${[['auto', 'Automatique'], ['light', 'Clair'], ['dark', 'Sombre']].map(t => `<option value="${t[0]}" ${s.theme === t[0] ? 'selected' : ''}>${t[1]}</option>`).join('')}</select></div></div>
   <div class="sec">Sauvegarde</div>
   <div class="card" style="display:grid;gap:10px"><p class="mute" style="margin:0">Tes données restent dans ce téléphone. Aucun serveur, aucun mot de passe. Exporte régulièrement un fichier de secours et garde-le en lieu sûr (Drive, mail, ordinateur).${s.lastBackup ? ' Dernier export : ' + esc(dtfmt.format(new Date(s.lastBackup))) + '.' : ''}</p>
@@ -640,9 +715,9 @@ function rReglages() {
 }
 document.addEventListener('input', e => {
   const k = e.target.dataset && e.target.dataset.s; if (!k || !S) return;
-  S.settings[k] = k === 'tva' ? num(e.target.value) : e.target.value; save();
+  S.settings[k] = e.target.value; save();
 });
-document.addEventListener('change', e => { if (e.target.dataset && e.target.dataset.s === 'theme') { applyTheme(); } if (e.target.dataset && e.target.dataset.a === 'year') { S.settings.fAnnee = e.target.value; save(); rBilan(); } });
+document.addEventListener('change', e => { if (e.target.dataset && e.target.dataset.s === 'theme') { applyTheme(); } if (e.target.dataset && e.target.dataset.a === 'year') { S.settings.fAnnee = e.target.value; save(); render(); } });
 
 async function optEditor(k, i) {
   const o = i == null ? O('', PALETTE[(S.opts[k] || []).length % PALETTE.length]) : clone(S.opts[k][i]);
@@ -752,6 +827,9 @@ const ACT = {
   delfield: async t => { const f = S.fields.find(x => x.id === t.dataset.id); if (!(await yes(`Supprimer le champ « ${f.label} » et ses valeurs dans tous les projets ?`))) return; S.fields = S.fields.filter(x => x !== f); delete S.opts['cf_' + f.id]; S.projects.forEach(p => { delete p.cf[f.id]; }); save(); render(); },
   zoom: t => { applyZoom(t.dataset.z); render(); },
   fsm: () => stepZoom(-.1), fsp: () => stepZoom(.1),
+  ff: t => { S.settings.ff = t.dataset.v; save(); render(); },
+  fck: t => { const p = S.projects.find(q => q.id === t.dataset.id); if (!p) return; p[t.dataset.k] = !p[t.dataset.k]; save(); render(); },
+  fvers: t => addVersement(t.dataset.id),
   export: exportJson, csv: exportCsv, import: importFile,
   install: async () => { if (!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt = null; render(); }
 };
@@ -759,7 +837,7 @@ function keepOpen(k) { const idx = PARAMS.findIndex(p => p[0] === k); render(); 
 document.addEventListener('click', e => {
   if (e.target.closest('[data-grip]') || Date.now() - dragEnd < 500) return;
   const tgl = e.target.closest('[data-tg]');
-  if (tgl && D && sheetOpen) { const k = tgl.dataset.tg, on = !(k.startsWith('cf:') ? D.cf[k.slice(3)] : D[k]); setK(k, on); tgl.classList.toggle('on', on); if (k === 'tva') tgl.firstChild.textContent = 'TVA applicable (' + S.settings.tva + ' %)'; eRefresh(); return; }
+  if (tgl && D && sheetOpen) { const k = tgl.dataset.tg, on = !(k.startsWith('cf:') ? D.cf[k.slice(3)] : D[k]); setK(k, on); tgl.classList.toggle('on', on); eRefresh(); return; }
   const t = e.target.closest('[data-a]');
   if (!t || t.tagName === 'SELECT' || t.tagName === 'OPTION') return;
   const f = ACT[t.dataset.a]; if (f) { e.preventDefault(); f(t, e); }
