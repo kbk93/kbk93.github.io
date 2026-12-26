@@ -1,0 +1,9 @@
+<!DOCTYPE html><meta charset=utf-8><title>essai</title><pre id=o>start
+</pre><div id=p></div><script>
+var o=document.getElementById('o');function l(s){o.textContent+=s+'\n'}
+function img(n,u){return fetch(u).then(r=>{l(n+' '+r.status+' '+r.type+' '+r.headers.get('content-type'));return r.blob()}).then(b=>createImageBitmap(b)).then(b=>{var c=document.createElement('canvas');c.width=400;c.height=300;c.getContext('2d').drawImage(b,0,0,400,300*(b.height/b.width)/(3/4));c.getContext('2d').getImageData(0,0,9,9);l(n+' OK '+b.width+'x'+b.height);document.getElementById('p').append(n,c)}).catch(e=>l(n+' FAIL '+e.message))}
+var t='https://www.archdaily.com';
+fetch('https://api.microlink.io/?url='+encodeURIComponent(t)+'&screenshot=true').then(r=>{l('microlink '+r.status+' rem='+r.headers.get('x-rate-limit-remaining'));return r.json()}).then(j=>{l(JSON.stringify(j).slice(0,1500));return j.data.screenshot&&img('mlimg',j.data.screenshot.url)}).catch(e=>l('microlink FAIL '+e.message)).then(()=>l('END ml'));
+img('mshots','https://s.wordpress.com/mshots/v1/'+encodeURIComponent('https://www.dezeen.com')+'?w=1000&h=750').then(()=>l('END ms'));
+img('thum','https://image.thum.io/get/width/1000/crop/750/https://www.dezeen.com').then(()=>l('END th'));
+</script>
