@@ -346,7 +346,7 @@ function kanban(l) {
   const extra = [...new Set(l.map(p => p[k]).filter(v => v && !names.includes(v)))];
   const cols = [...names, ...extra];
   const none = l.filter(p => !p[k]);
-  const colHtml = (v, label, items, color) => `<div class="col" data-v="${esc(v)}"><h3>${color ? `<i style="width:10px;height:10px;border-radius:50%;background:${color}"></i>` : ''}${esc(label)}<small>${items.length}${items.some(p => p.hon !== '') ? ' · ' + fm(items.reduce((a, p) => a + total(p), 0)) : ''}</small></h3>${items.sort((a, b) => num(a.ord) - num(b.ord)).map(p => pCard(p, true)).join('')}</div>`;
+  const colHtml = (v, label, items, color) => `<div class="col" data-v="${esc(v)}"><h3>${color ? `<i style="width:10px;height:10px;border-radius:50%;background:${color}"></i>` : ''}${esc(label)}<small>${items.length}${items.some(p => aMontant(p) && !annule(p)) ? ' · ' + fm(items.reduce((a, p) => a + (annule(p) ? 0 : total(p)), 0)) : ''}</small></h3>${items.sort((a, b) => num(a.ord) - num(b.ord)).map(p => pCard(p, true)).join('')}</div>`;
   return `<div class="board" id="board">${none.length ? colHtml('', 'Non classé', none) : ''}${cols.map(v => colHtml(v, v, l.filter(p => p[k] === v), (opt(k, v) || {}).c)).join('')}<button class="addcol" data-a="addcol">＋ Colonne</button></div>`;
 }
 
@@ -368,7 +368,7 @@ let tsort = {i: 9, d: 1};
 function tableau(l) {
   const cols = colsDef();
   const rows = [...l].sort((a, b) => { const x = cols[tsort.i][2](a), y = cols[tsort.i][2](b); return (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), 'fr', {numeric: true})) * tsort.d; });
-  const sum = i => fm(rows.reduce((a, p) => a + cols[i][2](p), 0));
+  const sum = i => fm(rows.reduce((a, p) => a + (annule(p) ? 0 : cols[i][2](p)), 0)); // annulés jamais comptés
   const tot = {10: 1, 13: 1, 14: 1, 15: 1};
   return `<div class="tw"><table><thead><tr>${cols.map((c, i) => `<th class="${c[3] || ''}" data-a="tsort" data-i="${i}">${esc(c[0])}${tsort.i === i ? (tsort.d > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('')}</tr></thead>
   <tbody>${rows.map(p => `<tr class="r" data-a="open" data-id="${p.id}">${cols.map(c => `<td class="${c[3] || ''}">${c[1](p)}</td>`).join('')}</tr>`).join('')}</tbody>
@@ -614,7 +614,7 @@ function rFinancier() {
   const dec = act.filter(p => p.decl), nde = act.filter(p => !p.decl), tva = act.filter(p => p.tva);
   const avs = act.filter(p => num(p.avance) > paye(p) && !isDone(p));
   // versements reçus, classés par date de paiement
-  const vs = l.flatMap(p => (p.vers || []).filter(v => num(v.m)).map(v => ({p, d: v.d || '', m: num(v.m)}))).sort((a, b) => b.d.localeCompare(a.d));
+  const vs = act.flatMap(p => (p.vers || []).filter(v => num(v.m)).map(v => ({p, d: v.d || '', m: num(v.m)}))).sort((a, b) => b.d.localeCompare(a.d));
   const now = new Date(), ms = [];
   for (let i = 11; i >= 0; i--) { const d = new Date(now.getFullYear(), now.getMonth() - i, 1), k = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; ms.push({k, n: MOIS.format(d).replace('.', ''), v: r3(vs.filter(x => x.d.startsWith(k)).reduce((a, x) => a + x.m, 0))}); }
   const mx = Math.max(1, ...ms.map(m => m.v)), t12 = r3(ms.reduce((a, m) => a + m.v, 0));
@@ -669,7 +669,7 @@ function rBilan() {
   const scored = l.filter(p => p.score !== '' && p.score != null);
   const group = (k, nm) => {
     const NR = 'Non renseigné', keys = [...new Set(l.map(p => p[k] || NR))];
-    const rows = keys.map(n => ({n, c: l.filter(p => (p[k] || NR) === n)})).map(o => ({...o, v: sum(total, o.c)})).sort((a, b) => b.v - a.v);
+    const rows = keys.map(n => ({n, c: l.filter(p => (p[k] || NR) === n)})).map(o => ({...o, v: sum(total, o.c.filter(p => !annule(p)))})).sort((a, b) => b.v - a.v);
     const mx = Math.max(1, ...rows.map(r => r.v));
     return `<div class="sec">${nm}</div><div class="card hb">${rows.map(r => `<div><div class="l"><span>${esc(r.n)} <span class="mute">· ${r.c.length}</span></span><b>${fm(r.v)}</b></div><div class="bar2"><b style="width:${Math.round(r.v / mx * 100)}%;background:${(opt(k, r.n) || {c: 'var(--acc)'}).c}"></b></div></div>`).join('')}</div>`;
   };
