@@ -273,6 +273,7 @@
 </div>
 
 <script src="/compteur/admin-sync.js?v=2"></script>
+<script src="/kbk-affaires/auto-sync.js?v=1"></script>
 <script>
 (function () {
   var OWNER = 'kbk93', REPO = 'kbk93.github.io', BRANCH = 'main';
@@ -1205,6 +1206,8 @@
 
     // Sauvegarde automatique de l'appli Compteur (chiffrée, branche compteur-data, hors du site)
     setTimeout(function () { if (window.compteurBackup) window.compteurBackup(gh, token).catch(function () {}); }, 2500);
+    // Sauvegarde automatique de l'appli Affaires (chiffrée, branche affaires-data, hors du site)
+    setTimeout(function () { if (window.affairesBackup) window.affairesBackup(gh).catch(function () {}); }, 6000);
   }
 
   if (!window.crypto || !crypto.subtle) {

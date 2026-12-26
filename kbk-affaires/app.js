@@ -311,9 +311,12 @@ const fcount = () => ['cat', 'statut', 'type', 'etude', 'decl', 'paye', 'fini'].
 function rProjets() {
   const s = S.settings;
   $('#hacts').innerHTML = `<button class="ib" data-a="filters" aria-label="Filtres" style="position:relative">${svg('filter')}${fcount() ? `<span class="badge" style="position:absolute;top:-6px;right:-6px">${fcount()}</span>` : ''}</button>`;
-  const old = s.lastBackup ? dayDiff(s.lastBackup.slice(0, 10), todayS()) : 999;
+  // la date la plus récente entre l'export à la main et la sauvegarde automatique faite par AB
+  let auto = 0; try { auto = (JSON.parse(localStorage.getItem('kbk-aff-auto')) || {}).t || 0; } catch (e) {}
+  const lb = [s.lastBackup, auto ? new Date(auto).toISOString() : null].filter(Boolean).sort().pop();
+  const old = lb ? dayDiff(lb.slice(0, 10), todayS()) : 999;
   const firstAge = S.projects.length ? dayDiff(iso(new Date(Math.min(...S.projects.map(p => p.created || Date.now())))), todayS()) : 0;
-  const bk = S.projects.length && old > 14 && (s.lastBackup || firstAge >= 3) ? `<div class="banner"><span>${s.lastBackup ? 'Dernière sauvegarde il y a ' + old + ' jours.' : 'Aucune sauvegarde faite.'} Les données ne vivent que dans ce téléphone.</span><button class="btn sm pri" data-a="export">Sauvegarder</button></div>` : '';
+  const bk = S.projects.length && old > 14 && (lb || firstAge >= 3) ? `<div class="banner"><span>${lb ? 'Dernière sauvegarde il y a ' + old + ' jours.' : 'Aucune sauvegarde faite.'} Les données ne vivent que dans ce téléphone.</span><button class="btn sm pri" data-a="export">Sauvegarder</button></div>` : '';
   $('#main').innerHTML = `${bk}
   <div class="row"><input class="search" id="q" type="search" placeholder="Rechercher un projet, un client, une ville…" value="${esc(s.flt.q || '')}"></div>
   <div class="row" style="margin-top:10px"><div class="seg grow">${[['liste', 'Liste'], ['kanban', 'Kanban'], ['tableau', 'Tableau']].map(v => `<button data-a="view" data-v="${v[0]}" class="${s.view === v[0] ? 'on' : ''}">${v[1]}</button>`).join('')}</div></div>
