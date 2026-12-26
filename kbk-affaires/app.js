@@ -701,9 +701,9 @@ function importFile() {
   i.onchange = async () => {
     const f = i.files[0]; if (!f) return;
     let data; try { data = JSON.parse(await f.text()); if (!Array.isArray(data.projects)) throw 0; } catch (e) { toast('Fichier non reconnu.'); return; }
-    const r = !S.projects.length ? 'merge' : await choose('Importer', `${data.projects.length} projet(s) dans le fichier, ${S.projects.length} dans l'appli.`, [['Fusionner', 'merge', 'pri'], ['Remplacer tout', 'replace', 'bad']]);
+    const vide = !S.projects.length, r = vide ? 'replace' : await choose('Importer', `${data.projects.length} projet(s) dans le fichier, ${S.projects.length} dans l'appli.`, [['Fusionner', 'merge', 'pri'], ['Remplacer tout', 'replace', 'bad']]);
     if (!r) return;
-    if (r === 'replace') { if (!(await yes('Tout remplacer par le contenu du fichier ? Les données actuelles seront perdues.'))) return; S = migrate(data); }
+    if (r === 'replace') { if (!vide && !(await yes('Tout remplacer par le contenu du fichier ? Les données actuelles seront perdues.'))) return; S = migrate(data); }
     else {
       const inc = migrate(clone(data));
       // même projet = même identifiant, ou même N° d'affaire : on met à jour au lieu de créer un doublon
