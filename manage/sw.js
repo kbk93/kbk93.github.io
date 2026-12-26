@@ -3,9 +3,9 @@
      is there at once), and from the phone when the network is slow or missing;
    - « Partager › AB » from the gallery or YouTube: what is shared waits here until the app takes it.
    Only the app's own files are kept, never GitHub's answers nor the key. */
-const V = 'ab-v2', SHARE = 'ab-share';
+const V = 'ab-v3', SHARE = 'ab-share';
 const SHELL = ['/manage/', '/manage/app.css?v=2', '/manage/app.js?v=2', '/manage/manage.js?v=11', '/manage/studio.js?v=7',
-  '/compteur/admin-sync.js?v=2', '/manage/icons/ab-192.png'];
+  '/compteur/admin-sync.js?v=2', '/manage/icons/logo-192.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
