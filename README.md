@@ -47,12 +47,11 @@ le téléphone, puis envoie en un seul commit : l'image et sa miniature dans
 
 `assets/google.js` ouvre Manage, les pages privées (`assets/gate.js` : Inspirations, Daft) et
 l'appli Affaires. Seul `EMAIL` (karimbenkhalifa@gmail.com) entre. `CLIENT` est l'identifiant
-public de l'appli « AB » dans son Google Cloud (origine autorisée : https://benkhalifa.tn, API
-Google Drive activée, permission `drive.appdata`). Le « coffre » est un petit fichier dans le
-dossier caché de l'appli, dans son Google Drive : `gh` (clé GitHub fine-grained, « Contents :
-Read and write » sur ce dépôt), `aff` (clé qui chiffre les données d'Affaires), `sync` (clé de
-la sauvegarde du Compteur). Ne jamais effacer ces données de l'appli dans Google Drive :
-les projets d'Affaires deviendraient illisibles. La clé GitHub n'est plus écrite sur le téléphone.
+public de l'appli « AB » dans son Google Cloud (origine autorisée : https://benkhalifa.tn,
+permissions `openid email` seulement). Rien n'est stocké dans son Google Drive. La clé GitHub
+(fine-grained, « Contents : Read and write » sur ce dépôt) reste dans le navigateur, chiffrée
+avec une clé que le navigateur ne montre pas ; s'il est vidé, il faut la recoller une fois.
+Affaires fait pareil pour ses données (`gkey`).
 Sauvegarde du Compteur illisible = gardée à côté (`compteur-ancien-*.json`), jamais écrasée.
 
 Arts est rangé en collections (Palestine 🇵🇸, Orient & miniatures, Patterns & tiles,

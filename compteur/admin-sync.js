@@ -35,11 +35,9 @@
     return { data: out, pulled: pulled, push: push };
   }
 
-  // secret : clé de sauvegarde rangée dans le Google Drive de Karim, qui ne change pas quand la
-  // clé GitHub change. Les anciennes sauvegardes étaient chiffrées avec la clé GitHub.
-  window.compteurBackup = async function (gh, token, secret) {
+  window.compteurBackup = async function (gh, token) {
     var old = null;
-    if (!window.crypto || !crypto.subtle || !token || !secret) return;
+    if (!window.crypto || !crypto.subtle || !token) return;
     var local = null;
     try { local = JSON.parse(localStorage.getItem(LS) || 'null'); } catch (e) {}
     local = local || { events: {}, cats: {}, settings: {} };
@@ -53,11 +51,7 @@
         var f = await gh('/contents/' + FILE + '?ref=' + REF);
         sha = f.sha;
         var text = f.content ? dec.decode(unb64(f.content)) : dec.decode(unb64((await gh('/git/blobs/' + f.sha)).content));
-        try { remote = await open(text, secret); }
-        catch (e) {
-          old = f.content || b64(enc.encode(text));   // pas encore avec la nouvelle clé
-          try { remote = await open(text, token); } catch (e2) { remote = null; }
-        }
+        try { remote = await open(text, token); } catch (e) { old = f.content || b64(enc.encode(text)); } // clé GitHub changée
       } catch (e) { if (e.status !== 404) throw e; }
     }
 
@@ -71,10 +65,10 @@
     }
 
     // 3. envoi si la sauvegarde n'est pas à jour
-    if (m.push || !remote || old) {
+    if (m.push || !remote) {
       // ancienne sauvegarde illisible : on la garde à côté, on ne l'écrase jamais
-      if (old && !remote) await gh('/contents/compteur-ancien-' + Date.now() + '.json', { method: 'PUT', body: { message: 'Compteur : ancienne sauvegarde gardée', content: old.replace(/\s/g, ''), branch: REF } });
-      var content = b64(enc.encode(await seal(m.data, secret))), msg = 'Compteur : sauvegarde automatique';
+      if (old) await gh('/contents/compteur-ancien-' + Date.now() + '.json', { method: 'PUT', body: { message: 'Compteur : ancienne sauvegarde gardée', content: old.replace(/\s/g, ''), branch: REF } });
+      var content = b64(enc.encode(await seal(m.data, token))), msg = 'Compteur : sauvegarde automatique';
       if (!branch) {
         var blob = await gh('/git/blobs', { method: 'POST', body: { content: content, encoding: 'base64' } });
         var tree = await gh('/git/trees', { method: 'POST', body: { tree: [{ path: FILE, mode: '100644', type: 'blob', sha: blob.sha }] } });

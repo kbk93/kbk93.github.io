@@ -4,17 +4,14 @@
 // - Sign-in: Google Identity Services, in a Google window. This page never sees a password.
 //   CLIENT is the public id of the "AB" app in Karim's Google Cloud (not a secret).
 // - Only EMAIL gets in: the address is asked to Google itself with the fresh token.
-// - The safe: one small file in the hidden app folder of Karim's own Google Drive
-//   (drive.appdata: this app sees that file and nothing else in the Drive). It holds the
-//   GitHub key of Manage and the key that encrypts the data of Affaires, so both survive
-//   a cleaned browser or a new phone. Nothing secret is in the repo.
+// - The safe: what must stay secret (the GitHub key of Manage) stays in this browser only,
+//   encrypted with a key the browser itself refuses to show. Nothing on Google Drive, nothing
+//   secret in the repo. If the browser data is erased, the GitHub key has to be pasted again.
 (function () {
   var CLIENT = '';
   var EMAIL = 'karimbenkhalifa@gmail.com';
-  var DRIVE = 'https://www.googleapis.com/auth/drive.appdata';
-  var FILES = 'https://www.googleapis.com/drive/v3/files', UP = 'https://www.googleapis.com/upload/drive/v3/files';
-  var NAME = 'kbk-coffre.json', FLAG = 'kbk-google-ok';
-  var loading = null, tok = null, fileId = null;
+  var FLAG = 'kbk-google-ok';
+  var loading = null, tok = null;
 
   function fail(code) { var e = new Error(code); e.g = code; return e; }
 
@@ -37,13 +34,13 @@
     opts.headers = Object.assign({ Authorization: 'Bearer ' + tok }, opts.headers || {});
     opts.cache = 'no-store';
     return fetch(url, opts).then(function (r) {
-      if (!r.ok) throw fail(r.status === 401 ? 'expired' : 'drive');
+      if (!r.ok) throw fail('refused');
       return r.json();
     }, function () { throw fail('net'); });
   }
 
-  // To be called straight from a tap. safe = true also opens the safe.
-  function signIn(safe) {
+  // To be called straight from a tap.
+  function signIn() {
     if (!CLIENT) return Promise.reject(fail('setup'));
     if (!(window.google && google.accounts && google.accounts.oauth2)) {
       return ready().then(function () { throw fail('again'); });
@@ -51,16 +48,15 @@
     return new Promise(function (res, rej) {
       google.accounts.oauth2.initTokenClient({
         client_id: CLIENT, login_hint: EMAIL, prompt: '',
-        scope: 'openid email' + (safe ? ' ' + DRIVE : ''),
+        scope: 'openid email',
         callback: function (r) {
           if (!r || r.error || !r.access_token) return rej(fail('refused'));
-          if (safe && !google.accounts.oauth2.hasGrantedAllScopes(r, DRIVE)) return rej(fail('box'));
           res(r.access_token);
         },
         error_callback: function (e) { rej(fail(e && e.type === 'popup_failed_to_open' ? 'popup' : 'closed')); }
       }).requestAccessToken();
     }).then(function (t) {
-      tok = t; fileId = null;
+      tok = t;
       return call('https://www.googleapis.com/oauth2/v3/userinfo');
     }).then(function (u) {
       var v = u.email_verified === true || u.email_verified === 'true';
@@ -70,28 +66,38 @@
     });
   }
 
-  function find() {
-    return call(FILES + '?spaces=appDataFolder&orderBy=createdTime&fields=files(id)&q=' + encodeURIComponent("name='" + NAME + "'"))
-      .then(function (r) { fileId = r.files && r.files.length ? r.files[0].id : null; return fileId; });
+  // ---- the safe (IndexedDB of this browser) ----
+  function db(mode, run) {
+    return new Promise(function (res, rej) {
+      var o = indexedDB.open('kbk-coffre', 1);
+      o.onupgradeneeded = function () { o.result.createObjectStore('kv'); };
+      o.onerror = function () { rej(fail('store')); };
+      o.onsuccess = function () {
+        var d = o.result, t = d.transaction('kv', mode), q = run(t.objectStore('kv'));
+        t.oncomplete = function () { d.close(); res(q && q.result); };
+        t.onerror = t.onabort = function () { d.close(); rej(fail('store')); };
+      };
+    });
   }
   function readSafe() {
-    return find().then(function (id) { return id ? call(FILES + '/' + id + '?alt=media') : {}; });
-  }
-  // Reads, changes only the given keys, writes, then reads again to be sure it is kept.
-  function writeSafe(patch) {
-    return readSafe().then(function (old) {
-      var body = JSON.stringify(Object.assign({}, old, patch));
-      var made = fileId ? Promise.resolve(fileId) : call(FILES + '?fields=id', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: NAME, parents: ['appDataFolder'], mimeType: 'application/json' })
-      }).then(function (f) { return (fileId = f.id); });
-      return made.then(function (id) {
-        return call(UP + '/' + id + '?uploadType=media&fields=id', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: body });
-      });
-    }).then(readSafe).then(function (now) {
-      Object.keys(patch).forEach(function (k) { if (now[k] !== patch[k]) throw fail('drive'); });
-      return now;
+    return db('readonly', function (s) { return s.get('safe'); }).then(function (b) {
+      if (!b) return {};
+      return crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.iv }, b.key, b.ct)
+        .then(function (p) { return JSON.parse(new TextDecoder().decode(p)); });
     });
+  }
+  function writeSafe(patch) {
+    var iv = crypto.getRandomValues(new Uint8Array(12)), key, now;
+    // asks the browser not to clean this site by itself when the phone runs out of space
+    try { navigator.storage.persist().catch(function () {}); } catch (e) {}
+    return readSafe().then(function (old) {
+      now = Object.assign({}, old, patch);
+      return crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+    }).then(function (k) {
+      key = k;
+      return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, k, new TextEncoder().encode(JSON.stringify(now)));
+    }).then(function (ct) { return db('readwrite', function (s) { return s.put({ key: key, iv: iv, ct: ct }, 'safe'); }); })
+      .then(readSafe);
   }
 
   function owner() { try { return localStorage.getItem(FLAG) === '1'; } catch (e) { return false; } }
@@ -100,9 +106,9 @@
   var SAY = {
     fr: { setup: 'La connexion Google n’est pas encore branchée.', net: 'Pas de réseau, ou Google ne répond pas. Réessaie.',
       again: 'Google est prêt, touche encore une fois.', refused: 'Google n’a pas donné l’accès. Réessaie.',
-      box: 'Il manque une autorisation : recommence et coche la case Google Drive.', popup: 'Le téléphone a bloqué la fenêtre Google. Autorise les pop-ups pour ce site.',
-      closed: 'Fenêtre Google fermée. Réessaie.', who: 'Ce compte Google n’a pas accès.', expired: 'La connexion Google a expiré. Reconnecte-toi.',
-      drive: 'Google Drive n’a pas répondu comme prévu. Réessaie.' },
+      popup: 'Le téléphone a bloqué la fenêtre Google. Autorise les pop-ups pour ce site.',
+      closed: 'Fenêtre Google fermée. Réessaie.', who: 'Ce compte Google n’a pas accès.',
+      store: 'Ce navigateur refuse d’enregistrer (navigation privée ?). Ouvre la page dans une fenêtre normale.' },
     en: { net: 'No connection, or Google is not answering. Try again.', again: 'Ready: tap once more.', popup: 'The Google window was blocked. Allow pop-ups for this site.',
       closed: 'Google window closed. Try again.', who: 'This Google account has no access.', other: 'Sign-in failed. Try again.' },
     ar: { net: 'لا يوجد اتصال، حاول مرة أخرى.', again: 'جاهز، اضغط مرة أخرى.', popup: 'تم حظر نافذة Google. اسمح بالنوافذ المنبثقة.',

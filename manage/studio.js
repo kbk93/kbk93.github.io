@@ -733,7 +733,7 @@
   function setView() {
     return crumbs([['Réglages', '']]) +
       '<div class="box"><p class="group">Connexion</p><p class="small">Manage, Daft, Inspirations et Affaires s’ouvrent avec ton compte Google (karimbenkhalifa@gmail.com). Aucun mot de passe.</p></div>' +
-      '<div class="box"><p class="group">Clé GitHub</p><p class="small">Rangée dans ton Google Drive. Si elle a expiré, colle la nouvelle ici : elle remplacera l’ancienne.</p>' +
+      '<div class="box"><p class="group">Clé GitHub</p><p class="small">Rangée sur ce téléphone, chiffrée. Si elle a expiré, colle la nouvelle ici : elle remplacera l’ancienne.</p>' +
       confirmBtn('setKey', 'Changer de clé GitHub', 'Oui, mettre une nouvelle clé') + '</div>' +
       '<div class="box"><p class="group">Le site</p>' +
       '<button type="button" class="btn2" data-a="rebuild">⟳ Reconstruire tout le site</button>' +

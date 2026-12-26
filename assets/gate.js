@@ -43,7 +43,7 @@
     btn.addEventListener('click', function () {
       if (!G) return location.reload();
       err.textContent = '…'; btn.disabled = true;
-      G.signIn(false).then(function () {
+      G.signIn().then(function () {
         box.remove();
         root.classList.remove('cat-locked');
         // the slideshow measures its frame: let it know the page is visible now

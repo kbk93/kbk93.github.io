@@ -310,11 +310,11 @@
     <p class="small">Seul karimbenkhalifa@gmail.com peut entrer.</p>
   </section>
 
-  <!-- Once: the GitHub key, then kept in Karim's Google Drive -->
+  <!-- Once: the GitHub key, then kept on this phone -->
   <section id="setup" class="gate hidden">
     <p class="eyebrow">AB · Manage</p>
     <h1>Ta clé GitHub</h1>
-    <p class="sub">Colle-la une seule fois. Elle sera rangée dans ton Google Drive, et tu n’auras plus à la remettre, même sur un autre téléphone.</p>
+    <p class="sub">Colle-la une seule fois. Elle reste sur ce téléphone, chiffrée. Ensuite, tu entres avec Google, c’est tout.</p>
     <div id="setupMsg"></div>
     <div class="box">
       <label for="token">Clé GitHub</label>
@@ -1335,9 +1335,8 @@
   });
 
   // ---------- connection ----------
-  // Google opens the safe in Karim's Drive (assets/google.js); the GitHub key is in it.
-  // It is only kept in memory here, never written on the phone.
-  var GO = window.KBKGoogle, secret = null;
+  // Google says who is there, then the safe of this browser (assets/google.js) gives the GitHub key.
+  var GO = window.KBKGoogle;
   function keyError(e) {
     return e.g ? GO.text(e) : e.net ? 'Pas de réseau, ou GitHub ne répond pas. Réessaie.'
       : e.message === 'nopush' ? 'Cette clé ne peut pas modifier le site. Vérifie qu’elle a bien le droit « Contents : Read and write » sur kbk93.github.io.'
@@ -1349,29 +1348,22 @@
     if (!tok) return msg('setupMsg', 'err', 'Colle ta clé GitHub.');
     msg('setupMsg', 'info', 'Vérification de la clé…'); btn.disabled = true;
     checkToken(tok).then(function () {
-      msg('setupMsg', 'info', 'Je la range dans ton Google Drive…');
+      msg('setupMsg', 'info', 'Je la range…');
       return GO.writeSafe({ gh: tok });
-    }).then(function (safe) {
-      secret = safe.sync;
+    }).then(function () {
       try { localStorage.removeItem('kbk-admin-key'); } catch (e) {}   // old key locked with a password
       $('token').value = ''; msg('setupMsg'); enter();
     }).catch(function (e) {
       token = null;
-      if (e.g === 'expired') { show('login'); return msg('loginMsg', 'err', GO.text(e)); }
       msg('setupMsg', 'err', keyError(e));
     }).then(function () { btn.disabled = false; });
   });
 
   $('gIcon').innerHTML = GO.ICON;
   $('loginBtn').addEventListener('click', function () {
-    var btn = $('loginBtn'), safe;
+    var btn = $('loginBtn');
     msg('loginMsg', 'info', 'Ouverture…'); btn.disabled = true;
-    GO.signIn(true).then(GO.readSafe).then(function (s) {
-      safe = s;
-      if (safe.sync) return;
-      return GO.writeSafe({ sync: b64(crypto.getRandomValues(new Uint8Array(32))) }).then(function (n) { safe = n; });
-    }).then(function () {
-      secret = safe.sync;
+    GO.signIn().then(GO.readSafe).then(function (safe) {
       if (!safe.gh) { msg('loginMsg'); msg('setupMsg'); return show('setup'); }
       return checkToken(safe.gh).then(function () { msg('loginMsg'); enter(); }, function (e) {
         token = null;
@@ -1383,7 +1375,7 @@
   });
   $('logoutBtn').addEventListener('click', function () {
     if (busy) return;
-    token = secret = null; GO.forget(); show('login');
+    token = null; GO.forget(); show('login');
   });
 
   function enter() {
@@ -1398,7 +1390,7 @@
     readText('build/data/categories.json', BRANCH).then(function (t) { applyCats(JSON.parse(t)); renderCats(); renderList(); }, function () {});
 
     // Sauvegarde automatique de l'appli Compteur (chiffrée, branche compteur-data, hors du site)
-    setTimeout(function () { if (window.compteurBackup) window.compteurBackup(gh, token, secret).catch(function () {}); }, 2500);
+    setTimeout(function () { if (window.compteurBackup) window.compteurBackup(gh, token).catch(function () {}); }, 2500);
   }
 
   if (!window.crypto || !crypto.subtle) {

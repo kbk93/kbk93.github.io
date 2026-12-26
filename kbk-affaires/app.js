@@ -233,14 +233,14 @@ async function loadData() {
   if (!blob) { S = defaults(); return true; }
   try { S = migrate(await unseal(blob)); const prev = await kvGet('data'); await kvSet('data_prev', prev); return true; } catch (e) { return false; }
 }
-/* La clé qui chiffre les données est rangée dans le Google Drive de Karim (assets/google.js).
-   Le téléphone en garde une copie non lisible (devkey) : l'appli s'ouvre donc aussi hors ligne. */
-const importRaw = raw => crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']);
+/* Google dit qui est là (assets/google.js). Les données restent dans ce téléphone, chiffrées avec
+   une clé que le navigateur garde sans la montrer (gkey) : l'appli s'ouvre aussi hors ligne.
+   « Verrouiller » (locked) redemande Google. */
 const kvPut = async o => { const d = await idb; return new Promise((res, rej) => { const t = d.transaction('kv', 'readwrite'), s = t.objectStore('kv'); for (const k in o) s.put(o[k], k); t.oncomplete = res; t.onerror = t.onabort = () => rej(t.error); }); };
-async function driveKey() {
-  let safe = await KBKGoogle.readSafe();
-  if (!safe.aff) safe = await KBKGoogle.writeSafe({aff: b64(crypto.getRandomValues(new Uint8Array(32)))});
-  return importRaw(unb64(safe.aff));
+async function phoneKey() {
+  let k = await kvGet('gkey');
+  if (!k) { k = await crypto.subtle.generateKey({name: 'AES-GCM', length: 256}, false, ['encrypt', 'decrypt']); await kvPut({gkey: k}); }
+  return k;
 }
 // S est chargé : on le rechiffre avec la clé Google. Tout s'écrit d'un coup, ou rien.
 async function moveToGoogle(k) {
@@ -255,8 +255,8 @@ $('#gobtn').addEventListener('click', async () => {
   if (!window.KBKGoogle) return lockMsg('Pas de réseau. Recharge la page une fois connecté.');
   btn.disabled = true; lockMsg('Ouverture…');
   try {
-    await KBKGoogle.signIn(true);
-    gkey = await driveKey();
+    await KBKGoogle.signIn();
+    gkey = await phoneKey();
     KEY = gkey;
     if (await loadData()) { await kvPut({devkey: gkey, meta: {google: 1}}); lockMsg(); return start(); }
     KEY = null;
@@ -774,7 +774,7 @@ function importFile() {
 // Appli encore ouverte avec l'ancien verrou : on passe à Google sans rien demander d'autre.
 async function linkGoogle() {
   if (!window.KBKGoogle) return toast('Il faut du réseau pour ça.');
-  try { await KBKGoogle.signIn(true); await moveToGoogle(await driveKey()); GLINK = true; render(); toast('Relié à ton compte Google'); }
+  try { await KBKGoogle.signIn(); await moveToGoogle(await phoneKey()); GLINK = true; render(); toast('Relié à ton compte Google'); }
   catch (x) { toast(KBKGoogle.text(x)); }
 }
 
