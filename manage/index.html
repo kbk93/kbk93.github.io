@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="/manage/icons/ab-192.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600;700&family=Labrada:wght@600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/manage/app.css?v=1">
+<link rel="stylesheet" href="/manage/app.css?v=2">
 <script>try { var z = +localStorage.getItem('ab-size'); if (z) document.documentElement.style.fontSize = z + 'px'; } catch (e) {}</script>
 </head>
 <body>
@@ -23,6 +23,7 @@
 
   <!-- First time on this phone: password + GitHub key -->
   <section id="setup" class="gate hidden">
+    <span class="az" role="group" aria-label="Taille du texte"><button type="button" data-size="-1" aria-label="Texte plus petit">A−</button><button type="button" data-size="1" aria-label="Texte plus grand">A+</button></span>
     <img class="gatelogo" src="/manage/icons/ab-192.png" alt="" width="84" height="84">
     <h1>AB</h1>
     <p class="sub">La clé GitHub n’est plus dans ce navigateur. Colle-la une fois, ensuite ton mot de passe suffira.</p>
@@ -39,6 +40,7 @@
 
   <!-- Next times: just the password -->
   <section id="login" class="gate hidden">
+    <span class="az" role="group" aria-label="Taille du texte"><button type="button" data-size="-1" aria-label="Texte plus petit">A−</button><button type="button" data-size="1" aria-label="Texte plus grand">A+</button></span>
     <img class="gatelogo" src="/manage/icons/ab-192.png" alt="" width="84" height="84">
     <h1>AB</h1>
     <p class="sub">Ton site, dans ta poche.</p>
@@ -55,8 +57,10 @@
     <header class="top">
       <button class="round hidden" id="backBtn" type="button" aria-label="Retour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg></button>
       <h1 id="mainTitle">Accueil</h1>
-      <button class="live hidden" id="live" type="button"></button>
+      
+      <span class="az" role="group" aria-label="Taille du texte"><button type="button" data-size="-1" aria-label="Texte plus petit">A−</button><button type="button" data-size="1" aria-label="Texte plus grand">A+</button></span>
       <a class="round" href="/" target="_blank" rel="noopener" aria-label="Voir le site"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5H6.5A2.5 2.5 0 0 0 4 7.5v10A2.5 2.5 0 0 0 6.5 20h10a2.5 2.5 0 0 0 2.5-2.5V14"/><path d="M14 4h6v6M20 4l-9 9"/></svg></a>
+      <i class="live hidden" id="live" role="status"></i>
     </header>
     <p class="offline hidden" id="offline">Hors ligne. Tu peux préparer, mais il faut du réseau pour publier.</p>
 
@@ -1202,6 +1206,6 @@
 <script>try { localStorage.setItem('kbk-owner', '1'); } catch (e) {}</script>
 <script src="/manage/manage.js?v=11"></script>
 <script src="/manage/studio.js?v=7"></script>
-<script src="/manage/app.js?v=1"></script>
+<script src="/manage/app.js?v=2"></script>
 </body>
 </html>

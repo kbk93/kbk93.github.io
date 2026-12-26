@@ -41,7 +41,7 @@ retirées. Le résultat est exactement celui du script lancé à la main.
 
 `/manage/` est une appli installable (Chrome › Installer), pour Karim seul : même mot de passe,
 même clé GitHub chiffrée sur le téléphone. Les outils décrits ci-dessus n'ont pas changé ; autour :
-- `manage/app.css` : toute l'allure (tout en `rem`, A− / A+ dans Plus change la taille) ;
+- `manage/app.css` : toute l'allure (tout en `rem`, A− / A+, en haut de chaque écran, change la taille) ;
 - `manage/app.js` : accueil (recherche dans tout ce qui est en ligne, dernières publications,
   brouillon, état du site), bouton « + », onglet Plus, bouton retour d'Android, installation,
   raccourcis (`?go=images|article|video|man`), suivi « en ligne » après chaque commit

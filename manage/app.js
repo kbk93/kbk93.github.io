@@ -85,15 +85,11 @@
     lastRun().then(function (r) {
       // a later change may have replaced this one: the last update is the one that counts
       if (!r || (r.head_sha !== live.sha && live.n < 6) || r.status !== 'completed') return false;
-      if (r.conclusion === 'success') { lastAt = r.updated_at; chip('on', 'En ligne ✓'); setTimeout(function () { if (live.state === 'on') chip('', ''); }, 12000); return true; }
-      if (r.conclusion === 'failure') { chip('bad', 'Pas en ligne'); return true; }
+      if (r.conclusion === 'success') { lastAt = r.updated_at; chip('on', 'En ligne'); if (!K.isBusy()) toast('ok', 'C’est en ligne ✓'); setTimeout(function () { if (live.state === 'on') chip('', ''); }, 12000); return true; }
+      if (r.conclusion === 'failure') { chip('bad', 'Pas en ligne'); toast('err', 'GitHub n’a pas réussi à mettre le site à jour. Ton travail est bien enregistré : va dans Site › Reconstruire tout le site pour relancer.'); return true; }
       return false;
     }).catch(function () { return false; }).then(function (end) { if (!end) live.timer = setTimeout(follow, 12000); });
   }
-  $('live').addEventListener('click', function () {
-    if (live.state === 'bad') toast('err', 'GitHub n’a pas réussi à mettre le site à jour. Ton travail est bien enregistré : va dans Site › Reconstruire tout le site pour relancer.');
-    else if (live.state === 'wait') toast('info', 'Ton changement est enregistré. Le site se met à jour, ça prend 1 à 2 minutes.');
-  });
 
   // =====================================================================
   // Accueil
@@ -209,7 +205,7 @@
       row('data-go="design"', I.design, 'Design', 'Couleurs, polices, formes') + row('data-go="hist"', I.hist, 'Historique', 'Annuler un changement, revenir en arrière') +
       row('data-go="files"', I.files, 'Fichiers', 'Tout ce qui compose le site') + link('/stats/', I.stats, 'Statistiques', 'Visites et pages les plus vues') + '</div>' +
       '<h3>Mes autres applis</h3><div class="list">' + link('/kbk-affaires/', I.work, 'Affaires', 'Projets d’architecture') + link('/compteur/', I.clock, 'Compteur', 'Les jours qui comptent') + '</div>' +
-      '<h3>L’appli</h3><div class="list"><div class="lrow">' + I.text + '<span>Taille du texte</span><span class="sizes"><button type="button" data-size="-1" aria-label="Réduire">A−</button><button type="button" data-size="1" aria-label="Agrandir">A+</button></span></div>' +
+      '<h3>L’appli</h3><div class="list">' +
       (standalone() ? '' : row('data-x="install"', I.down, 'Installer sur le téléphone')) +
       row('data-go="set"', I.set, 'Réglages', 'Mot de passe, clé GitHub') + row('data-x="logout"', I.out, 'Se déconnecter') + '</div>';
   }
