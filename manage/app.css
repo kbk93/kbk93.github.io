@@ -295,5 +295,7 @@ input[type=range] { width: 100%; margin: 0 0 1rem; accent-color: var(--green); h
 .lkacts { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; } .lkrow .cats { margin-bottom: .3rem; } .lkrow > .lkacts { margin-bottom: .8rem; } .lkacts label.link { margin: 0; }
 .lkrow .addr { overflow-wrap: anywhere; } .lkrm { color: var(--red); }
 .lkon > .lkacts { grid-column: 1 / -1; gap: .4rem; } .lkbusy { opacity: .6; pointer-events: none; }
+.lkcat { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem .8rem; padding: .5rem 0; border-bottom: 1px solid var(--line); } .lkcat small { color: var(--muted); }
+.lkc { margin-bottom: .8rem; }
 .mlist .lkrow { background: #f4f7f5; box-shadow: none; margin: 0; }
 .lkon .btn2.sm { padding: .3rem .65rem; min-width: 2.4rem; font-size: .92rem; }

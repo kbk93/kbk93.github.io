@@ -1,8 +1,10 @@
 /* /manage/links.js — AB, « Publier › Liens »: the cards of the page Read › Links.
  *
  * Data: build/data/links.json, a list (first = first on the page) of
- *   { id, url, host, title, text, image }     image: '' = empty card in the style of the site
- * One action = one commit: links.json, read/links/index.html (between <!--links--> and
+ *   { id, url, host, title, text, image, cat }     image: '' = empty card in the style of the site
+ * Categories: build/data/link-cats.json, { slug, en, fr, ar } or { slug, name } (made or renamed here).
+ * Every link has one. On the page: one section per category, the one with the newest link first.
+ * One action = one commit: links.json, link-cats.json, read/links/index.html (between <!--links--> and
  * <!--/links-->) and the pictures. block() writes the same markup as links_block() in
  * build/build.py: keep them in step.
  *
@@ -12,7 +14,7 @@
  */
 (function () {
   'use strict';
-  var PAGE = 'read/links/index.html', DATA = 'build/data/links.json', HUB = 'read', SLUG = 'links';
+  var PAGE = 'read/links/index.html', DATA = 'build/data/links.json', CDATA = 'build/data/link-cats.json', HUB = 'read', SLUG = 'links';
   var OPEN = '<!--links-->', CLOSE = '<!--/links-->', INK = [31, 92, 57], W = 800, H = 500;
   function esc(s) { return window.KBKPure.esc(s == null ? '' : s); }
 
@@ -23,11 +25,33 @@
     return '<a class="lk" href="' + esc(l.url) + '" target="_blank" rel="noopener">' + pic +
       (l.text ? '<span class="lk-txt" dir="auto">' + esc(l.text) + '</span>' : '') + '<small translate="no">' + esc(l.host) + ' ↗</small></a>';
   }
-  function block(list) { return OPEN + (list.length ? '<div class="lks">' + list.map(card).join('') + '</div>' : '') + CLOSE; }
-  function put(html, list) {
+  // [{ c: category, items: [links] }], empty ones left out, newest link first
+  function groups(list, cats) {
+    function catOf(l) { return cats.some(function (c) { return c.slug === l.cat; }) ? l.cat : 'misc'; }
+    return cats.map(function (c) {
+      var items = list.filter(function (l) { return catOf(l) === c.slug; });
+      return { c: c, items: items, last: items.reduce(function (m, l) { return l.id > m ? l.id : m; }, '') };
+    }).filter(function (g) { return g.items.length; }).sort(function (a, b) { return a.last < b.last ? 1 : a.last > b.last ? -1 : 0; });
+  }
+  function heading(c) {
+    return c.en ? '<h2 translate="no" data-t-en="' + esc(c.en) + '" data-t-fr="' + esc(c.fr) + '" data-t-ar="' + esc(c.ar) + '" lang="en">' + esc(c.en) + '</h2>' : '<h2 dir="auto">' + esc(c.name) + '</h2>';
+  }
+  function block(list, cats) {
+    return OPEN + groups(list, cats).map(function (g) { return heading(g.c) + '<div class="lks">' + g.items.map(card).join('') + '</div>'; }).join('') + CLOSE;
+  }
+  // both files as they are at one commit
+  function readAll(ref) {
+    return Promise.all([DATA, CDATA].map(function (p) {
+      return window.KBK.readText(p, ref).then(JSON.parse, function (e) { if (e.status === 404) return []; throw e; });
+    })).then(function (t) {
+      if (!t[1].some(function (c) { return c.slug === 'misc'; })) t[1].push({ slug: 'misc', en: 'Misc', fr: 'Divers', ar: 'متفرقات' });
+      return { links: t[0], cats: t[1] };
+    });
+  }
+  function put(html, list, cats) {
     var a = html.indexOf(OPEN), b = html.indexOf(CLOSE);
     if (a < 0 || b < a) { var e = new Error('La page Links n’existe plus sur le site.'); e.own = true; throw e; }
-    return html.slice(0, a) + block(list) + html.slice(b + CLOSE.length);
+    return html.slice(0, a) + block(list, cats) + html.slice(b + CLOSE.length);
   }
   function isPage(hub, slug) { return hub === HUB && slug === SLUG; }
 
@@ -87,12 +111,12 @@
     }).then(function () { return out; });
   }
 
-  window.KBKLinks = { block: block, isPage: isPage, urlsIn: urlsIn, mono: mono, DATA: DATA, open: open, add: add };
+  window.KBKLinks = { block: block, readAll: readAll, isPage: isPage, urlsIn: urlsIn, mono: mono, open: open, add: add };
 
   // =====================================================================
   // The screen
   // =====================================================================
-  var K, box, news = [], L = null, edit = null, seq = 0, queue = Promise.resolve(), sure = null, RAW = 'https://raw.githubusercontent.com/kbk93/kbk93.github.io/main';
+  var K, box, news = [], L = null, C = [], ren = null, edit = null, seq = 0, queue = Promise.resolve(), sure = null, RAW = 'https://raw.githubusercontent.com/kbk93/kbk93.github.io/main';
   function $(id) { return document.getElementById(id); }
   function say(kind, t, link) { K.msg('pubMsg', kind, t, link); }
   function s(n) { return n > 1 ? 's' : ''; }
@@ -103,7 +127,7 @@
     draw();
   }
   function load() {
-    return K.readText(DATA, 'main').then(JSON.parse, function (e) { if (e.status === 404) return []; throw e; }).then(function (v) { L = v; drawOn(); }, function () {
+    return readAll('main').then(function (v) { L = v.links; C = v.cats.concat(C.filter(function (c) { return c.fresh; })); draw(); }, function () {
       $('lkOn').innerHTML = '<p class="small">Impossible de lire les liens déjà en ligne. Vérifie ton réseau.</p><button type="button" class="btn2" data-l="reload">Réessayer</button>';
     });
   }
@@ -113,11 +137,13 @@
       '<label for="lkIn">Un lien, ou plusieurs d’un coup</label><textarea id="lkIn" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="https://…"></textarea>' +
       '<button type="button" class="btn2" data-l="add">Ajouter à la liste</button></div>' +
       '<div id="lkNew"></div><div class="actionbar"><button type="button" class="btn" id="lkPub" data-l="pub"></button></div>' +
-      '<div class="box"><p class="group">Déjà sur la page Links</p><div id="lkOn"><p class="small">Chargement…</p></div></div>';
+      '<div class="box"><p class="group">Déjà sur la page Links</p><div id="lkOn"><p class="small">Chargement…</p></div></div>' +
+      '<div class="box"><p class="group">Catégories</p><p class="small">Une catégorie vide ne se voit pas sur le site. Pour en créer une : « ＋ Nouvelle » sur un lien.</p><div id="lkCats"></div></div>';
     box.addEventListener('click', click);
     box.addEventListener('input', typed);
     box.addEventListener('change', function (e) {
       var it = of(e.target); if (!it) return;
+      if (e.target.type === 'radio' && e.target.hasAttribute('data-c')) { it.cat = e.target.value; it.adding = false; row(it).querySelector('.lkc').innerHTML = catHtml(it); keep(); return bar(); }
       if (e.target.type === 'radio') { it.mode = e.target.value; if (it.mode === 'shot' && !it.shot && it.st !== 'wait') shoot(it); else pic(it); keep(); }
       if (e.target.type === 'file' && e.target.files[0]) {
         var f = e.target.files[0]; e.target.value = '';
@@ -129,11 +155,11 @@
   function all() { return edit ? news.concat(edit) : news; }
   function of(el) { var r = el.closest('[data-lk]'), k = r && r.getAttribute('data-lk'); return k ? all().filter(function (i) { return i.k === k; })[0] : null; }
   function keep() {   // draft kept on the phone, without the pictures
-    try { localStorage.setItem('kbk-draft-links', JSON.stringify(news.map(function (i) { return { url: i.url, title: i.title, text: i.text, mode: i.mode === 'none' ? 'none' : 'shot' }; }))); } catch (e) {}
+    try { localStorage.setItem('kbk-draft-links', JSON.stringify(news.map(function (i) { return { url: i.url, title: i.title, text: i.text, cat: cat(i.cat) && !cat(i.cat).fresh ? i.cat : '', mode: i.mode === 'none' ? 'none' : 'shot' }; }))); } catch (e) {}
   }
   function push(url, d) {
     d = d || {};
-    var it = { k: 'k' + (++seq), url: url, title: d.title || '', text: d.text || '', mode: d.mode || 'shot' };
+    var it = { k: 'k' + (++seq), url: url, title: d.title || '', text: d.text || '', cat: d.cat || '', mode: d.mode || 'shot' };
     news.push(it);
     if (it.mode === 'shot' || !it.title) shoot(it);
     return it;
@@ -180,53 +206,106 @@
     var p = now(it), wait = it.st === 'wait' && it.mode === 'shot';
     r.querySelector('.lkp').innerHTML = p ? '<img src="' + esc(p.src) + '" alt="">' : wait ? '<span class="lkw"><i></i>Capture en cours…</span>' : '<b class="lkt" dir="auto">' + esc(it.title || host(it.url)) + '</b>';
     r.querySelector('.lkp').classList.toggle('no', !p && !wait);
-    Array.prototype.forEach.call(r.querySelectorAll('input[type=radio]'), function (x) { x.checked = x.value === it.mode; });
+    Array.prototype.forEach.call(r.querySelectorAll('input[data-m]'), function (x) { x.checked = x.value === it.mode; });
     r.querySelector('.lkn').textContent = it.st === 'fail' ? 'Ce site n’a pas laissé faire la capture. La carte sera vide, ou choisis ta propre image.' : '';
     r.querySelector('[data-l=again]').classList.toggle('hidden', it.mode !== 'shot' || it.st === 'wait');
     bar();
   }
+  function cat(slug) { return C.filter(function (c) { return c.slug === slug; })[0]; }
+  function label(c) { return c.fr || c.name; }
+  function catHtml(it) {
+    if (it.adding) return '<input type="text" data-new maxlength="40" dir="auto" placeholder="Nom de la nouvelle catégorie"><div class="lkacts"><button type="button" class="btn2 sm" data-l="newok">Créer</button><button type="button" class="link" data-l="newno">Annuler</button></div>';
+    return '<div class="cats">' + C.map(function (c) {
+      return '<label><input type="radio" data-c name="c' + it.k + '" value="' + esc(c.slug) + '"' + (c.slug === it.cat ? ' checked' : '') + '><span>' + esc(label(c)) + '</span></label>';
+    }).join('') + '<label class="addc" data-l="new"><span>＋ Nouvelle</span></label></div>';
+  }
   function rowHtml(it) {
-    function opt(v, t) { return '<label><input type="radio" name="m' + it.k + '" value="' + v + '"><span>' + t + '</span></label>'; }
+    function opt(v, t) { return '<label><input type="radio" data-m name="m' + it.k + '" value="' + v + '"><span>' + t + '</span></label>'; }
     return '<div class="box lkrow" data-lk="' + it.k + '"><div class="lkp"></div><p class="small bad lkn"></p>' +
       '<div class="cats">' + opt('shot', 'Capture du site') + (it.mine ? opt('mine', 'Mon image') : '') + opt('none', 'Carte vide') + '</div>' +
       '<div class="lkacts"><label class="link">Mettre mon image<input type="file" accept="image/*" class="hidden"></label><button type="button" class="link" data-l="again">Refaire la capture</button></div>' +
       (it.id ? '<label>Lien</label><input type="url" data-f="url" value="' + esc(it.url) + '">' : '<p class="addr">' + esc(it.url) + '</p>') +
       '<label>Titre</label><input type="text" data-f="title" dir="auto" maxlength="90" value="' + esc(it.title) + '">' +
       '<label>Petite phrase <span class="small">(facultatif)</span></label><textarea data-f="text" dir="auto" maxlength="200">' + esc(it.text) + '</textarea>' +
+      '<label>Catégorie</label><div class="lkc">' + catHtml(it) + '</div>' +
       (it.id ? '<div class="lkacts"><button type="button" class="btn2" data-l="save">Enregistrer</button><button type="button" class="link" data-l="cancel">Annuler</button></div>'
         : '<button type="button" class="link lkrm" data-l="rm">Retirer de la liste</button>') + '</div>';
   }
   function bar() {
     var b = $('lkPub'); if (!b) return;
-    var w = news.filter(function (i) { return i.st === 'wait' && i.mode === 'shot' && !i.shot; }).length;
-    b.disabled = !news.length || !!w || K.isBusy();
-    b.textContent = !news.length ? 'Colle d’abord un lien' : w ? 'Capture en cours (' + w + ')…' : 'Publier ' + (news.length > 1 ? 'les ' + news.length + ' liens' : 'le lien');
+    var w = news.filter(function (i) { return i.st === 'wait' && i.mode === 'shot' && !i.shot; }).length, nc = news.filter(function (i) { return !cat(i.cat); }).length;
+    b.disabled = !news.length || !!w || !!nc || K.isBusy();
+    b.textContent = !news.length ? 'Colle d’abord un lien' : w ? 'Capture en cours (' + w + ')…' : nc ? 'Choisis une catégorie' + (news.length > 1 ? ' (' + nc + ' lien' + s(nc) + ')' : '') : 'Publier ' + (news.length > 1 ? 'les ' + news.length + ' liens' : 'le lien');
     b.parentNode.classList.toggle('hidden', !news.length);
   }
   function draw() { $('lkNew').innerHTML = news.map(rowHtml).join(''); news.forEach(pic); bar(); if (L) drawOn(); }
   function drawOn() {
-    $('lkOn').innerHTML = !L.length ? '<p class="small">Aucun lien pour l’instant.</p>' : '<div class="mlist">' + L.map(function (l, i) {
+    $('lkOn').innerHTML = !L.length ? '<p class="small">Aucun lien pour l’instant.</p>' : groups(L, C).map(function (g) { return '<p class="small"><b>' + esc(label(g.c)) + '</b> · ' + g.items.length + '</p><div class="mlist">' + g.items.map(function (l, gi) {
+      var i = L.indexOf(l);
       if (edit && edit.id === l.id) return rowHtml(edit);
       return '<div class="row-item lkon" data-i="' + i + '">' + (l.image ? '<img src="' + esc(l.image) + '" data-raw="' + esc(RAW + l.image) + '" alt="" loading="lazy">' : '<span class="noimg"></span>') +
         '<span><b dir="auto">' + esc(l.title) + '</b><small>' + esc(l.host) + '</small></span>' +
         (sure === l.id ? '<div class="lkacts"><button type="button" class="btn2 red" data-l="del">Oui, supprimer</button><button type="button" class="link" data-l="nosure">Annuler</button></div>'
-          : '<div class="lkacts"><button type="button" class="btn2 sm" data-l="up" aria-label="Monter"' + (i ? '' : ' disabled') + '>↑</button><button type="button" class="btn2 sm" data-l="down" aria-label="Descendre"' + (i < L.length - 1 ? '' : ' disabled') + '>↓</button>' +
+          : '<div class="lkacts"><button type="button" class="btn2 sm" data-l="up" aria-label="Monter"' + (gi ? '' : ' disabled') + '>↑</button><button type="button" class="btn2 sm" data-l="down" aria-label="Descendre"' + (gi < g.items.length - 1 ? '' : ' disabled') + '>↓</button>' +
             '<button type="button" class="btn2 sm" data-l="edit">Modifier</button><button type="button" class="btn2 sm red" data-l="ask">Supprimer</button></div>') + '</div>';
-    }).join('') + '</div>';
+    }).join('') + '</div>'; }).join('');
     if (edit) pic(edit);
+    drawCats();
+  }
+  function drawCats() {
+    var gs = groups(L, C);
+    $('lkCats').innerHTML = '<div class="mlist">' + C.filter(function (c) { return !c.fresh; }).map(function (c) {
+      var g = gs.filter(function (x) { return x.c === c; })[0], n = g ? g.items.length : 0;
+      if (ren === c.slug) return '<div class="row-item lkon" data-cat="' + esc(c.slug) + '"><input type="text" id="lkRen" maxlength="40" dir="auto" value="' + esc(label(c)) + '"><div class="lkacts"><button type="button" class="btn2 sm" data-l="cren">Enregistrer</button><button type="button" class="link" data-l="cno">Annuler</button></div></div>';
+      return '<div class="lkcat" data-cat="' + esc(c.slug) + '"><span><b dir="auto">' + esc(label(c)) + '</b> <small>' + (n ? n + ' lien' + s(n) : 'vide') + '</small></span><span class="lkacts"><button type="button" class="btn2 sm" data-l="cask">Renommer</button>' +
+        (n || c.slug === 'misc' ? '' : '<button type="button" class="btn2 sm red" data-l="cdel">Supprimer</button>') + '</span></div>';
+    }).join('') + '</div>';
+  }
+  function same(a, b) { return K.slugify(a) === K.slugify(b) && a.trim().toLowerCase() === b.trim().toLowerCase(); }
+  function named(name, not) { return C.filter(function (c) { return c.slug !== not && [c.fr, c.en, c.ar, c.name].some(function (n) { return n && same(n, name); }); })[0]; }
+  // kept on the phone until a link that uses it is published
+  function newCat(it, name) {
+    name = name.trim().replace(/\s+/g, ' ');
+    if (!name) return say('err', 'Écris le nom de la catégorie.');
+    var c = named(name), base = K.slugify(name) || 'cat', slug = base, n = 2;
+    if (!c) { while (cat(slug)) slug = base + '-' + n++; c = { slug: slug, name: name, fresh: true }; C.push(c); }
+    it.cat = c.slug; it.adding = false; say(); draw();
   }
 
   function click(e) {
     var b = e.target.closest('[data-l]'); if (!b || b.disabled) return;
     var a = b.getAttribute('data-l'), it = of(b), r = b.closest('[data-i]'), l = r && L[+r.getAttribute('data-i')];
     if (K.isBusy()) return say('info', 'Attends la fin de l’envoi.');
+    if (a === 'new' || a === 'newno') {
+      e.preventDefault(); it.adding = a === 'new'; var z = row(it).querySelector('.lkc'); z.innerHTML = catHtml(it);
+      if (it.adding) z.querySelector('[data-new]').focus();
+      return;
+    }
+    if (a === 'newok') return newCat(it, row(it).querySelector('[data-new]').value);
+    var cs = b.closest('[data-cat]'), slug = cs && cs.getAttribute('data-cat');
+    if (a === 'cask' || a === 'cno') { ren = a === 'cask' ? slug : null; return drawCats(); }
+    if (a === 'cren') {
+      var nm = $('lkRen').value.trim().replace(/\s+/g, ' ');
+      if (!nm) return say('err', 'Écris le nom de la catégorie.');
+      if (named(nm, slug)) return say('err', 'Ce nom existe déjà.');
+      if (nm === label(cat(slug))) { ren = null; return drawCats(); }
+      return commit([], function (x) { return x; }, 'catégorie de liens renommée – ' + nm, 'Catégorie renommée.', function () { ren = null; }, function (cs) {
+        return cs.map(function (c) { return c.slug === slug ? { slug: slug, name: nm } : c; });
+      });
+    }
+    if (a === 'cdel') {
+      return commit([], function (x) {
+        if (x.some(function (l) { return l.cat === slug; })) { var er = new Error('Cette catégorie n’est pas vide : change d’abord la catégorie de ses liens.'); er.own = true; throw er; }
+        return x;
+      }, 'catégorie de liens supprimée – ' + label(cat(slug)), 'Catégorie supprimée.', null, function (cs) { return cs.filter(function (c) { return c.slug !== slug; }); });
+    }
     if (a === 'add') { if (add($('lkIn').value)) $('lkIn').value = ''; return; }
     if (a === 'rm') { news.splice(news.indexOf(it), 1); keep(); return draw(); }
     if (a === 'again') { it.shot = null; return shoot(it); }
     if (a === 'reload') return load();
     if (a === 'ask' || a === 'nosure') { sure = a === 'ask' ? l.id : null; return drawOn(); }
     if (a === 'edit') {
-      edit = { k: 'k' + (++seq), id: l.id, url: l.url, title: l.title, text: l.text || '', mode: l.image ? 'shot' : 'none', shot: l.image ? { src: RAW + l.image, path: l.image } : null };
+      edit = { k: 'k' + (++seq), id: l.id, url: l.url, title: l.title, text: l.text || '', cat: cat(l.cat) ? l.cat : 'misc', mode: l.image ? 'shot' : 'none', shot: l.image ? { src: RAW + l.image, path: l.image } : null };
       return drawOn();
     }
     if (a === 'cancel') { edit = null; return drawOn(); }
@@ -237,8 +316,10 @@
     }
     if (a === 'up' || a === 'down') {
       return commit([], function (x) {
-        var i = x.map(function (y) { return y.id; }).indexOf(l.id), j = i + (a === 'up' ? -1 : 1);
-        if (i >= 0 && x[j]) { var t = x[i]; x[i] = x[j]; x[j] = t; }
+        // its neighbour in the same category
+        var g = groups(x, C).filter(function (q) { return q.items.some(function (y) { return y.id === l.id; }); })[0]; if (!g) return x;
+        var gi = g.items.map(function (y) { return y.id; }).indexOf(l.id), i = x.indexOf(g.items[gi]), j = x.indexOf(g.items[gi + (a === 'up' ? -1 : 1)]);
+        if (j >= 0) { var t = x[i]; x[i] = x[j]; x[j] = t; }
         return x;
       }, 'ordre des liens', 'Ordre changé.');
     }
@@ -260,7 +341,7 @@
     if (!list.length) return;
     list.reduce(function (c, it, i) {
       return c.then(function () { return picFile(it, i + 1, st, files); }).then(function (src) {
-        rows.push({ id: st.t + '-' + (i + 1), url: it.url, host: host(it.url), title: it.title.trim() || host(it.url), text: it.text.trim(), image: src });
+        rows.push({ id: st.t + '-' + (i + 1), url: it.url, host: host(it.url), title: it.title.trim() || host(it.url), text: it.text.trim(), image: src, cat: it.cat });
       });
     }, Promise.resolve()).then(function () {
       return commit(files, function (x) { return rows.concat(x); }, 'liens – ' + (rows.length > 1 ? rows.length + ' liens' : rows[0].title),
@@ -274,26 +355,32 @@
     it.url = u;
     picFile(it, 1, stamp(), files).then(function (src) {
       return commit(files, function (x) {
-        return x.map(function (y) { return y.id !== it.id ? y : { id: y.id, url: u, host: host(u), title: it.title.trim() || host(u), text: it.text.trim(), image: src }; });
+        return x.map(function (y) { return y.id !== it.id ? y : { id: y.id, url: u, host: host(u), title: it.title.trim() || host(u), text: it.text.trim(), image: src, cat: it.cat }; });
       }, 'lien modifié – ' + it.title, 'Lien enregistré.', function () { edit = null; });
     });
   }
 
   // ---------- one action = one commit ----------
-  function commit(files, change, message, done, after) {
-    var status = function (t) { say('info', t); }, blobs = [], list;
+  // recat(cats): optional change to the categories
+  function commit(files, change, message, done, after, recat) {
+    var status = function (t) { say('info', t); }, blobs = [], list, cats;
     function file(p, c) { return { path: p, mode: '100644', type: 'blob', content: c }; }
     function attempt(tries) {
       var head, base;
       status('Envoi vers le site…');
       return K.gh('/git/ref/heads/main').then(function (r) { head = r.object.sha; return K.gh('/git/commits/' + head); }).then(function (c) {
         base = c.tree.sha;
-        return Promise.all([K.readText(DATA, head).catch(function (e) { if (e.status === 404) return '[]'; throw e; }), K.readText(PAGE, head)]);
+        return Promise.all([readAll(head), K.readText(PAGE, head)]);
       }).then(function (t) {
-        var was = JSON.parse(t[0]), pics = was.map(function (l) { return l.image; });
+        var was = t[0].links, pics = was.map(function (l) { return l.image; });
         list = change(was);
+        cats = recat ? recat(t[0].cats) : t[0].cats;
+        // new categories, and any that a link still needs
+        C.forEach(function (c) {
+          if (!cats.some(function (x) { return x.slug === c.slug; }) && c.fresh && list.some(function (l) { return l.cat === c.slug; })) cats.push({ slug: c.slug, name: c.name });
+        });
         var gone = pics.filter(function (p) { return /^\/uploads\/.*\/link-/.test(p || '') && !list.some(function (l) { return l.image === p; }); });
-        var tree = blobs.concat([file(DATA, JSON.stringify(list, null, 1) + '\n'), file(PAGE, put(t[1], list))]);
+        var tree = blobs.concat([file(DATA, JSON.stringify(list, null, 1) + '\n'), file(CDATA, JSON.stringify(cats, null, 1) + '\n'), file(PAGE, put(t[1], list, cats))]);
         return Promise.all(gone.map(function (p) {
           return K.gh('/contents/' + p.slice(1) + '?ref=' + head, null, 2).then(function () { tree.push({ path: p.slice(1), mode: '100644', type: 'blob', sha: null }); }, function () {});
         })).then(function () { return K.gh('/git/trees', { method: 'POST', body: { base_tree: base, tree: tree } }); });
@@ -306,7 +393,7 @@
     }
     K.holdOn(); bar(); box.classList.add('lkbusy');
     return (files.length ? K.uploadBlobs(files, status) : Promise.resolve([])).then(function (b) { blobs = b; return attempt(2); }).then(function () {
-      K.letGo(); box.classList.remove('lkbusy'); L = list; if (after) after(); draw();
+      K.letGo(); box.classList.remove('lkbusy'); L = list; C = cats.concat(C.filter(function (c) { return c.fresh && !cats.some(function (x) { return x.slug === c.slug; }); })); if (after) after(); draw();
       say('ok', done + ' Visible sur le site d’ici 1 à 2 minutes.', '/read/links/');
     }, function (e) {
       K.letGo(); box.classList.remove('lkbusy'); bar();

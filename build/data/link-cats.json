@@ -1,0 +1,62 @@
+[
+ {
+  "slug": "architecture",
+  "en": "Architecture",
+  "fr": "Architecture",
+  "ar": "العمارة"
+ },
+ {
+  "slug": "design",
+  "en": "Art & Design",
+  "fr": "Art & design",
+  "ar": "الفن والتصميم"
+ },
+ {
+  "slug": "tech",
+  "en": "IT & AI",
+  "fr": "Informatique & IA",
+  "ar": "التقنية والذكاء الاصطناعي"
+ },
+ {
+  "slug": "social",
+  "en": "Social",
+  "fr": "Social",
+  "ar": "المجتمع"
+ },
+ {
+  "slug": "news",
+  "en": "News",
+  "fr": "Actualité",
+  "ar": "الأخبار"
+ },
+ {
+  "slug": "islam",
+  "en": "Islam",
+  "fr": "Islam",
+  "ar": "الإسلام"
+ },
+ {
+  "slug": "learning",
+  "en": "Learning",
+  "fr": "Apprendre",
+  "ar": "التعلّم"
+ },
+ {
+  "slug": "business",
+  "en": "Business",
+  "fr": "Business & argent",
+  "ar": "الأعمال والمال"
+ },
+ {
+  "slug": "tools",
+  "en": "Tools",
+  "fr": "Outils",
+  "ar": "أدوات"
+ },
+ {
+  "slug": "misc",
+  "en": "Misc",
+  "fr": "Divers",
+  "ar": "متفرقات"
+ }
+]

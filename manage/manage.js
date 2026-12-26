@@ -548,7 +548,10 @@
         pages['index.html'] = hubLine(pages['index.html'], op.hub, function (x) { return x.split(' · ').map(function (t) { return t === esc(oldT) ? esc(row.title) : t; }).join(' · '); });
       }
       path = pathOf('page', row.slug, row.hub);
-      pages[path] = fill(shells['page:' + row.hub], { TITLE: esc(row.title), DESC: esc(row.summary || row.title), BODY: (window.KBKLinks && window.KBKLinks.isPage(row.hub, row.slug) ? window.KBKLinks.block(d.links || []) + '\n' : '') + op.body + '\n' });
+      // the picture at the top of the page is not in the text: keep it when the text changes
+      var fig = op.act === 'edit' && !/<figure class="post-img">/.test(op.body) && (pages[path] || '').match(/<figure class="post-img">[\s\S]*?<\/figure>/);
+      if (fig) op.body = fig[0] + (op.body ? '\n' + op.body : '');
+      pages[path] = fill(shells['page:' + row.hub], { TITLE: esc(row.title), DESC: esc(row.summary || row.title), BODY: (window.KBKLinks && window.KBKLinks.isPage(row.hub, row.slug) ? d.links + '\n' : '') + op.body + '\n' });
       out.slug = row.slug; out.url = urlOf('page', row.slug, row.hub); out.row = row;
       setCats(cats);
       return out;
@@ -760,7 +763,7 @@
         var shells = JSON.parse(t[4]), paths = structPaths(op, cats), LK = window.KBKLinks;
         // the page Links keeps its cards (manage/links.js) when its text changes
         return (op.kind === 'page' && op.act !== 'del' && LK && LK.isPage(op.hub, op.slug)
-          ? K.readText(LK.DATA, head).then(JSON.parse, function (e) { if (e.status === 404) return []; throw e; }) : Promise.resolve([])).then(function (l) { d.links = l; return Promise.all(paths.map(function (p) { return K.readText(p, head); })); }).then(function (texts) {
+          ? LK.readAll(head).then(function (v) { return LK.block(v.links, v.cats); }) : Promise.resolve('')).then(function (l) { d.links = l; return Promise.all(paths.map(function (p) { return K.readText(p, head); })); }).then(function (texts) {
           var pages = {}, orig = {};
           paths.forEach(function (p, i) { pages[p] = orig[p] = texts[i]; });
           var galBefore = JSON.stringify(d.galleries);
@@ -1162,7 +1165,7 @@
         keepPgInputs();
         var P2 = S.pg, t2 = P2.title.trim(), md2 = P2.md.trim();
         if (!t2) return say('err', 'Il manque le titre.');
-        if (!md2) return say('err', 'Il manque le texte.');
+        if (!md2 && !(window.KBKLinks && window.KBKLinks.isPage(P2.hub, P2.slug))) return say('err', 'Il manque le texte.');
         return struct({ act: 'edit', kind: 'page', hub: P2.hub, slug: P2.slug, title: t2, summary: P2.summary.trim().replace(/\s+/g, ' '), body: K.toHtml(md2), md: md2 },
           'Page enregistrée.');
       }

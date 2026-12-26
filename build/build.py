@@ -954,16 +954,24 @@ def main():
 </div>""", f"{hub}/{slug}", html.unescape(desc) or html.unescape(title), back=True)
 
     # Read › Links: cards added from /manage/ (Publier › Liens, manage/links.js), above the text.
-    # Same markup as block() in manage/links.js.
+    # One section per category (link-cats.json), the one with the newest link first; a link
+    # without a known category goes to "misc". Same markup as block() in manage/links.js.
     def links_block():
-        cards = []
-        for l in _opt_json("links.json", []):
+        def card(l):
             t = f'<b dir="auto">{e(l["title"])}</b>'
             pic = (f'<span class="lk-pic"><img src="{e(l["image"])}" alt="" loading="lazy" width="800" height="500"></span>{t}'
                    if l.get("image") else f'<span class="lk-pic lk-no">{t}</span>')
             txt = f'<span class="lk-txt" dir="auto">{e(l["text"])}</span>' if l.get("text") else ""
-            cards.append(f'<a class="lk" href="{e(l["url"])}" target="_blank" rel="noopener">{pic}{txt}<small translate="no">{e(l["host"])} ↗</small></a>')
-        return "<!--links-->" + ('<div class="lks">' + "".join(cards) + "</div>" if cards else "") + "<!--/links-->\n"
+            return (f'<a class="lk" href="{e(l["url"])}" target="_blank" rel="noopener">{pic}{txt}<small translate="no">{e(l["host"])} ↗</small></a>')
+        cats, links, out = _opt_json("link-cats.json", []), _opt_json("links.json", []), []
+        known = {c["slug"] for c in cats}
+        for c in cats:
+            mine = [l for l in links if (l.get("cat") if l.get("cat") in known else "misc") == c["slug"]]
+            if mine:
+                name = f'<h2{tr(c["en"], c["fr"], c["ar"])}</h2>' if c.get("en") else f'<h2 dir="auto">{e(c["name"])}</h2>'
+                out.append((max(l["id"] for l in mine), name + '<div class="lks">' + "".join(map(card, mine)) + "</div>"))
+        out.sort(key=lambda x: x[0], reverse=True)
+        return "<!--links-->" + "".join(x[1] for x in out) + "<!--/links-->\n"
 
     for pg in CATS.get("pages", []):
         body = open(os.path.join(DATA, "pages", pg["slug"] + ".html"), encoding="utf-8").read()
