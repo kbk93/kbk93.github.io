@@ -221,5 +221,13 @@
    "caption": "Everything else, on whatever comes to mind."
   }
  ],
- "pages": []
+ "pages": [
+  {
+   "slug": "links",
+   "hub": "read",
+   "title": "Links",
+   "summary": "Links to check for you..",
+   "added": "20261226102952"
+  }
+ ]
 }
