@@ -42,10 +42,6 @@ function addDur(s, n, unit) {
 
 /* ================= stockage chiffré ================= */
 const enc = new TextEncoder(), dec = new TextDecoder();
-const VER_DEFAUT = '5d9ebffb17fd6002cbc0a24d204874dc5bf2298d07dae9b13b636a2e6f9ef8b5'; // empreinte du mot de passe de départ (jamais le mot de passe lui-même)
-const VER_ANCIEN = 'bf143986484e20c67f78a33b92b111224e798b1e3481ce946a657d4c64897d9f'; // ancien mot de passe de départ : accepté seulement s'il reste des données chiffrées avec lui
-const SEL_DEFAUT = 'kbk-affaires-v1';
-const hex = u => [...u].map(b => b.toString(16).padStart(2, '0')).join('');
 const b64 = u => btoa(String.fromCharCode(...u));
 const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 let KEY = null;
@@ -55,11 +51,6 @@ const kvGet = async k => { const d = await idb; return new Promise(r => { const 
 const kvSet = async (k, v) => { const d = await idb; return new Promise((res, rej) => { const t = d.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = res; t.onerror = () => rej(t.error); }); };
 const kvDel = async k => { const d = await idb; return new Promise(r => { const t = d.transaction('kv', 'readwrite'); t.objectStore('kv').delete(k); t.oncomplete = r; t.onerror = r; }); };
 
-async function derive(pw, salt) {
-  const base = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
-  const bits = new Uint8Array(await crypto.subtle.deriveBits({name: 'PBKDF2', hash: 'SHA-256', salt, iterations: 250000}, base, 512));
-  return {ver: hex(bits.slice(32)), key: await crypto.subtle.importKey('raw', bits.slice(0, 32), 'AES-GCM', false, ['encrypt', 'decrypt'])};
-}
 async function seal(obj) {
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const ct = await crypto.subtle.encrypt({name: 'AES-GCM', iv}, KEY, enc.encode(JSON.stringify(obj)));
@@ -217,46 +208,31 @@ addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = 
 async function boot() {
   navigator.serviceWorker && navigator.serviceWorker.register('sw.js').catch(() => {});
   navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {});
-  // connexion automatique si « rester connecté » a été coché
+  // pas de mot de passe (demande de Karim, 26 déc. 2026) : la clé est créée et gardée sur l'appareil
   try {
-    const dk = await kvGet('devkey');
-    if (dk) {
-      KEY = dk;
-      if (await loadData()) return start();
-      KEY = null; await kvDel('devkey');
+    KEY = await kvGet('devkey') || null;
+    if (KEY && await loadData()) return start();
+    const blob = await kvGet('data');
+    if (blob) { // données fermées par un ancien mot de passe : mises de côté, jamais effacées
+      await kvSet('verrou-' + Date.now(), {data: blob, meta: await kvGet('meta'), key: KEY});
+      await kvSet('verrou', true);
+      await kvDel('data');
     }
-  } catch (e) {}
-  $('#pw').focus();
+    await kvDel('meta');
+    KEY = await crypto.subtle.generateKey({name: 'AES-GCM', length: 256}, false, ['encrypt', 'decrypt']);
+    await kvSet('devkey', KEY);
+    S = defaults(); await flush(); start();
+  } catch (x) { $('#lockerr').textContent = 'Ouverture impossible : ' + x.message; }
 }
 async function loadData() {
   const blob = await kvGet('data');
   if (!blob) { S = defaults(); return true; }
   try { S = migrate(await unseal(blob)); const prev = await kvGet('data'); await kvSet('data_prev', prev); return true; } catch (e) { return false; }
 }
-let tries = 0;
-$('#lockform').addEventListener('submit', async e => {
-  e.preventDefault();
-  const btn = $('#gobtn'), err = $('#lockerr'), pw = $('#pw').value;
-  if (!pw) return;
-  btn.disabled = true; err.textContent = '';
-  try {
-    if (tries >= 3) await new Promise(r => setTimeout(r, Math.min(8000, (tries - 2) * 1500)));
-    const meta = await kvGet('meta');
-    const salt = meta ? unb64(meta.salt) : enc.encode(SEL_DEFAUT);
-    const want = meta ? meta.ver : VER_DEFAUT;
-    const {ver, key} = await derive(pw, salt);
-    const ancien = !meta && ver === VER_ANCIEN && !!(await kvGet('data'));
-    if (ver !== want && !ancien) { tries++; err.textContent = 'Mot de passe incorrect.'; btn.disabled = false; $('#pw').select(); return; }
-    KEY = key;
-    if (!(await loadData())) { KEY = null; err.textContent = 'Données illisibles avec ce mot de passe.'; btn.disabled = false; return; }
-    if ($('#stay').checked) await kvSet('devkey', key); else await kvDel('devkey');
-    tries = 0; $('#pw').value = '';
-    start();
-  } catch (x) { err.textContent = 'Erreur : ' + x.message; btn.disabled = false; }
-});
 function start() {
   $('#lock').classList.add('hide'); $('#app').classList.remove('hide');
   applyTheme();
+  kvGet('verrou').then(v => { if (v) toast('Anciennes données retrouvées et gardées de côté'); });
   $('#nav').innerHTML = TABS.map(t => `<button data-a="tab" data-t="${t[0]}">${svg(t[2])}${t[1]}</button>`).join('');
   render();
 }
@@ -265,7 +241,6 @@ const zoomNow = () => +(document.documentElement.style.zoom || 1);
 function stepZoom(d) { const z = Math.round(Math.min(2, Math.max(.8, zoomNow() + d)) * 100) / 100; applyZoom(z); render(); toast('Taille du texte : ' + Math.round(z * 100) + ' %'); }
 function applyZoom(z) { document.documentElement.style.zoom = z; document.documentElement.style.setProperty('--z', z); try { localStorage.setItem('kbk-aff-zoom', z); } catch (e) {} }
 function applyTheme() { const t = S.settings.theme; if (t === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.dataset.theme = t; }
-async function lockNow() { await flush(); await kvDel('devkey'); location.reload(); }
 
 /* ================= rendu principal ================= */
 function render() {
@@ -659,10 +634,8 @@ function rReglages() {
   <div class="card" style="display:grid;gap:12px"><div class="g2"><div class="f"><label>Taux de TVA (%)</label><input type="number" inputmode="decimal" data-s="tva" value="${esc(s.tva)}"></div><div class="f"><label>Devise</label><input type="text" data-s="devise" value="${esc(s.devise)}"></div></div>
    <div class="f"><label>Thème</label><select data-s="theme">${[['auto', 'Automatique'], ['light', 'Clair'], ['dark', 'Sombre']].map(t => `<option value="${t[0]}" ${s.theme === t[0] ? 'selected' : ''}>${t[1]}</option>`).join('')}</select></div></div>
   <div class="sec">Sauvegarde</div>
-  <div class="card" style="display:grid;gap:10px"><p class="mute" style="margin:0">Tes données restent dans ce téléphone, chiffrées. Aucun serveur. Exporte régulièrement un fichier de secours et garde-le en lieu sûr (Drive, mail, ordinateur).${s.lastBackup ? ' Dernier export : ' + esc(dtfmt.format(new Date(s.lastBackup))) + '.' : ''}</p>
+  <div class="card" style="display:grid;gap:10px"><p class="mute" style="margin:0">Tes données restent dans ce téléphone. Aucun serveur, aucun mot de passe. Exporte régulièrement un fichier de secours et garde-le en lieu sûr (Drive, mail, ordinateur).${s.lastBackup ? ' Dernier export : ' + esc(dtfmt.format(new Date(s.lastBackup))) + '.' : ''}</p>
    <div class="row wrap"><button class="btn pri" data-a="export">Exporter (JSON)</button><button class="btn" data-a="csv">Exporter (Excel / CSV)</button><button class="btn" data-a="import">Importer un fichier</button></div></div>
-  <div class="sec">Sécurité</div>
-  <div class="card row wrap"><button class="btn" data-a="lock">Verrouiller maintenant</button><button class="btn" data-a="chpw">Changer le mot de passe</button></div>
   <p class="mute" style="text-align:center;margin:26px 0 0;font-size:14px">KBK · Affaires — ${S.projects.length} projet${S.projects.length > 1 ? 's' : ''} enregistré${S.projects.length > 1 ? 's' : ''}</p>`;
 }
 document.addEventListener('input', e => {
@@ -742,20 +715,6 @@ function importFile() {
   };
   i.click();
 }
-async function changePw() {
-  const r = await dlg('Changer le mot de passe', `<div class="f"><label>Mot de passe actuel</label><input class="in" type="password" id="p0"></div><div class="f"><label>Nouveau mot de passe</label><input class="in" type="password" id="p1"></div><div class="f"><label>Nouveau mot de passe (encore)</label><input class="in" type="password" id="p2"></div>`, [{t: 'Annuler', v: () => null}, {t: 'Changer', cls: 'pri', v: d => [$('#p0', d).value, $('#p1', d).value, $('#p2', d).value]}]);
-  if (!r) return;
-  const meta = await kvGet('meta');
-  const {ver} = await derive(r[0], meta ? unb64(meta.salt) : enc.encode(SEL_DEFAUT));
-  if (ver !== (meta ? meta.ver : VER_DEFAUT) && (meta || ver !== VER_ANCIEN)) return toast('Mot de passe actuel incorrect.');
-  if (r[1].length < 8) return toast('Au moins 8 caractères.');
-  if (r[1] !== r[2]) return toast('Les deux saisies diffèrent.');
-  const salt = crypto.getRandomValues(new Uint8Array(16)), n = await derive(r[1], salt);
-  KEY = n.key; await kvSet('meta', {salt: b64(salt), ver: n.ver}); await kvSet('data', await seal(S));
-  if (await kvGet('devkey')) await kvSet('devkey', KEY);
-  toast('Mot de passe changé');
-}
-
 /* ================= clics ================= */
 const ACT = {
   tab: t => { S.settings.tab = t.dataset.t; save(); scrollTo(0, 0); render(); },
@@ -793,7 +752,7 @@ const ACT = {
   delfield: async t => { const f = S.fields.find(x => x.id === t.dataset.id); if (!(await yes(`Supprimer le champ « ${f.label} » et ses valeurs dans tous les projets ?`))) return; S.fields = S.fields.filter(x => x !== f); delete S.opts['cf_' + f.id]; S.projects.forEach(p => { delete p.cf[f.id]; }); save(); render(); },
   zoom: t => { applyZoom(t.dataset.z); render(); },
   fsm: () => stepZoom(-.1), fsp: () => stepZoom(.1),
-  export: exportJson, csv: exportCsv, import: importFile, lock: lockNow, chpw: changePw,
+  export: exportJson, csv: exportCsv, import: importFile,
   install: async () => { if (!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt = null; render(); }
 };
 function keepOpen(k) { const idx = PARAMS.findIndex(p => p[0] === k); render(); const d = $$('details.set')[idx >= 0 ? idx : 0]; if (d) d.open = true; }
