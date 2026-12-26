@@ -58,7 +58,9 @@ _x = lambda t: html.escape(t, quote=False)
 # (first item of its gallery); /admin/ swaps it on every new upload.
 THEMES = [(c["slug"], e(c["name"])) for c in CATS["caricatures"]]
 THEME_INTROS = {c["slug"]: _x(c["intro"]) for c in CATS["caricatures"]}
-# Private themes: "lock": {"salt": …, "hash": …} in categories.json (salted PBKDF2
+# "lock": {"open": true} (Daft) = no password, page open to all, only discreet: not in the
+# home strip, the ticker, the stats or search engines. Otherwise,
+# private themes: "lock": {"salt": …, "hash": …} in categories.json (salted PBKDF2
 # hash of the password Karim sets in /manage/, Publier › Images › « Page privée »).
 # Their page is hidden behind assets/catlock.js, kept out of search engines, the
 # ticker and the home strip, and their card shows a padlock instead of the image.
@@ -324,9 +326,8 @@ def page(path, title, body, active="", description="", back=False):
     write(path, page_html(path, title, body, active, description, back))
 
 
-# Inspirations pages are password protected (assets/lock.js) and kept out of search engines.
-LOCK_V = hashlib.md5(open(os.path.join(ROOT, "assets", "lock.js"), "rb").read()).hexdigest()[:8]
-LOCK_HEAD = f'<meta name="robots" content="noindex, nofollow">\n<script src="/assets/lock.js?v={LOCK_V}"></script>\n'
+# Inspirations: open to all, but kept out of search engines (images found online).
+LOCK_HEAD = '<meta name="robots" content="noindex, nofollow">\n'
 
 
 CATLOCK_V = hashlib.md5(open(os.path.join(ROOT, "assets", "catlock.js"), "rb").read()).hexdigest()[:8]
@@ -334,6 +335,8 @@ CATLOCK_V = hashlib.md5(open(os.path.join(ROOT, "assets", "catlock.js"), "rb").r
 
 def cat_lock_head(slug):
     lk = THEME_LOCKS[slug]
+    if lk.get("open"):   # no password, only discreet
+        return '<meta name="robots" content="noindex, nofollow">\n'
     name = next((c["name"] for c in CATS["caricatures"] if c["slug"] == slug), slug)
     salt = re.sub(r"[^0-9a-f]", "", str(lk.get("salt", "")))
     hsh = re.sub(r"[^0-9a-f]", "", str(lk.get("hash", "")))
@@ -720,16 +723,16 @@ def main():
     for slug, _ in THEMES:
         g.setdefault(slug, {"intro": [], "items": []})
     def cover(s, n):
-        if s in THEME_LOCKS:   # private: never show its pictures outside its page
+        if s in THEME_LOCKS and not THEME_LOCKS[s].get("open"):   # private: never show its pictures outside its page
             return f'<span class="cover-empty cover-lock">🔒 {n}</span>'
         items = g[s]["items"]
-        src = items[0]["src"] if items else None
+        src = items[0]["src"] if items and s not in THEME_LOCKS else None   # discreet theme: its name only
         if not src:
             return f'<span class="cover-empty">{n}</span>'
         return f'<img src="{e(thumb(src) if src.startswith("/uploads/") else src + "?w=800")}" alt="{n} caricatures" loading="lazy">'
 
     def howmany(k, s=""):
-        if s in THEME_LOCKS:
+        if s in THEME_LOCKS and not THEME_LOCKS[s].get("open"):
             return "Private"
         return "Coming soon" if k == 0 else f'{k} caricature{"s" if k > 1 else ""}'
 

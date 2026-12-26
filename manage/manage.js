@@ -272,7 +272,7 @@
           '<p class="eyebrow">Caricatures · ' + th[1] + (k > 1 ? ' · ' + k + ' caricatures' : '') + '</p>');
         // private theme (password): a padlock instead of its latest picture, like build.py
         cov = th[2] ? '<span class="cover-empty cover-lock">🔒 ' + th[1] + '</span>'
-          : k ? '<img src="' + esc(coverSrc(items[0].src)) + '" alt="' + th[1] + ' caricatures" loading="lazy">'
+          : k && !th[3] ? '<img src="' + esc(coverSrc(items[0].src)) + '" alt="' + th[1] + ' caricatures" loading="lazy">'
           : '<span class="cover-empty">' + th[1] + '</span>';
         card = '<a class="theme" href="/caricatures/' + s + '/">' + cov + '<h3>' + th[1] + '</h3><small>' +
           (th[2] ? 'Private' : k ? k + ' caricature' + (k > 1 ? 's' : '') : 'Coming soon') + '</small></a>';
@@ -379,7 +379,7 @@
   // build/data/categories.json → the lists above (in place: other parts keep references)
   function setCats(c) {
     function fill(arr, rows) { arr.length = 0; rows.forEach(function (r) { arr.push(r); }); }
-    fill(THEMES, (c.caricatures || []).map(function (x) { return [x.slug, esc(x.name), !!(x.lock && typeof x.lock === 'object')]; }));
+    fill(THEMES, (c.caricatures || []).map(function (x) { return [x.slug, esc(x.name), !!(x.lock && typeof x.lock === 'object' && !x.lock.open), !!(x.lock && x.lock.open)]; }));
     fill(COLLS, (c.arts || []).map(function (x) { return [x.slug, esc(x.name), x.cls || '']; }));
     fill(INSP, (c.inspirations || []).map(function (x) { return ['insp-' + x.slug, x.slug, esc(x.name)]; }));
     fill(BCATS, (c.articles || []).map(function (x) { return [x.slug, esc(x.name)]; }));

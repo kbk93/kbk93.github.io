@@ -298,22 +298,20 @@
 <body>
 <div class="admin">
 
-  <!-- First time on this phone: GitHub key + choose a password -->
+  <!-- First time on this phone: password + GitHub key -->
   <section id="setup" class="gate hidden">
     <p class="eyebrow">AB · Manage</p>
-    <h1>Première connexion</h1>
-    <p class="sub">À faire une seule fois sur ce téléphone.</p>
+    <h1>Connexion</h1>
+    <p class="sub">La clé GitHub n’est plus dans ce navigateur. Colle-la une fois, ensuite ton mot de passe suffira.</p>
     <div id="setupMsg"></div>
     <div class="box">
+      <label for="newPass">Mot de passe</label>
+      <input type="password" id="newPass" autocomplete="current-password">
       <label for="token">Clé GitHub</label>
-      <input type="password" id="token" autocomplete="off" placeholder="github_pat_…">
-      <label for="newPass">Choisis ton mot de passe</label>
-      <input type="password" id="newPass" autocomplete="new-password">
-      <label for="newPass2">Répète le mot de passe</label>
-      <input type="password" id="newPass2" autocomplete="new-password">
-      <button class="btn" id="setupBtn">Enregistrer</button>
+      <input type="text" id="token" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…">
+      <button class="btn" id="setupBtn">Entrer</button>
     </div>
-    <p class="small">La clé reste sur ce téléphone, chiffrée avec ton mot de passe. Personne d'autre ne peut publier sans elle.</p>
+    <p class="small">La clé reste dans ce navigateur, chiffrée avec ton mot de passe. Personne d'autre ne peut publier sans elle.</p>
   </section>
 
   <!-- Next times: just the password -->
@@ -372,7 +370,7 @@
       <div id="modeImages">
         <div class="box hidden" id="daftBox">
           <div class="daftcard"><span class="th" id="daftTh">🔒</span>
-            <div><b>Caricatures · Daft 🔒</b><small id="daftInfo">Page privée, protégée par ton mot de passe</small></div></div>
+            <div><b>Caricatures · Daft 🔒</b><small id="daftInfo">Page ouverte, sans mot de passe</small></div></div>
           <div id="daftLock"></div>
         </div>
         <div class="box" id="catBox">
@@ -533,13 +531,15 @@
   </section>
 </div>
 
-<script src="/compteur/admin-sync.js"></script>
+<script src="/compteur/admin-sync.js?v=2"></script>
 <script>
 (function () {
   var OWNER = 'kbk93', REPO = 'kbk93.github.io', BRANCH = 'main';
   var API = 'https://api.github.com/repos/' + OWNER + '/' + REPO;
   var RAW = 'https://raw.githubusercontent.com/' + OWNER + '/' + REPO + '/' + BRANCH;
   var STORE = 'kbk-admin-key';
+  // Password of Manage, asked on a new phone: only its salted PBKDF2 hash is here.
+  var PASS = { salt: '9d8ded48d5d9b7e87a0325e3bcdf2a61', hash: '4c4f3eb7d677184db5c697696566a245e6f4d99106163b40573e745727952950', n: 600000 };
   var AUTHOR = 'Karim Ben Khalifa';
 
   // Where images can go, in three groups. Same lists as THEMES, ARTS_COLLECTIONS and
@@ -550,7 +550,7 @@
       { slug: 'funny', name: 'Funny' }, { slug: 'politics', name: 'Politics' }, { slug: 'architecture', name: 'Architecture' },
       { slug: 'misc', name: 'Misc' }, { slug: 'social', name: 'Social' }, { slug: 'it', name: 'IT' },
       { slug: 'work', name: 'Work' }, { slug: 'huh', name: 'Huh!' }, { slug: 'junk', name: 'Junk' },
-      { slug: 'daft', name: 'Daft', lock: true, pw: true }] },
+      { slug: 'daft', name: 'Daft', lock: false, pw: false }] },
     { key: 'art', icon: '🎨', name: 'Arts · Collections', note: 'Tes œuvres, générées par IA à partir de tes idées.', cats: [
       { slug: 'palestine', name: 'Palestine 🇵🇸' }, { slug: 'orient', name: 'Orient & miniatures' },
       { slug: 'patterns', name: 'Patterns & tiles' }, { slug: 'mediterranean', name: 'Mediterranean' },
@@ -567,7 +567,7 @@
   var NEWSET = {};   // categories created during this visit (tile marked NOUVEAU while empty)
   // build/data/categories.json: the real lists (Publier › Nouveau adds to them)
   function applyCats(c) {
-    GROUPS[0].cats = c.caricatures.map(function (x) { return { slug: x.slug, name: x.name, lock: !!(x.lock && typeof x.lock === 'object'), pw: !!(x.lock && x.lock.hash) }; });
+    GROUPS[0].cats = c.caricatures.map(function (x) { return { slug: x.slug, name: x.name, lock: !!(x.lock && typeof x.lock === 'object' && !x.lock.open), pw: !!(x.lock && x.lock.hash) }; });
     GROUPS[1].cats = c.arts.map(function (x) { return { slug: x.slug, name: x.name }; });
     GROUPS[2].cats = c.inspirations.map(function (x) { return { slug: 'insp-' + x.slug, name: x.name }; });
     indexCats();
@@ -601,7 +601,7 @@
   }
 
   function store() { try { return JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (e) { return null; } }
-  function save(v) { try { localStorage.setItem(STORE, JSON.stringify(v)); return true; } catch (e) { return false; } }
+  function save(v) { try { navigator.storage.persist().catch(function () {}); } catch (e) {} try { localStorage.setItem(STORE, JSON.stringify(v)); return true; } catch (e) { return false; } }
   function forget() { try { localStorage.removeItem(STORE); } catch (e) {} }
 
   // ---------- encryption of the GitHub key with the password ----------
@@ -1255,7 +1255,7 @@
     var dc = CATS.filter(function (c) { return c.slug === DAFT; })[0];
     if (dc) {
       $('daftTh').innerHTML = '🔒';
-      $('daftInfo').textContent = (G ? countOf(dc) + ' · ' : '') + (dc.pw ? 'page privée, protégée par ton mot de passe' : 'pas encore de mot de passe');
+      $('daftInfo').textContent = (G ? countOf(dc) + ' · ' : '') + (dc.pw ? 'page privée, protégée par ton mot de passe' : 'page ouverte, sans mot de passe');
     }
     renderLock();
     Array.prototype.forEach.call($('cats').querySelectorAll('.tilecat'), function (b) {
@@ -1323,7 +1323,7 @@
       cats = JSON.parse(t);
       var row = (cats.caricatures || []).filter(function (x) { return x.slug === c.slug; })[0];
       if (!row) throw new Error('Thème introuvable : ' + c.slug);
-      if (off) delete row.lock; else row.lock = { salt: hexOf(salt), hash: hash };
+      if (off) { if (c.slug === DAFT) row.lock = { open: true }; else delete row.lock; } else row.lock = { salt: hexOf(salt), hash: hash };
       return S.rebuild({ 'build/data/categories.json': JSON.stringify(cats, null, 1) },
         'Manage : ' + (off ? 'Caricatures · ' + c.name + ' redevient publique' : 'mot de passe pour Caricatures · ' + c.name), status);
     }).then(function () {
@@ -1386,22 +1386,29 @@
   });
 
   // ---------- connection ----------
+  function passOk(p) {
+    var salt = new Uint8Array(PASS.salt.match(/../g).map(function (h) { return parseInt(h, 16); }));
+    return crypto.subtle.importKey('raw', enc.encode(p), 'PBKDF2', false, ['deriveBits']).then(function (k) {
+      return crypto.subtle.deriveBits({ name: 'PBKDF2', salt: salt, iterations: PASS.n, hash: 'SHA-256' }, k, 256);
+    }).then(function (b) { return hexOf(new Uint8Array(b)) === PASS.hash; });
+  }
   $('setupBtn').addEventListener('click', function () {
-    var tok = $('token').value.trim(), p1 = $('newPass').value, p2 = $('newPass2').value;
+    var tok = $('token').value.trim(), p1 = $('newPass').value, btn = $('setupBtn');
     if (!tok) return msg('setupMsg', 'err', 'Colle ta clé GitHub.');
-    if (p1.length < 6) return msg('setupMsg', 'err', 'Le mot de passe doit faire au moins 6 caractères.');
-    if (p1 !== p2) return msg('setupMsg', 'err', 'Les deux mots de passe ne sont pas pareils.');
-    msg('setupMsg', 'info', 'Vérification de la clé…');
-    checkToken(tok).then(function () { return lock(tok, p1); }).then(function (data) {
+    msg('setupMsg', 'info', 'Vérification…'); btn.disabled = true;
+    passOk(p1).then(function (ok) {
+      if (!ok) throw new Error('pass');
+      return checkToken(tok);
+    }).then(function () { return lock(tok, p1); }).then(function (data) {
       if (!save(data)) throw new Error('storage');
-      $('token').value = $('newPass').value = $('newPass2').value = '';
+      $('token').value = $('newPass').value = '';
       msg('setupMsg'); enter();
     }).catch(function (e) {
       token = null;
-      msg('setupMsg', 'err', e.message === 'nopush' ? 'Cette clé ne peut pas modifier le site. Vérifie qu’elle a bien le droit « Contents : Read and write » sur kbk93.github.io.'
+      msg('setupMsg', 'err', e.message === 'pass' ? 'Mot de passe incorrect.' : e.net ? 'Pas de réseau, ou GitHub ne répond pas. Réessaie.' : e.message === 'nopush' ? 'Cette clé ne peut pas modifier le site. Vérifie qu’elle a bien le droit « Contents : Read and write » sur kbk93.github.io.'
         : e.message === 'storage' ? 'Ce navigateur bloque l’enregistrement (mode privé ?). Ouvre la page dans Chrome normal.'
         : 'Clé refusée par GitHub. Vérifie que tu l’as copiée en entier.');
-    });
+    }).then(function () { btn.disabled = false; });
   });
 
   $('loginBtn').addEventListener('click', doLogin);
@@ -1442,7 +1449,7 @@
 })();
 </script>
 <script>try { localStorage.setItem('kbk-owner', '1'); } catch (e) {}</script>
-<script src="/manage/manage.js?v=9"></script>
-<script src="/manage/studio.js?v=5"></script>
+<script src="/manage/manage.js?v=10"></script>
+<script src="/manage/studio.js?v=6"></script>
 </body>
 </html>

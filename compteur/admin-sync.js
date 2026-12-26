@@ -36,6 +36,7 @@
   }
 
   window.compteurBackup = async function (gh, token) {
+    var old = null;
     if (!window.crypto || !crypto.subtle || !token) return;
     var local = null;
     try { local = JSON.parse(localStorage.getItem(LS) || 'null'); } catch (e) {}
@@ -50,7 +51,7 @@
         var f = await gh('/contents/' + FILE + '?ref=' + REF);
         sha = f.sha;
         var text = f.content ? dec.decode(unb64(f.content)) : dec.decode(unb64((await gh('/git/blobs/' + f.sha)).content));
-        try { remote = await open(text, token); } catch (e) { remote = null; } // clé changée : on repart du téléphone
+        try { remote = await open(text, token); } catch (e) { old = f.content || b64(enc.encode(text)); } // clé GitHub changée
       } catch (e) { if (e.status !== 404) throw e; }
     }
 
@@ -65,6 +66,8 @@
 
     // 3. envoi si la sauvegarde n'est pas à jour
     if (m.push || !remote) {
+      // sauvegarde faite avec une ancienne clé : on la garde à côté, on ne l'écrase jamais
+      if (old) await gh('/contents/compteur-ancien-' + Date.now() + '.json', { method: 'PUT', body: { message: 'Compteur : ancienne sauvegarde gardée', content: old.replace(/\s/g, ''), branch: REF } });
       var content = b64(enc.encode(await seal(m.data, token))), msg = 'Compteur : sauvegarde automatique';
       if (!branch) {
         var blob = await gh('/git/blobs', { method: 'POST', body: { content: content, encoding: 'base64' } });

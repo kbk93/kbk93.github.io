@@ -23,7 +23,7 @@ connexion que l'ancien `/admin/` (clé chiffrée sur le téléphone).
   renommer, supprimer (dossiers compris). JSON vérifié avant l'envoi.
 - Historique : les 40 derniers changements ; annuler l'un d'eux, ou remettre tout le
   site comme il était à un moment donné.
-- Réglages : mot de passe de Manage, clé GitHub, mot de passe d'Inspirations.
+- Réglages : mot de passe de Manage, clé GitHub.
 
 Ce qui est changé dans Manage est gardé en données que lit `build/build.py`, donc
 rien n'est perdu quand le site est reconstruit :
@@ -67,15 +67,15 @@ catégories « Inspirations · … » publient ces images (texte alt : « Inspir
 found online, not by Karim Ben Khalifa »), et « Modifier / Supprimer » les range
 dans un groupe à part.
 
-Inspirations est protégée par un mot de passe : `assets/lock.js`, chargé dans
-le `<head>` de ces pages seulement (ajouté par `render()` de `build/build.py`),
-cache la page tant que le bon mot de passe n'est pas tapé, puis le navigateur
-s'en souvient. Seul un hash PBKDF2 salé du mot de passe est dans le dépôt. Ces
-pages sont aussi en `noindex`, et le bandeau défilant ne les annonce pas. Limite :
-c'est un verrou côté navigateur ; les fichiers images restent publics dans le
-dépôt et dans `uploads/` pour qui connaît leur adresse.
+Inspirations est ouverte à tous, sans mot de passe (décision de Karim, 26 déc. 2026). Ces pages
+restent en `noindex`, et le bandeau défilant ne les annonce pas.
 
 ## Thèmes de caricatures privés (mot de passe)
+
+**Aujourd'hui aucune page du site n'a de mot de passe, sauf Manage (et l'appli Affaires).**
+Daft porte `"lock": {"open": true}` : page ouverte à tous, mais discrète (ni accueil, ni bandeau,
+ni stats, ni moteurs de recherche). Mot de passe de Manage sur un nouveau téléphone : seul son
+hash est dans `manage/index.html` (`PASS`).
 
 Un thème de caricatures peut être privé : dans `build/data/categories.json`, son
 entrée porte `"lock": {"salt": …, "hash": …}` (hash PBKDF2 salé du mot de passe,
