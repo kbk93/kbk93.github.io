@@ -211,7 +211,7 @@
   }
 
   function loadNew() {
-    var c = cached('ticker:new', CACHE_MIN);
+    var c = cached('ticker:new2', CACHE_MIN);
     if (c) return Promise.resolve(c);
     return Promise.all([
       getJson('/build/data/posts.json'),
@@ -244,7 +244,7 @@
         if (!where || !g[k] || !g[k].items) return;
         g[k].items.slice(0, 10).forEach(function (it) {
           var t = dateFromSrc(it.src);
-          if (t) out.push({ t: t, kind: where[0], title: it.title || 'New image', link: where[1] });
+          if (t) out.push({ t: t, kind: where[0], title: strip(it.caption) || it.title || 'New image', link: where[1] });
         });
       });
       // New pages: articles already listed above keep their own label
@@ -255,7 +255,7 @@
       out = out.filter(function (x) { return x.t >= since && x.title && x.link.indexOf('/arts/inspirations/') !== 0 && !hidden[x.link]; });  // Inspirations is private
       out.sort(function (a, b) { return b.t - a.t; });
       out = out.slice(0, MAX_NEW);
-      keep('ticker:new', out);
+      keep('ticker:new2', out);
       return out;
     });
   }
