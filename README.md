@@ -286,6 +286,13 @@ Sous l'en-tête de chaque page, un bandeau fait défiler en boucle (55 pixels pa
 
 Sous le bandeau défilant, un second bandeau affiche un dhikr à la fois (liste `ADHKAR` de `assets/adhkar.js` : arabe, anglais, français). Chacun reste 7 secondes, avec un fondu rapide entre deux. En EN ou FR, le sens s'affiche sous l'arabe ; en arabe, seul le dhikr est montré. Les traductions sont écrites dans le script (pas de traducteur automatique), donc elles changent tout de suite quand on touche EN / FR / عربي. Le point de départ change à chaque visite. Script chargé par `assets/site.js`, rien de stocké.
 
+## دعاء (/alhamdulillah/duas/)
+
+Une carte par thème, puis une page par thème (`quran`, `daily`, `needs`). Tout est dans
+`build/data/duas.json` : arabe (`t`), occasion (`w` : ar, fr, en), sens (`fr`, `en`), lien (`u`) et
+source (`s` : ar, fr, en) ; `q` = verset. Pour ajouter un dou'a ou une page : modifier ce fichier,
+puis reconstruire (`build/build.py` ou « Reconstruire » dans Manage). L'arabe vient tel quel de quran.com et sunnah.com.
+
 ## Literature (/literature/, dans Read)
 
 `/literature/` est une bibliothèque de grands romans, rangée en trois niveaux :

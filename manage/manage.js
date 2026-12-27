@@ -192,7 +192,7 @@
     block.replace(re, function (c, href) { cards.push({ i: cards.length, t: date(href) || '', c: c }); return c; });
     return setBlock(html, open, edge + cards.sort(byDate).map(function (x) { return x.c; }).join('') + edge);
   }
-  var DEEN_SUBS = [['مقالات', '/alhamdulillah/maqalat/'], ['تفسير القرآن', '/alhamdulillah/tafsir/'], ['القرآن حكاية', '/alhamdulillah/quran-story/']];
+  var DEEN_SUBS = [['مقالات', '/alhamdulillah/maqalat/'], ['تفسير القرآن', '/alhamdulillah/tafsir/'], ['القرآن حكاية', '/alhamdulillah/quran-story/'], ['دعاء', '/alhamdulillah/duas/']];
   var ORDER_FILES = ['build/data/structure.json', 'build/data/added.json'];
   // Files to read, on top of the pages of the change, to put everything back in order
   function orderPaths() { return ['index.html'].concat(ORDER_FILES); }

@@ -118,6 +118,10 @@ DEEN_SUBS = [
      ("Each surah read like a book: every aya explained, one after another, as one story.",
       "Chaque sourate se lit comme un livre : chaque verset expliqué, l’un après l’autre, comme une seule histoire.",
       "كل سورة تُقرأ ككتاب: كل آية مشروحة، واحدة تلو الأخرى، كحكاية واحدة.")),
+    ("duas", ("Duas", "Dou‘a", "دعاء"),
+     ("Authentic duas by theme, each with its source: Quran, every day, every need.",
+      "Des dou‘a authentiques par thème, chacune avec sa source : Coran, tous les jours, chaque besoin.",
+      "أدعية صحيحة مرتّبة حسب الموضوع، ومع كل دعاء مصدره: من القرآن، ولكل يوم، ولكل حاجة.")),
 ]
 DEEN_SUB = {s: (n, c) for s, n, c in DEEN_SUBS}
 
@@ -334,6 +338,7 @@ def page(path, title, body, active="", description="", back=False):
 LOCK_HEAD = '<meta name="robots" content="noindex, nofollow">\n'
 
 
+DUAS_V = hashlib.md5(open(os.path.join(ROOT, "assets", "duas.js"), "rb").read()).hexdigest()[:8]
 CATLOCK_V = hashlib.md5(open(os.path.join(ROOT, "assets", "catlock.js"), "rb").read()).hexdigest()[:8]
 
 
@@ -886,9 +891,19 @@ def main():
 </div>
 </section>"""
 
-    deen_count = {"maqalat": len(lists["deen"]), "tafsir": -1, "quran-story": -1}
+    duas = json.load(open(os.path.join(DATA, "duas.json"), encoding="utf-8"))
+
+    def n_duas(p):
+        return sum(len(g["duas"]) for g in p["groups"])
+
+    def dua_small(k):
+        return (f"{k} duas", f"{k} dou‘a", f"{k} أدعية" if 3 <= k % 100 <= 10 else f"{k} دعاءً")
+
+    deen_count = {"maqalat": len(lists["deen"]), "tafsir": -1, "quran-story": -1, "duas": -2}
 
     def deen_small(k):
+        if k == -2:
+            return dua_small(sum(map(n_duas, duas)))
         if k == -1:
             return ("114 surahs", "114 sourates", "١١٤ سورة")
         if k == 0:
@@ -943,6 +958,45 @@ def main():
                               "نص القرآن وقائمة السور وتفسير الميسّر من alquran.cloud. الشروح يكتبها ذكاء اصطناعي (Puter) مباشرة وتُحفظ في متصفحك فقط، ولا يُخزَّن شيء في هذا الموقع."), False)}</p>
 <script src="/assets/quran-story.js?v={QS_V}" defer></script>""",
                   "Each surah of the Quran read like a book: every aya explained in order, as one story, from Tafsir al-Muyassar.")
+
+    # دعاء: a hub with one card per theme, then one page per theme. Everything (Arabic,
+    # occasion, meaning, source) is in build/data/duas.json; assets/duas.js only copies.
+    deen_sub_page("duas", '<div class="themes">' + "".join(
+        f'<a class="theme" href="/alhamdulillah/duas/{p["slug"]}/" dir="rtl" data-t-dir="1">'
+        f'<span class="cover-empty deen-cover dua-cover"{tr_ar(p["name"], False)}</span>'
+        f'<h3{tr_ar(p["name"], False)}</h3><p class="caption"{tr_ar(p["cap"], False)}</p>'
+        f'<small{tr_ar(dua_small(n_duas(p)), False)}</small></a>' for p in duas) + "</div>",
+        "Authentic duas in Arabic by theme, with their meaning in English and French and their source.")
+
+    def dua_card(d):
+        ar = f'﴿{d["t"]}﴾' if d.get("q") else d["t"]
+        w = d["w"]
+        return (f'<div class="dua"><p class="dua-when"{tr(w[2], w[1], w[0], "ar")}</p>'
+                f'<p class="dua-ar{" dua-q" if d.get("q") else ""}" lang="ar" dir="rtl" translate="no">{e(ar)}</p>'
+                f'<p class="dua-tr"{tr(d["en"], d["fr"], "", "ar")}</p>'
+                f'<p class="dua-foot"><a href="{e(d["u"])}" target="_blank" rel="noopener"{tr(d["s"][2], d["s"][1], d["s"][0], "ar")}</a>'
+                f'<button type="button" class="dua-copy"{tr("Copy", "Copier", "نسخ", "ar")}</button></p></div>')
+
+    for i, p in enumerate(duas):
+        dn = DEEN_SUB["duas"][0]
+        jump = "".join(f'<a href="#d{j}"{tr_ar(g_["name"], False)}</a>' for j, g_ in enumerate(p["groups"], 1))
+        groups = "".join(f'<section class="dua-group" id="d{j}"><h2{tr_ar(g_["name"], False)}</h2>'
+                         + "".join(map(dua_card, g_["duas"])) + "</section>" for j, g_ in enumerate(p["groups"], 1))
+        others = " ".join(f'<a class="btn outline" href="/alhamdulillah/duas/{o["slug"]}/"{tr_ar(o["name"], False)}</a>'
+                          for o in duas if o is not p)
+        page(f'alhamdulillah/duas/{p["slug"]}', f'{p["name"][2]} – {dn[2]}', f"""<div class="wrap narrow deen" dir="rtl" data-t-dir="1">
+<div class="deen-band" aria-hidden="true"></div>
+<p class="eyebrow"><a href="/alhamdulillah/" lang="ar" translate="no">{DEEN_NAME}</a> · <a href="/alhamdulillah/duas/"><span{tr_ar(dn, False)}</span></a></p>
+<h1{tr_ar(p["name"], False)}</h1>
+<p class="lead"{tr_ar(p["cap"], False)}</p>
+<nav class="dua-jump">{jump}</nav>
+{groups}
+<p class="tf-credits"{tr_ar(("The Arabic is taken as it is from quran.com and sunnah.com. The meanings are approximate, written by AI (Claude). Selection from an idea by Karim Ben Khalifa.",
+                              "L’arabe est repris tel quel de quran.com et sunnah.com. Les sens sont approchés, écrits par IA (Claude). Sélection d’après une idée de Karim Ben Khalifa.",
+                              "النص العربي منقول كما هو من quran.com وsunnah.com. اختيار وترتيب بالذكاء الاصطناعي (Claude) من فكرة كريم بن خليفة."), False)}</p>
+<div class="more">{others}</div>
+</div>
+<script src="/assets/duas.js?v={DUAS_V}" defer></script>""", "deen", html.unescape(p["cap"][0]))
 
     # Free pages: same look as an article, back link to their theme
     def free_page(hub, slug, title, desc, body):

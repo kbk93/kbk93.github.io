@@ -386,7 +386,7 @@
     // pages that can be "most viewed"
     var cand = [{ href: '/', title: 'Home · Karim\'s corner' }];
     cand.push({ href: '/alhamdulillah/', title: 'و الحمد لله' }, { href: '/alhamdulillah/tafsir/', title: 'تفسير القرآن' },
-      { href: '/alhamdulillah/quran-story/', title: 'القرآن حكاية' }, { href: '/alhamdulillah/maqalat/', title: 'مقالات' },
+      { href: '/alhamdulillah/quran-story/', title: 'القرآن حكاية' }, { href: '/alhamdulillah/duas/', title: 'دعاء' }, { href: '/alhamdulillah/maqalat/', title: 'مقالات' },
       { href: '/about/', title: 'About' }, { href: '/contact/', title: 'Contact' });
     S.cand0 = cand;
     blog.forEach(function (p) { cand.push({ href: '/articles/' + p.slug + '/', title: p.title }); });
