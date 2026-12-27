@@ -30,6 +30,8 @@ LATEST_V = hashlib.md5(open(os.path.join(ROOT, "assets", "latest.js"), "rb").rea
 TAFSIR_V = hashlib.md5(open(os.path.join(ROOT, "assets", "tafsir.js"), "rb").read()).hexdigest()[:8]
 JS_V = hashlib.md5(open(os.path.join(ROOT, "assets", "site.js"), "rb").read()).hexdigest()[:8]
 CLOCKS_V = hashlib.md5(open(os.path.join(ROOT, "assets", "clocks.js"), "rb").read()).hexdigest()[:8]
+BT_JS_V = hashlib.md5(open(os.path.join(ROOT, "assets", "backthen.js"), "rb").read()).hexdigest()[:8]
+BT_CSS_V = hashlib.md5(open(os.path.join(ROOT, "assets", "backthen.css"), "rb").read()).hexdigest()[:8]
 VISITOR_V = hashlib.md5(open(os.path.join(ROOT, "assets", "visitor.js"), "rb").read()).hexdigest()[:8]
 ONLINE_V = hashlib.md5(open(os.path.join(ROOT, "assets", "online.js"), "rb").read()).hexdigest()[:8]
 STATS_V = hashlib.md5(open(os.path.join(ROOT, "assets", "stats.js"), "rb").read()).hexdigest()[:8]
@@ -162,6 +164,13 @@ NEWS = [
          "url": "https://www.atlasobscura.com/feeds/latest"},
     ]),
 ]
+# Back then, in Random: systems offered (key in assets/backthen.js, name, year) and its sentence
+BT_SYSTEMS = [("95", "Windows 95", 1995), ("98", "Windows 98", 1998), ("xp", "Windows XP", 2001), ("vista", "Windows Vista", 2007),
+              ("81", "Windows 8.1", 2013), ("10", "Windows 10", 2015), ("lin", "Linux", 2010), ("ios", "iOS 6", 2012)]
+BT_LEAD = ("The whole site, as it would have looked on an old computer. Pick a system and it starts.",
+           "Le site entier, comme il aurait été sur un vieil ordinateur. Choisis un système et il démarre.",
+           "الموقع كله كما كان سيبدو على حاسوب قديم. اختر نظامًا فيبدأ التشغيل.")
+
 # Clocks on the Random banner: label, IANA time zone
 CLOCKS = [("Tunis", "Africa/Tunis")]
 _RJS = open(os.path.join(ROOT, "assets", "random.js"), encoding="utf-8").read()
@@ -1270,6 +1279,10 @@ def main():
 <h1>Random</h1>
 <p class="lead">A beautiful image or artwork, a video on Palestine or Islam, a video on AI or the news, a headline, an article to learn something, and further down a scary picture with a scary story, picked at random and shown right here on the page. Every 5 minutes, there's a new draw.</p>
 <div class="clocks">{clocks_html}</div></header>
+<link rel="stylesheet" href="/assets/backthen.css?v={BT_CSS_V}">
+<section class="rnd-then"><div><h2><a href="/random/back-then/"><span{tr("Back then", "Back then", "Back then")}</span></a></h2>
+<p{tr(*BT_LEAD, dir_=True)}</p></div>
+<a class="btn" href="/random/back-then/"><span{tr("Pick a system", "Choisir un système", "اختر نظامًا")}</span></a></section>
 {you_html}
 <div class="rnd-clock" id="random" data-feeds="{e(feeds)}">
 <span>Draw <b id="rnd-draw">…</b></span>
@@ -1309,6 +1322,33 @@ def main():
 <script src="/assets/visitor.js?v={VISITOR_V}" defer></script>
 <script src="/assets/random.js" defer></script>""".replace("{articles}", str(ARTICLES_COUNT)), "random",
          "A beautiful image or artwork, a video on Palestine, Islam, AI or the news, a headline, a Wikipedia article and a scary story, picked at random every 5 minutes.", back=True)
+
+    # Back then (in Random): the whole site inside an old system (assets/backthen.js, .css).
+    # The sections and the pages are read live: nothing to update here.
+    def bt_pick(k, name, year):
+        ics = '<i class="m-ic"></i>' * 3
+        if k == "ios":
+            mini = '<i class="m-phone"></i><i class="m-apps">' + "".join(
+                f'<s style="--c:{c}"></s>' for c in ("#c93636", "#2b6cc4", "#2f8a3c", "#c27a10", "#7c3aa8", "#0a7d72", "#37618a", "#a61f53", "#b8431f")) + "</i>"
+        elif k == "81":
+            mini = '<i class="m-tiles">' + "".join(
+                f'<s style="--tile:{c}"></s>' for c in ("#0a7d72", "#b8431f", "#2b6cc4", "#c27a10", "#a61f53", "#2f8a3c", "#37618a", "#7a3fc0")) + '</i><i class="m-bar"></i><i class="m-start"></i>'
+        else:
+            mini = ics + '<i class="m-win"></i><i class="m-title"></i><i class="m-bar"></i><i class="m-start"></i>'
+        return (f'<button type="button" class="bt-pick" data-os="{k}"><span class="bt-mini os-{k}" aria-hidden="true">{mini}</span>'
+                f'<b translate="no">{name}</b><small translate="no">{year}</small></button>')
+
+    page("random/back-then", "Back then", f"""<link rel="stylesheet" href="/assets/backthen.css?v={BT_CSS_V}">
+<div class="wrap">
+<p class="eyebrow"><a href="/random/">Random</a> · <span translate="no">1995 – 2015</span></p>
+<h1><span{tr("Back then", "Back then", "Back then")}</span></h1>
+<p class="lead"{tr(*BT_LEAD, dir_=True)}</p>
+<div class="bt-grid">
+{"".join(bt_pick(*x) for x in BT_SYSTEMS)}
+</div>
+<p class="bt-note"{tr("To come back to today: Start › Shut down.", "Pour revenir à aujourd’hui : Démarrer › Arrêter.", "للعودة إلى اليوم: ابدأ ‹ إيقاف التشغيل.", dir_=True)}</p>
+</div>
+<script src="/assets/backthen.js?v={BT_JS_V}" defer></script>""", "random", BT_LEAD[0])
 
     # Play!: seven games written for this site (assets/play.js). They run in the
     # visitor's browser: no server, nothing stored on GitHub, nothing to update.

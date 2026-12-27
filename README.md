@@ -117,6 +117,15 @@ Ses images ne sont ni dans le défilement de l'accueil, ni dans le bandeau défi
 (`assets/latest.js`, `assets/ticker.js`). Même limite qu'Inspirations : verrou
 côté navigateur, les fichiers images restent publics pour qui connaît leur adresse.
 
+## Back then (dans Random)
+
+`/random/back-then/` ouvre tout le site dans un ancien système, au choix : Windows 95, 98, XP, Vista,
+8.1, 10, Linux, iOS (`assets/backthen.js`, `assets/backthen.css`). Rien à entretenir : les sections sont
+lues dans `structure.json` et `categories.json`, les vraies pages s'ouvrent dans les fenêtres, habillées
+à la mode de l'époque par une feuille de style ajoutée dans le navigateur (`SKIN`) ; leurs fichiers ne
+changent pas. Aucune image ni aucun son stocké : tout est dessiné en code. Lien direct :
+`/random/back-then/#xp` (95, 98, xp, vista, 81, 10, lin, ios).
+
 ## Ordre des catégories
 
 Sur les pages Caricatures, Artworks, Inspirations et Articles, la catégorie qui a le
