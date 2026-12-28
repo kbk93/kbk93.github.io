@@ -58,6 +58,13 @@ function load() {
   try { dirty = new Set(JSON.parse(localStorage.getItem(LSD)) || []); } catch { dirty = new Set(); }
   if (S.settings.account && !S.settings.gh) S.settings.account = null; // ancien compte abandonné, les données restent ici
 }
+// anciens exemples de démonstration : marqués supprimés, pour que la sauvegarde ne les ramène pas
+const EXEMPLES = ['Anniversaire (exemple)', 'Rendu de dossier (exemple)', 'Vacances (exemple)', 'Ouverture du cabinet (exemple)'];
+function dropExamples() {
+  const l = evs().filter(e => EXEMPLES.includes(e.title));
+  l.forEach(e => { e.deleted = true; e.updated = Date.now(); dirty.add('e:' + e.id); });
+  if (l.length) persist();
+}
 function persist() {
   try { localStorage.setItem(LS, JSON.stringify(S)); localStorage.setItem(LSD, JSON.stringify([...dirty])); }
   catch (e) { toast('Mémoire du téléphone pleine : retire quelques photos'); }
@@ -178,8 +185,7 @@ function render() {
   if (!evs().length) {
     m.innerHTML = `<div class="empty">${svg(UI.cal)}<h2>Rien à compter pour l'instant</h2>
       <p>Ajoute un anniversaire, un voyage, une date de rendu, ou le jour où tu as arrêté quelque chose.</p>
-      <button class="btn" data-act="new">${svg(UI.plus)}Premier événement</button>
-      <p style="margin-top:14px"><button class="btn ghost" data-act="demo">Voir avec des exemples</button></p></div>`;
+      <button class="btn" data-act="new">${svg(UI.plus)}Premier événement</button></div>`;
     syncUI(); return;
   }
   const pins = list.filter(([e]) => e.pinned && !e.archived);
@@ -333,7 +339,8 @@ function settings() {
         <p id="syncInfo">${esc(syncLabel(true))}</p>
         <div class="acts" style="margin-top:0"><button class="btn" data-act="syncnow">Synchroniser</button><button class="btn ghost" data-act="logout">Déconnecter</button></div>`
       : `<p>Automatique : chaque fois que tu te connectes à ta page admin pour publier, tes compteurs sont sauvegardés sur ton GitHub, chiffrés et hors du site. Sur un nouveau téléphone, il suffit de te connecter à l'admin pour tout retrouver. Rien d'autre à faire.</p>
-        <p id="syncInfo">${esc(syncLabel(true))}</p>`}
+        <p id="syncInfo">${esc(syncLabel(true))}</p>
+        ${lastChange() > backupAt() ? `<a class="btn" href="/manage/" style="text-decoration:none">Sauvegarder maintenant</a>` : ''}`}
     </div>
     <div class="set"><h3>Rappels</h3>
       <p>${'Notification' in window ? (Notification.permission === 'granted' ? 'Notifications activées. Le téléphone vérifie les rappels même appli fermée (Chrome décide de la fréquence, en général une à deux fois par jour). Pour une alerte à l\'heure pile ou un mail, ajoute l\'événement à Google Agenda depuis sa fiche.' : Notification.permission === 'denied' ? 'Les notifications sont bloquées : réactive-les dans les réglages de Chrome pour ce site.' : 'Active les notifications pour recevoir tes rappels.') : 'Ce navigateur ne gère pas les notifications.'}</p>
@@ -378,7 +385,6 @@ function act(a, id, el) {
     }
     case 'photo': $('#fileIn').accept = 'image/*'; $('#fileIn').dataset.mode = 'photo'; return $('#fileIn').click();
     case 'nophoto': draft.photo = ''; $('#pv').style.backgroundImage = ''; $('#noPh').hidden = true; return;
-    case 'demo': return demo();
     case 'login': return login();
     case 'logout': S.settings.gh = null; S.settings.account = null; syncErr = ''; persist(); settings(); return render();
     case 'syncnow': return sync(true);
@@ -459,16 +465,6 @@ async function importFile(f) {
     for (const [id, c] of Object.entries(d.cats || {})) { if (!S.cats[id]) { S.cats[id] = c; dirty.add('c:' + id); } }
     persist(); render(); queueSync(); toast(`${plural(n,'événement')} importé${n>1?'s':''}`);
   } catch { toast("Ce fichier n'est pas une sauvegarde de Compteur"); }
-}
-function demo() {
-  const y = today().getFullYear(), now = Date.now();
-  const add = o => { const e = {id:uid(), time:'', color:'', format:'days', reminders:[], remTime:'09:00', note:'', photo:'', pinned:false, archived:false, created:now - 40*DAY, repeat:'none', ...o}; S.events[e.id] = e; e.updated = now; dirty.add('e:' + e.id); };
-  add({title:`Nouvel an ${y+1}`, date:`${y+1}-01-01`, cat:'c4', icon:'star', pinned:true, reminders:[1,7]});
-  add({title:'Anniversaire (exemple)', date:`${y-30}-${pad(today().getMonth()+2 > 12 ? 1 : today().getMonth()+2)}-14`, cat:'c3', icon:'cake', repeat:'yearly', reminders:[0,7]});
-  add({title:'Rendu de dossier (exemple)', date:ymd(new Date(now + 12*DAY)), cat:'c1', icon:'work', reminders:[1,3]});
-  add({title:'Vacances (exemple)', date:ymd(new Date(now + 95*DAY)), cat:'c0', icon:'plane', format:'weeks'});
-  add({title:'Ouverture du cabinet (exemple)', date:'2023-09-01', cat:'c1', icon:'home', format:'ymd'});
-  persist(); render(); queueSync(); toast('Exemples ajoutés : modifie-les ou supprime-les');
 }
 
 /* ---------- calendrier ---------- */
@@ -660,7 +656,7 @@ setInterval(checkReminders, 60e3);
 let lastDay = ymd(new Date()); setInterval(() => { if (ymd(new Date()) !== lastDay) { lastDay = ymd(new Date()); render(); } }, 30e3);
 
 /* ---------- démarrage ---------- */
-load(); render();
+load(); dropExamples(); render();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(() => { if (S.settings.notif) registerPeriodic(); }).catch(() => {});
 navigator.serviceWorker?.addEventListener('message', m => { if (m.data?.open && S.events[m.data.open]) detail(m.data.open); });
 const params = new URLSearchParams(location.search);
