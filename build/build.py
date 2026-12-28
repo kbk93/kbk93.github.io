@@ -32,6 +32,7 @@ JS_V = hashlib.md5(open(os.path.join(ROOT, "assets", "site.js"), "rb").read()).h
 CLOCKS_V = hashlib.md5(open(os.path.join(ROOT, "assets", "clocks.js"), "rb").read()).hexdigest()[:8]
 BT_JS_V = hashlib.md5(open(os.path.join(ROOT, "assets", "backthen.js"), "rb").read()).hexdigest()[:8]
 BT_CSS_V = hashlib.md5(open(os.path.join(ROOT, "assets", "backthen.css"), "rb").read()).hexdigest()[:8]
+TM_V = {f: hashlib.md5(open(os.path.join(ROOT, "assets", f), "rb").read()).hexdigest()[:8] for f in ("timemap.js", "timemap-data.js", "timemap.css")}
 VISITOR_V = hashlib.md5(open(os.path.join(ROOT, "assets", "visitor.js"), "rb").read()).hexdigest()[:8]
 ONLINE_V = hashlib.md5(open(os.path.join(ROOT, "assets", "online.js"), "rb").read()).hexdigest()[:8]
 STATS_V = hashlib.md5(open(os.path.join(ROOT, "assets", "stats.js"), "rb").read()).hexdigest()[:8]
@@ -171,6 +172,11 @@ BT_LEAD = ("The whole site, as it would have looked on an old computer. Pick a s
            "Le site entier, comme il aurait été sur un vieil ordinateur. Choisis un système et il démarre.",
            "الموقع كله كما كان سيبدو على حاسوب قديم. اختر نظامًا فيبدأ التشغيل.")
 
+# Time map, in Read (assets/timemap.js, timemap-data.js, timemap.css)
+TM_LEAD = ("Pick a year or an era, touch a place, and read who lived there and what became of them.",
+           "Choisis une année ou une époque, touche un lieu, et lis qui y vivait et ce qu’ils sont devenus.",
+           "اختر سنة أو عصرًا، والمس مكانًا، واقرأ من عاش فيه وما آل إليه أمره.")
+
 # Clocks on the Random banner: label, IANA time zone
 CLOCKS = [("Tunis", "Africa/Tunis")]
 _RJS = open(os.path.join(ROOT, "assets", "random.js"), encoding="utf-8").read()
@@ -250,7 +256,7 @@ def card_cover(key, href):
 HUBS = {
     "arts": (("Arts", "Arts", "فنون"), ["artworks", "caricatures", "videos", "inspirations"],
              ("arts", "caricatures", "videos")),
-    "read": (("Read", "Lire", "اقرأ"), ["articles", "literature", "news"], ("read", "blog", "news", "literature")),
+    "read": (("Read", "Lire", "اقرأ"), ["articles", "literature", "time-map", "news"], ("read", "blog", "news", "literature")),
     "fun": (("Fun", "Détente", "ترفيه"), ["random", "play", "lisicafe", "with-them"], ("fun", "random", "play", "lisicafe", "with-them")),
     "services": (("Services", "Services", "خدمات"), ["teaching", "talk-now", "shopping", "web-design", "stats"],
                  ("services", "teaching", "talk-now", "shopping", "web-design", "stats")),
@@ -553,6 +559,7 @@ def main():
         "inspirations": ("/arts/inspirations/", "Inspirations", f"Not Karim's work: images found online that inspire him, in {len(INSPIRATIONS)} categories. {n_insp} images so far.", "See the inspirations"),
         "articles": ("/articles/", "Articles", f"Articles on society, history, IT, politics, money and Islam, written by AI from Karim's ideas. {n_posts} articles so far.", "Read the articles"),
         "literature": ("/literature/", "Literature", f"Great novels told as easy, detailed stories, part after part, with a read-aloud button. {n_books} books so far, Russian and Arabic, sorted by country and writer.", "Open the library"),
+        "time-map": ("/read/time-map/", "Time map", "Civilisations and empires on one map, from 10,000 BC to 2010. Pick a year, touch a place, read its history.", "Open the map"),
         "news": ("/news/", "News", f"Live headlines on politics, tech and more, from {sum(len(f) for *_, f in NEWS)} news sites.", "Read the news"),
         "random": ("/random/", "Random", "A beautiful image or artwork, videos, a headline, an article, and something scary after dark. New picks every 5 minutes.", "Try your luck"),
         "play": ("/play/", "Play!", "Chess, tic-tac-toe, pool, penalties, UNO, Ludo or Your choice, against the computer, an AI, a friend, or other players online with your own account.", "Pick a game"),
@@ -1349,6 +1356,19 @@ def main():
 <p class="bt-note"{tr("To come back to today: Start › Shut down.", "Pour revenir à aujourd’hui : Démarrer › Arrêter.", "للعودة إلى اليوم: ابدأ ‹ إيقاف التشغيل.", dir_=True)}</p>
 </div>
 <script src="/assets/backthen.js?v={BT_JS_V}" defer></script>""", "random", BT_LEAD[0])
+
+    # Time map (in Read): maps and articles are read live in the visitor's browser.
+    page("read/time-map", "Time map", f"""<link rel="stylesheet" href="/assets/timemap.css?v={TM_V["timemap.css"]}">
+<div class="wrap">
+<p class="eyebrow"><a href="/read/"><span{tr("Read", "Lire", "اقرأ")}</span></a> · <span{tr("10,000 BC – 2010", "10 000 av. J.-C. – 2010", "10000 ق.م – 2010")}</span></p>
+<h1><span{tr("Time map", "Carte du temps", "خريطة الزمن")}</span></h1>
+<p class="lead"{tr(*TM_LEAD, dir_=True)}</p>
+<div id="tm"></div>
+<p class="tm-credit"{tr("Old borders are approximate: they show an order of size, not an exact line. Texts: Claude · Ideator: Karim Ben Khalifa.", "Les frontières anciennes sont approximatives : elles donnent un ordre de grandeur, pas un tracé exact. Textes : Claude · Idéateur : Karim Ben Khalifa.", "الحدود القديمة تقريبية: تعطي فكرة عن الاتساع لا خطًا دقيقًا. النصوص: Claude · صاحب الفكرة: كريم بن خليفة.", dir_=True)}</p>
+<p class="tm-credit" translate="no">Maps: <a href="https://github.com/aourednik/historical-basemaps" target="_blank" rel="noopener">historical-basemaps</a>, André Ourednik (GPL-3.0) · Natural Earth · <a href="https://www.wikipedia.org/" target="_blank" rel="noopener">Wikipedia</a> (CC BY-SA 4.0)</p>
+</div>
+<script src="/assets/timemap-data.js?v={TM_V["timemap-data.js"]}" defer></script>
+<script src="/assets/timemap.js?v={TM_V["timemap.js"]}" defer></script>""", "read", TM_LEAD[0])
 
     # Play!: seven games written for this site (assets/play.js). They run in the
     # visitor's browser: no server, nothing stored on GitHub, nothing to update.

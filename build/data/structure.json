@@ -24,6 +24,7 @@
    "secs": [
     "articles",
     "literature",
+    "time-map",
     "news",
     "page:links"
    ]
@@ -66,6 +67,7 @@
   "inspirations": "Inspirations",
   "articles": "Articles",
   "literature": "Literature",
+  "time-map": "Time map",
   "news": "News",
   "random": "Random",
   "play": "Play!",
@@ -85,6 +87,7 @@
   "inspirations": "/arts/inspirations/",
   "articles": "/articles/",
   "literature": "/literature/",
+  "time-map": "/read/time-map/",
   "news": "/news/",
   "random": "/random/",
   "play": "/play/",

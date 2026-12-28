@@ -126,6 +126,15 @@ lues dans `structure.json` et `categories.json`, les vraies pages s'ouvrent dans
 changent pas. Aucune image ni aucun son stocké : tout est dessiné en code. Lien direct :
 `/random/back-then/#xp` (95, 98, xp, vista, 81, 10, lin, ios).
 
+## Time map (dans Read)
+
+`/read/time-map/` : une carte du monde de 10 000 av. J.-C. à 2010 (`assets/timemap.js`, `timemap-data.js`,
+`timemap.css`). Rien à entretenir et aucune carte stockée ici : les frontières sont lues en direct dans le projet
+libre historical-basemaps (André Ourednik, GPL-3.0), à une version figée (`SHA`), les articles sur Wikipédia dans
+la langue choisie. Le navigateur du visiteur garde les cartes déjà vues. `timemap-data.js` contient les mots :
+une petite histoire par carte, les noms en trois langues, et les erreurs de la source corrigées (`fixes`, `under`).
+Lien direct : `/read/time-map/#1200` ou `#-500`.
+
 ## Ordre des catégories
 
 Sur les pages Caricatures, Artworks, Inspirations et Articles, la catégorie qui a le
