@@ -54,6 +54,8 @@
       .then(function (n) {
         Object.keys(n).forEach(function (k) { notes[k.split('?')[0]] = n[k]; });
         if (lb.classList.contains('open') && noteBox.hidden) fillNote();
+        // The translation robot prepares the notes of this page in advance (build/translate_site.py)
+        if (window.__I18N_SEED) window.__I18N_NOTES = links.map(function (a) { return a.getAttribute('data-note') || notes[a.getAttribute('href').split('?')[0]] || ''; });
       }).catch(function () {});
   }
 
@@ -135,92 +137,7 @@
   });
 })();
 
-// Language switch (EN / FR / AR): automatic translation by GTranslate's free widget.
-// Nothing is stored in the repo: each page is translated in the visitor's browser.
-(function () {
-  var header = document.querySelector('.header-inner');
-  if (!header) return;
-  var box = document.createElement('div');
-  box.className = 'lang-switch gtranslate_wrapper notranslate';
-  box.setAttribute('aria-label', 'Language');
-  var toggle = header.querySelector('.menu-toggle');
-  header.insertBefore(box, toggle || null);
-  var brand = header.querySelector('.brand');
-  if (brand) brand.classList.add('notranslate');
-
-  // Original language of this page: Arabic when most of the main text is Arabic
-  // (articles of و الحمد لله, or any future Arabic post), English otherwise.
-  var main = document.querySelector('main');
-  // The live headlines on the News pages are left out: they are news, not the page's own text.
-  var copy = main ? main.cloneNode(true) : null;
-  if (copy) copy.querySelectorAll('.news-feed').forEach(function (n) { n.remove(); });
-  var txt = copy ? copy.textContent : '';
-  var ar = (txt.match(/[\u0600-\u06FF]/g) || []).length;
-  var lat = (txt.match(/[A-Za-z\u00C0-\u017F]/g) || []).length;
-  var pageLang = ar > lat ? 'ar' : 'en';
-  // An article can say its own language (<div data-src-lang="fr" hidden>): French posts
-  var forced = main && main.querySelector('[data-src-lang]');
-  if (forced && ['en', 'fr', 'ar'].indexOf(forced.getAttribute('data-src-lang')) > -1) pageLang = forced.getAttribute('data-src-lang');
-  if (pageLang !== 'en') document.documentElement.lang = pageLang;
-  // The page's own language, kept apart: the translator later changes <html lang>
-  document.documentElement.setAttribute('data-page-lang', pageLang);
-
-  // The language the visitor picked is remembered in the browser ("kbk-lang"),
-  // so it stays the same on every page until they pick another one.
-  // The translator itself reads the "googtrans" cookie (/from/to): it is rebuilt
-  // from that choice on each page, before the translator loads.
-  var LANGS = ['en', 'fr', 'ar'];
-  var host = location.hostname, root = host.replace(/^www\./, '');
-  function setCookie(v, exp) {
-    ['', '; domain=' + host, '; domain=.' + root].forEach(function (d) {
-      document.cookie = 'googtrans=' + v + '; path=/' + d + (exp ? '; expires=Thu, 01 Jan 1970 00:00:00 GMT' : '');
-    });
-  }
-  function getSaved() {
-    try { var v = localStorage.getItem('kbk-lang'); if (LANGS.indexOf(v) > -1) return v; } catch (e) {}
-    // Older visits: take the choice from the cookie
-    var m = document.cookie.match(/(?:^|;\s*)googtrans=\/([^\/;]+)\/([^;]+)/);
-    if (m) { var t = decodeURIComponent(m[2]); if (LANGS.indexOf(t) > -1) return t; }
-    return null;
-  }
-  function save(l) { try { localStorage.setItem('kbk-lang', l); } catch (e) {} }
-  var chosen = getSaved();
-  if (chosen) save(chosen);
-  if (!chosen || chosen === pageLang) setCookie('', true);
-  else setCookie('/' + pageLang + '/' + chosen, false);
-
-  // Remember each tap on EN / FR / عربي (taken before the translator handles it)
-  box.addEventListener('click', function (e) {
-    var a = e.target.closest ? e.target.closest('[data-gt-lang]') : null;
-    if (!a) return;
-    var l = a.getAttribute('data-gt-lang');
-    if (LANGS.indexOf(l) < 0) return;
-    save(l);
-    if (l === pageLang) setCookie('', true);
-    else setCookie('/' + pageLang + '/' + l, false);
-  }, true);
-
-  window.gtranslateSettings = {
-    default_language: pageLang,
-    languages: ['en', 'fr', 'ar'],
-    native_language_names: true,
-    wrapper_selector: '.lang-switch'
-  };
-  // Short labels so the three buttons fit next to the menu on a phone
-  var labels = { en: 'EN', fr: 'FR', ar: 'عربي' };
-  function relabel() {
-    box.querySelectorAll('a[data-gt-lang]').forEach(function (a) {
-      var l = labels[a.getAttribute('data-gt-lang')];
-      if (l && a.textContent !== l) { a.textContent = l; a.title = a.getAttribute('data-gt-lang') === 'ar' ? 'العربية' : (l === 'FR' ? 'Français' : 'English'); }
-    });
-  }
-  new MutationObserver(relabel).observe(box, { childList: true, subtree: true });
-
-  var s = document.createElement('script');
-  s.src = 'https://cdn.gtranslate.net/widgets/latest/ln.js';
-  s.defer = true;
-  document.body.appendChild(s);
-})();
+// Language buttons EN / FR / عربي and translation of the page: assets/i18n.js, loaded just before this file.
 
 // Article lists: no summary under each title, just a clear "click to read" line
 // (the summary stays in the HTML for search engines, hidden by style.css).
@@ -242,7 +159,7 @@
 // Texts written by hand in EN / FR / AR (attributes data-t-en, data-t-fr, data-t-ar,
 // added by build.py: menu, footer, page و الحمد لله and its pages). The one matching
 // the language picked with EN / FR / عربي is shown at once, without waiting for
-// the translator (which skips them: translate="no"). With no choice yet, the page's
+// anything (assets/i18n.js skips them: translate="no"). With no choice yet, the page's
 // own language is used. data-t-dir="1": right-to-left in Arabic, left-to-right otherwise.
 (function () {
   var LANGS = ['en', 'fr', 'ar'];

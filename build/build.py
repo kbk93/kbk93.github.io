@@ -29,6 +29,7 @@ INTRO_V = hashlib.md5(open(os.path.join(ROOT, "assets", "intro.js"), "rb").read(
 LATEST_V = hashlib.md5(open(os.path.join(ROOT, "assets", "latest.js"), "rb").read()).hexdigest()[:8]
 TAFSIR_V = hashlib.md5(open(os.path.join(ROOT, "assets", "tafsir.js"), "rb").read()).hexdigest()[:8]
 JS_V = hashlib.md5(open(os.path.join(ROOT, "assets", "site.js"), "rb").read()).hexdigest()[:8]
+I18N_V = hashlib.md5(open(os.path.join(ROOT, "assets", "i18n.js"), "rb").read()).hexdigest()[:8]
 CLOCKS_V = hashlib.md5(open(os.path.join(ROOT, "assets", "clocks.js"), "rb").read()).hexdigest()[:8]
 BT_JS_V = hashlib.md5(open(os.path.join(ROOT, "assets", "backthen.js"), "rb").read()).hexdigest()[:8]
 BT_CSS_V = hashlib.md5(open(os.path.join(ROOT, "assets", "backthen.css"), "rb").read()).hexdigest()[:8]
@@ -194,7 +195,7 @@ MONTHS = ["January", "February", "March", "April", "May", "June", "July",
 
 def tr(en, fr, ar, default="en", dir_=False):
     """Text written by hand in the three languages. assets/site.js shows the one
-    picked with EN / FR / عربي at once, and Google's translator leaves it alone.
+    picked with EN / FR / عربي at once, and the translator (assets/i18n.js) leaves it alone.
     Returns the attributes plus the default text: f'<span{tr(...)}</span>'."""
     d = ' data-t-dir="1"' if dir_ else ""
     txt = {"en": en, "fr": fr, "ar": ar}[default]
@@ -409,6 +410,7 @@ def render(title, body, active="", description="", head=""):
 <span><a href="/about/"><span{tr("About", "À propos", "نبذة")}</span></a> · <a href="/contact/"><span{tr("Contact", "Contact", "اتصل")}</span></a> · <a href="https://kbkarchitecture.com" target="_blank" rel="noopener" translate="no">KBK Architecture ↗</a></span>
 </div>
 </footer>
+<script src="/assets/i18n.js?v={I18N_V}" defer></script>
 <script src="/assets/site.js?v={JS_V}" defer></script>
 <script src="/assets/online.js?v={ONLINE_V}" defer></script>
 </body>
@@ -899,7 +901,7 @@ def main():
 
     # و الحمد لله: hub in Arabic, one card per sub-page (مقالات, تفسير القرآن).
     # Fixed texts are written in EN / FR / AR (tr): they change at once with the
-    # buttons; the articles themselves are translated by GTranslate.
+    # buttons; the articles themselves are translated by assets/i18n.js.
     def deen_frame(lead):
         return f"""<section class="deen-frame">
 <div class="inner">
