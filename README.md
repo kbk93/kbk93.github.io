@@ -75,8 +75,9 @@ carte sur la page Arts.
 
 Caricature ouverte en grand : la légende de Karim, puis une petite note (500 caractères au plus) sous l'image
 sur téléphone, à côté sur ordinateur (`.lb-note`, `assets/site.js`). Rien à faire : à chaque publication, la GitHub Action
-`.github/workflows/caricature-notes.yml` lance `build/caricature_notes.py`. Une IA gratuite qui voit les images
-(OVHcloud, sans clé ni compte, comme Talk now) écrit les notes manquantes, dans le style de celles déjà écrites à la main.
+`.github/workflows/caricature-notes.yml` lance `build/caricature_notes.py`. Deux IA gratuites
+(OVHcloud, sans clé ni compte, comme Talk now) se relaient : l'une lit l'image, l'autre écrit la note manquante.
+Pas de note automatique dans Daft et Intimate (`NO_NOTE`). Les notes d'avant le 28 déc. 2026 sont écrites par Claude.
 Elles vont dans `notes.json`, sur la branche `caricature-notes` (un seul commit, remplacé à chaque fois : rien ne s'accumule,
 le site n'est pas reconstruit). Un passage toutes les 6 heures rattrape ce qui a manqué.
 Note corrigée dans Manage › Modifier › Images : champ `note` de `galleries.json`, prioritaire et jamais réécrit

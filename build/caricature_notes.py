@@ -1,39 +1,41 @@
 #!/usr/bin/env python3
 """Notes under the caricatures, written by free AIs. Run by .github/workflows/caricature-notes.yml.
 
-Every caricature without a note gets one: a free vision AI (OVHcloud AI Endpoints, no key, no
-account) looks at the picture and its caption, and writes a short note in the style of the notes
-found in galleries.json (field "note": written or corrected by hand, never replaced here).
-The result, notes.json {src: note}, goes to the branch "caricature-notes" (a single commit,
-replaced each time, so nothing piles up) and is read by assets/site.js and manage/manage.js.
+Every caricature without a note gets one, in two steps, with OVHcloud's open AIs (no key, no account,
+1000 characters per request, a few requests per minute): one that can see reads the picture, another
+writes the note from that reading and Karim's caption. If an AI is busy or gone, the next one is tried.
+The result, notes.json {src: note}, goes to the branch "caricature-notes" (a single commit, replaced
+each time, so nothing piles up) and is read by assets/site.js and manage/manage.js.
+A note kept in galleries.json (field "note") always wins and is never touched here.
 """
-import base64, io, json, os, random, re, subprocess, sys, time, urllib.error, urllib.request
+import base64, io, json, os, re, subprocess, sys, time, urllib.error, urllib.request
 from PIL import Image
 
 OVH = "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1"
 REPO = os.environ.get("GITHUB_REPOSITORY", "kbk93/kbk93.github.io")
 RAW = f"https://raw.githubusercontent.com/{REPO}/"
 BRANCH = "caricature-notes"
-MAX = 500                                    # characters, never more
-BUDGET = int(os.environ.get("MINUTES", "300")) * 60
-BEST = [r"qwen.*vl", r"qwen3\.\d", r"mistral-small|mistral-medium|pixtral", r"gemma", r"llama-4"]
-SKIP = r"guard|embed|bge|transl|summar|tts|whisper|ocr|coder|diffusion|sdxl|image|gpt-oss|deepseek|llama-?3|nemo"
+MAX = 500                         # characters, never more
+BUDGET = 100 * 60                 # seconds for one run; the next one goes on
+NO_NOTE = {"daft", "intimate"}    # themes left without automatic notes
+# Best first; the names are searched in the live list, so a new version is picked up by itself
+SEERS = [r"qwen.*vl.*72", r"qwen.*vl", r"mistral-(small|medium)|pixtral", r"gemma-\d", r"llama-4", r"omni"]
+WRITERS = [r"deepseek", r"qwen3\.\d-27", r"mistral-(small|medium|large)", r"gpt-oss-120", r"llama-?3.*70", r"qwen3\.\d", r"gemma-\d"]
+NEVER = r"guard|embed|bge|transl|summar|tts|whisper|ocr|coder|diffusion|gemma2"
 START = time.time()
 
-RULES = """You write the short note printed under a caricature on Karim Ben Khalifa's personal website, like the label next to a drawing in a museum.
-Rules:
-- English, 2 to 4 sentences, 150 to 330 characters in total. One paragraph of plain text: no title, no quotation marks around it, no markdown, no emoji.
-- Say what the joke is really about and add one dry, true observation. The reader already sees the picture and its speech bubbles: never describe the scene from the start and never repeat the bubbles word for word.
-- Plain words, light irony, natural contractions. No exclamation marks, no dashes, no moral lesson, no "This caricature", "The image", "highlights", "captures", "reminds us", "in a world where".
-- Only use what is visible or in the caption. Invent no fact, date, figure or name. If a word in the picture is unreadable, ignore it.
-- The faces are blank on purpose: don't mention it, nor the purple logo.
-- Never name or identify a real person. On politics, say what the drawing criticises without stating it as a fact, and insult no people or religion. Treat religious words with respect.
-- Never write "Israel": write "occupied Palestine"."""
-BAD = re.compile(r"^(sure|here('s| is)|note:|caption|i can't|i cannot|i'm sorry|sorry)|this caricature|this cartoon|the caricature|the image|the cartoon|"
-                 r"blank face|faceless|purple|as an ai|\bisrael|reminds us|in a world where|\*\*|[\u4e00-\u9fff]", re.I)
+SEE = ("Read this cartoon for someone who can't see it. First the exact words of its title and speech bubbles, "
+       "then who is there and what happens, plainly. 60 words at most. Ignore blank faces and the purple logo.")
+WRITE = """You write dry museum-style labels for cartoons. The reader already sees the cartoon, so never describe it or repeat its words. Say something true and wry about the everyday habit behind it, then end on a deadpan remark. English, 2 or 3 short sentences, 35 to 50 words. No exclamation marks, dashes, moral, invented facts or real names. Respect religion.
+Example, for a man facing a spam e-mail: "One click to subscribe, an essay to leave. Writing back only proves the address works. The unsubscribe button exists. Hiding it is the business model."
+Cartoon: %s
+Its author's caption: %s
+Answer with the label only."""
+BAD = re.compile(r"^(sure|here('s| is)|label|note:|i can't|i cannot|i'm sorry|sorry)|(this|the) (caricature|cartoon|image|drawing|label)\b|"
+                 r"unsubscribe button|blank face|faceless|purple|as an ai\b|\bisrael|in a world (where|that)|\*\*|[\u4e00-\u9fff]", re.I)
 
 
-def get(url, data=None, timeout=90):
+def get(url, data=None, timeout=60):
     r = urllib.request.Request(url, data=json.dumps(data).encode() if data else None,
                                headers={"Content-Type": "application/json", "User-Agent": "ab-caricature-notes"})
     with urllib.request.urlopen(r, timeout=timeout) as f:
@@ -41,18 +43,17 @@ def get(url, data=None, timeout=90):
 
 
 def load():
-    """Caricatures (newest first) and the styles to imitate, read again as the site changes."""
+    """Caricatures, newest first (read again as the site changes)."""
     fresh = f"?t={int(time.time())}"
     g = json.loads(get(RAW + "main/build/data/galleries.json" + fresh))
     cats = json.loads(get(RAW + "main/build/data/categories.json" + fresh))["caricatures"]
-    items = [(c["name"], it) for c in cats for it in g.get(c["slug"], {}).get("items", [])]
-    when = lambda x: (re.search(r"-(\d{8}-\d{6})", x[1]["src"]) or [0, "0"])[1]
-    return sorted(items, key=when, reverse=True)
+    items = [it for c in cats if c["slug"] not in NO_NOTE and not c.get("lock") for it in g.get(c["slug"], {}).get("items", [])]
+    when = lambda it: (re.search(r"-(\d{8}-\d{6})", it["src"]) or [0, "0"])[1]
+    return sorted((it for it in items if not it.get("note")), key=when, reverse=True)
 
 
 def picture(src):
-    url = RAW + "main" + urllib.request.quote(src) if src.startswith("/") else src
-    im = Image.open(io.BytesIO(get(url))).convert("RGB")
+    im = Image.open(io.BytesIO(get(RAW + "main" + urllib.request.quote(src) if src.startswith("/") else src))).convert("RGB")
     im.thumbnail((1024, 1024))
     b = io.BytesIO()
     im.save(b, "JPEG", quality=88)
@@ -60,51 +61,54 @@ def picture(src):
 
 
 def tidy(t):
-    t = re.sub(r"<think>.*?</think>", "", t or "", flags=re.S)
-    t = re.sub(r"^.*</think>", "", t, flags=re.S)
-    t = re.sub(r"\s+", " ", t).strip().strip('"“”').strip()
-    t = re.sub(r"\s*[—–]\s*", ", ", t)
-    if len(t) > MAX:                          # too long: stop at the last full sentence
+    t = re.sub(r"^.*</think>", "", t or "", flags=re.S)
+    t = re.sub(r"\s+", " ", t).strip().strip('"\u201c\u201d').strip()
+    t = re.sub(r"\s*[\u2014\u2013]\s*", ", ", t)
+    if len(t) > MAX:              # too long: stop at the last full sentence
         t = t[:MAX]
         t = t[:max(t.rfind(". "), t.rfind("? "), t.rfind("! ")) + 1]
-    ok = 80 <= len(t) <= MAX and t[-1] in ".?!…" and not BAD.search(t)
-    return t if ok else None
+    return t if 80 <= len(t) <= MAX and t[-1] in ".?!\u2026" and not BAD.search(t) else None
 
 
-class AIs:
-    """The free AIs that can see, best first, each used at most twice a minute (OVH's limit)."""
-    def __init__(self):
-        ids = [m["id"] for m in json.loads(get(OVH + "/models"))["data"]]
-        print("AIs offered:", ", ".join(ids))
-        rank = lambda x: next((i for i, r in enumerate(BEST) if re.search(r, x, re.I)), 99)
-        self.ids = sorted((x for x in ids if not re.search(SKIP, x, re.I)), key=rank)
-        self.free = {x: 0 for x in self.ids}
-        self.errors = {x: 0 for x in self.ids}
+def reading(t):
+    t = " ".join(re.sub(r"^.*</think>|[*#]", "", t or "", flags=re.S).split())
+    return t if len(t) >= 60 else None
 
-    def ask(self, messages):
-        """(AI, text), or (AI, None) when the answer failed; None when no AI is left."""
-        if not self.ids:
-            return None
-        ai = min(self.ids[:3], key=lambda x: self.free[x])
-        time.sleep(max(0, self.free[ai] - time.time()))
-        self.free[ai] = time.time() + 31
-        body = {"model": ai, "messages": messages, "max_tokens": 2500, "temperature": 0.7}
-        try:
-            r = json.loads(get(OVH + "/chat/completions", body, 120))
-            self.errors[ai] = 0
-            return ai, r["choices"][0]["message"]["content"]
-        except urllib.error.HTTPError as e:
-            msg = e.read()[:200]
-            print("  ", ai, e.code, msg)
-            if e.code == 429:
-                self.free[ai] = time.time() + 65
-            self.errors[ai] += 1 if e.code == 429 else 3
-        except Exception as e:
-            print("  ", ai, repr(e)[:200])
-            self.errors[ai] += 2
-        if self.errors[ai] >= 9:
-            self.ids.remove(ai)
-        return ai, None
+
+IDS, FREE = [], {}
+
+
+def ask(wanted, content, check):
+    """First good answer among the AIs of the list. Several rounds, because the free service is often busy."""
+    if not IDS:
+        IDS.extend(m["id"] for m in json.loads(get(OVH + "/models"))["data"] if not re.search(NEVER, m["id"], re.I))
+    ais = []
+    for w in wanted:
+        ais += [x for x in IDS if re.search(w, x, re.I) and x not in ais]
+    for _ in range(8):
+        for ai in ais:
+            if FREE.get(ai, 0) > time.time():
+                continue
+            FREE[ai] = time.time() + 35
+            body = {"model": ai, "messages": [{"role": "user", "content": content}], "max_tokens": 4000, "temperature": 0.7}
+            if re.search(r"gpt-oss|qwen3\.|deepseek|nemotron", ai, re.I):
+                body["reasoning_effort"] = "low"
+            try:
+                raw = json.loads(get(OVH + "/chat/completions", body, 120))["choices"][0]["message"].get("content")
+                good = check(raw)
+                print("  ", "ok" if good else "no", ai, "|", (good or str(raw))[:500].replace("\n", " "))
+                if good:
+                    return good
+            except urllib.error.HTTPError as e:
+                print("  ", ai, e.code, e.read()[:140])
+                FREE[ai] = time.time() + (150 if e.code == 429 else 1800)
+            except Exception as e:
+                print("  ", ai, repr(e)[:140])
+                FREE[ai] = time.time() + 300
+        if time.time() - START > BUDGET:
+            break
+        time.sleep(60)
+    return None
 
 
 def publish(notes):
@@ -116,7 +120,7 @@ def publish(notes):
     tok = os.environ.get("GITHUB_TOKEN")
     if not tok:
         return
-    sh = lambda *a: subprocess.run(["git", *a], cwd=d, check=True, stdout=subprocess.DEVNULL)
+    sh = lambda *a: subprocess.run(["git", *a], cwd=d, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     sh("init", "-q", "-b", BRANCH)
     sh("config", "user.name", "caricature-notes-bot")
     sh("config", "user.email", "actions@github.com")
@@ -130,48 +134,37 @@ def main():
         notes = json.loads(get(RAW + BRANCH + f"/notes.json?t={int(time.time())}"))
     except urllib.error.HTTPError as e:
         if e.code != 404:
-            raise                             # never start again from nothing because of a bad connection
+            raise                 # never start again from nothing because of a bad connection
         notes = {}
-    before, tries, ais, done = dict(notes), {}, None, 0
+    before, tried = dict(notes), set()
     while time.time() - START < BUDGET:
         items = load()
-        live = {it["src"] for _, it in items}
+        live = {it["src"] for it in items}
         notes = {k: v for k, v in notes.items() if k in live}
-        styles = [it for _, it in items if len(it.get("note") or "") > 80]
-        todo = [(c, it) for c, it in items if not it.get("note") and it["src"] not in notes and tries.get(it["src"], 0) < 4]
-        print(f"{len(todo)} to write, {len(notes)} written")
-        if not todo:
-            break
-        ais = ais or AIs()
-        for cat, it in todo[:12]:
-            src = it["src"]
-            tries[src] = tries.get(src, 0) + 1
+        todo = [it for it in items if it["src"] not in notes and it["src"] not in tried]
+        print(len(todo), "to write,", len(notes), "written")
+        if todo:
+            it = todo[0]
+            tried.add(it["src"])
+            print(it["src"])
             try:
-                pic = picture(src)
+                pic = picture(it["src"])
             except Exception as e:
-                print("  picture", src, repr(e)[:120])
+                print("   picture:", repr(e)[:140])
                 continue
-            ex = "\n".join("- " + x["note"] for x in random.sample(styles, min(6, len(styles))))
-            text = (f"Notes already on the site, for the tone and length only (don't reuse their ideas or endings):\n{ex}\n\n"
-                    f"Theme: {cat}\nKarim's caption: {it.get('caption') or '(none)'}\n\nWrite the note for this picture. Answer with the note alone.")
-            r = ais.ask([{"role": "system", "content": RULES}, {"role": "user", "content": [
-                {"type": "text", "text": text}, {"type": "image_url", "image_url": {"url": pic}}]}])
-            if r is None:
-                break
-            note = tidy(r[1])
-            print(("OK " if note else "NO ") + r[0], src.split("/")[-1], "|", (note or r[1] or "")[:600])
-            if note:
-                notes[src] = note
-                done += 1
+            seen = ask(SEERS, [{"type": "text", "text": SEE}, {"type": "image_url", "image_url": {"url": pic}}], reading)
+            if seen:
+                cap = " ".join((it.get("caption") or "none").split())[:80]
+                room = 990 - len(WRITE) - len(cap)          # 1000 characters at most per request
+                note = ask(WRITERS, WRITE % (seen[:room], cap), tidy)
+                if note:
+                    notes[it["src"]] = note
         if notes != before:
             publish(notes)
             before = dict(notes)
-        if ais and not ais.ids:
-            print("No AI answers for now: the next run goes on.")
+        if not todo:
             break
-    if notes != before:
-        publish(notes)
-    print(done, "new notes,", round(time.time() - START), "s")
+    print("Done in", round(time.time() - START), "s")
 
 
 if __name__ == "__main__":
