@@ -544,3 +544,9 @@ Barre façon installation : place prise par le dépôt (taille avec historique d
 l'API GitHub, `size`), sur la limite de 1 Go d'un site GitHub Pages, avec la répartition
 images / pages / données / code (arbre des fichiers, une seule lecture, gardée 1 h dans le
 navigateur), le nombre d'images stockées et la place qu'il reste en images.
+
+## Green watch on the home page
+
+Above the framed print: a round green watch, always there. It is drawn in code (`home_watch()` in
+`build/build.py`, no image) and `assets/watch.js` sets it on Tunis time, with the day in the chosen
+language and the date on the small dial. It runs in the visitor's browser: nothing to maintain.

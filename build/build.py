@@ -31,6 +31,7 @@ TAFSIR_V = hashlib.md5(open(os.path.join(ROOT, "assets", "tafsir.js"), "rb").rea
 JS_V = hashlib.md5(open(os.path.join(ROOT, "assets", "site.js"), "rb").read()).hexdigest()[:8]
 I18N_V = hashlib.md5(open(os.path.join(ROOT, "assets", "i18n.js"), "rb").read()).hexdigest()[:8]
 CLOCKS_V = hashlib.md5(open(os.path.join(ROOT, "assets", "clocks.js"), "rb").read()).hexdigest()[:8]
+WATCH_V = hashlib.md5(open(os.path.join(ROOT, "assets", "watch.js"), "rb").read()).hexdigest()[:8]
 BT_JS_V = hashlib.md5(open(os.path.join(ROOT, "assets", "backthen.js"), "rb").read()).hexdigest()[:8]
 BT_CSS_V = hashlib.md5(open(os.path.join(ROOT, "assets", "backthen.css"), "rb").read()).hexdigest()[:8]
 TM_V = {f: hashlib.md5(open(os.path.join(ROOT, "assets", f), "rb").read()).hexdigest()[:8] for f in ("timemap.js", "timemap-data.js", "timemap.css")}
@@ -232,6 +233,72 @@ def cover_img(key, card=False):
             f'style="object-position:{focus}" fetchpriority="high">')
 
 
+# The green watch of the home page, above the picture. Drawn here (no image file), its
+# styles included, so that only the home page carries it; assets/watch.js sets the time.
+def home_watch():
+    def ring(n, r1, r2, skip, cls, big=0):
+        return "".join(f'<line x1="220" y1="{220 - r1}" x2="220" y2="{220 - r2 - (4 if big and i % big == 0 else 0)}" '
+                       f'transform="rotate({i * 360 / n:g} 220 220)" class="{cls}{" b" if big and i % big == 0 else ""}"/>'
+                       for i in range(n) if not skip(i))
+    # 12, 3, 6, 9: each digit is a 24 x 34 line drawing
+    one, two = "M1 0H11V34", "M0 0H18Q24 0 24 6V11Q24 17 18 17H6Q0 17 0 23V34H24"
+    three = "M0 0H18Q24 0 24 6V11Q24 17 18 17H7M18 17Q24 17 24 23V28Q24 34 18 34H0"
+    six = "M22 0H6Q0 0 0 6V28Q0 34 6 34H18Q24 34 24 28V23Q24 17 18 17H0"
+    digits = [(one, "translate(194 60)"), (two, "translate(218 60)"), (three, "translate(346 203)"),
+              (six, "translate(208 346)"), (six, "translate(94 237) rotate(180)")]
+    nums = "".join(f'<g transform="{t}"><path d="{d}" class="n1"/><path d="{d}" class="n2"/></g>' for d, t in digits)
+    marks = "".join(f'<path d="M211 49H229L225.5 87H214.5Z" transform="rotate({i * 30} 220 220)" class="mk"/>'
+                    for i in range(12) if i % 3)
+    minutes = ring(60, 178, 173, lambda i: i % 5 == 0, "t0")
+    inner = ring(60, 104, 98, lambda i: 23 <= i <= 37, "t1", 5)
+    date = "".join(f'<line x1="220" y1="257" x2="220" y2="{261 if i % 3 else 264}" transform="rotate({i * 30} 220 293)" class="t2"/>' for i in range(12))
+    hand = lambda c, d: f'<svg class="kw-hand {c}" viewBox="0 0 440 440" aria-hidden="true">{d}</svg>'
+    return f"""<div class="kw notranslate" id="kw" translate="no" role="img" aria-label="Watch: Tunis time">
+<style>
+.home-side {{ min-width: 0; }}
+.kw {{ position: relative; width: clamp(216px, 64vw, 264px); aspect-ratio: 1; margin: 0 auto 30px; border-radius: 50%; }}
+.kw::before {{ content: ""; position: absolute; inset: 6%; border-radius: 50%; box-shadow: 0 20px 36px -12px rgba(6,50,27,.5), 0 0 34px rgba(24,168,92,.22); }}
+.kw svg {{ position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }}
+.kw .t0 {{ stroke: #b9f7cf; stroke-width: 1.6; opacity: .5; }}
+.kw .t1 {{ stroke: #b9f7cf; stroke-width: 1.4; opacity: .55; }}
+.kw .t1.b {{ stroke: #e6ffef; stroke-width: 3.4; opacity: 1; }}
+.kw .t2 {{ stroke: #b9f7cf; stroke-width: 1.5; opacity: .8; }}
+.kw .mk {{ fill: #a6f7c4; stroke: #effff5; stroke-width: 2.4; stroke-linejoin: round; }}
+.kw .n1, .kw .n2 {{ fill: none; stroke-linejoin: round; }}
+.kw .n1 {{ stroke: #effff5; stroke-width: 10; }}
+.kw .n2 {{ stroke: #a6f7c4; stroke-width: 5.5; }}
+.kw text {{ fill: #effff5; text-anchor: middle; font-family: var(--sans); font-weight: 600; }}
+.kw .kw-day {{ font-size: 21px; letter-spacing: 4px; }}
+.kw .kw-day.ar {{ font-family: "Amiri", serif; font-size: 27px; letter-spacing: 0; }}
+.kw .kw-num {{ font-size: 17px; }}
+.kw-hand {{ opacity: 0; transition: opacity .5s ease; will-change: transform; transform-origin: 50% 50%; }}
+.kw.on .kw-hand {{ opacity: 1; }}
+@media (max-width: 640px) {{ .kw {{ margin-bottom: 26px; }} }}
+</style>
+<svg viewBox="0 0 440 440" aria-hidden="true"><defs>
+<linearGradient id="kwCase" x1=".15" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="#fbfaf6"/><stop offset=".35" stop-color="#c9c6bd"/><stop offset=".6" stop-color="#efede6"/><stop offset="1" stop-color="#8f8c83"/></linearGradient>
+<linearGradient id="kwCrown" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8f8c83"/><stop offset=".4" stop-color="#f4f2ec"/><stop offset="1" stop-color="#7f7c74"/></linearGradient>
+<radialGradient id="kwDial" cx=".5" cy=".46" r=".56"><stop offset="0" stop-color="#16b765"/><stop offset=".55" stop-color="#0b8d4b"/><stop offset="1" stop-color="#034a25"/></radialGradient>
+<linearGradient id="kwDisc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#04522a"/><stop offset=".5" stop-color="#0c9450"/><stop offset="1" stop-color="#04522a"/></linearGradient>
+<radialGradient id="kwSub" cx=".5" cy=".4" r=".65"><stop offset="0" stop-color="#0b7a42"/><stop offset="1" stop-color="#023a1c"/></radialGradient>
+</defs>
+<rect x="416" y="198" width="20" height="44" rx="6" fill="url(#kwCrown)"/><path d="M420 206H434M420 213H435M420 220H435M420 227H435M420 234H434" stroke="#6f6c65" stroke-width="1.4"/>
+<circle cx="220" cy="220" r="203" fill="url(#kwCase)"/><circle cx="220" cy="220" r="202" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"/>
+<circle cx="220" cy="220" r="191" fill="#07150d"/><circle cx="220" cy="220" r="182" fill="url(#kwDial)"/>
+{minutes}{marks}{nums}
+<circle cx="220" cy="220" r="93" fill="url(#kwDisc)" stroke="#b9f7cf" stroke-opacity=".45" stroke-width="1.4"/>{inner}
+<text class="kw-day" x="220" y="168"></text>
+<circle cx="220" cy="293" r="40" fill="url(#kwSub)" stroke="#7fe3a6" stroke-opacity=".75" stroke-width="1.8"/>{date}
+<text class="kw-num" x="220" y="320"></text>
+<g class="kw-small"><path d="M217.4 293L219 264H221L222.6 293Z" fill="#a6f7c4"/></g><circle cx="220" cy="293" r="4.5" fill="#034a25" stroke="#effff5" stroke-width="2.2"/>
+</svg>
+{hand("kw-h", '<path d="M216 220V196H224V220Z" fill="#effff5"/><path d="M212 198L211 134L220 117L229 134L228 198Z" fill="#a6f7c4" stroke="#effff5" stroke-width="3.4" stroke-linejoin="round"/>')}
+{hand("kw-m", '<path d="M216.5 220V196H223.5V220Z" fill="#effff5"/><path d="M214 198L212.5 72L220 55L227.5 72L226 198Z" fill="#a6f7c4" stroke="#effff5" stroke-width="3" stroke-linejoin="round"/><circle cx="220" cy="220" r="13" fill="#0b8d4b" stroke="#effff5" stroke-width="4"/>')}
+{hand("kw-s", '<path d="M218.6 220L219.3 46H220.7L221.4 220Z" fill="#fff" stroke="#fff"/><path d="M217 220H223V256H217Z" fill="#fff"/><circle cx="220" cy="220" r="7" fill="#fff"/><circle cx="220" cy="220" r="3" fill="#0b8d4b"/>')}
+</div><script src="/assets/watch.js?v={WATCH_V}" defer></script>
+"""
+
+
 # Only Home keeps its picture; the other main pages and their home cards have none.
 def page_head(key, inner):
     return page_head_open(key) + f'{inner}</div></header>'
@@ -241,7 +308,7 @@ def page_head_open(key):
     if key != "home":
         return '<header class="page-head no-cover"><div>'
     # Picture beside the title on wide screens, above it on phones.
-    return f'<header class="page-head"><figure class="page-cover">{cover_img(key)}</figure><div>'
+    return f'<header class="page-head"><div class="home-side">{home_watch()}<figure class="page-cover">{cover_img(key)}</figure></div><div>'
 
 
 def card_cover(key, href):
