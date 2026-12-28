@@ -242,7 +242,7 @@
     if (from === tl) return s;
     if (from === 'ar' && pageLang !== 'ar' && !(el && el.closest && el.closest('.news-feed, .news-list'))) return s;
     // French on an English page, EN picked: titles are translated, book references are left as they are
-    if (tl === 'en' && from === 'fr' && pageLang === 'en' && !(c.length > 24 && el && el.closest && el.closest('h1, h2, h3, .card, .theme, .post-item, .lightbox'))) return s;
+    if (tl === 'en' && from === 'fr' && pageLang === 'en' && !(c.length > 24 && el && el.closest && el.closest('h1, h2, h3, .card, .theme, .post-item, .lb'))) return s;
     var exact = hash(c), k = hash(norm(c));
     var t = dict[tl][exact] || live[tl][exact], key = exact;
     if (t == null) { t = dict[tl][k]; if (t == null) t = live[tl][k]; key = k; }
