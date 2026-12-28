@@ -226,19 +226,21 @@ catégorie. En haut des articles de blog : « Claude · Ideator: Karim Ben Khali
 
 ## Traduction (EN / FR / AR)
 
-Les boutons EN, FR et عربي dans l'en-tête viennent du widget gratuit GTranslate,
-ajouté par `assets/site.js` sur toutes les pages. La traduction est automatique
-et se fait dans le navigateur du visiteur : rien n'est stocké dans le dépôt, et
-les nouveaux articles sont traduits sans rien faire.
-La langue d'origine de chaque page est devinée par `assets/site.js` : arabe si
-le texte principal est surtout en arabe (articles de و الحمد لله), sinon anglais.
+Moteur maison, `assets/i18n.js` (il a remplacé le widget GTranslate, lent et incomplet). Toucher EN, FR ou
+عربي change toute la page tout de suite, sans la recharger. Chaque texte est cherché dans cet ordre :
 
-Textes écrits à la main dans les trois langues : le menu, le pied de page et les
-textes fixes de و الحمد لله (page d'accueil en arabe, cartes, pages مقالات et
-تفسير القرآن, liens en haut et en bas des articles). Ils portent les attributs
-`data-t-en`, `data-t-fr`, `data-t-ar` (fonction `tr()` de `build/build.py`) et
-changent tout de suite au toucher d'un bouton, sans attendre GTranslate, qui les
-ignore (`translate="no"`). Le texte des articles, lui, reste traduit par GTranslate.
+1. `UI` en haut de `assets/i18n.js` : titres, boutons et phrases courtes écrits à la main dans les trois
+   langues (corriger une traduction = ajouter ou modifier une ligne ici) ; les nombres et les dates y sont gérés ;
+2. les dictionnaires préparés d'avance par un robot gratuit après chaque publication, puis deux fois par jour
+   (`.github/workflows/translations.yml`, `build/translate_site.py`), sur la branche `translations` : un seul
+   commit, remplacé à chaque fois, rien ne s'accumule. Seuls les textes nouveaux sont demandés ;
+3. pour ce qui est plus récent que le robot (actualités en direct, jeux) : Google Traduction, dans le navigateur.
+
+Rien à faire pour un nouvel article ou une nouvelle image. Ne jamais remettre GTranslate ni un autre widget.
+Pour tout retraduire : `VERSION` + 1 dans `build/translate_site.py`.
+Laissés tels quels : `translate="no"`, `.notranslate`, et les citations arabes d'une page anglaise ou française.
+Le menu et les textes de و الحمد لله portent `data-t-en`, `data-t-fr`, `data-t-ar` (fonction `tr()` de `build/build.py`).
+Les boutons gardent l'attribut `data-gt-lang`, écouté par les autres scripts.
 
 ## News (actualités en direct)
 

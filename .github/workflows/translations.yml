@@ -1,0 +1,40 @@
+# Translations EN / FR / AR: after each publication, a free robot prepares the texts of the site in the
+# three languages (build/translate_site.py), so that the language buttons are instant (assets/i18n.js).
+# Free, no key. The result lives on the branch "translations", which keeps a single commit, replaced
+# each time. The timer catches what a run missed and the new caricature notes.
+name: Translations
+on:
+  push:
+    branches: [main]
+    paths: ["**/index.html", "index.html", "assets/**.js", "build/data/**", "build/translate_site.py", ".github/workflows/translations.yml"]
+  schedule:
+    - cron: "41 3,15 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: translations
+jobs:
+  translate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1 }
+      - run: pip install playwright
+      - name: Previous translations
+        run: |
+          mkdir -p /tmp/tr
+          if git ls-remote --exit-code --heads origin translations; then
+            git fetch -q --depth 1 origin translations
+            git archive FETCH_HEAD | tar -x -C /tmp/tr
+          fi
+      - run: python3 build/translate_site.py /tmp/tr
+      - name: Publish on the translations branch
+        run: |
+          cd /tmp/tr
+          git init -q -b translations
+          git config user.name "translations-bot"
+          git config user.email "actions@github.com"
+          git add -A
+          git commit -qm "Translations"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" translations
