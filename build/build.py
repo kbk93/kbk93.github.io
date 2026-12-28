@@ -255,8 +255,8 @@ def home_watch():
     hand = lambda c, d: f'<svg class="kw-hand {c}" viewBox="0 0 440 440" aria-hidden="true">{d}</svg>'
     return f"""<div class="kw notranslate" id="kw" translate="no" role="img" aria-label="Watch: Tunis time">
 <style>
-.home-side {{ min-width: 0; }}
-.kw {{ position: relative; width: clamp(216px, 64vw, 264px); aspect-ratio: 1; margin: 0 auto 30px; border-radius: 50%; }}
+.home-side {{ min-width: 0; align-self: start; margin-top: -34px; }}
+.kw {{ position: relative; width: clamp(216px, 64vw, 264px); aspect-ratio: 1; margin: 0 auto 8px; border-radius: 50%; }}
 .kw::before {{ content: ""; position: absolute; inset: 6%; border-radius: 50%; box-shadow: 0 20px 36px -12px rgba(6,50,27,.5), 0 0 34px rgba(24,168,92,.22); }}
 .kw svg {{ position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }}
 .kw .t0 {{ stroke: #b9f7cf; stroke-width: 1.6; opacity: .5; }}
@@ -273,7 +273,7 @@ def home_watch():
 .kw .kw-num {{ font-size: 17px; }}
 .kw-hand {{ opacity: 0; transition: opacity .5s ease; will-change: transform; transform-origin: 50% 50%; }}
 .kw.on .kw-hand {{ opacity: 1; }}
-@media (max-width: 640px) {{ .kw {{ margin-bottom: 26px; }} }}
+@media (max-width: 640px) {{ .home-side {{ margin-top: -44px; }} .kw {{ margin-bottom: 4px; }} }}
 </style>
 <svg viewBox="0 0 440 440" aria-hidden="true"><defs>
 <linearGradient id="kwCase" x1=".15" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="#fbfaf6"/><stop offset=".35" stop-color="#c9c6bd"/><stop offset=".6" stop-color="#efede6"/><stop offset="1" stop-color="#8f8c83"/></linearGradient>
