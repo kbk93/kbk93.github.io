@@ -435,8 +435,10 @@ def grid(items):
     for it in items:
         cap = it.get("caption") or ""
         alt = it.get("alt") or it.get("title") or "AI-generated image, idea by Karim Ben Khalifa"
+        # Note set by hand; the others are read on the branch caricature-notes by assets/site.js
+        note = f' data-note="{e(it["note"])}"' if it.get("note") else ""
         cells.append(
-            f'<a href="{e(big(it["src"]))}" data-caption="{e(cap)}">'
+            f'<a href="{e(big(it["src"]))}" data-caption="{e(cap)}"{note}>'
             f'<img src="{e(thumb(it["src"]))}" alt="{e(alt)}" loading="lazy" width="240" height="240"></a>'
         )
     return '<div class="grid">' + "".join(cells) + "</div>"

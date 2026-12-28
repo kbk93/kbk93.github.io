@@ -71,6 +71,17 @@ Sketches, Miscellaneous), chacune avec sa page `/arts/<slug>/`, listées dans `A
 `/admin/`, choisir une collection ajoute l'image dans sa page et met à jour sa
 carte sur la page Arts.
 
+## Notes sous les caricatures
+
+Caricature ouverte en grand : la légende de Karim, puis une petite note (500 caractères au plus) sous l'image
+sur téléphone, à côté sur ordinateur (`.lb-note`, `assets/site.js`). Rien à faire : à chaque publication, la GitHub Action
+`.github/workflows/caricature-notes.yml` lance `build/caricature_notes.py`. Une IA gratuite qui voit les images
+(OVHcloud, sans clé ni compte, comme Talk now) écrit les notes manquantes, dans le style de celles déjà écrites à la main.
+Elles vont dans `notes.json`, sur la branche `caricature-notes` (un seul commit, remplacé à chaque fois : rien ne s'accumule,
+le site n'est pas reconstruit). Un passage toutes les 6 heures rattrape ce qui a manqué.
+Note corrigée dans Manage › Modifier › Images : champ `note` de `galleries.json`, prioritaire et jamais réécrit
+(vide = automatique, « - » = pas de note). Ton et règles des notes : `RULES` dans le script.
+
 ## Inspirations (dans Arts)
 
 `/arts/inspirations/` regroupe des images trouvées en ligne, qui ne sont pas de

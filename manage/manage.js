@@ -81,7 +81,7 @@
 
   function cell(it) {
     var cap = it.caption || '', alt = it.alt || it.title || 'AI-generated image, idea by ' + AUTHOR;
-    return '<a href="' + esc(big(it.src)) + '" data-caption="' + esc(cap) + '">' +
+    return '<a href="' + esc(big(it.src)) + '" data-caption="' + esc(cap) + '"' + (it.note ? ' data-note="' + esc(it.note) + '"' : '') + '>' +
       '<img src="' + esc(thumb(it.src)) + '" alt="' + esc(alt) + '" loading="lazy" width="240" height="240"></a>';
   }
   function videoCard(v) {
@@ -834,6 +834,7 @@
     Array.prototype.forEach.call(root.querySelectorAll('button, input, select, textarea, [contenteditable]'), function (x) {
       if (S.busy) { if (x.isContentEditable) x.contentEditable = 'false'; else x.disabled = true; }
     });
+    if (S.tab === 'images' && S.item) { var cur = itemsOf(D.galleries, S.gal).filter(function (x) { return x.src === S.item; })[0]; if (cur) loadNote(cur); }
     if (S.tab === 'articles' && S.post && S.post.body != null) fillPostEditor();
     if (S.tab === 'struct' && S.pg && S.pg.md != null && $('pBody') && !$('pBody').value) $('pBody').value = S.pg.md;
   }
@@ -894,6 +895,21 @@
     }
     return '<button type="button" class="btn danger outline" data-a="ask" data-v="' + act + '">' + label + '</button>';
   }
+  // Notes under the caricatures: written by a free AI on GitHub (branch caricature-notes);
+  // a note typed here is kept in galleries.json ("note") and wins. "-" = no note.
+  var NOTES = null, NOTES_URL = 'https://raw.githubusercontent.com/kbk93/kbk93.github.io/caricature-notes/notes.json';
+  function loadNote(it) {
+    var el = $('mNote');
+    if (!el) return;
+    el.addEventListener('input', function () { $('mNoteN').textContent = el.value.length + ' / 500'; });
+    if (it.note) return;
+    (NOTES ? Promise.resolve(NOTES) : fetch(NOTES_URL, { cache: 'no-cache' }).then(function (r) { return r.json(); })).then(function (n) {
+      NOTES = n;
+      if (S.item !== it.src || !el.isConnected || el.value || !n[it.src]) return;
+      el.value = el.dataset.auto = n[it.src];
+      $('mNoteN').textContent = el.value.length + ' / 500';
+    }).catch(function () {});
+  }
   var repl = null; // { file, preview }
   function imageEdit() {
     var items = itemsOf(D.galleries, S.gal), i = -1;
@@ -905,6 +921,9 @@
       '<p class="group">Texte</p>' +
       '<label for="mTitle">Titre</label><input type="text" id="mTitle" dir="auto" value="' + h(it.title || '') + '">' +
       '<label for="mCap">Légende</label><textarea id="mCap" dir="auto">' + h(it.caption || '') + '</textarea>' +
+      (find(THEMES, S.gal) ? '<label for="mNote">Note sous la caricature <span id="mNoteN">' + (it.note || '').length + ' / 500</span></label>' +
+        '<textarea id="mNote" dir="auto" maxlength="500" rows="6">' + h(it.note || '') + '</textarea>' +
+        '<p class="small">Écrite toute seule quelques minutes après la publication. Corrige-la ici si tu veux ; vide = automatique, « - » = pas de note.</p>' : '') +
       '<button type="button" class="btn" data-a="saveItem">Enregistrer le texte</button></div>' +
 
       '<div class="box"><p class="group">Remplacer l’image</p>' +
@@ -1181,12 +1200,15 @@
         S.item = v; repl = null; say(); window.scrollTo(0, 0); return render();
       case 'saveItem': {
         var src = S.item, gal = S.gal, title = $('mTitle').value.trim(), cap = $('mCap').value.trim();
+        var nEl = $('mNote'), note = nEl ? nEl.value.trim() : null;
+        if (nEl && note === (nEl.dataset.auto || '')) note = '';   // left as the AI wrote it
         return commit({
           message: galName(gal) + ' – edit “' + (title || 'image') + '”',
           run: function (d) {
             var it = galItem(d, gal, src).it;
             if (title !== (it.title || '') && autoAlt(it.alt)) { it.title = title; it.alt = altFor(it, isArt(gal)); }
             it.title = title; it.caption = cap;
+            if (note) it.note = note; else if (note === '') delete it.note;
             return { gal: [gal] };
           },
           done: 'Texte de l’image enregistré.'

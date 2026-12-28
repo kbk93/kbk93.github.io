@@ -21,16 +21,41 @@
   lb.setAttribute('aria-modal', 'true');
   lb.innerHTML =
     '<span class="count"></span>' +
-    '<figure><img alt=""><figcaption></figcaption></figure>' +
+    '<figure><img alt=""><figcaption><p class="lb-cap"></p><div class="lb-note" hidden><span class="lb-label notranslate" translate="no"></span><p></p></div></figcaption></figure>' +
     '<button class="close" aria-label="Close">&times;</button>' +
     '<button class="prev" aria-label="Previous">&#8249;</button>' +
     '<button class="next" aria-label="Next">&#8250;</button>';
   document.body.appendChild(lb);
 
   var img = lb.querySelector('img');
-  var cap = lb.querySelector('figcaption');
+  var fig = lb.querySelector('figure');
+  var cap = lb.querySelector('.lb-cap');
+  var noteBox = lb.querySelector('.lb-note');
   var count = lb.querySelector('.count');
   var current = 0;
+
+  // Note under each caricature. By hand: data-note on the link. Otherwise written by a free AI
+  // when the caricature is posted (.github/workflows/caricature-notes.yml), read here.
+  var notes = {};
+  function fillNote() {
+    var a = links[current];
+    var t = a.getAttribute('data-note') || notes[a.getAttribute('href').split('?')[0]] || '';
+    if (t === '-') t = '';
+    var l = 'en';
+    try { l = localStorage.getItem('kbk-lang') || l; } catch (e) {}
+    noteBox.firstChild.textContent = l === 'ar' ? 'ملاحظة' : 'Note';
+    noteBox.lastChild.textContent = t;
+    noteBox.hidden = !t;
+    lb.classList.toggle('has-note', !!t);
+  }
+  if (/^\/caricatures\/./.test(location.pathname) && window.fetch) {
+    fetch('https://raw.githubusercontent.com/kbk93/kbk93.github.io/caricature-notes/notes.json')
+      .then(function (r) { return r.json(); })
+      .then(function (n) {
+        Object.keys(n).forEach(function (k) { notes[k.split('?')[0]] = n[k]; });
+        if (lb.classList.contains('open') && noteBox.hidden) fillNote();
+      }).catch(function () {});
+  }
 
   function show(i) {
     current = (i + links.length) % links.length;
@@ -39,6 +64,9 @@
     img.src = a.getAttribute('href');
     img.alt = thumb ? thumb.alt : '';
     cap.textContent = a.getAttribute('data-caption') || '';
+    cap.hidden = !cap.textContent;
+    fillNote();
+    fig.scrollTop = 0;
     count.textContent = (current + 1) + ' / ' + links.length;
     // preload neighbours
     [current + 1, current - 1].forEach(function (n) {
@@ -75,16 +103,16 @@
     if (e.key === 'ArrowRight') show(current + 1);
   });
 
-  var startX = null, startY = null;
+  var startX = null, startY = null, startTop = 0;
   lb.addEventListener('touchstart', function (e) {
-    startX = e.touches[0].clientX; startY = e.touches[0].clientY;
+    startX = e.touches[0].clientX; startY = e.touches[0].clientY; startTop = fig.scrollTop;
   }, { passive: true });
   lb.addEventListener('touchend', function (e) {
     if (startX === null) return;
     var dx = e.changedTouches[0].clientX - startX;
     var dy = e.changedTouches[0].clientY - startY;
     if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) show(current + (dx < 0 ? 1 : -1));
-    else if (dy > 90) close();
+    else if (dy > 90 && startTop <= 0) close();
     startX = null;
   });
 })();

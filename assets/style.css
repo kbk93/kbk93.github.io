@@ -197,6 +197,29 @@ main { padding: 48px 0 72px; }
 .lb .next { right: 14px; top: 50%; transform: translateY(-50%); }
 .lb .count { position: absolute; top: 24px; left: 20px; color: #aaa; font-size: .85rem; }
 @media (max-width: 600px) { .lb .prev, .lb .next { top: auto; bottom: 18px; transform: none; } }
+/* Under the picture: Karim's caption, then the note, like a label in a museum */
+.lb.has-note { background: rgba(15,15,14,.985); }
+.lb .lb-cap { margin: 0; }
+.lb .lb-cap[hidden], .lb-note[hidden] { display: none; }
+.lb.has-note figure { box-sizing: border-box; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.lb.has-note figure::-webkit-scrollbar { display: none; }
+.lb.has-note figcaption { width: min(88vw, 33rem); margin: 18px auto 0; padding: 0 0 8px; text-align: start; }
+.lb.has-note .lb-cap { font-family: var(--serif); font-size: 1.16rem; line-height: 1.35; color: #fff; margin-bottom: 12px; }
+.lb-note { border-top: 1px solid rgba(255,255,255,.2); padding-top: 12px; }
+.lb-label { display: block; font-size: .68rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: #7fc79b; margin-bottom: 6px; }
+.lb-note p { margin: 0; font-size: .93rem; line-height: 1.6; color: #cfcbc1; }
+@media (max-width: 899px) {
+  .lb.has-note figure { max-height: calc(100vh - 146px); max-height: calc(100dvh - 146px); padding-bottom: 14px;
+    -webkit-mask-image: linear-gradient(#000 calc(100% - 22px), transparent); mask-image: linear-gradient(#000 calc(100% - 22px), transparent); }
+  .lb.has-note { padding-bottom: 8px; box-sizing: border-box; }
+  .lb.has-note img { max-height: 62vh; }
+  .lb.has-note .prev, .lb.has-note .next { top: auto; bottom: 14px; transform: none; }
+}
+@media (min-width: 900px) {
+  .lb.has-note figure { display: flex; align-items: flex-end; gap: 34px; padding: 0 84px; }
+  .lb.has-note img { max-width: calc(100vw - 510px); }
+  .lb.has-note figcaption { flex: 0 0 300px; width: 300px; margin: 0; padding: 0 0 4px; }
+}
 /* Text of the image translated in the browser (assets/img-translate.js) */
 .lb .lb-tr-toggle { width: auto; height: auto; top: 16px; left: 50%; transform: translateX(-50%); padding: 7px 14px; border-radius: 999px; font-size: .85rem; line-height: 1.2; white-space: nowrap; }
 .lb-tr-busy { position: absolute; top: 20px; left: 50%; transform: translateX(-50%); color: #fff; background: rgba(0,0,0,.55); padding: 6px 14px; border-radius: 999px; font-size: .85rem; white-space: nowrap; animation: lbtr 1.2s ease-in-out infinite alternate; }
