@@ -80,6 +80,20 @@
     ['Beginner', 'Débutant', 'مبتدئ'], ['Some basics', 'Quelques bases', 'بعض الأساسيات'], ['Comfortable, want to go further', 'À l\'aise, envie d\'aller plus loin', 'متمكّن وأريد التقدّم'], ['What I teach', 'Ce que j\'enseigne', 'ماذا أدرّس'], ['How it works', 'Comment ça marche', 'كيف يجري ذلك'],
     ['Online lessons', 'Cours en ligne', 'دروس عبر الإنترنت'], ['Free AI chat', 'Discussion gratuite avec une IA', 'دردشة مجانية مع الذكاء الاصطناعي'], ['Live', 'En direct', 'مباشر'], ['the café', 'le café', 'المقهى'], ['videos', 'vidéos', 'فيديوهات'], ['Short', 'Short', 'Short'],
     ['Your name', 'Votre nom', 'اسمك'], ['Max budget (DT)', 'Budget max (DT)', 'الميزانية القصوى (د.ت)'], ['What are you looking for?', 'Que cherchez-vous ?', 'عمّ تبحث؟'], ['Recent work', 'Réalisations récentes', 'أعمال حديثة'], ['Website creation', 'Création de sites web', 'إنشاء مواقع الويب'],
+    ['Main', 'Principal', 'رئيسي'], ['Latest', 'Dernières nouveautés', 'الأحدث'], ['Latest images', 'Dernières images', 'أحدث الصور'], ['New image', 'Nouvelle image', 'صورة جديدة'], ['Optional', 'Facultatif', 'اختياري'], ['optional', 'facultatif', 'اختياري'],
+    ['Art, writing and the web', 'Art, écriture et web', 'فن وكتابة وويب'], ['Web Design', 'Création de sites', 'تصميم مواقع'], ['All categories', 'Toutes les catégories', 'كل الفئات'], ['Sources', 'Sources', 'المصادر'], ['Source:', 'Source :', 'المصدر:'], ['To read further', 'Pour aller plus loin', 'للمزيد من القراءة'],
+    ['Images found online about Feminine.', 'Images trouvées en ligne sur le féminin.', 'صور من الإنترنت حول الأنوثة.'], ['Just short stuff', 'Des textes courts, c\'est tout', 'نصوص قصيرة فحسب'],
+    ['Quick sketches, odd ideas and leftovers.', 'Croquis rapides, idées bizarres et fonds de tiroir.', 'رسوم سريعة وأفكار غريبة وبقايا متفرقة.'], ['The ones that leave you puzzled.', 'Celles qui laissent perplexe.', 'تلك التي تتركك في حيرة.'],
+    ['Some excellent architects still draw whole buildings in AutoCAD.', 'D\'excellents architectes dessinent encore des bâtiments entiers sur AutoCAD.', 'لا يزال معماريون ممتازون يرسمون مباني كاملة على أوتوكاد.'],
+    ['With all due respect, it is costing them.', 'Avec tout le respect que je leur dois, ça leur coûte cher.', 'مع كامل الاحترام، هذا يكلّفهم غاليًا.'],
+    // people of the café
+    ['Giulia', 'Giulia', 'جوليا'], ['Chloé', 'Chloé', 'كلوي'], ['Freja', 'Freja', 'فريا'], ['Mateo', 'Mateo', 'ماتيو'], ['Adam', 'Adam', 'آدم'], ['Luca', 'Luca', 'لوكا'],
+    // books whose titles have a known translation
+    ['The Bamboo Stalk', 'La Tige de bambou', 'ساق البامبو'], ['Broken Wings', 'Les Ailes brisées', 'الأجنحة المتكسرة'], ['Men in the Sun', 'Des hommes dans le soleil', 'رجال في الشمس'], ['Returning to Haifa', 'Retour à Haïfa', 'عائد إلى حيفا'],
+    ['Midaq Alley', 'Passage des miracles', 'زقاق المدق'], ['Palace Walk', 'Impasse des deux palais', 'بين القصرين'], ['The Thief and the Dogs', 'Le Voleur et les Chiens', 'اللص والكلاب'], ['Cities of Salt', 'Villes de sel', 'مدن الملح'],
+    ['Frankenstein in Baghdad', 'Frankenstein à Bagdad', 'فرانكشتاين في بغداد'], ['Season of Migration to the North', 'Saison de la migration vers le Nord', 'موسم الهجرة إلى الشمال'], ['One Thousand and One Nights', 'Les Mille et Une Nuits', 'ألف ليلة وليلة'],
+    ['The Master and Margarita', 'Le Maître et Marguerite', 'المعلم ومارغريتا'], ['Eugene Onegin', 'Eugène Onéguine', 'يفغيني أونيغين'], ['Dead Souls', 'Les Âmes mortes', 'النفوس الميتة'], ['The Idiot', 'L\'Idiot', 'الأبله'], ['The Brothers Karamazov', 'Les Frères Karamazov', 'الإخوة كارامازوف'],
+    ['A Hero of Our Time', 'Un héros de notre temps', 'بطل من هذا الزمان'], ['Fathers and Sons', 'Pères et Fils', 'الآباء والبنون'], ['Crime and Punishment', 'Crime et Châtiment', 'الجريمة والعقاب'], ['War and Peace', 'Guerre et Paix', 'الحرب والسلم'],
     ['Ideator: Karim Ben Khalifa', 'Idéateur : Karim Ben Khalifa', 'صاحب الفكرة: كريم بن خليفة'], ['Claude'], ['AI', 'IA', 'ذكاء اصطناعي']
   ];
   // Counts, so that a new image never needs a new translation: [fr one, fr many], [ar 1, 2, 3-10, 11-99, 100+]
@@ -199,6 +213,10 @@
     return n + ' ' + (r >= 3 && r <= 10 ? f[4] : r >= 11 ? f[5] : f[6]);
   }
   function byHand(s) {
+    // "· Cards", "← More Social": the sign stays, the words are looked up
+    var x = /^([·←→|:]\s?)(\S.*)$/.exec(s) || null, y;
+    if (x) return (y = byHand(x[2])) === null ? (hand[s] ? hand[s][tl === 'fr' ? 1 : 2] : null) : (tl === 'en' ? s : hand[s] ? hand[s][tl === 'fr' ? 1 : 2] : x[1] + y);
+    if ((x = /^More (.+)$/.exec(s)) && hand[x[1]] && !hand[s]) return tl === 'en' ? s : tl === 'fr' ? 'Autres articles : ' + hand[x[1]][1] : 'المزيد: ' + hand[x[1]][2];
     var r = hand[s] || hand[norm(s)], m;
     if (r) return tl === 'en' ? s : fill(r[tl === 'fr' ? 1 : 2] || r[0], nums(s));
     if ((m = /^(.+) caricatures$/.exec(s)) && hand[m[1]] && tl !== 'en') return hand.Caricatures[tl === 'fr' ? 1 : 2] + ' · ' + (hand[m[1]][tl === 'fr' ? 1 : 2] || m[1]);
@@ -235,7 +253,7 @@
 
   // → translated text, or null when it has to be asked for (then `need` receives it)
   function look(s, el, need) {
-    if (!LETTER.test(s)) return s;
+    if (!LETTER.test(s) || /^\(?(https?:\/\/|www\.)?[\w-]+(\.[\w-]+)+(\/\S*)?\)?$/.test(s.trim())) return s;   // nothing to say, or an address
     var plain = s.indexOf('<') < 0, c = clean(s), h;
     if (plain && (h = byHand(c)) !== null) return h;
     var from = langOf(s);
@@ -442,6 +460,7 @@
     return true;
   }
 
+  var wanted = [];                           // extra texts asked by the robot (notes, captions)
   var title = { src: document.title, out: document.title };
   function doTitle() {
     if (document.title !== title.out) title = { src: document.title, out: document.title };
@@ -577,7 +596,8 @@
     if (marks) {
       if ((t.match(/<a /g) || []).length !== (q.s.match(/<a /g) || []).length) { live[l][q.key] = '!'; return; }
     } else t = unesc(t);
-    if (l === 'fr') t = t.replace(/ ([;:!?»])/g, '\u00A0$1').replace(/« /g, '«\u00A0');
+    t = t.replace(/<\/a> +([,.)])/g, '</a>$1');
+    if (l === 'fr') t = t.replace(/([ldnsctjm]|qu)(['\u2019]|&#39;) +(?=<a |[a-zà-ÿ])/gi, '$1$2').replace(/ ([;:!?»])/g, '\u00A0$1').replace(/« /g, '«\u00A0');
     // Numbers become {0}, {1}… so the same sentence with other numbers is already known
     var left = t.replace(NUM, function (x) {
       if (x[0] === '<') return x;
@@ -617,7 +637,7 @@
     set: set,
     busy: function () { return running + queue.length + waiting.size; },
     failed: function () { return fails > 5; },
-    used: function () { return used; },
-    want: function (list) { if (tl) { list.forEach(function (s) { if (s) lookText(s, null, ask); }); flushSoon(); } }
+    used: function () { wanted.forEach(function (s) { lookText(s, null, null); }); return used; },
+    want: function (list) { if (tl) { wanted = wanted.concat(list.filter(Boolean)); list.forEach(function (s) { if (s) lookText(s, null, ask); }); flushSoon(); } }
   };
 })();

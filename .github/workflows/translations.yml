@@ -28,7 +28,6 @@ jobs:
             git fetch -q --depth 1 origin translations
             git archive FETCH_HEAD | tar -x -C /tmp/tr
           fi
-      - run: "curl -s -m 20 -w \" %{http_code}\\n\" -d q=Hello+my+friend \"https://translate.googleapis.com/translate_a/t?client=gtx&format=html&sl=en&tl=fr\""
       - run: python3 build/translate_site.py /tmp/tr
       - name: Publish on the translations branch
         run: |

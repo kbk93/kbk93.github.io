@@ -128,7 +128,7 @@ def main():
         for d in need[l].values():
             for k in d:
                 times[k] = times.get(k, 0) + 1
-        core = {}
+        core = dict(old[l].get("core", {})) if any(m[0] == l for m in missed) else {}
         for n, d in need[l].items():
             own = {k: v for k, v in d.items() if times[k] < 2}
             if sum(map(len, own.values())) <= MAX_CORE:
