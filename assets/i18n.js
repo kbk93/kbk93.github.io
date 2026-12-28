@@ -214,8 +214,8 @@
   }
   function byHand(s) {
     // "· Cards", "← More Social": the sign stays, the words are looked up
-    var x = /^([·←→|:]\s?)(\S.*)$/.exec(s) || null, y;
-    if (x) return (y = byHand(x[2])) === null ? (hand[s] ? hand[s][tl === 'fr' ? 1 : 2] : null) : (tl === 'en' ? s : hand[s] ? hand[s][tl === 'fr' ? 1 : 2] : x[1] + y);
+    var x = hand[s] ? null : /^([·←→|:]\s?)(\S.*)$/.exec(s), y;
+    if (x) return (y = byHand(x[2])) === null ? null : x[1] + y;
     if ((x = /^More (.+)$/.exec(s)) && hand[x[1]] && !hand[s]) return tl === 'en' ? s : tl === 'fr' ? 'Autres articles : ' + hand[x[1]][1] : 'المزيد: ' + hand[x[1]][2];
     var r = hand[s] || hand[norm(s)], m;
     if (r) return tl === 'en' ? s : fill(r[tl === 'fr' ? 1 : 2] || r[0], nums(s));

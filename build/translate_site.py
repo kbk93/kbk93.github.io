@@ -17,6 +17,7 @@ OUT = os.path.abspath(sys.argv[1])
 LANGS = ["fr", "ar", "en"]                # "en" only matters for the Arabic and French pages
 SKIP = {"admin", "manage", "kbk-affaires", "compteur"}
 ALLOWED = re.compile(r"^https://(translate\.googleapis\.com|clients5\.google\.com)/|/caricature-notes/notes\.json")
+VERSION = 2                               # +1 = forget every translation and ask for all of them again
 BUDGET = 50 * 60
 MAX_CORE = 1200                           # a page needing more characters than this alone gets its own file
 START = time.time()
@@ -92,7 +93,13 @@ def visit(l, base, known, old, need, missed):
 def main():
     known = {l: {} for l in LANGS}
     old = {l: {} for l in LANGS}           # page → its previous dictionary, kept if the page can't be read today
-    for f in glob.glob(OUT + "/**/*.json", recursive=True):
+    try:
+        same = json.load(open(OUT + "/version.json")) == VERSION
+    except (OSError, ValueError):
+        same = False
+    for f in glob.glob(OUT + "/**/*.json", recursive=True) if same else []:
+        if f.endswith("version.json"):
+            continue
         l = f.rsplit(".", 2)[1]
         if l in known:
             d = json.load(open(f, encoding="utf8"))
@@ -123,6 +130,7 @@ def main():
         os.remove(f)
     os.makedirs(OUT + "/p", exist_ok=True)
     dump = lambda f, d: json.dump(d, open(os.path.join(OUT, f), "w", encoding="utf8"), ensure_ascii=False, separators=(",", ":"))
+    dump("version.json", VERSION)
     for l in LANGS:
         times = {}
         for d in need[l].values():
