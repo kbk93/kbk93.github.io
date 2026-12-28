@@ -64,7 +64,7 @@ _x = lambda t: html.escape(t, quote=False)
 THEMES = [(c["slug"], e(c["name"])) for c in CATS["caricatures"]]
 THEME_INTROS = {c["slug"]: _x(c["intro"]) for c in CATS["caricatures"]}
 # "lock": {"open": true} (Daft) = no password, page open to all, only discreet: not in the
-# home strip, the ticker, the stats or search engines. Otherwise,
+# ticker, the stats or search engines (its images do show in the home strip). Otherwise,
 # private themes: "lock": {"salt": …, "hash": …} in categories.json (salted PBKDF2
 # hash of the password Karim sets in /manage/, Publier › Images › « Page privée »).
 # Their page is hidden behind assets/catlock.js, kept out of search engines, the
@@ -670,8 +670,8 @@ def main():
                 f'<p class="inside">{inside}</p><p>{HUB_TEXT[s][0]}</p>\n'
                 f'<div class="btns"><a class="btn" href="/{s}/">{HUB_TEXT[s][1]}</a></div></div>')
 
-    # The strip of images (assets/latest.js): on the home page the 20 latest images of
-    # the site; on a private theme's page (gallery=slug) that theme's caricatures only.
+    # The strip of images (assets/latest.js): on the home page all the images of
+    # the site, newest first; on a private theme's page (gallery=slug) that theme's caricatures only.
     def latest_block(gallery=""):
         attr = f' data-gallery="{e(gallery)}"' if gallery else ""
         label = "Caricatures" if gallery else "Latest images"

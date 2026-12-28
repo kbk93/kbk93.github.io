@@ -102,7 +102,7 @@ restent en `noindex`, et le bandeau défilant ne les annonce pas.
 ## Thèmes de caricatures privés (mot de passe)
 
 **Aujourd'hui aucune page du site n'a de mot de passe, sauf Manage (et l'appli Affaires).**
-Daft porte `"lock": {"open": true}` : page ouverte à tous, mais discrète (ni accueil, ni bandeau,
+Daft porte `"lock": {"open": true}` : page ouverte à tous, mais discrète (ni bandeau,
 ni stats, ni moteurs de recherche). Mot de passe de Manage sur un nouveau téléphone : seul son
 hash est dans `manage/index.html` (`PASS`).
 
@@ -431,14 +431,17 @@ lectures et les crédits de fin ne sont pas lus. Code : `assets/listen.js`, char
 ## Dernières images (accueil)
 
 Sur l'accueil, juste sous le titre « Karim's corner » et avant le texte d'accueil, un cadre
-16:9 fait monter les 20 dernières images du site (Arts et Caricatures, sans
-Inspirations ni Junk : liste `SKIP`), placées l'une sous l'autre en pleine largeur : la bande monte sans
+16:9 fait monter **toutes** les images du site, de la plus récente à la plus ancienne, sans limite
+(décision de Karim, 28 déc. 2026) : Arts, Caricatures (Junk et Daft compris), Inspirations, couvertures
+des articles et de و الحمد لله, vidéos, liens, pages libres, vidéos de Lisicafé. Seul un thème fermé par
+un mot de passe reste dehors. Six images seulement sont dans la page à la fois (`POOL`), la suivante se
+charge juste avant de monter. Elles sont l'une sous l'autre en pleine largeur : la bande monte sans
 arrêt, lentement (une image toutes les 6 secondes, `SPEED_S`), sans pause, sans
 zoom ni fondu, et repart en boucle sans coupure. Les images sont passées en
 niveaux de vert par un filtre SVG (`#kbk-green`). Rien n'y est cliquable, et il n'y a
 ni texte, ni titre, ni barre de progression : seulement les images.
-Tout est fait par `assets/latest.js` dans le navigateur du visiteur, à partir de
-`build/data/galleries.json` (la date est lue dans le nom du fichier) : les images
+Tout est fait par `assets/latest.js` dans le navigateur du visiteur, à partir
+des fichiers de `build/data/` (la date est lue dans le nom du fichier) et du flux Lisicafé : les images
 publiées depuis `/manage/` y apparaissent toutes seules. Rien n'est stocké en plus.
 
 ## Ouverture de l'accueil (4 secondes)
