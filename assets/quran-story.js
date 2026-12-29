@@ -5,8 +5,9 @@
 // part, as one continuous text (the ayat themselves are not shown on this page), passage after passage, then the key points of the surah.
 // Everything runs in the visitor's browser, nothing is written in the repo:
 //   - api.alquran.cloud: surah list, Quran text (Uthmani) and Tafsir al-Muyassar.
-//   - Puter.js (as on Talk now and تفسير القرآن): an AI writes each passage ONLY from
-//     al-Muyassar, in the language picked with EN / FR / عربي (free Puter sign-in).
+//   - assets/free-ai.js: a free AI, without account or credit, writes each passage ONLY from
+//     al-Muyassar, in the language picked with EN / FR / عربي. If they are all busy, the page
+//     shows al-Muyassar itself (or the Hamidullah / Saheeh translation) instead: never a dead end.
 //     The next passage is written by itself when the reader gets near the end.
 //   - Written passages and the reading place (bookmark) are kept in this browser
 //     (localStorage): the same visitor finds them again without asking the AI.
@@ -35,13 +36,14 @@
     fromStart: { ar: 'من البداية', en: 'From the beginning', fr: 'Depuis le début' },
     goTo: { ar: 'انتقل إلى:', en: 'Go to:', fr: 'Aller à :' },
     tellNote: {
-      ar: 'تُقرأ السورة كالكتاب: كل آية بترتيبها، مع شرحها في حكاية متّصلة، اعتمادًا على تفسير الميسّر وحده. يتطلّب ذلك تسجيل دخول مجاني إلى Puter في المرة الأولى.',
-      en: 'The surah reads like a book: every aya in order, explained as one flowing story, based only on Tafsir al-Muyassar. The first time, a free Puter sign-in is needed.',
-      fr: 'La sourate se lit comme un livre : chaque verset dans l’ordre, expliqué comme une histoire continue, uniquement à partir du tafsir al-Muyassar. La première fois, une connexion gratuite à Puter est nécessaire.'
+      ar: 'تُقرأ السورة كالكتاب: كل آية بترتيبها، مع شرحها في حكاية متّصلة، اعتمادًا على تفسير الميسّر وحده. مجانًا وبلا حساب.',
+      en: 'The surah reads like a book: every aya in order, explained as one flowing story, based only on Tafsir al-Muyassar. Free, no account needed.',
+      fr: 'La sourate se lit comme un livre : chaque verset dans l’ordre, expliqué comme une histoire continue, uniquement à partir du tafsir al-Muyassar. Gratuit, sans compte.'
     },
     writing: { ar: 'نقرأ التفسير ونكتب هذا المقطع…', en: 'Reading the tafsir and writing this passage…', fr: 'Lecture du tafsir et écriture de ce passage…' },
     failed: { ar: 'لم يُكتب هذا المقطع. أعد المحاولة بعد قليل.', en: 'This passage could not be written. Try again in a moment.', fr: 'Ce passage n’a pas pu être écrit. Réessayez dans un instant.' },
-    signin: { ar: 'يجب تسجيل الدخول المجاني إلى Puter لكتابة الشرح. إن لم تظهر النافذة، اسمح بالنوافذ المنبثقة لهذا الموقع ثم أعد المحاولة.', en: 'A free Puter sign-in is needed to write the explanation. If no window opened, allow pop-ups for this site and try again.', fr: 'Une connexion gratuite à Puter est nécessaire pour écrire l’explication. Si aucune fenêtre ne s’est ouverte, autorisez les fenêtres pop-up pour ce site et réessayez.' },
+    busy: { ar: 'خدمات الذكاء الاصطناعي المجانية مشغولة الآن، نعيد المحاولة تلقائيًا…', en: 'The free AIs are all busy, trying again by itself…', fr: 'Les IA gratuites sont toutes occupées, je réessaie tout seul…' },
+    instead: { ar: 'خدمات الذكاء الاصطناعي المجانية مشغولة الآن: هذا نص تفسير الميسّر لهذا المقطع.', en: 'The free AIs are busy right now: here is the meaning of this passage, as translated by Saheeh International.', fr: 'Les IA gratuites sont occupées en ce moment : voici le sens de ce passage, dans la traduction de Muhammad Hamidullah.' },
     listen: { ar: 'استمع', en: 'Listen', fr: 'Écouter' },
     pause: { ar: 'إيقاف مؤقت', en: 'Pause', fr: 'Pause' },
     stop: { ar: 'إيقاف', en: 'Stop', fr: 'Arrêter' },
@@ -283,7 +285,7 @@
         my = mine;
         sel.value = p0;
         book.textContent = '';
-        var next = p0, busy = false, ended = false, waiting = false;
+        var next = p0, busy = false, ended = false, stuck = false;
         if (p0 > 0) {
           var up = el('button', 'btn outline qs-earlier', t('earlier'));
           up.type = 'button';
@@ -311,17 +313,11 @@
 
         function more(byClick) {
           if (mine !== run || busy || ended) return;
-          waiting = false;
           if (next >= d.parts.length) return finish();
           var st = lsGet(partKey(n, d, next));
           if (st && st.s) { draw(next, st); next++; return later(); }
-          if (byClick || (window.puter && puter.auth.isSignedIn())) return writePart(next);
-          foot.textContent = '';
-          waiting = true;
-          var c = el('button', 'btn qs-go', t('cont'));
-          c.type = 'button';
-          c.addEventListener('click', function () { more(true); });
-          foot.appendChild(c);
+          if (stuck && !byClick) return;        // it failed: only the button tries again
+          writePart(next);
         }
         // Let the page settle, then check again if more is needed
         function later() { setTimeout(function () { if (near) { near.unobserve(foot); near.observe(foot); } else more(false); }, 60); }
@@ -333,6 +329,7 @@
           // Each paragraph gets an approximate aya number, for the bookmark.
           var first = d.ayat[d.parts[p][0]].n, last = d.ayat[d.parts[p][1]].n;
           sec.id = 'a' + first;
+          if (st.instead) sec.appendChild(el('p', 'qs-muted', t('instead')));
           var paras = st.s.split(/\n+/).map(function (x) { return x.trim(); }).filter(Boolean);
           paras.forEach(function (line, i) {
             var para = el('p', 'qs-x', line);
@@ -350,27 +347,27 @@
 
         function writePart(p) {
           busy = true;
+          stuck = false;
           foot.textContent = '';
-          foot.appendChild(el('p', 'qs-muted qs-wait', t('writing') + ' (' + rangeText(d, p) + ')'));
+          var wait = el('p', 'qs-muted qs-wait', t('writing') + ' (' + rangeText(d, p) + ')');
+          foot.appendChild(wait);
           var prevSt = p > 0 ? lsGet(partKey(n, d, p - 1)) : null;
-          signIn().then(function () {
-            return ask(n, d, p, prevSt).catch(function (e) { if (e && e.message === 'signin') throw e; return ask(n, d, p, prevSt, true); }); // one more try
+          ask(n, d, p, prevSt, function () { wait.textContent = t('busy'); }).catch(function () {
+            return meaning(n, d, p).then(function (txt) { return { s: txt, instead: true }; });
           }).then(function (st) {
             busy = false;
-            lsSave(partKey(n, d, p), st);
+            if (!st.instead) lsSave(partKey(n, d, p), st);
             if (mine !== run) return;
             foot.textContent = '';
             draw(p, st);
             next = p + 1;
             later();
-          }).catch(function (err) {
+          }).catch(function () {
             busy = false;
+            stuck = true;
             if (mine !== run) return;
             foot.textContent = '';
-            var signin = err && err.message === 'signin';
-            foot.appendChild(el('p', 'qs-muted', signin ? t('signin') : t('failed')));
-            var why = err && (err.message || (err.error && err.error.message) || (typeof err === 'string' ? err : ''));
-            if (why && !signin) foot.appendChild(el('p', 'qs-why', String(why).slice(0, 160)));
+            foot.appendChild(el('p', 'qs-muted', t('failed')));
             var c = el('button', 'btn qs-go', t('retry'));
             c.type = 'button';
             c.addEventListener('click', function () { more(true); });
@@ -401,7 +398,6 @@
             kp.appendChild(ul);
           }
           if (pts && pts.length) return show(pts);
-          if (!(window.puter && puter.auth.isSignedIn())) { kp.remove(); return; }
           kp.appendChild(el('p', 'qs-muted', t('pointsWait')));
           askPoints(n, d).then(function (list) {
             lsSave(pk, list);
@@ -556,11 +552,6 @@
           if (synth && synth.getVoices().length === 0 && 'onvoiceschanged' in synth) synth.onvoiceschanged = function () {};
           player = { close: function () { stopAll(); bar.remove(); info.remove(); } };
         }
-        // Puter is loaded in the background: if the reader is already signed in,
-        // the next passages are written without waiting for a tap
-        loadPuter().then(function () {
-          if (mine === run && waiting && puter.auth.isSignedIn()) more(true);
-        }, function () {});
       }
     }).catch(function () {
       if (my !== run) return;
@@ -575,34 +566,18 @@
     });
   }
 
-  // ---- AI (Puter.js, loaded only when needed)
-  var puterLoading = null;
-  function loadPuter() {
-    if (window.puter) return Promise.resolve();
-    if (puterLoading) return puterLoading;
-    puterLoading = new Promise(function (ok, ko) {
-      var sc = document.createElement('script');
-      sc.src = 'https://js.puter.com/v2/';
-      sc.onload = ok;
-      sc.onerror = function () { puterLoading = null; ko(); };
-      document.head.appendChild(sc);
+  // ---- The free AIs (assets/free-ai.js)
+  // When they are all busy: the text itself, al-Muyassar in Arabic, a known translation otherwise
+  function meaning(n, d, p) {
+    var a0 = d.parts[p][0], a1 = d.parts[p][1];
+    if (L === 'ar') return Promise.resolve(d.ayat.slice(a0, a1 + 1).map(function (a) { return a.tf; }).join('\n'));
+    return getJSON(API + 'surah/' + n + '/' + (L === 'fr' ? 'fr.hamidullah' : 'en.sahih')).then(function (j) {
+      return j.data.ayahs.slice(a0, a1 + 1).map(function (a) { return a.text; }).join('\n');
     });
-    return puterLoading;
-  }
-  function signIn() {
-    return loadPuter().then(function () {
-      if (!puter.auth.isSignedIn()) return puter.auth.signIn();
-    }).then(function () {
-      if (!puter.auth.isSignedIn()) throw new Error('signin');
-    }, function () { throw new Error('signin'); });
-  }
-  function textOf(r) {
-    return typeof r === 'string' ? r : (r && r.message && (typeof r.message.content === 'string' ? r.message.content
-      : (r.message.content || []).map(function (c) { return c.text || ''; }).join(''))) || String(r || '');
   }
   var LNAME = { ar: 'simple, beautiful Modern Standard Arabic', en: 'English', fr: 'French' };
 
-  function ask(n, d, p, prevSt, lenient) {
+  function ask(n, d, p, prevSt, busy) {
     var s = surahs[n - 1];
     var a0 = d.parts[p][0], a1 = d.parts[p][1];
     var list = d.ayat.slice(a0, a1 + 1);
@@ -614,7 +589,7 @@
     var prompt =
       'You are writing a book that tells the Quran to a 16-year-old reader as a detailed, flowing story: fun to read, lively and very easy to understand, while always respectful.\n' +
       'Style: simple everyday words and short sentences; explain any difficult word or idea in a few simple words; make the reader see the scenes (what happens, who speaks, what they feel); you may talk to the reader directly now and then ("imagine…", "picture this…") and use a light, warm tone, but never jokes about Allah, the prophets, the angels, the Hereafter or anything sacred, no slang, no emojis.\n' +
-      'Book language: ' + LNAME[L] + '.\n' +
+      'Book language: ' + LNAME[L] + ', and only that language' + (L === 'ar' ? '' : ' (always write Allah, never God or Dieu)') + '.\n' +
       'Surah ' + s.englishName + ' (' + s.name + ', number ' + s.number + ', ' + s.numberOfAyahs + ' ayat, ' + s.revelationType + '). ' +
       'This is part ' + (p + 1) + ' of ' + d.parts.length + ' of the surah' + (p === 0 ? ' (the beginning)' : '') + (p === d.parts.length - 1 ? ' (the end of the surah)' : '') + ': ayat ' + list[0].n + ' to ' + list[list.length - 1].n + '.\n' + before +
       'Rules:\n' +
@@ -625,16 +600,12 @@
       '- About ' + words + ' words, in paragraphs of 2 to 5 sentences, each paragraph on its own line. No titles, no headings, no lists, no markdown, no introduction like "Here is", no conclusion like "In this passage".\n' +
       '- Speak of Allah with respect (in Arabic: الله سبحانه وتعالى or الله عزّ وجلّ; after the Prophet ﷺ). If you quote the Quran, only a few words, in Arabic, exactly as in the text.\n\n' +
       'Ayat (Arabic text, then Tafsir al-Muyassar):\n' +
-      list.map(function (a) { return a.n + '. ' + a.text + '\nTafsir: ' + a.tf; }).join('\n\n');
-    var call = lenient ? puter.ai.chat(prompt, { model: 'gpt-4o-mini' }) : puter.ai.chat(prompt);
-    return call.then(function (r) {
-      var txt = textOf(r).replace(/\r/g, '').replace(/\*\*|__/g, '')
+      list.map(function (a) { return a.n + '. ' + a.text + '\nTafsir: ' + a.tf; }).join('\n\n') +
+      '\n\nWrite the story now, in ' + LNAME[L] + ' only.';
+    return KBKAI.write({ prompt: prompt, lang: L, min: 120, sacred: true, rounds: 2, busy: busy }).then(function (r) {
+      var txt = r
         .split('\n').filter(function (l) { return !/^\s*(#|TITLE\s*[:：])/i.test(l); })
         .map(function (l) { return l.replace(/^\s*[-•]\s+/, '').trim(); }).join('\n').trim();
-      if (txt.length < 120) {
-        try { console.warn('[quran-story] answer too short:', txt); } catch (e) {}
-        throw new Error('short');
-      }
       return { v: 3, s: txt };
     });
   }
@@ -648,8 +619,8 @@
     var tafsir = all.map(function (x) { return x.length > each ? x.slice(0, each) + '…' : x; }).join('\n');
     var prompt = 'From Tafsir al-Muyassar of Surah ' + s.englishName + ' (' + s.name + ') below, write 4 to 7 key points for a 16-year-old: lessons to keep in everyday life, one short, simple and lively sentence each, in ' + LNAME[L] + '. ' +
       'Use only what the tafsir says. Speak of Allah with respect. Answer only with the points, one per line, each starting with "- ".\n\n' + tafsir;
-    return puter.ai.chat(prompt).then(function (r) {
-      var list = textOf(r).replace(/\*\*/g, '').split(/\n+/).map(function (l) { return l.replace(/^\s*[-•*\d.)]+\s*/, '').trim(); }).filter(function (l) { return l.length > 8; });
+    return KBKAI.write({ prompt: prompt, lang: L, min: 100, sacred: true, rounds: 2 }).then(function (r) {
+      var list = r.split(/\n+/).map(function (l) { return l.replace(/^\s*[-•*\d.)]+\s*/, '').trim(); }).filter(function (l) { return l.length > 8; });
       if (!list.length) throw new Error('empty');
       return list.slice(0, 8);
     });

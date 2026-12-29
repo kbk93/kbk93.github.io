@@ -7,7 +7,7 @@
 //     (Saheeh International) and French (Hamidullah), and the Arabic tafsirs
 //     (al-Muyassar, al-Jalalayn, al-Baghawi, al-Waseet, al-Qurtubi, Tanwir al-Miqbas).
 //   - api.quran.com: Ibn Kathir (abridged, English).
-//   - Puter.js (as on Talk now): the AI explanation, after a free Puter sign-in.
+//   - assets/free-ai.js: the AI explanation, by free AIs, without account or credit.
 // Nothing is stored in the repo; the browser only keeps what it loaded in memory.
 (function () {
   var box = document.getElementById('tafsir-app');
@@ -37,9 +37,9 @@
     source: { ar: 'المصدر', en: 'Source', fr: 'Source' },
     none: { ar: 'لا يوجد تفسير لهذه الآية في هذا الكتاب.', en: 'No tafsir for this aya in this book.', fr: 'Pas de tafsir pour cette aya dans ce livre.' },
     aiNote: {
-      ar: 'شرح مختصر يكتبه ذكاء اصطناعي اعتمادًا على تفسيري الميسّر والجلالين. قد يخطئ، فارجع دائمًا إلى كتب التفسير وأهل العلم. يتطلّب تسجيل دخول مجاني إلى Puter.',
-      en: 'A short explanation written by an AI from the tafsirs al-Muyassar and al-Jalalayn. It can be wrong: always check the books of tafsir and people of knowledge. Needs a free Puter sign-in.',
-      fr: 'Une courte explication écrite par une IA à partir des tafsirs al-Muyassar et al-Jalalayn. Elle peut se tromper : vérifiez toujours dans les livres de tafsir et auprès des savants. Connexion gratuite à Puter nécessaire.'
+      ar: 'شرح مختصر يكتبه ذكاء اصطناعي اعتمادًا على تفسيري الميسّر والجلالين. قد يخطئ، فارجع دائمًا إلى كتب التفسير وأهل العلم.',
+      en: 'A short explanation written by an AI from the tafsirs al-Muyassar and al-Jalalayn. It can be wrong: always check the books of tafsir and people of knowledge.',
+      fr: 'Une courte explication écrite par une IA à partir des tafsirs al-Muyassar et al-Jalalayn. Elle peut se tromper : vérifiez toujours dans les livres de tafsir et auprès des savants.'
     },
     aiGo: { ar: 'اشرح هذه الآية', en: 'Explain this aya', fr: 'Expliquer cette aya' },
     aiWait: { ar: 'يكتب الشرح…', en: 'Writing…', fr: 'Rédaction…' },
@@ -402,21 +402,7 @@
     body.appendChild(p);
   }
 
-  // ---- AI explanation (Puter.js, loaded only when asked)
-  var puterLoading = null;
-  function loadPuter() {
-    if (window.puter) return Promise.resolve();
-    if (puterLoading) return puterLoading;
-    puterLoading = new Promise(function (ok, ko) {
-      var s = document.createElement('script');
-      s.src = 'https://js.puter.com/v2/';
-      s.onload = ok;
-      s.onerror = function () { puterLoading = null; ko(); };
-      document.head.appendChild(s);
-    });
-    return puterLoading;
-  }
-
+  // ---- AI explanation (assets/free-ai.js, only when asked)
   function showAI(a, body) {
     var note = el('p', 'tf-ai-note', t('aiNote'));
     note.setAttribute('translate', 'no');
@@ -432,16 +418,11 @@
     go.addEventListener('click', function () {
       go.disabled = true;
       out.textContent = t('aiWait');
-      var s = current.n, n = a.n;
-      loadPuter().then(function () {
-        if (!puter.auth.isSignedIn()) return puter.auth.signIn();
-      }).then(function () {
-        if (!puter.auth.isSignedIn()) throw new Error('signin');
-        return Promise.all([
-          getTafsir(TAFSIRS[0], s, n).catch(function () { return ''; }),
-          getTafsir(TAFSIRS[1], s, n).catch(function () { return ''; })
-        ]);
-      }).then(function (tx) {
+      var s = current.n, n = a.n, lg = L;
+      Promise.all([
+        getTafsir(TAFSIRS[0], s, n).catch(function () { return ''; }),
+        getTafsir(TAFSIRS[1], s, n).catch(function () { return ''; })
+      ]).then(function (tx) {
         var lname = { ar: 'Arabic', en: 'English', fr: 'French' }[L];
         var prompt =
           'You explain the Quran simply and respectfully, for ordinary Muslims. ' +
@@ -451,10 +432,9 @@
           'Surah ' + current.info.englishName + ' (' + s + '), aya ' + n + ':\n' + a.ar + '\n\n' +
           'Tafsir al-Muyassar:\n' + (tx[0] || '(not available)') + '\n\n' +
           'Tafsir al-Jalalayn:\n' + (tx[1] || '(not available)');
-        return puter.ai.chat(prompt);
-      }).then(function (r) {
-        var txt = typeof r === 'string' ? r : (r && r.message && (typeof r.message.content === 'string' ? r.message.content
-          : (r.message.content || []).map(function (c) { return c.text || ''; }).join(''))) || String(r || '');
+        if (!tx[0] && !tx[1]) throw new Error('tafsir');
+        return KBKAI.write({ prompt: prompt, lang: lg, min: 60, sacred: true, rounds: 2 });
+      }).then(function (txt) {
         out.textContent = '';
         txt.replace(/\*\*/g, '').split(/\n+/).forEach(function (line) { if (line.trim()) out.appendChild(el('p', '', line.trim())); });
         go.disabled = false;

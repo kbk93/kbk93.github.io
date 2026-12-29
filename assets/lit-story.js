@@ -9,8 +9,8 @@
 //     written by build/build.py from build/data/literature.json.
 //   - en.wikipedia.org (public API): the plot summary of the novel, given to the AI
 //     as a reminder so that it sticks to the real story. Kept in this browser.
-//   - Puter.js (as on Talk now and القرآن حكاية): the AI writes each part in the
-//     language picked with EN / FR / عربي (free Puter sign-in the first time).
+//   - assets/free-ai.js: free AIs, without account or credit, write each part in the
+//     language picked with EN / FR / عربي.
 //   - Written parts and the reading place (bookmark) stay in this browser
 //     (localStorage). When the browser is full, the oldest parts are forgotten.
 // Address: #3 starts the book at part 3.
@@ -33,13 +33,13 @@
     fromStart: { ar: 'من البداية', en: 'From the beginning', fr: 'Depuis le début' },
     goTo: { ar: 'انتقل إلى:', en: 'Go to:', fr: 'Aller à :' },
     tellNote: {
-      ar: 'تُقرأ الرواية ككتاب: كل قسم بترتيبه، يُروى بالتفصيل في حكاية متّصلة سهلة الفهم. يتطلّب ذلك تسجيل دخول مجاني إلى Puter في المرة الأولى.',
-      en: 'The novel reads like a book: every part in order, retold in detail as one flowing, easy story. The first time, a free Puter sign-in is needed.',
-      fr: 'Le roman se lit comme un livre : chaque partie dans l’ordre, racontée en détail comme une histoire continue et facile à suivre. La première fois, une connexion gratuite à Puter est nécessaire.'
+      ar: 'تُقرأ الرواية ككتاب: كل قسم بترتيبه، يُروى بالتفصيل في حكاية متّصلة سهلة الفهم. مجانًا وبلا حساب.',
+      en: 'The novel reads like a book: every part in order, retold in detail as one flowing, easy story. Free, no account needed.',
+      fr: 'Le roman se lit comme un livre : chaque partie dans l’ordre, racontée en détail comme une histoire continue et facile à suivre. Gratuit, sans compte.'
     },
     writing: { ar: 'نكتب هذا القسم…', en: 'Writing this part…', fr: 'Écriture de cette partie…' },
     failed: { ar: 'لم يُكتب هذا القسم. أعد المحاولة بعد قليل.', en: 'This part could not be written. Try again in a moment.', fr: 'Cette partie n’a pas pu être écrite. Réessayez dans un instant.' },
-    signin: { ar: 'يجب تسجيل الدخول المجاني إلى Puter لكتابة الحكاية. إن لم تظهر النافذة، اسمح بالنوافذ المنبثقة لهذا الموقع ثم أعد المحاولة.', en: 'A free Puter sign-in is needed to write the story. If no window opened, allow pop-ups for this site and try again.', fr: 'Une connexion gratuite à Puter est nécessaire pour écrire le récit. Si aucune fenêtre ne s’est ouverte, autorisez les fenêtres pop-up pour ce site et réessayez.' },
+    busy: { ar: 'خدمات الذكاء الاصطناعي المجانية مشغولة الآن، نعيد المحاولة تلقائيًا…', en: 'The free AIs are all busy, trying again by itself…', fr: 'Les IA gratuites sont toutes occupées, je réessaie tout seul…' },
     listen: { ar: 'استمع', en: 'Listen', fr: 'Écouter' },
     pause: { ar: 'إيقاف مؤقت', en: 'Pause', fr: 'Pause' },
     stop: { ar: 'إيقاف', en: 'Stop', fr: 'Arrêter' },
@@ -140,8 +140,8 @@
     plotP = fetch(api + '&prop=sections').then(function (r) { return r.json(); }).then(function (j) {
       var secs = (j.parse && j.parse.sections) || [];
       var s = secs.filter(function (x) { return x.toclevel === 1 && /plot|synopsis|summary/i.test(x.line); })[0];
-      if (!s) return '';
-      return fetch(api + '&prop=text&section=' + s.index).then(function (r) { return r.json(); }).then(function (j2) {
+      // No plot section: the introduction of the article, better than nothing
+      return fetch(api + '&prop=text&section=' + (s ? s.index : 0)).then(function (r) { return r.json(); }).then(function (j2) {
         var h = (j2.parse && j2.parse.text && j2.parse.text['*']) || '';
         var doc = new DOMParser().parseFromString(h, 'text/html');
         doc.querySelectorAll('sup, .mw-editsection, style, table, .hatnote, .reference, figure').forEach(function (x) { x.remove(); });
@@ -223,7 +223,7 @@
       w2.appendChild(go);
       book.appendChild(w2);
     }
-    loadPuter().catch(function () {});
+    KBKAI.ready();
     plot();
 
     // ---- The book itself, from part p0
@@ -232,7 +232,7 @@
       my = mine;
       sel.value = p0;
       book.textContent = '';
-      var next = p0, busy = false, ended = false, waiting = false, jumpTo = clicked && p0 > 0 ? p0 : -1;
+      var next = p0, busy = false, ended = false, stuck = false, jumpTo = clicked && p0 > 0 ? p0 : -1;
       if (p0 > 0) {
         var up = el('button', 'btn outline qs-earlier', t('earlier'));
         up.type = 'button';
@@ -261,17 +261,11 @@
 
       function more(byClick) {
         if (mine !== run || busy || ended) return;
-        waiting = false;
         if (next >= N) return finish();
         var st = lsGet(partKey(next));
         if (st && st.s) { drawPart(next, st); next++; return later(); }
-        if (byClick || (window.puter && puter.auth.isSignedIn())) return writePart(next);
-        foot.textContent = '';
-        waiting = true;
-        var c = el('button', 'btn qs-go', t('cont'));
-        c.type = 'button';
-        c.addEventListener('click', function () { more(true); });
-        foot.appendChild(c);
+        if (stuck && !byClick) return;          // it failed: only the button tries again
+        writePart(next);
       }
       function later() { setTimeout(function () { if (near) { near.unobserve(foot); near.observe(foot); } else more(false); }, 60); }
 
@@ -292,11 +286,13 @@
 
       function writePart(p) {
         busy = true;
+        stuck = false;
         foot.textContent = '';
-        foot.appendChild(el('p', 'qs-muted qs-wait', t('writing') + ' (' + partName(B.parts[p]) + ')'));
+        var wait = el('p', 'qs-muted qs-wait', t('writing') + ' (' + partName(B.parts[p]) + ')');
+        foot.appendChild(wait);
         var prevSt = p > 0 ? lsGet(partKey(p - 1)) : null;
-        signIn().then(plot).then(function (sum) {
-          return ask(p, prevSt, sum).catch(function (e) { if (e && e.message === 'signin') throw e; return ask(p, prevSt, sum, true); }); // one more try
+        plot().then(function (sum) {
+          return ask(p, prevSt, sum, function () { wait.textContent = t('busy'); });
         }).then(function (st) {
           busy = false;
           lsSave(partKey(p), st);
@@ -305,14 +301,12 @@
           drawPart(p, st);
           next = p + 1;
           later();
-        }).catch(function (err) {
+        }).catch(function () {
           busy = false;
+          stuck = true;
           if (mine !== run) return;
           foot.textContent = '';
-          var signin = err && err.message === 'signin';
-          foot.appendChild(el('p', 'qs-muted', signin ? t('signin') : t('failed')));
-          var why = err && (err.message || (err.error && err.error.message) || (typeof err === 'string' ? err : ''));
-          if (why && !signin) foot.appendChild(el('p', 'qs-why', String(why).slice(0, 160)));
+          foot.appendChild(el('p', 'qs-muted', t('failed')));
           var c = el('button', 'btn qs-go', t('retry'));
           c.type = 'button';
           c.addEventListener('click', function () { more(true); });
@@ -343,7 +337,6 @@
           kp.appendChild(ul);
         }
         if (pts && pts.length) return show(pts);
-        if (!(window.puter && puter.auth.isSignedIn())) { kp.remove(); return; }
         kp.appendChild(el('p', 'qs-muted', t('pointsWait')));
         plot().then(askPoints).then(function (list) {
           lsSave(pk, list);
@@ -487,46 +480,18 @@
         if (synth && synth.getVoices().length === 0 && 'onvoiceschanged' in synth) synth.onvoiceschanged = function () {};
         player = { close: function () { stopAll(); bar.remove(); info.remove(); } };
       }
-      // If the reader is already signed in to Puter, the next parts come without a tap
-      loadPuter().then(function () {
-        if (mine === run && waiting && puter.auth.isSignedIn()) more(true);
-      }, function () {});
     }
   }
 
   function partKey(p) { return KEY + ':' + L + ':' + B.slug + ':' + (p + 1); }
 
-  // ---- AI (Puter.js, loaded only when needed)
-  var puterLoading = null;
-  function loadPuter() {
-    if (window.puter) return Promise.resolve();
-    if (puterLoading) return puterLoading;
-    puterLoading = new Promise(function (ok, ko) {
-      var sc = document.createElement('script');
-      sc.src = 'https://js.puter.com/v2/';
-      sc.onload = ok;
-      sc.onerror = function () { puterLoading = null; ko(); };
-      document.head.appendChild(sc);
-    });
-    return puterLoading;
-  }
-  function signIn() {
-    return loadPuter().then(function () {
-      if (!puter.auth.isSignedIn()) return puter.auth.signIn();
-    }).then(function () {
-      if (!puter.auth.isSignedIn()) throw new Error('signin');
-    }, function () { throw new Error('signin'); });
-  }
-  function textOf(r) {
-    return typeof r === 'string' ? r : (r && r.message && (typeof r.message.content === 'string' ? r.message.content
-      : (r.message.content || []).map(function (c) { return c.text || ''; }).join(''))) || String(r || '');
-  }
+  // ---- The free AIs (assets/free-ai.js)
   var LNAME = { ar: 'simple, beautiful Modern Standard Arabic', en: 'English', fr: 'French' };
   function bookLine() {
     return '"' + B.title[0] + '" by ' + B.author[0] + ' (' + B.year + ')';
   }
 
-  function ask(p, prevSt, summary, lenient) {
+  function ask(p, prevSt, summary, busy) {
     var before = '';
     if (prevSt && prevSt.s) {
       before = 'The story so far ended with: "' + prevSt.s.slice(-600) + '"\nContinue naturally from there, as the next pages of the same book, without summing up what came before.\n';
@@ -535,25 +500,31 @@
     var prompt =
       'You are writing a book that retells the classic ' + (B.kind || 'novel') + ' ' + bookLine() + ' to a 16-year-old reader, as a detailed, flowing story: fun to read, lively and very easy to understand.\n' +
       'Style: simple everyday words and short sentences; explain in a few simple words any difficult word, old custom, ' + (B.hint || 'Russian title or name form (patronymics, nicknames)') + ', or bit of history the reader needs; make the reader see the scenes (what happens, who speaks, what they feel and think); you may talk to the reader directly now and then ("imagine…", "picture this…"). Warm and clear, no slang, no emojis.\n' +
-      'Book language: ' + LNAME[L] + '. Write character names in the usual way for that language.\n' +
+      'Book language: ' + LNAME[L] + '. Write only in that language, never a word of another one; character names in the usual way for that language.\n' +
       'The novel is cut into ' + N + ' parts: ' + outline + '.\n' +
       'Now write part ' + (p + 1) + ' of ' + N + ' only: "' + partName(B.parts[p], 'en') + '" of the novel' + (p === 0 ? ' (the beginning: introduce the setting and the main characters as they appear)' : '') + (p === N - 1 ? ' (the very end of the novel)' : '') + '.\n' + before +
       'Rules:\n' +
       '- Retell what happens in this part of the novel, in order, as one detailed story that flows: every important event, conversation, turn and feeling of this part, woven together, never a list or a summary of summaries.\n' +
       '- Stay faithful to the novel: only characters, events and ideas that are really in it. Do not invent scenes, do not tell what happens in later parts, do not judge the book.\n' +
       '- The reader has not read the novel: your text alone must carry everything. When a character comes back after a long time, remind who they are in a few words.\n' +
-      '- About 600 to 900 words, in paragraphs of 2 to 5 sentences, each paragraph on its own line. No titles, no headings, no part names, no lists, no markdown, no introduction like "Here is", no conclusion like "In this part".\n' +
+      '- 700 to 1000 words: at least 8 full paragraphs of 4 to 6 sentences, each paragraph on its own line. No titles, no headings, no part names, no lists, no markdown, no introduction like "Here is", no conclusion like "In this part".\n' +
       '- If you quote the novel, only a few words.\n' +
-      (summary ? '\nReminder of the whole plot, from Wikipedia (it covers all the novel: use only what belongs to this part, together with what you know of the novel):\n' + summary : '');
-    var call = lenient ? puter.ai.chat(prompt, { model: 'gpt-4o-mini' }) : puter.ai.chat(prompt);
-    return call.then(function (r) {
-      var txt = textOf(r).replace(/\r/g, '').replace(/\*\*|__/g, '')
+      (summary ? '\nReminder of the whole plot, from Wikipedia (it covers all the novel: use only what belongs to this part, together with what you know of the novel):\n' + summary : '') +
+      '\n\nWrite the part now, in ' + LNAME[L] + ' only.';
+    // The same request for the AIs that take 1000 characters at most
+    var short = 'Retell part ' + (p + 1) + ' of ' + N + ', "' + partName(B.parts[p], 'en') + '", of the ' + (B.kind || 'novel').slice(0, 40) + ' ' + bookLine() + ' to a 16-year-old, as one detailed, lively story in ' + LNAME[L] + ' only. ' +
+      'Faithful: only what really happens in this part, in order, with the right names; invent nothing, reveal nothing of what comes later. Simple words, short sentences. 600 to 900 words, paragraphs only, no title, no list, no markdown, no introduction or conclusion.' +
+      (p > 0 ? ' Previous part: "' + partName(B.parts[p - 1], 'en') + '".' : '');
+    // Real facts for this part: the matching piece of the plot
+    var room = 960 - short.length;
+    if (summary && room > 120) {
+      var body = summary.replace(/^## .*$/gm, '').replace(/\s+/g, ' ').trim(), from = Math.floor(Math.max(0, body.length - room) * p / Math.max(1, N - 1));
+      short += ' Real plot around here: ' + body.slice(from, from + room);
+    }
+    return KBKAI.write({ prompt: prompt, short: short, lang: L, min: 700, rounds: 4, busy: busy }).then(function (r) {
+      var txt = r
         .split('\n').filter(function (l) { return !/^\s*(#|TITLE\s*[:：])/i.test(l); })
         .map(function (l) { return l.replace(/^\s*[-•]\s+/, '').trim(); }).join('\n').trim();
-      if (txt.length < 200) {
-        try { console.warn('[lit-story] answer too short:', txt); } catch (e) {}
-        throw new Error('short');
-      }
       return { v: 1, s: txt };
     });
   }
@@ -563,8 +534,9 @@
     var prompt = 'Write 5 to 8 key ideas of the novel ' + bookLine() + ' for a 16-year-old who has just read it: what the novel shows about people and life, and what to keep from it, one short, simple and lively sentence each, in ' + LNAME[L] + '. ' +
       'Stay faithful to the novel. Answer only with the ideas, one per line, each starting with "- ".' +
       (summary ? '\n\nPlot, from Wikipedia:\n' + summary : '');
-    return puter.ai.chat(prompt).then(function (r) {
-      var list = textOf(r).replace(/\*\*/g, '').split(/\n+/).map(function (l) { return l.replace(/^\s*[-•*\d.)]+\s*/, '').trim(); }).filter(function (l) { return l.length > 8; });
+    var short = 'Write 5 to 8 key ideas of the ' + (B.kind || 'novel').slice(0, 40) + ' ' + bookLine() + ' for a 16-year-old who has just read it: what it shows about people and life, one short, simple, lively sentence each, in ' + LNAME[L] + ' only. Stay faithful to the book. Answer only with the ideas, one per line, each starting with "- ".';
+    return KBKAI.write({ prompt: prompt, short: short, lang: L, min: 150, rounds: 2 }).then(function (r) {
+      var list = r.split(/\n+/).map(function (l) { return l.replace(/^\s*[-•*\d.)]+\s*/, '').trim(); }).filter(function (l) { return l.length > 8; });
       if (!list.length) throw new Error('empty');
       return list.slice(0, 8);
     });

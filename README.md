@@ -325,6 +325,17 @@ Une carte par thème, puis une page par thème (`quran`, `daily`, `needs`). Tout
 source (`s` : ar, fr, en) ; `q` = verset. Pour ajouter un dou'a ou une page : modifier ce fichier,
 puis reconstruire (`build/build.py` ou « Reconstruire » dans Manage). L'arabe vient tel quel de quran.com et sunnah.com.
 
+## IA gratuites (`assets/free-ai.js`)
+
+Moteur commun de Literature, القرآن حكاية et de l'onglet IA de تفسير القرآن (il a remplacé Puter le 29 déc. 2026,
+dont le crédit s'épuisait). Aucun compte, aucune clé, aucun crédit, rien sur GitHub. Dans l'ordre : Kilo Gateway
+(modèles ouverts offerts, 200 demandes par heure et par visiteur, longs textes acceptés), OVHcloud (1000 caractères
+par demande), Pollinations (jamais pour le Coran ni en arabe). Les listes sont lues en direct : une IA ajoutée ou retirée
+ne demande aucun travail. IA lente (25 s) : une autre démarre à côté, le premier bon texte gagne. Un texte mélangé
+à une autre langue, trop court ou refusé est jeté et l'IA suivante essaie. Pour le Coran, seules les IA qui reçoivent
+tout le tafsir écrivent ; si elles sont toutes occupées, la page montre al-Muyassar (ou la traduction Hamidullah / Saheeh).
+Ne pas remettre Puter sur ces pages.
+
 ## Literature (/literature/, dans Read)
 
 `/literature/` est une bibliothèque de grands romans, rangée en trois niveaux :
@@ -334,7 +345,7 @@ puis `/literature/<pays>/` avec une carte par écrivain (dates, courte bio), pui
 `/literature/<pays>/<écrivain>/<slug>/` (les anciennes adresses `/literature/<slug>/`
 renvoient vers la nouvelle, `#partie` compris) et se lit comme un livre, avec les mêmes mécanismes que القرآن حكاية : le roman
 est découpé en ses propres parties (parties, livres, chapitres…), et pour chaque
-partie une IA (Puter.js) raconte en détail ce qui s'y passe, comme un seul récit
+partie une IA gratuite (`assets/free-ai.js`) raconte en détail ce qui s'y passe, comme un seul récit
 continu, facile à suivre pour un ado de 16 ans. Les parties s'enchaînent sans
 titre ; la suivante s'écrit toute seule quand on arrive au bout, puis viennent les
 idées clés du roman. Bouton « Écouter » (voix du navigateur, qui annonce chaque
@@ -365,7 +376,7 @@ leur numéro. Toucher un verset le met en rouge et l'ouvre (plusieurs versets pe
 français (selon la langue choisie), puis les tafsirs en onglets : al-Muyassar,
 al-Jalalayn, al-Baghawi, al-Waseet, al-Qurtubi, Tanwir al-Miqbas (arabe,
 api.alquran.cloud) et Ibn Kathir abrégé (anglais, api.quran.com). Le dernier onglet
-demande une courte explication à une IA (Puter.js, connexion Puter gratuite),
+demande une courte explication à une IA gratuite (`assets/free-ai.js`),
 fondée uniquement sur al-Muyassar et al-Jalalayn. Tout est fait par
 `assets/tafsir.js` dans le navigateur du visiteur : rien n'est stocké dans le dépôt.
 Le texte du Coran n'est jamais passé au traducteur automatique (`translate="no"`).
@@ -406,7 +417,7 @@ Fait par `assets/site.js` ; le choix est gardé dans le navigateur du visiteur
 
 `/alhamdulillah/quran-story/` : chaque sourate se lit comme un livre, sans montrer
 les ayats. La sourate est découpée en parties (10 ayats au plus) ; pour chaque
-partie, une IA (Puter.js) raconte toutes les ayats ensemble, en détail, comme un
+partie, une IA gratuite (`assets/free-ai.js`) raconte toutes les ayats ensemble, en détail, comme un
 seul récit continu (pas aya par aya), à partir du seul tafsir al-Muyassar
 (api.alquran.cloud). Les parties s'enchaînent sans titre ni séparation ; la
 suivante s'écrit toute seule quand on arrive au bout, puis viennent les points

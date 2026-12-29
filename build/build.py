@@ -24,6 +24,7 @@ ARENA_V = hashlib.md5(open(os.path.join(ROOT, "assets", "arena.js"), "rb").read(
 CHOICE_V = hashlib.md5(open(os.path.join(ROOT, "assets", "choice.js"), "rb").read()).hexdigest()[:8]
 PLAY_V = hashlib.md5(open(os.path.join(ROOT, "assets", "play.js"), "rb").read()).hexdigest()[:8]
 QS_V = hashlib.md5(open(os.path.join(ROOT, "assets", "quran-story.js"), "rb").read()).hexdigest()[:8]
+AI_V = hashlib.md5(open(os.path.join(ROOT, "assets", "free-ai.js"), "rb").read()).hexdigest()[:8]
 LIT_V = hashlib.md5(open(os.path.join(ROOT, "assets", "lit-story.js"), "rb").read()).hexdigest()[:8]
 INTRO_V = hashlib.md5(open(os.path.join(ROOT, "assets", "intro.js"), "rb").read()).hexdigest()[:8]
 LATEST_V = hashlib.md5(open(os.path.join(ROOT, "assets", "latest.js"), "rb").read()).hexdigest()[:8]
@@ -1029,20 +1030,22 @@ def main():
     deen_sub_page("maqalat", f'{empty}<div class="post-list">{"".join(lists["deen"])}</div>',
                   "Articles about our deen by Karim Ben Khalifa.")
     # Tafsir: everything is loaded by assets/tafsir.js in the visitor's browser
-    # (Quran text and tafsirs from free public APIs, AI via Puter.js). Nothing stored.
+    # (Quran text and tafsirs from free public APIs, AI via assets/free-ai.js). Nothing stored.
     deen_sub_page("tafsir", f"""<div id="tafsir-app" class="tafsir"><p class="noposts"{tr_ar(("Loading…", "Chargement…", "جارٍ التحميل…"))}</p></div>
 <p class="tf-credits"{tr_ar(("Quran text, meanings and tafsirs: alquran.cloud and quran.com. Loaded live, nothing is kept on this site.",
                               "Texte du Coran, sens et tafsirs : alquran.cloud et quran.com. Chargés en direct, rien n’est gardé sur ce site.",
                               "نص القرآن والمعاني والتفاسير من alquran.cloud وquran.com، تُحمَّل مباشرة ولا يُحفظ شيء في هذا الموقع."), False)}</p>
+<script src="/assets/free-ai.js?v={AI_V}" defer></script>
 <script src="/assets/tafsir.js?v={TAFSIR_V}" defer></script>""",
                   "Choose a surah and tap an aya to read its tafsir: al-Muyassar, al-Jalalayn, al-Qurtubi, Ibn Kathir and more.")
 
     # Quran as story: each surah read like a book, aya after aya, explained by an AI
-    # (Puter.js) from al-Muyassar, in the visitor's browser (assets/quran-story.js).
+    # (assets/free-ai.js) from al-Muyassar, in the visitor's browser (assets/quran-story.js).
     deen_sub_page("quran-story", f"""<div id="qs-app" class="quran-story"><p class="qs-muted"{tr_ar(("Loading…", "Chargement…", "جارٍ التحميل…"))}</p></div>
-<p class="tf-credits"{tr_ar(("Quran text, surah list and Tafsir al-Muyassar: alquran.cloud. Explanations written live by an AI (Puter) and kept only in your browser; nothing is stored on this site.",
-                              "Texte du Coran, liste des sourates et tafsir al-Muyassar : alquran.cloud. Explications écrites en direct par une IA (Puter) et gardées seulement dans votre navigateur ; rien n’est stocké sur ce site.",
-                              "نص القرآن وقائمة السور وتفسير الميسّر من alquran.cloud. الشروح يكتبها ذكاء اصطناعي (Puter) مباشرة وتُحفظ في متصفحك فقط، ولا يُخزَّن شيء في هذا الموقع."), False)}</p>
+<p class="tf-credits"{tr_ar(("Quran text, surah list and Tafsir al-Muyassar: alquran.cloud. Explanations written live by free AIs, without account, and kept only in your browser; nothing is stored on this site.",
+                              "Texte du Coran, liste des sourates et tafsir al-Muyassar : alquran.cloud. Explications écrites en direct par des IA gratuites, sans compte, et gardées seulement dans votre navigateur ; rien n’est stocké sur ce site.",
+                              "نص القرآن وقائمة السور وتفسير الميسّر من alquran.cloud. الشروح يكتبها ذكاء اصطناعي مجاني بلا حساب وتُحفظ في متصفحك فقط، ولا يُخزَّن شيء في هذا الموقع."), False)}</p>
+<script src="/assets/free-ai.js?v={AI_V}" defer></script>
 <script src="/assets/quran-story.js?v={QS_V}" defer></script>""",
                   "Each surah of the Quran read like a book: every aya explained in order, as one story, from Tafsir al-Muyassar.")
 
@@ -1147,7 +1150,7 @@ def main():
         json.dump(shell, f, ensure_ascii=False, indent=1)
 
     # Literature: one page per novel, read like a book. Each part is retold live by an
-    # AI (Puter.js) in the visitor's browser (assets/lit-story.js), the same way as
+    # AI (assets/free-ai.js) in the visitor's browser (assets/lit-story.js), the same way as
     # القرآن حكاية. Books and their parts: build/data/literature.json. Nothing stored here.
     def lit_cover(title, sub):
         return (f'<span class="cover-empty lit-cover"><b{tr(*title)}</b>'
@@ -1268,9 +1271,10 @@ def main():
 <p class="lead"{tr(*b["pitch"], dir_=True)}</p>
 <div id="lit-app" class="quran-story lit-story"><p class="qs-muted"{tr("Loading…", "Chargement…", "جارٍ التحميل…")}</p></div>
 <script type="application/json" id="lit-data">{data}</script>
-<p class="tf-credits"{tr("Plot reminder: Wikipedia. The story is written live by an AI (Puter) and kept only in your browser; nothing is stored on this site.",
-                          "Rappel de l’intrigue : Wikipédia. Le récit est écrit en direct par une IA (Puter) et gardé seulement dans votre navigateur ; rien n’est stocké sur ce site.",
-                          "ملخّص الأحداث للتذكير: ويكيبيديا. الحكاية يكتبها ذكاء اصطناعي (Puter) مباشرة وتُحفظ في متصفحك فقط، ولا يُخزَّن شيء في هذا الموقع.", dir_=True)}</p>
+<p class="tf-credits"{tr("Plot reminder: Wikipedia. The story is written live by free AIs, without account, and kept only in your browser; nothing is stored on this site.",
+                          "Rappel de l’intrigue : Wikipédia. Le récit est écrit en direct par des IA gratuites, sans compte, et gardé seulement dans votre navigateur ; rien n’est stocké sur ce site.",
+                          "ملخّص الأحداث للتذكير: ويكيبيديا. الحكاية يكتبها ذكاء اصطناعي مجاني بلا حساب وتُحفظ في متصفحك فقط، ولا يُخزَّن شيء في هذا الموقع.", dir_=True)}</p>
+<script src="/assets/free-ai.js?v={AI_V}" defer></script>
 <script src="/assets/lit-story.js?v={LIT_V}" defer></script>
 <div class="more"><a class="btn outline" href="{aurl}"><span{tr("← " + a["name"][0], "← " + a["name"][1], "→ " + a["name"][2])}</span></a></div>
 </div>""", "literature", f"{b['title'][0]} by {b['author'][0]} ({b['year']}), told part after part as an easy, detailed story you can read or listen to.", back=True)
