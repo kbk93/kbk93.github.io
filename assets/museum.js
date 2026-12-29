@@ -431,6 +431,20 @@
     box.classList.add('ready');
   }
 
+  // Always in sight, in the corner: back to the plan (from the press room too)
+  var home = el('a', 'mz-home', document.body), top = document.getElementById('mz-plan-top');
+  home.href = top ? '#mz-plan-top' : '/arts/museum/#mz-plan-top';
+  home.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3h18v18H3zM3 11h7M14 11h7M12 3v4M12 15v6"/></svg>';
+  home.setAttribute('aria-label', ['Museum plan', 'Plan du musée', 'مخطط المتحف'][['en', 'fr', 'ar'].indexOf(lang())]);
+  tr(el('span', '', home), ['Plan', 'Plan', 'المخطط']);
+  if (top) home.addEventListener('click', function (e) {
+    e.preventDefault();
+    history.replaceState(null, '', location.pathname);
+    top.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
+    var a = top.querySelector('a');
+    if (a) a.focus({ preventScroll: true });
+  });
+
   Promise.all([get(D + 'galleries.json', 30000), get(D + 'categories.json', 30000),
     PRESS ? get(RAW + 'caricature-notes/notes.json', 4000) : get(D + 'museum.json', 8000),
     PRESS ? null : get(RAW + 'museum-labels/labels.json', 4000), get(RAW + 'museum-labels/titles.json', 4000)]).then(function (r) {

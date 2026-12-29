@@ -153,7 +153,7 @@ lance `build/museum_labels.py` à chaque publication ; une IA gratuite (OVHcloud
 **Titres** : toute image d'Arts ou caricature publiée sans titre en reçoit un court, tout seul, par le même robot
 (`titles.json`, même branche ; thèmes privés exclus). Un titre écrit dans Manage gagne toujours. Les anciennes ont
 reçu le leur dans `galleries.json` le 29 déc. 2026. Lien direct : `/arts/museum/#cubism`,
-`/arts/museum/press/#funny`.
+`/arts/museum/press/#funny`. Bouton « Plan » transparent, toujours visible en bas à droite : retour au plan des salles.
 
 ## Revue de presse (dans Détente)
 

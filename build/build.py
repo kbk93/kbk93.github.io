@@ -843,7 +843,7 @@ def main():
 <a class="mz-door" href="/arts/artworks/" aria-label="Latest piece"></a>
 <div class="mz-steps" aria-hidden="true"></div>
 </header>
-<section class="mz-planbox"><div>
+<section class="mz-planbox" id="mz-plan-top"><div>
 <h2><span{tr("Plan of the museum", "Plan du musée", "مخطط المتحف")}</span></h2>
 <nav class="mz-plan" aria-label="Rooms"></nav>
 </div></section>
