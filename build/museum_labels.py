@@ -18,9 +18,11 @@ assert len(ASK) < 1000                 # limit of the free service
 
 
 def check(t):
-    t = re.sub(r"^.*</think>", "", t or "", flags=re.S).strip().lower()
-    p = [re.sub(r"^(style|theme)\s*:|[*\"`.]", "", x).strip() for x in t.split("\n")[0].split("|")]
-    return p if len(p) == 2 and p[0] in INFO["styles"] and p[1] in INFO["themes"] else None
+    """The answer as "style|theme" (a text: ask() prints it), or None. "Style: x" and "Theme: y" on two lines is fine too."""
+    t = re.sub(r"^.*</think>", "", t or "", flags=re.S).lower()
+    p = [w.strip(" *\"`.") for w in re.split(r"[|:\n]", t)]
+    p = [w for w in p if w not in ("", "style", "theme")]
+    return "|".join(p) if len(p) == 2 and p[0] in INFO["styles"] and p[1] in INFO["themes"] else None
 
 
 def load():
@@ -81,9 +83,9 @@ def main():
         got = ai.ask(ai.SEERS, [{"type": "text", "text": ASK}, {"type": "image_url", "image_url": {"url": pic}}], check)
         misses = 0 if got else misses + 1
         if got:
-            labels[it["src"]] = got
+            labels[it["src"]] = got.split("|")
             fresh += 1
-            if fresh % 10 == 0:
+            if fresh % 5 == 0:
                 publish(labels)
                 before = dict(labels)
     if labels != before:
