@@ -216,6 +216,11 @@
    "caption": "Just short stuff"
   },
   {
+   "slug": "by-karim",
+   "name": "By Karim",
+   "caption": "Written by Karim himself, in his own words."
+  },
+  {
    "slug": "misc",
    "name": "Misc",
    "caption": "Everything else, on whatever comes to mind."
