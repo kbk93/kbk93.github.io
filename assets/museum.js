@@ -202,7 +202,7 @@
     // Style and theme of a piece: [en, fr, ar], or a text typed by hand
     function label(r, it, k) {
       if (it[k]) return it[k];
-      var words = info[k + 's'] || {}, auto = (labels[it.src] || [])[k === 'style' ? 0 : 1];
+      var words = info[k + 's'] || {}, auto = ((info.pieces || {})[it.src] || labels[it.src] || [])[k === 'style' ? 0 : 1];
       return words[auto] || words[r[k]] || (k === 'theme' ? r.name : ['Digital art', 'Art numérique', 'فن رقمي']);
     }
     function put(n, v) { return typeof v === 'string' ? txt(n, v) : tr(n, v); }

@@ -68,7 +68,7 @@ def main():
     live = {it["src"] for it in items}
     before = dict(labels)
     labels = {k: v for k, v in labels.items() if k in live}
-    todo = [it for it in items if it["src"] not in labels and not (it.get("style") and it.get("theme"))]
+    todo = [it for it in items if it["src"] not in labels and it["src"] not in INFO.get("pieces", {}) and not (it.get("style") and it.get("theme"))]
     print(len(todo), "to do,", len(labels), "done")
     fresh = misses = 0
     for it in todo:

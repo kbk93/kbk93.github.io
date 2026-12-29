@@ -146,7 +146,7 @@ changent pas. Aucune image ni aucun son stocké : tout est dessiné en code. Lie
 du visiteur, donc une image publiée, déplacée ou supprimée, une collection ou un thème créé dans Manage y sont aussitôt.
 Aucune image en plus sur GitHub. Un thème fermé par un mot de passe n'y est pas.
 Couleur des murs, cadres, et listes des styles et des thèmes en trois langues : `build/data/museum.json` (une nouvelle
-collection reçoit une couleur et un cadre toute seule). Style et thème de chaque œuvre : `.github/workflows/museum-labels.yml`
+collection reçoit une couleur et un cadre toute seule). `pieces` : cartels déjà faits. Style et thème de chaque œuvre : `.github/workflows/museum-labels.yml`
 lance `build/museum_labels.py` à chaque publication ; une IA gratuite (OVHcloud) choisit dans ces listes, résultat dans
 `labels.json`, branche `museum-labels` (un seul commit, remplacé). Corrigés dans Manage › Modifier › Images : champs `style` et
 `theme` de `galleries.json`, prioritaires. En attendant : ceux de la salle. Lien direct : `/arts/museum/#cubism`,
