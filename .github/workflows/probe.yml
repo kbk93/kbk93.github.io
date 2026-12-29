@@ -7,4 +7,5 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - run: pip install -q playwright
       - run: python3 -u probe.py
