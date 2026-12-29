@@ -1,5 +1,14 @@
 [
  {
+  "slug": "one-claude-three-jobs-no-rest",
+  "title": "One Claude, Three Jobs, No Rest",
+  "excerpt": "Of all the AIs I use, Claude is my favourite, by a long way. It wrote this article about itself, flaws included.",
+  "date": "2026-12-29",
+  "image": "/uploads/2026/11/funny-caricature-26.jpg",
+  "section": "blog",
+  "category": "it"
+ },
+ {
   "slug": "before-your-phone",
   "title": "قبل أن تفتح هاتفك: أذكار الصباح وأول صدقة في يومك",
   "excerpt": "يرنّ المنبّه فتمتد اليد إلى الشاشة. خمسة أذكار صحيحة من السنة تأخذ أقل من عشر دقائق، ثم عمل واحد صغير نبدأ به اليوم.",
