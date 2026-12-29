@@ -9,6 +9,7 @@
    ],
    "secs": [
     "artworks",
+    "museum",
     "caricatures",
     "videos",
     "inspirations"
@@ -63,6 +64,7 @@
  "removed": [],
  "titles": {
   "artworks": "Artworks",
+  "museum": "Museum",
   "caricatures": "Caricatures",
   "videos": "Videos",
   "inspirations": "Inspirations",
@@ -84,6 +86,7 @@
  },
  "hrefs": {
   "artworks": "/arts/artworks/",
+  "museum": "/arts/museum/",
   "caricatures": "/caricatures/",
   "videos": "/videos/",
   "inspirations": "/arts/inspirations/",

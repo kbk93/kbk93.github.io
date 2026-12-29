@@ -409,7 +409,7 @@
       Object.keys(d.galleries).forEach(add);
       cats.caricatures.forEach(function (x) { add(x.slug); });
       cats.arts.forEach(function (x) { add(x.slug); });
-      ['arts', 'artworks', 'inspirations'].forEach(add);
+      ['arts', 'artworks', 'museum', 'inspirations'].forEach(add);
       cats.pages.forEach(function (x) { if (x.hub === 'arts') add(x.slug); });
     }
     if (kind === 'insp') cats.inspirations.forEach(function (x) { add(x.slug); });
@@ -419,7 +419,7 @@
     }
     if (kind === 'page') {
       cats.pages.forEach(function (x) { if (x.hub === hub) add(x.slug); });
-      if (hub === 'arts') { cats.arts.forEach(function (x) { add(x.slug); }); Object.keys(d.galleries).forEach(add); ['artworks', 'inspirations'].forEach(add); }
+      if (hub === 'arts') { cats.arts.forEach(function (x) { add(x.slug); }); Object.keys(d.galleries).forEach(add); ['artworks', 'museum', 'inspirations'].forEach(add); }
     }
     return t;
   }
@@ -924,6 +924,9 @@
       (find(THEMES, S.gal) ? '<label for="mNote">Note sous la caricature <span id="mNoteN">' + (it.note || '').length + ' / 500</span></label>' +
         '<textarea id="mNote" dir="auto" maxlength="500" rows="6">' + h(it.note || '') + '</textarea>' +
         '<p class="small">Écrite toute seule quelques minutes après la publication. Corrige-la ici si tu veux ; vide = automatique, « - » = pas de note.</p>' : '') +
+      (find(COLLS, S.gal) ? '<label for="mStyle">Style (cartel du Museum)</label><input type="text" id="mStyle" dir="auto" maxlength="40" value="' + h(it.style || '') + '">' +
+        '<label for="mTheme">Thème (cartel du Museum)</label><input type="text" id="mTheme" dir="auto" maxlength="40" value="' + h(it.theme || '') + '">' +
+        '<p class="small">Vide = rempli tout seul.</p>' : '') +
       '<button type="button" class="btn" data-a="saveItem">Enregistrer le texte</button></div>' +
 
       '<div class="box"><p class="group">Remplacer l’image</p>' +
@@ -1202,6 +1205,7 @@
         var src = S.item, gal = S.gal, title = $('mTitle').value.trim(), cap = $('mCap').value.trim();
         var nEl = $('mNote'), note = nEl ? nEl.value.trim() : null;
         if (nEl && note === (nEl.dataset.auto || '')) note = '';   // left as the AI wrote it
+        var sEl = $('mStyle'), sty = sEl ? sEl.value.trim() : '', thm = sEl ? $('mTheme').value.trim() : '';
         return commit({
           message: galName(gal) + ' – edit “' + (title || 'image') + '”',
           run: function (d) {
@@ -1209,6 +1213,7 @@
             if (title !== (it.title || '') && autoAlt(it.alt)) { it.title = title; it.alt = altFor(it, isArt(gal)); }
             it.title = title; it.caption = cap;
             if (note) it.note = note; else if (note === '') delete it.note;
+            if (sEl) [['style', sty], ['theme', thm]].forEach(function (x) { if (x[1]) it[x[0]] = x[1]; else delete it[x[0]]; });
             return { gal: [gal] };
           },
           done: 'Texte de l’image enregistré.'
