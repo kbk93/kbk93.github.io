@@ -131,7 +131,7 @@ def main():
     labels = {k: v for k, v in labels.items() if k in live}
     todo = [it for it in items if it["src"] not in labels and it["src"] not in INFO.get("pieces", {}) and not (it.get("style") and it.get("theme"))]
     print(len(todo), "to do,", len(labels), "done")
-    fresh = misses = 0
+    misses = 0
     for it in todo:
         if time.time() - ai.START > ai.BUDGET or misses >= 3:
             break                      # time is up, or the free service is away: the next run goes on
@@ -145,10 +145,8 @@ def main():
         misses = 0 if got else misses + 1
         if got:
             labels[it["src"]] = got.split("|")
-            fresh += 1
-            if fresh % 5 == 0:
-                publish(labels, titles)
-                before = dict(labels)
+            publish(labels, titles)
+            before = dict(labels)
     if labels != before:
         publish(labels, titles)
     print("Done in", round(time.time() - ai.START), "s,", len(labels), "labels")

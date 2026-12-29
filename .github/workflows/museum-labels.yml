@@ -14,7 +14,8 @@ on:
       try: { description: "Test on one image (/uploads/…), saves nothing", required: false }
 permissions:
   contents: write
-concurrency: museum-labels
+# A new image goes first: it stops the run in progress, which goes on where it was (each answer is saved at once)
+concurrency: { group: museum-labels, cancel-in-progress: true }
 jobs:
   labels:
     runs-on: ubuntu-latest
