@@ -145,10 +145,11 @@ entretenir, rien de stocké ici : tout se fait dans le navigateur du visiteur. U
 Palestine, puis tech, ou architecture un jour sur trois), lu en RSS par les relais gratuits ; histoire écrite par
 `assets/free-ai.js` ; dessins par Pollinations (sans clé, un toutes les 15 s environ), sinon AI Horde (anonyme). Tout le
 monde est occupé : la BD est racontée avec les titres eux-mêmes, et une case sans dessin garde son texte. L'histoire du
-jour reste dans le navigateur jusqu'à minuit (Tunis) : deux visiteurs peuvent donc voir deux BD différentes. Nour et Sami
-sont inventés ; seuls eux parlent, jamais une vraie personne. Ne jamais nommer une série, un personnage ou un
-dessinateur existant dans `STYLE`. Esprit dessin animé des années 90 : aplats, traits épais, ton pince-sans-rire (jamais sur
-la guerre ni les victimes). Visages toujours lisses : ni yeux, ni nez, ni bouche.
+jour reste dans le navigateur jusqu'à minuit (Tunis) : deux visiteurs peuvent donc voir deux BD différentes. Style :
+dessin de presse mystique et symbolique, à l'encre, sans personnage récurrent ; visages toujours lisses (ni yeux, ni nez,
+ni bouche), aucune personne réelle ni figure sacrée. Ne jamais nommer une série, un personnage ou un dessinateur existant
+dans `STYLE`. À chaque changement de style, changer `KEY` : l'ancienne BD gardée par les navigateurs est alors ignorée.
+La page vérifie elle-même qu'elle est à jour (version et jour) et se recharge sinon.
 
 ## Time map (dans Read)
 
