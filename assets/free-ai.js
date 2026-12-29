@@ -106,6 +106,7 @@
     return p.then(function (j) {
       var ch = j.choices && j.choices[0], t = clean(ch && ch.message && ch.message.content);
       if (ch && ch.finish_reason === 'length') t = t.slice(0, Math.max(t.lastIndexOf('.'), t.lastIndexOf('!'), t.lastIndexOf('؟'), t.lastIndexOf('?')) + 1);
+      if (q.lang === 'ar') t = t.replace(/\s*[(（][^()\u0600-\u06ff]*[a-z][^()\u0600-\u06ff]*[)）]/gi, ''); // names repeated in Latin letters
       var bad = problem(t, q);
       if (bad) { pause(id, who.at === 'kilo' ? 3000 : 60000); throw new Error(bad); }
       return t;
