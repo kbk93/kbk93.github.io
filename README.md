@@ -147,7 +147,8 @@ Palestine, puis tech, ou architecture un jour sur trois), lu en RSS par les rela
 monde est occupé : la BD est racontée avec les titres eux-mêmes, et une case sans dessin garde son texte. L'histoire du
 jour reste dans le navigateur jusqu'à minuit (Tunis) : deux visiteurs peuvent donc voir deux BD différentes. Nour et Sami
 sont inventés ; seuls eux parlent, jamais une vraie personne. Ne jamais nommer une série, un personnage ou un
-dessinateur existant dans `STYLE`.
+dessinateur existant dans `STYLE`. Esprit dessin animé des années 90 : aplats, traits épais, ton pince-sans-rire (jamais sur
+la guerre ni les victimes). Visages toujours lisses : ni yeux, ni nez, ni bouche.
 
 ## Time map (dans Read)
 
