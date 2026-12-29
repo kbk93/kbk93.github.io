@@ -1,5 +1,15 @@
 [
  {
+  "slug": "mi-rassurant-mi-inquietant",
+  "title": "Mi-rassurant, mi-inquiétant",
+  "excerpt": "De ChatGPT en France à Claude AI, en passant par DALL-E et son plastique gonflé : cet article perso, je l'écris moi-même, pas lui.",
+  "date": "2026-12-29",
+  "image": "/uploads/2026/12/architecture-20261226-184339-1-photoshopkilled.jpg",
+  "section": "blog",
+  "category": "by-karim",
+  "by": "me"
+ },
+ {
   "slug": "one-claude-three-jobs-no-rest",
   "title": "One Claude, Three Jobs, No Rest",
   "excerpt": "Of all the AIs I use, Claude is my favourite, by a long way. It wrote this article about itself, flaws included.",
