@@ -67,6 +67,10 @@
     if (t.length < (q.min || 200)) return 'short';
     if (t.length < 700 && /^\W*(i('m| am)? (sorry|unable)|i can(no|')t|as an ai|je suis désolé|désolé|je ne peux pas|عذر[ًا]|آسف|لا أستطيع)/i.test(t)) return 'refusal';
     if (/[\u0400-\u04ff\u0900-\u0dff\u0e00-\u0e7f\u1100-\u11ff\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/.test(t)) return 'mixed';
+    // an AI going round in circles writes the same paragraphs again
+    var ps = t.split(/\n+/).filter(function (x) { return x.length > 60; }), seen = {}, twice = 0;
+    ps.forEach(function (x) { if (seen[x]) twice++; seen[x] = 1; });
+    if (twice > 1) return 'loop';
     var ar = count(t, /[\u0621-\u064a]/g), la = count(t, /[a-zà-ÿœ]/gi), en = count(t, /\b(the|and|was|were|with|his|they|that|from)\b/gi);
     var fr = count(t, /\b(le|la|les|des|une|est|dans|qui|pour|avec|sur|il|elle)\b/gi);
     if (q.lang === 'ar') return la > 12 && la > ar * 0.01 ? 'mixed' : ar < 60 ? 'language' : '';
@@ -97,7 +101,7 @@
       p = post(OVH + '/chat/completions', id, q.short, /deepseek|qwen3\.|gemma|gpt-oss/i.test(id) ? { reasoning_effort: 'none' } : {}, ctls);
     } else {
       pause(id, 46000);
-      p = post(POLL, id, q.prompt.slice(0, 15500), {}, ctls);
+      p = post(POLL, id, q.short, {}, ctls);
     }
     return p.then(function (j) {
       var ch = j.choices && j.choices[0], t = clean(ch && ch.message && ch.message.content);
@@ -152,8 +156,14 @@
       var best = l.kilo.slice(0, 3), order = best.map(function (id) { return { at: 'kilo', id: id }; })
         .concat(best.map(function (id) { return { at: 'kilo', id: id, again: true }; }))
         .concat(l.kilo.slice(3).map(function (id) { return { at: 'kilo', id: id }; }));
-      if (q.short && q.short.length <= 990) order = order.concat(l.ovh.map(function (id) { return { at: 'ovh', id: id }; }));
-      if (!q.sacred && q.lang !== 'ar') order.push({ at: 'poll', id: 'openai-fast' });
+      var short = q.short && q.short.length <= 990;
+      if (short) {
+        var ovh = l.ovh.filter(function (id) { return q.lang !== 'ar' || /deepseek|qwen/i.test(id); }).map(function (id) { return { at: 'ovh', id: id }; });
+        // Arabic: DeepSeek writes it best, so it comes second
+        if (q.lang === 'ar' && ovh.length) order.splice(1, 0, ovh.shift());
+        order = order.concat(ovh);
+      }
+      if (short && !q.sacred && q.lang !== 'ar') order.push({ at: 'poll', id: 'openai-fast' });
       var left = q.rounds || 3;
       function again() {
         return round(order, q).catch(function (e) {

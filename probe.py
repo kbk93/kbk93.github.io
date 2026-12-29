@@ -13,10 +13,10 @@ def serve(block):
         if any(b in u for b in block): return r.abort()
         r.continue_()
     return f
-J=[("lit FR gatsby whole book","/literature/american/fitzgerald/the-great-gatsby/","fr",".qs-ask .btn",[],9),
-("lit AR ulloa","/literature/spanish/pardo-bazan/the-house-of-ulloa/","ar",".qs-ask .btn",[],2),
+J=[("lit AR ulloa","/literature/spanish/pardo-bazan/the-house-of-ulloa/","ar",".qs-ask .btn",[],2),
 ("lit FR mist, no kilo","/literature/spanish/unamuno/mist/","fr",".qs-ask .btn",["kilo.ai"],1),
-("quran FR 112","/alhamdulillah/quran-story/#112","fr",".qs-ask .btn",[],1)]
+("lit AR arabic palace walk","/literature/arabic/mahfouz/palace-walk/","ar",".qs-ask .btn",[],2),
+("tafsir AR","/alhamdulillah/tafsir/#2:286","ar","TF",[],1)]
 def run(j):
     n,u,l,sel,block,parts=j; out=[f"\n================ {n}"]
     with sync_playwright() as p:
@@ -28,7 +28,7 @@ def run(j):
             if sel=="TF":
                 g.wait_for_selector(".tf-aya.open",timeout=30000); g.wait_for_timeout(2000)
                 tabs=g.locator(".tf-aya.open button"); out.append(str(tabs.all_inner_texts()))
-                tabs.filter(has_text="IA").first.click(); g.locator(".tf-ai-go").click()
+                tabs.last.click(); g.locator(".tf-ai-go").click()
                 g.wait_for_function("(()=>{const x=document.querySelector('.tf-aya.open .tf-ai-go');return x&&!x.disabled})()",timeout=200000); out.append(g.locator(".tf-ai-go + .tf-text").inner_text())
             else:
                 g.wait_for_selector(sel,timeout=30000); g.locator(sel).first.click()
