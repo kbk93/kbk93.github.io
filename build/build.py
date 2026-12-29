@@ -274,7 +274,17 @@ def home_watch():
 .kw .kw-num {{ font-size: 17px; }}
 .kw-hand {{ opacity: 0; transition: opacity .5s ease; will-change: transform; transform-origin: 50% 50%; }}
 .kw.on .kw-hand {{ opacity: 1; }}
-@media (max-width: 640px) {{ .home-side {{ margin-top: -44px; }} .kw {{ margin-bottom: 4px; }} }}
+.home-sep {{ display: flex; align-items: center; justify-content: center; height: 68px; }}
+.home-sep::before {{ content: ""; width: 112px; height: 5px; border-radius: 99px; background: linear-gradient(90deg, var(--green-dark), var(--green) 45%, #8fcfa8); }}
+.home-sep.phone {{ display: none; }}
+.kw + script + .home-sep {{ margin-top: -8px; }}
+.home-sep + .latest {{ margin-top: 0; }}
+.page-head > div > h1:has(+ .home-sep) {{ margin-bottom: 0; }}
+@media (max-width: 640px) {{
+  .home-side {{ margin-top: -24px; }}
+  .page-head {{ gap: 0; }}
+  .home-sep.phone {{ display: flex; }}
+}}
 </style>
 <svg viewBox="0 0 440 440" aria-hidden="true"><defs>
 <linearGradient id="kwCase" x1=".15" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="#fbfaf6"/><stop offset=".35" stop-color="#c9c6bd"/><stop offset=".6" stop-color="#efede6"/><stop offset="1" stop-color="#8f8c83"/></linearGradient>
@@ -300,6 +310,12 @@ def home_watch():
 """
 
 
+# The short green bars between the blocks of the home page (styles in home_watch). The
+# second one is for phones only: on wide screens the text sits beside the picture.
+HOME_SEP = '<div class="home-sep" aria-hidden="true"></div>'
+HOME_SEP_PHONE = '<div class="home-sep phone" aria-hidden="true"></div>'
+
+
 # Only Home keeps its picture; the other main pages and their home cards have none.
 def page_head(key, inner):
     return page_head_open(key) + f'{inner}</div></header>'
@@ -309,7 +325,7 @@ def page_head_open(key):
     if key != "home":
         return '<header class="page-head no-cover"><div>'
     # Picture beside the title on wide screens, above it on phones.
-    return f'<header class="page-head"><div class="home-side">{home_watch()}<figure class="page-cover">{cover_img(key)}</figure></div><div>'
+    return f'<header class="page-head"><div class="home-side">{home_watch()}{HOME_SEP}<figure class="page-cover">{cover_img(key)}</figure>{HOME_SEP_PHONE}</div><div>'
 
 
 def card_cover(key, href):
@@ -757,7 +773,7 @@ def main():
     page("", "", f"""<div class="wrap">
 {page_head("home", """<p class="eyebrow">Arts · Read · Fun · Services</p>
 <h1>Karim's corner</h1>
-""" + LATEST_BLOCK + """<p class="lead">This is Karim Ben Khalifa's site: his arts, caricatures, videos and articles, plus a few games and tools. Pick a theme.</p>
+""" + HOME_SEP + "\n" + LATEST_BLOCK + """<p class="lead">This is Karim Ben Khalifa's site: his arts, caricatures, videos and articles, plus a few games and tools. Pick a theme.</p>
 """)}
 <div class="cards hubs">
 {"".join(hub_card(s) for s in by_latest([*HUBS, "alhamdulillah"], hub_date))}
