@@ -32,7 +32,7 @@
     artworks: ['Artworks', 'Œuvres', 'أعمال فنية'], caricatures: ['Caricatures', 'Caricatures', 'كاريكاتير'], videos: ['Videos', 'Vidéos', 'فيديوهات'],
     inspirations: ['Inspirations', 'Inspirations', 'إلهام'], articles: ['Articles', 'Articles', 'مقالات'], literature: ['Literature', 'Littérature', 'أدب'],
     news: ['News', 'Actualités', 'أخبار'], random: ['Random', 'Au hasard', 'عشوائي'], play: ['Play!', 'Jouer !', 'العب!'],
-    lisicafe: ['Lisicafé', 'Lisicafé', 'Lisicafé'], 'with-them': ['With them', 'Avec eux', 'معهم'], teaching: ['Teaching', 'Cours', 'دروس'],
+    lisicafe: ['Lisicafé', 'Lisicafé', 'Lisicafé'], 'with-them': ['With them', 'Avec eux', 'معهم'], 'draw-it': ['Draw It', 'Draw It', 'Draw It'], teaching: ['Teaching', 'Cours', 'دروس'],
     'talk-now': ['Talk now', 'Discuter', 'تحدث الآن'], shopping: ['Shopping', 'Shopping', 'تسوق'], 'web-design': ['Websites', 'Sites web', 'مواقع'],
     stats: ['Stats', 'Statistiques', 'إحصائيات'], 'page:links': ['Links', 'Liens', 'روابط']
   };
@@ -63,6 +63,7 @@
     play: ['#3a9b4b', '#c93636', R(4, 21, 24, 8, 'A', 2) + R(14, 9, 4, 13, 'K') + C(16, 8, 5, 'B') + C(23, 25, 2, 'W')],
     lisicafe: ['#7a4a2b', '#ddc7a6', P('M5 12h18v9q0 6-6 6h-6q-6 0-6-6z', 'A') + P('M23 14q6 0 6 4t-7 4', '', 'A') + P('M10 9q-2-2 0-5M17 9q-2-2 0-5', '', 'B')],
     'with-them': ['#4a79c9', '#f0b323', P('M3 5h17v11H11l-4 4v-4H3z', 'A') + P('M12 14h17v10h-3v4l-4-4H12z', 'B')],
+    'draw-it': ['#e3b23c', '#1d1d1b', R(3, 4, 26, 24, 'W') + R(5, 6, 22, 9, 'A') + R(5, 17, 10, 9, 'B') + R(17, 17, 10, 9, 'A')],
     teaching: ['#2c5a46', '#b98a4f', R(3, 5, 26, 18, 'B') + R(5, 7, 22, 14, 'A') + P('M9 17l5-6 3 4 5-4', '', 'W') + P('M10 24l-3 5M22 24l3 5', '', 'B')],
     'talk-now': ['#8d5cc4', '#777777', R(11, 3, 10, 16, 'A', 5) + P('M7 14q0 9 9 9t9-9M16 23v5M11 29h10', '', 'B')],
     shopping: ['#d6602b', '#8f3b15', P('M5 10h22l2 19H3z', 'A') + P('M11 14V8q0-5 5-5t5 5v6', '', 'B')],

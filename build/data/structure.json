@@ -40,7 +40,8 @@
     "random",
     "play",
     "lisicafe",
-    "with-them"
+    "with-them",
+    "draw-it"
    ]
   },
   {
@@ -73,6 +74,7 @@
   "play": "Play!",
   "lisicafe": "Lisicafé",
   "with-them": "With them",
+  "draw-it": "Draw It",
   "teaching": "Teaching",
   "talk-now": "Talk now",
   "shopping": "Shopping",
@@ -93,6 +95,7 @@
   "play": "/play/",
   "lisicafe": "/lisicafe/",
   "with-them": "/with-them/",
+  "draw-it": "/fun/draw-it/",
   "teaching": "/teaching/",
   "talk-now": "/talk-now/",
   "shopping": "/shopping/",

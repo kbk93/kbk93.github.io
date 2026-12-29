@@ -138,6 +138,17 @@ lues dans `structure.json` et `categories.json`, les vraies pages s'ouvrent dans
 changent pas. Aucune image ni aucun son stocké : tout est dessiné en code. Lien direct :
 `/random/back-then/#xp` (95, 98, xp, vista, 81, 10, lin, ios).
 
+## Draw It (dans Détente)
+
+`/fun/draw-it/` : une BD par jour, 3 pages de 3 cases, en grand texte (`assets/draw-it.js`, `draw-it.css`). Rien à
+entretenir, rien de stocké ici : tout se fait dans le navigateur du visiteur. Un vrai titre du jour par page (monde,
+Palestine, puis tech, ou architecture un jour sur trois), lu en RSS par les relais gratuits ; histoire écrite par
+`assets/free-ai.js` ; dessins par Pollinations (sans clé, un toutes les 15 s environ), sinon AI Horde (anonyme). Tout le
+monde est occupé : la BD est racontée avec les titres eux-mêmes, et une case sans dessin garde son texte. L'histoire du
+jour reste dans le navigateur jusqu'à minuit (Tunis) : deux visiteurs peuvent donc voir deux BD différentes. Nour et Sami
+sont inventés ; seuls eux parlent, jamais une vraie personne. Ne jamais nommer une série, un personnage ou un
+dessinateur existant dans `STYLE`.
+
 ## Time map (dans Read)
 
 `/read/time-map/` : une carte du monde de 10 000 av. J.-C. à 2010 (`assets/timemap.js`, `timemap-data.js`,
