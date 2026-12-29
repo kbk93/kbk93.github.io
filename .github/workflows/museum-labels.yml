@@ -1,4 +1,5 @@
-# Museum labels: when an artwork is posted, a free AI picks the style and the theme written on its label
+# Museum labels: when an image is posted without a title, a free AI writes a short one; for an artwork it also
+# picks the style and the theme written on its label
 # (build/museum_labels.py). Free, no key. The labels live on the branch "museum-labels",
 # which keeps a single commit, replaced each time. The timer only catches what a run missed.
 name: Museum labels
@@ -9,6 +10,8 @@ on:
   schedule:
     - cron: "53 */6 * * *"
   workflow_dispatch:
+    inputs:
+      try: { description: "Test on one image (/uploads/…), saves nothing", required: false }
 permissions:
   contents: write
 concurrency: museum-labels
@@ -23,3 +26,4 @@ jobs:
       - run: python3 build/museum_labels.py
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          TRY: ${{ inputs.try }}

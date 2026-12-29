@@ -4,6 +4,7 @@
 // Whatever is posted from /manage/ hangs itself, new collections and themes included.
 // Labels (style, theme): written by hand in galleries.json ("style", "theme"), otherwise by the free robot
 // (build/museum_labels.py → branch museum-labels), otherwise those of the room (build/data/museum.json).
+// Titles: his own (galleries.json), otherwise the short one written by the same robot (titles.json, same branch).
 (function () {
   'use strict';
   var box = document.getElementById('museum');
@@ -57,10 +58,13 @@
   }
   function fileKey(src) { return src.split('/').pop().split('?')[0].replace(/\.[a-z0-9]+$/i, ''); }
   function sized(src, w) { return src.charAt(0) === '/' ? src : src + '?w=' + w; }
-  // Names given by the phone or by an old import are not titles
+  // Names given by the phone or by an old import are not titles (same rule as untitled() in build/museum_labels.py).
+  // Without a title of his own, a picture takes the short one written by the free robot.
+  var TITLES = {};
   function title(it) {
     var t = (it.title || '').trim();
-    return /^(artwork|\w+ caricature) [\w.]+$/i.test(t) || /^[a-f0-9#]{12,}/i.test(t) ? '' : t;
+    if (/^(artwork|\w+ caricature) [\w.]+$/i.test(t) || /^[a-f0-9#]{12,}/i.test(t) || /^(img|dsc|pxl|image|photo|screenshot)[ _-]*\d+/i.test(t)) t = '';
+    return t || TITLES[it.src] || '';
   }
   function number(it) { var m = /^artwork 0*(\d+)$/i.exec(it.title || ''); return m ? m[1] : ''; }
   function untitled(it) {
@@ -429,7 +433,8 @@
 
   Promise.all([get(D + 'galleries.json', 30000), get(D + 'categories.json', 30000),
     PRESS ? get(RAW + 'caricature-notes/notes.json', 4000) : get(D + 'museum.json', 8000),
-    PRESS ? null : get(RAW + 'museum-labels/labels.json', 4000)]).then(function (r) {
+    PRESS ? null : get(RAW + 'museum-labels/labels.json', 4000), get(RAW + 'museum-labels/titles.json', 4000)]).then(function (r) {
+    TITLES = r[4] || {};
     if (!r[0] || !r[1]) {
       tr(box.querySelector('.mz-count'), ['The museum could not open. Check the connection and reload the page.', 'Le musée n’a pas pu ouvrir. Vérifie la connexion et recharge la page.', 'تعذّر فتح المتحف. تحقّق من الاتصال وأعد تحميل الصفحة.']);
       return;

@@ -211,16 +211,18 @@
   }
 
   function loadNew() {
-    var c = cached('ticker:new2', CACHE_MIN);
+    var c = cached('ticker:new3', CACHE_MIN);
     if (c) return Promise.resolve(c);
     return Promise.all([
       getJson('/build/data/posts.json'),
       getJson('/build/data/videos.json'),
       getJson('/build/data/galleries.json'),
       loadRepo(),
-      getJson('/build/data/categories.json')
+      getJson('/build/data/categories.json'),
+      // short titles written by the free robot for the images posted without one (build/museum_labels.py)
+      Promise.race([getJson('https://raw.githubusercontent.com/kbk93/kbk93.github.io/museum-labels/titles.json'), new Promise(function (ok) { setTimeout(ok, 4000); })]).catch(function () {})
     ]).then(function (r) {
-      var out = [], cats = r[4] || {}, hidden = {};
+      var named = r[5] || {}, out = [], cats = r[4] || {}, hidden = {};
       // private themes (password): never announced, neither their page nor their images
       (cats.caricatures || []).forEach(function (x) { if (x.lock) { hidden['/caricatures/' + x.slug + '/'] = 1; delete GALLERIES[x.slug]; } });
       // themes and collections added later from /admin/
@@ -244,7 +246,7 @@
         if (!where || !g[k] || !g[k].items) return;
         g[k].items.slice(0, 10).forEach(function (it) {
           var t = dateFromSrc(it.src);
-          if (t) out.push({ t: t, kind: where[0], title: strip(it.caption) || it.title || 'New image', link: where[1] });
+          if (t) out.push({ t: t, kind: where[0], title: strip(it.caption) || it.title || named[it.src] || 'New image', link: where[1] });
         });
       });
       // New pages: articles already listed above keep their own label
@@ -255,7 +257,7 @@
       out = out.filter(function (x) { return x.t >= since && x.title && x.link.indexOf('/arts/inspirations/') !== 0 && !hidden[x.link]; });  // Inspirations is private
       out.sort(function (a, b) { return b.t - a.t; });
       out = out.slice(0, MAX_NEW);
-      keep('ticker:new2', out);
+      keep('ticker:new3', out);
       return out;
     });
   }

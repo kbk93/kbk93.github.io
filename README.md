@@ -149,7 +149,10 @@ Couleur des murs, cadres, et listes des styles et des thèmes en trois langues :
 collection reçoit une couleur et un cadre toute seule). `pieces` : cartels déjà faits. Style et thème de chaque œuvre : `.github/workflows/museum-labels.yml`
 lance `build/museum_labels.py` à chaque publication ; une IA gratuite (OVHcloud) choisit dans ces listes, résultat dans
 `labels.json`, branche `museum-labels` (un seul commit, remplacé). Corrigés dans Manage › Modifier › Images : champs `style` et
-`theme` de `galleries.json`, prioritaires. En attendant : ceux de la salle. Lien direct : `/arts/museum/#cubism`,
+`theme` de `galleries.json`, prioritaires. En attendant : ceux de la salle.
+**Titres** : toute image d'Arts ou caricature publiée sans titre en reçoit un court, tout seul, par le même robot
+(`titles.json`, même branche ; thèmes privés exclus). Un titre écrit dans Manage gagne toujours. Les anciennes ont
+reçu le leur dans `galleries.json` le 29 déc. 2026. Lien direct : `/arts/museum/#cubism`,
 `/arts/museum/press/#funny`.
 
 ## Revue de presse (dans Détente)
