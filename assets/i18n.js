@@ -30,6 +30,8 @@
     ['Arts', 'Arts', 'فنون'], ['Read', 'Lire', 'اقرأ'], ['Fun', 'Détente', 'ترفيه'], ['Services', 'Services', 'خدمات'], ['Home', 'Accueil', 'الرئيسية'],
     ['Artworks', 'Œuvres', 'أعمال فنية'], ['Caricatures', 'Caricatures', 'كاريكاتير'], ['Inspirations', 'Inspirations', 'إلهام'], ['Videos', 'Vidéos', 'فيديوهات'],
     ['Articles', 'Articles', 'مقالات'], ['Literature', 'Littérature', 'أدب'], ['News', 'Actualités', 'أخبار'], ['Links', 'Liens', 'روابط'], ['Time map', 'Carte du temps', 'خريطة الزمن'],
+    ['Press review', 'Revue de presse', 'جولة الصحافة'], ['Read the press', 'Lire la presse', 'اقرأ الصحافة'],
+    ['The news of the day in pictures, straight from the press: Tunisia, Palestine, tech, AI and architecture.', 'Les nouvelles du jour en images, directement depuis la presse : Tunisie, Palestine, tech, AI et architecture.', 'أخبار اليوم بالصور، مباشرة من الصحافة: تونس وفلسطين والتقنية والذكاء الاصطناعي والعمارة.'],
     ['With them', 'Avec eux', 'معهم'], ['Play!', 'Jouer !', 'العب!'], ['Play', 'Jouer', 'العب'], ['Random', 'Au hasard', 'عشوائي'], ['Stats', 'Statistiques', 'إحصائيات'],
     ['Talk now', 'Discuter', 'تحدّث الآن'], ['Teaching', 'Cours', 'دروس'], ['Shopping', 'Shopping', 'تسوّق'], ['Websites', 'Sites web', 'مواقع ويب'], ['Web design', 'Création de sites', 'تصميم مواقع'],
     ['About', 'À propos', 'نبذة'], ['Contact', 'Contact', 'اتصل'], ['Architecture', 'Architecture', 'عمارة'], ['Politics', 'Politique', 'سياسة'], ['Funny', 'Drôle', 'طرائف'],

@@ -41,7 +41,7 @@
     "play",
     "lisicafe",
     "with-them",
-    "draw-it"
+    "press-review"
    ]
   },
   {
@@ -74,7 +74,7 @@
   "play": "Play!",
   "lisicafe": "Lisicafé",
   "with-them": "With them",
-  "draw-it": "Draw It",
+  "press-review": "Press review",
   "teaching": "Teaching",
   "talk-now": "Talk now",
   "shopping": "Shopping",
@@ -95,7 +95,7 @@
   "play": "/play/",
   "lisicafe": "/lisicafe/",
   "with-them": "/with-them/",
-  "draw-it": "/fun/draw-it/",
+  "press-review": "/fun/press-review/",
   "teaching": "/teaching/",
   "talk-now": "/talk-now/",
   "shopping": "/shopping/",

@@ -1,0 +1,31 @@
+/* Press review (/fun/press-review/). Large text on purpose. */
+.pr-type { min-height: 5.6em; margin: 18px 0 14px; font: 500 1.45rem/1.5 var(--sans); }
+.pr-type i { display: inline-block; width: .12em; height: 1.1em; margin-inline-start: 3px; background: var(--green); vertical-align: -.18em; animation: pr-blink 1s steps(2) infinite; }
+.pr-type.done { min-height: 0; } .pr-type.done i { display: none; }
+@keyframes pr-blink { 50% { opacity: 0; } }
+.pr-bar { display: flex; align-items: center; gap: 14px; direction: ltr; }
+.pr-bar span { flex: 1; height: 12px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.pr-bar span b { display: block; width: 0; height: 100%; border-radius: 99px; background: var(--green); transition: width .25s; }
+.pr-bar em { min-width: 3.2em; text-align: right; font: 700 1.15rem/1 var(--sans); font-variant-numeric: tabular-nums; color: var(--green-dark); }
+.pr-all { margin: 0 0 30px; } .pr-all span { height: 18px; } .pr-all em { font-size: 1.5rem; }
+.pr-topic { margin: 0 0 46px; }
+.pr-grid { display: grid; gap: 22px; }
+.pr-card { min-width: 0; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.pr-pic { display: block; position: relative; aspect-ratio: 16 / 10; background: #efece4; }
+.pr-pic img { width: 100%; height: 100%; object-fit: cover; animation: pr-in .35s; }
+@keyframes pr-in { from { opacity: 0; } }
+.pr-pic .pr-bar { position: absolute; inset: auto 18px 18px; } .pr-pic .pr-bar span { background: #d9d4c7; }
+.pr-txt { padding: 18px 20px 20px; }
+.pr-title { display: block; font: 700 1.55rem/1.35 var(--sans); color: var(--ink); text-decoration: none; overflow-wrap: anywhere; }
+.pr-title:hover { color: var(--green); }
+.pr-title::after { content: " \2192"; color: var(--green); font-weight: 400; }
+[dir="rtl"] .pr-title::after { content: " \2190"; }
+.pr-sum { margin: 10px 0 0; font-size: 1.25rem; line-height: 1.5; overflow-wrap: anywhere; }
+.pr-from { margin: 12px 0 0; font-size: 1.1rem; color: var(--muted); }
+.pr-none, .pr-note { font-size: 1.2rem; line-height: 1.55; color: var(--muted); }
+@media (min-width: 860px) {
+  .pr-grid { grid-template-columns: 1fr 1fr; }
+  .pr-card:first-child { grid-column: 1 / -1; display: grid; grid-template-columns: 1.35fr 1fr; }
+  .pr-card:first-child .pr-title { font-size: 1.9rem; }
+}
+@media (prefers-reduced-motion: reduce) { .pr-type i, .pr-pic img { animation: none; } }

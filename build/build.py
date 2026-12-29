@@ -36,7 +36,7 @@ WATCH_V = hashlib.md5(open(os.path.join(ROOT, "assets", "watch.js"), "rb").read(
 BT_JS_V = hashlib.md5(open(os.path.join(ROOT, "assets", "backthen.js"), "rb").read()).hexdigest()[:8]
 BT_CSS_V = hashlib.md5(open(os.path.join(ROOT, "assets", "backthen.css"), "rb").read()).hexdigest()[:8]
 TM_V = {f: hashlib.md5(open(os.path.join(ROOT, "assets", f), "rb").read()).hexdigest()[:8] for f in ("timemap.js", "timemap-data.js", "timemap.css")}
-DI_V = {f: hashlib.md5(open(os.path.join(ROOT, "assets", f), "rb").read()).hexdigest()[:8] for f in ("draw-it.js", "draw-it.css")}
+PR_V = {f: hashlib.md5(open(os.path.join(ROOT, "assets", f), "rb").read()).hexdigest()[:8] for f in ("press-review.js", "press-review.css")}
 VISITOR_V = hashlib.md5(open(os.path.join(ROOT, "assets", "visitor.js"), "rb").read()).hexdigest()[:8]
 ONLINE_V = hashlib.md5(open(os.path.join(ROOT, "assets", "online.js"), "rb").read()).hexdigest()[:8]
 STATS_V = hashlib.md5(open(os.path.join(ROOT, "assets", "stats.js"), "rb").read()).hexdigest()[:8]
@@ -181,10 +181,11 @@ TM_LEAD = ("Pick a year or an era, touch a place, and read who lived there and w
            "Choisis une année ou une époque, touche un lieu, et lis qui y vivait et ce qu’ils sont devenus.",
            "اختر سنة أو عصرًا، والمس مكانًا، واقرأ من عاش فيه وما آل إليه أمره.")
 
-# Draw It, in Fun (assets/draw-it.js, draw-it.css)
-DI_LEAD = ("One comic a day, three pages of mystical press cartoons, made from the real headlines of the day.",
-           "Une BD par jour, trois pages de dessins de presse mystiques, à partir des vrais titres du jour.",
-           "قصة مصورة كل يوم، ثلاث صفحات من الرسوم الصحفية الرمزية، مستوحاة من عناوين اليوم الحقيقية.")
+# Press review, in Fun (assets/press-review.js, press-review.css)
+PR_NAME = ("Press review", "Revue de presse", "جولة الصحافة")
+PR_LEAD = ("The news of the day in pictures, straight from the press.",
+           "Les nouvelles du jour en images, directement depuis la presse.",
+           "أخبار اليوم بالصور، مباشرة من الصحافة.")
 
 # Clocks on the Random banner: label, IANA time zone
 CLOCKS = [("Tunis", "Africa/Tunis")]
@@ -348,7 +349,7 @@ HUBS = {
     "arts": (("Arts", "Arts", "فنون"), ["artworks", "caricatures", "videos", "inspirations"],
              ("arts", "caricatures", "videos")),
     "read": (("Read", "Lire", "اقرأ"), ["articles", "literature", "time-map", "news"], ("read", "blog", "news", "literature")),
-    "fun": (("Fun", "Détente", "ترفيه"), ["random", "play", "lisicafe", "with-them", "draw-it"], ("fun", "random", "play", "lisicafe", "with-them")),
+    "fun": (("Fun", "Détente", "ترفيه"), ["random", "play", "lisicafe", "with-them", "press-review"], ("fun", "random", "play", "lisicafe", "with-them")),
     "services": (("Services", "Services", "خدمات"), ["teaching", "talk-now", "shopping", "web-design", "stats"],
                  ("services", "teaching", "talk-now", "shopping", "web-design", "stats")),
 }
@@ -659,7 +660,7 @@ def main():
         "play": ("/play/", "Play!", "Chess, tic-tac-toe, pool, penalties, UNO, Ludo or Your choice, against the computer, an AI, a friend, or other players online with your own account.", "Pick a game"),
         "lisicafe": ("/lisicafe/", "Lisicafé", "Short videos from Karim's Telegram channel, played right here: no app, no account. Swipe or use the arrows.", "Watch"),
         "with-them": ("/with-them/", "With them", "A café table with six regulars who have their own faces and tempers. Sit down and talk. They are fictional characters played by AI.", "Sit down"),
-        "draw-it": ("/fun/draw-it/", "Draw It", "One comic a day, three pages of mystical press cartoons in large print, drawn by a free AI from the day's real headlines: the world, Palestine, tech.", "Read today's comic"),
+        "press-review": ("/fun/press-review/", "Press review", "The news of the day in pictures, straight from the press: Tunisia, Palestine, tech, AI and architecture.", "Read the press"),
         "teaching": ("/teaching/", "Teaching", "Online lessons by video call with Karim, an architect: Revit, SketchUp, AutoCAD and Photoshop.", "Ask for lessons"),
         "talk-now": ("/talk-now/", "Talk now", "Chat for free with an AI about anything, no taboo: type, speak, or talk live, and hear the answers. A different AI each time.", "Start talking"),
         "shopping": ("/shopping/", "Shopping", "Search Tunisian online shops at once and see the best platform, with prices and links.", "Find a product"),
@@ -1479,17 +1480,24 @@ def main():
 <script src="/assets/timemap-data.js?v={TM_V["timemap-data.js"]}" defer></script>
 <script src="/assets/timemap.js?v={TM_V["timemap.js"]}" defer></script>""", "read", TM_LEAD[0])
 
-    # Draw It (in Fun): headlines, story and pictures are made live in the visitor's browser.
-    page("fun/draw-it", "Draw It", f"""<link rel="stylesheet" href="/assets/draw-it.css?v={DI_V["draw-it.css"]}">
+    # Press review (in Fun): articles and pictures are read live in the visitor's browser.
+    page("fun/press-review", "Press review", f"""<link rel="stylesheet" href="/assets/press-review.css?v={PR_V["press-review.css"]}">
 <div class="wrap">
 <p class="eyebrow"><a href="/fun/"><span{tr("Fun", "Détente", "ترفيه")}</span></a></p>
-<h1><span{tr("Draw It", "Draw It", "Draw It")}</span></h1>
-<p class="lead"{tr(*DI_LEAD, dir_=True)}</p>
-<div id="draw-it"></div>
-<p class="di-note"{tr("The drawings and the reflections are invented. The headlines are real and linked under each page. The drawings arrive one by one and take a few minutes. Text and images generated by AI · Ideator: Karim Ben Khalifa.", "Les dessins et les réflexions sont inventés. Les titres sont vrais, avec le lien sous chaque page. Les dessins arrivent un par un, en quelques minutes. Texte et images générés par IA · Idéateur : Karim Ben Khalifa.", "الرسوم والتأملات من نسج الخيال. أما العناوين فحقيقية، ورابطها أسفل كل صفحة. تصل الرسوم واحدًا تلو الآخر خلال بضع دقائق. النص والصور من إنتاج الذكاء الاصطناعي · صاحب الفكرة: كريم بن خليفة.", dir_=True)}</p>
+<h1><span{tr(*PR_NAME)}</span></h1>
+<p class="lead"{tr(*PR_LEAD, dir_=True)}</p>
+<div id="press-review"></div>
+<p class="pr-note"{tr("Titles, summaries and pictures belong to the news sites named under each article. Nothing is copied here: the page only shows them, with a link. Idea by Karim Ben Khalifa.", "Les titres, les résumés et les images appartiennent aux sites de presse cités sous chaque article. Rien n’est copié ici : la page les affiche, avec le lien. Idée de Karim Ben Khalifa.", "العناوين والملخصات والصور ملك للمواقع الإخبارية المذكورة تحت كل مقال. لا يُنسخ شيء هنا: الصفحة تعرضها فقط مع الرابط. فكرة كريم بن خليفة.", dir_=True)}</p>
 </div>
-<script src="/assets/free-ai.js?v={AI_V}" defer></script>
-<script src="/assets/draw-it.js?v={DI_V["draw-it.js"]}" defer></script>""", "fun", DI_LEAD[0])
+<script src="/assets/press-review.js?v={PR_V["press-review.js"]}" defer></script>""", "fun", PR_LEAD[0])
+    # Its first address (Draw It, one day in December 2026) sends here
+    old = os.path.join(ROOT, "fun", "draw-it", "index.html")
+    os.makedirs(os.path.dirname(old), exist_ok=True)
+    with open(old, "w", encoding="utf-8") as f:
+        u = "/fun/press-review/"
+        f.write(f'<!DOCTYPE html><html><head><meta charset="utf-8"><title>{PR_NAME[0]}</title><meta name="robots" content="noindex">'
+                f'<link rel="canonical" href="{u}"><script>location.replace("{u}")</script>'
+                f'<meta http-equiv="refresh" content="0; url={u}"></head><body><a href="{u}">{PR_NAME[0]}</a></body></html>\n')
 
     # Play!: seven games written for this site (assets/play.js). They run in the
     # visitor's browser: no server, nothing stored on GitHub, nothing to update.

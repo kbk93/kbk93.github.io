@@ -138,18 +138,15 @@ lues dans `structure.json` et `categories.json`, les vraies pages s'ouvrent dans
 changent pas. Aucune image ni aucun son stocké : tout est dessiné en code. Lien direct :
 `/random/back-then/#xp` (95, 98, xp, vista, 81, 10, lin, ios).
 
-## Draw It (dans Détente)
+## Revue de presse (dans Détente)
 
-`/fun/draw-it/` : une BD par jour, 3 pages de 3 cases, en grand texte (`assets/draw-it.js`, `draw-it.css`). Rien à
-entretenir, rien de stocké ici : tout se fait dans le navigateur du visiteur. Un vrai titre du jour par page (monde,
-Palestine, puis tech, ou architecture un jour sur trois), lu en RSS par les relais gratuits ; histoire écrite par
-`assets/free-ai.js` ; dessins par Pollinations (sans clé, un toutes les 15 s environ), sinon AI Horde (anonyme). Tout le
-monde est occupé : la BD est racontée avec les titres eux-mêmes, et une case sans dessin garde son texte. L'histoire du
-jour reste dans le navigateur jusqu'à minuit (Tunis) : deux visiteurs peuvent donc voir deux BD différentes. Style :
-dessin de presse mystique et symbolique, à l'encre, sans personnage récurrent ; visages toujours lisses (ni yeux, ni nez,
-ni bouche), aucune personne réelle ni figure sacrée. Ne jamais nommer une série, un personnage ou un dessinateur existant
-dans `STYLE`. À chaque changement de style, changer `KEY` : l'ancienne BD gardée par les navigateurs est alors ignorée.
-La page vérifie elle-même qu'elle est à jour (version et jour) et se recharge sinon.
+`/fun/press-review/` (`assets/press-review.js`, `press-review.css`) : 3 articles illustrés par rubrique (Tunisie, Palestine,
+tech, AI, architecture), en grand texte. Rien n'est généré, rien n'est stocké, rien à entretenir : le navigateur du visiteur
+lit les flux publics des sites de presse (WordPress `wp-json`, ou RSS), en direct, sinon par un relais gratuit. Les images
+restent chez les sites ; wsrv.nl (gratuit) les réduit au passage, sinon elles viennent du site lui-même. Une image qui
+manque : l'article suivant prend la place. Source et lien sous chaque article. Texte d'attente tapé lettre par lettre, barre
+générale et une barre par article (vrai pourcentage). Ajouter une source : une ligne dans `TOPICS`. La page vérifie seule
+qu'elle est à jour. Elle a remplacé Draw It (dessins générés, abandonné le 29 déc. 2026) ; l'ancienne adresse y renvoie.
 
 ## Time map (dans Read)
 
