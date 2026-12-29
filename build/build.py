@@ -182,7 +182,7 @@ TM_LEAD = ("Pick a year or an era, touch a place, and read who lived there and w
            "Choisis une année ou une époque, touche un lieu, et lis qui y vivait et ce qu’ils sont devenus.",
            "اختر سنة أو عصرًا، والمس مكانًا، واقرأ من عاش فيه وما آل إليه أمره.")
 
-# Press review, in Fun (assets/press-review.js, press-review.css)
+# Press review, in Read (assets/press-review.js, press-review.css)
 PR_NAME = ("Press review", "Revue de presse", "جولة الصحافة")
 PR_LEAD = ("The news of the day in pictures, straight from the press.",
            "Les nouvelles du jour en images, directement depuis la presse.",
@@ -349,8 +349,8 @@ def card_cover(key, href):
 HUBS = {
     "arts": (("Arts", "Arts", "فنون"), ["artworks", "museum", "caricatures", "videos", "inspirations"],
              ("arts", "caricatures", "videos")),
-    "read": (("Read", "Lire", "اقرأ"), ["articles", "literature", "time-map", "news"], ("read", "blog", "news", "literature")),
-    "fun": (("Fun", "Détente", "ترفيه"), ["random", "play", "lisicafe", "with-them", "press-review"], ("fun", "random", "play", "lisicafe", "with-them")),
+    "read": (("Read", "Lire", "اقرأ"), ["articles", "literature", "time-map", "news", "press-review"], ("read", "blog", "news", "literature")),
+    "fun": (("Fun", "Détente", "ترفيه"), ["random", "play", "lisicafe", "with-them"], ("fun", "random", "play", "lisicafe", "with-them")),
     "services": (("Services", "Services", "خدمات"), ["teaching", "talk-now", "shopping", "web-design", "stats"],
                  ("services", "teaching", "talk-now", "shopping", "web-design", "stats")),
 }
@@ -662,7 +662,7 @@ def main():
         "play": ("/play/", "Play!", "Chess, tic-tac-toe, pool, penalties, UNO, Ludo or Your choice, against the computer, an AI, a friend, or other players online with your own account.", "Pick a game"),
         "lisicafe": ("/lisicafe/", "Lisicafé", "Short videos from Karim's Telegram channel, played right here: no app, no account. Swipe or use the arrows.", "Watch"),
         "with-them": ("/with-them/", "With them", "A café table with six regulars who have their own faces and tempers. Sit down and talk. They are fictional characters played by AI.", "Sit down"),
-        "press-review": ("/fun/press-review/", "Press review", "The news of the day in pictures, straight from the press: Tunisia, Palestine, tech, AI and architecture.", "Read the press"),
+        "press-review": ("/read/press-review/", "Press review", "The news of the day in pictures, straight from the press: Tunisia, Palestine, tech, AI and architecture.", "Read the press"),
         "teaching": ("/teaching/", "Teaching", "Online lessons by video call with Karim, an architect: Revit, SketchUp, AutoCAD and Photoshop.", "Ask for lessons"),
         "talk-now": ("/talk-now/", "Talk now", "Chat for free with an AI about anything, no taboo: type, speak, or talk live, and hear the answers. A different AI each time.", "Start talking"),
         "shopping": ("/shopping/", "Shopping", "Search Tunisian online shops at once and see the best platform, with prices and links.", "Find a product"),
@@ -1523,24 +1523,25 @@ def main():
 <script src="/assets/timemap-data.js?v={TM_V["timemap-data.js"]}" defer></script>
 <script src="/assets/timemap.js?v={TM_V["timemap.js"]}" defer></script>""", "read", TM_LEAD[0])
 
-    # Press review (in Fun): articles and pictures are read live in the visitor's browser.
-    page("fun/press-review", "Press review", f"""<link rel="stylesheet" href="/assets/press-review.css?v={PR_V["press-review.css"]}">
+    # Press review (in Read): articles and pictures are read live in the visitor's browser.
+    page("read/press-review", "Press review", f"""<link rel="stylesheet" href="/assets/press-review.css?v={PR_V["press-review.css"]}">
 <div class="wrap">
-<p class="eyebrow"><a href="/fun/"><span{tr("Fun", "Détente", "ترفيه")}</span></a></p>
+<p class="eyebrow"><a href="/read/"><span{tr("Read", "Lire", "اقرأ")}</span></a></p>
 <h1><span{tr(*PR_NAME)}</span></h1>
 <p class="lead"{tr(*PR_LEAD, dir_=True)}</p>
 <div id="press-review"></div>
 <p class="pr-note"{tr("Titles, summaries and pictures belong to the news sites named under each article. Nothing is copied here: the page only shows them, with a link. Idea by Karim Ben Khalifa.", "Les titres, les résumés et les images appartiennent aux sites de presse cités sous chaque article. Rien n’est copié ici : la page les affiche, avec le lien. Idée de Karim Ben Khalifa.", "العناوين والملخصات والصور ملك للمواقع الإخبارية المذكورة تحت كل مقال. لا يُنسخ شيء هنا: الصفحة تعرضها فقط مع الرابط. فكرة كريم بن خليفة.", dir_=True)}</p>
 </div>
-<script src="/assets/press-review.js?v={PR_V["press-review.js"]}" defer></script>""", "fun", PR_LEAD[0])
-    # Its first address (Draw It, one day in December 2026) sends here
-    old = os.path.join(ROOT, "fun", "draw-it", "index.html")
-    os.makedirs(os.path.dirname(old), exist_ok=True)
-    with open(old, "w", encoding="utf-8") as f:
-        u = "/fun/press-review/"
-        f.write(f'<!DOCTYPE html><html><head><meta charset="utf-8"><title>{PR_NAME[0]}</title><meta name="robots" content="noindex">'
-                f'<link rel="canonical" href="{u}"><script>location.replace("{u}")</script>'
-                f'<meta http-equiv="refresh" content="0; url={u}"></head><body><a href="{u}">{PR_NAME[0]}</a></body></html>\n')
+<script src="/assets/press-review.js?v={PR_V["press-review.js"]}" defer></script>""", "read", PR_LEAD[0])
+    # Its old addresses in Fun (Draw It, then Press review, December 2026) send here
+    u = "/read/press-review/"
+    for was in ("draw-it", "press-review"):
+        old = os.path.join(ROOT, "fun", was, "index.html")
+        os.makedirs(os.path.dirname(old), exist_ok=True)
+        with open(old, "w", encoding="utf-8") as f:
+            f.write(f'<!DOCTYPE html><html><head><meta charset="utf-8"><title>{PR_NAME[0]}</title><meta name="robots" content="noindex">'
+                    f'<link rel="canonical" href="{u}"><script>location.replace("{u}")</script>'
+                    f'<meta http-equiv="refresh" content="0; url={u}"></head><body><a href="{u}">{PR_NAME[0]}</a></body></html>\n')
 
     # Play!: seven games written for this site (assets/play.js). They run in the
     # visitor's browser: no server, nothing stored on GitHub, nothing to update.

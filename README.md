@@ -155,15 +155,15 @@ lance `build/museum_labels.py` à chaque publication ; une IA gratuite (OVHcloud
 reçu le leur dans `galleries.json` le 29 déc. 2026. Lien direct : `/arts/museum/#cubism`,
 `/arts/museum/press/#funny`. Bouton « Plan » transparent, toujours visible en bas à droite : retour au plan des salles.
 
-## Revue de presse (dans Détente)
+## Revue de presse (dans Read)
 
-`/fun/press-review/` (`assets/press-review.js`, `press-review.css`) : 3 articles illustrés par rubrique (Tunisie, Palestine,
+`/read/press-review/` (`assets/press-review.js`, `press-review.css`) : 3 articles illustrés par rubrique (Tunisie, Palestine,
 tech, AI, architecture), en grand texte. Rien n'est généré, rien n'est stocké, rien à entretenir : le navigateur du visiteur
 lit les flux publics des sites de presse (WordPress `wp-json`, ou RSS), en direct, sinon par un relais gratuit. Les images
 restent chez les sites ; wsrv.nl (gratuit) les réduit au passage, sinon elles viennent du site lui-même. Une image qui
 manque : l'article suivant prend la place. Source et lien sous chaque article. Texte d'attente tapé lettre par lettre, barre
 générale et une barre par article (vrai pourcentage). Ajouter une source : une ligne dans `TOPICS`. La page vérifie seule
-qu'elle est à jour. Elle a remplacé Draw It (dessins générés, abandonné le 29 déc. 2026) ; l'ancienne adresse y renvoie.
+qu'elle est à jour. Elle a remplacé Draw It (dessins générés, abandonné le 29 déc. 2026) ; les anciennes adresses dans Détente y renvoient.
 
 ## Time map (dans Read)
 

@@ -1,4 +1,4 @@
-// Press review (/fun/press-review/): the day's articles, each with its own press picture, on Tunisia, Palestine,
+// Press review (/read/press-review/): the day's articles, each with its own press picture, on Tunisia, Palestine,
 // tech, AI and architecture. Nothing is generated, nothing is stored on GitHub, nobody has to update it: the
 // visitor's browser reads the news sites' public feeds and shows their pictures, with the source and a link.
 // Fast: all the sources are asked at once, straight from the site when it allows it, through a free relay when it

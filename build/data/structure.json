@@ -27,6 +27,7 @@
     "literature",
     "time-map",
     "news",
+    "press-review",
     "page:links"
    ]
   },
@@ -41,8 +42,7 @@
     "random",
     "play",
     "lisicafe",
-    "with-them",
-    "press-review"
+    "with-them"
    ]
   },
   {
@@ -98,7 +98,7 @@
   "play": "/play/",
   "lisicafe": "/lisicafe/",
   "with-them": "/with-them/",
-  "press-review": "/fun/press-review/",
+  "press-review": "/read/press-review/",
   "teaching": "/teaching/",
   "talk-now": "/talk-now/",
   "shopping": "/shopping/",

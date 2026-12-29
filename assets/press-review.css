@@ -1,4 +1,4 @@
-/* Press review (/fun/press-review/). Large text on purpose. */
+/* Press review (/read/press-review/). Large text on purpose. */
 .pr-type { min-height: 5.6em; margin: 18px 0 14px; font: 500 1.45rem/1.5 var(--sans); }
 .pr-type i { display: inline-block; width: .12em; height: 1.1em; margin-inline-start: 3px; background: var(--green); vertical-align: -.18em; animation: pr-blink 1s steps(2) infinite; }
 .pr-type.done { min-height: 0; } .pr-type.done i { display: none; }
