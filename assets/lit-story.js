@@ -140,8 +140,8 @@
     plotP = fetch(api + '&prop=sections').then(function (r) { return r.json(); }).then(function (j) {
       var secs = (j.parse && j.parse.sections) || [];
       var s = secs.filter(function (x) { return x.toclevel === 1 && /plot|synopsis|summary/i.test(x.line); })[0];
-      if (!s) return '';
-      return fetch(api + '&prop=text&section=' + s.index).then(function (r) { return r.json(); }).then(function (j2) {
+      // No plot section: the introduction of the article, better than nothing
+      return fetch(api + '&prop=text&section=' + (s ? s.index : 0)).then(function (r) { return r.json(); }).then(function (j2) {
         var h = (j2.parse && j2.parse.text && j2.parse.text['*']) || '';
         var doc = new DOMParser().parseFromString(h, 'text/html');
         doc.querySelectorAll('sup, .mw-editsection, style, table, .hatnote, .reference, figure').forEach(function (x) { x.remove(); });
@@ -507,14 +507,20 @@
       '- Retell what happens in this part of the novel, in order, as one detailed story that flows: every important event, conversation, turn and feeling of this part, woven together, never a list or a summary of summaries.\n' +
       '- Stay faithful to the novel: only characters, events and ideas that are really in it. Do not invent scenes, do not tell what happens in later parts, do not judge the book.\n' +
       '- The reader has not read the novel: your text alone must carry everything. When a character comes back after a long time, remind who they are in a few words.\n' +
-      '- About 600 to 900 words, in paragraphs of 2 to 5 sentences, each paragraph on its own line. No titles, no headings, no part names, no lists, no markdown, no introduction like "Here is", no conclusion like "In this part".\n' +
+      '- 700 to 1000 words: at least 8 full paragraphs of 4 to 6 sentences, each paragraph on its own line. No titles, no headings, no part names, no lists, no markdown, no introduction like "Here is", no conclusion like "In this part".\n' +
       '- If you quote the novel, only a few words.\n' +
-      (summary ? '\nReminder of the whole plot, from Wikipedia (it covers all the novel: use only what belongs to this part, together with what you know of the novel):\n' + summary : '');
+      (summary ? '\nReminder of the whole plot, from Wikipedia (it covers all the novel: use only what belongs to this part, together with what you know of the novel):\n' + summary : '') +
+      '\n\nWrite the part now, in ' + LNAME[L] + ' only.';
     // The same request for the AIs that take 1000 characters at most
     var short = 'Retell part ' + (p + 1) + ' of ' + N + ', "' + partName(B.parts[p], 'en') + '", of the ' + (B.kind || 'novel').slice(0, 40) + ' ' + bookLine() + ' to a 16-year-old, as one detailed, lively story in ' + LNAME[L] + ' only. ' +
       'Faithful: only what really happens in this part, in order, with the right names; invent nothing, reveal nothing of what comes later. Simple words, short sentences. 600 to 900 words, paragraphs only, no title, no list, no markdown, no introduction or conclusion.' +
       (p > 0 ? ' Previous part: "' + partName(B.parts[p - 1], 'en') + '".' : '');
-    if (prevSt && prevSt.s && short.length < 760) short += ' The story so far ended with: "' + prevSt.s.slice(-(940 - short.length)) + '" Continue from there.';
+    // Real facts for this part: the matching piece of the plot
+    var room = 960 - short.length;
+    if (summary && room > 120) {
+      var body = summary.replace(/^## .*$/gm, '').replace(/\s+/g, ' ').trim(), from = Math.floor(Math.max(0, body.length - room) * p / Math.max(1, N - 1));
+      short += ' Real plot around here: ' + body.slice(from, from + room);
+    }
     return KBKAI.write({ prompt: prompt, short: short, lang: L, min: 700, rounds: 4, busy: busy }).then(function (r) {
       var txt = r
         .split('\n').filter(function (l) { return !/^\s*(#|TITLE\s*[:：])/i.test(l); })

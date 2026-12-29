@@ -600,7 +600,8 @@
       '- About ' + words + ' words, in paragraphs of 2 to 5 sentences, each paragraph on its own line. No titles, no headings, no lists, no markdown, no introduction like "Here is", no conclusion like "In this passage".\n' +
       '- Speak of Allah with respect (in Arabic: الله سبحانه وتعالى or الله عزّ وجلّ; after the Prophet ﷺ). If you quote the Quran, only a few words, in Arabic, exactly as in the text.\n\n' +
       'Ayat (Arabic text, then Tafsir al-Muyassar):\n' +
-      list.map(function (a) { return a.n + '. ' + a.text + '\nTafsir: ' + a.tf; }).join('\n\n');
+      list.map(function (a) { return a.n + '. ' + a.text + '\nTafsir: ' + a.tf; }).join('\n\n') +
+      '\n\nWrite the story now, in ' + LNAME[L] + ' only.';
     return KBKAI.write({ prompt: prompt, lang: L, min: 120, sacred: true, rounds: 2, busy: busy }).then(function (r) {
       var txt = r
         .split('\n').filter(function (l) { return !/^\s*(#|TITLE\s*[:：])/i.test(l); })

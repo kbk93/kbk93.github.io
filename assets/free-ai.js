@@ -18,8 +18,9 @@
   // Best storytellers first; a new version of the same family is picked up by itself
   var KILO_RANK = [/particle-\d/, /beam/, /deepseek/, /intellect/, /kimi|glm|minimax/, /qwen|mistral|gemma|llama|gpt-oss-120/, /nemotron.*(super|ultra)/];
   var KILO_KNOWN = ['particle-ai/particle-1:free', 'reflection/beam-contributor', 'prime-intellect/intellect-4:free', 'nvidia/nemotron-3.5-super-vl:free'];
-  var OVH_RANK = [/deepseek/i, /qwen3\.5-397b/i, /mistral/i, /gemma-[4-9]/i, /qwen3\.\d-(2|3)\d/i, /llama/i, /qwen.*72b/i];
-  var OVH_KNOWN = ['DeepSeek-V4.1-Flash-1017', 'Qwen3.5-397B-A17B', 'Mistral-Small-3.2-24B-Instruct-2506', 'gemma-4-26b-a4b', 'Meta-Llama-3_3-70B-Instruct'];
+  // Only big ones: the small AIs invent (one made up a whole family for The House of Ulloa)
+  var OVH_RANK = [/deepseek/i, /qwen3\.\d-\d{3}b/i, /mistral-(small|medium|large)/i, /llama.*70b/i];
+  var OVH_KNOWN = ['DeepSeek-V4.1-Flash-1017', 'Qwen3.5-397B-A17B', 'Mistral-Small-3.2-24B-Instruct-2506', 'Meta-Llama-3_3-70B-Instruct'];
   var NEVER = /guard|embed|transl|summar|tts|whisper|ocr|cod(e|er|ex)\b|image|lyria|music|toolcall|stealth/i;
 
   var rest = {};      // AI → time before which it is left alone
@@ -102,10 +103,10 @@
       var ch = j.choices && j.choices[0], t = clean(ch && ch.message && ch.message.content);
       if (ch && ch.finish_reason === 'length') t = t.slice(0, Math.max(t.lastIndexOf('.'), t.lastIndexOf('!'), t.lastIndexOf('؟'), t.lastIndexOf('?')) + 1);
       var bad = problem(t, q);
-      if (bad) { pause(id, 60000); throw new Error(bad); }
+      if (bad) { pause(id, who.at === 'kilo' ? 3000 : 60000); throw new Error(bad); }
       return t;
     }).catch(function (e) {
-      if (e.status === 429) pause(id, who.at === 'kilo' ? 15000 : 120000);
+      if (e.status === 429) pause(id, who.at === 'kilo' ? 6000 : 120000);
       else if (e.status) pause(id, 600000);
       else if (!(rest[id] > Date.now())) pause(id, 60000);
       throw e;
@@ -119,7 +120,12 @@
       function go() {
         clearTimeout(timer);
         if (done) return;
-        while (i < order.length && rest[order[i].id] > Date.now()) i++;
+        while (i < order.length && rest[order[i].id] > Date.now()) {
+          // second chance for the best ones: a few seconds are worth waiting
+          var ms = rest[order[i].id] - Date.now();
+          if (order[i].again && ms < 9000) { timer = setTimeout(go, ms + 50); return; }
+          i++;
+        }
         if (i >= order.length) { if (!live) { done = true; ko(new Error('busy')); } return; }
         var who = order[i++];
         live++;
@@ -143,7 +149,9 @@
 
   function write(q) {
     return lists().then(function (l) {
-      var order = l.kilo.map(function (id) { return { at: 'kilo', id: id }; });
+      var best = l.kilo.slice(0, 3), order = best.map(function (id) { return { at: 'kilo', id: id }; })
+        .concat(best.map(function (id) { return { at: 'kilo', id: id, again: true }; }))
+        .concat(l.kilo.slice(3).map(function (id) { return { at: 'kilo', id: id }; }));
       if (q.short && q.short.length <= 990) order = order.concat(l.ovh.map(function (id) { return { at: 'ovh', id: id }; }));
       if (!q.sacred && q.lang !== 'ar') order.push({ at: 'poll', id: 'openai-fast' });
       var left = q.rounds || 3;

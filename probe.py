@@ -13,16 +13,10 @@ def serve(block):
         if any(b in u for b in block): return r.abort()
         r.continue_()
     return f
-J=[("lit FR gatsby","/literature/american/fitzgerald/the-great-gatsby/","fr",".qs-ask .btn",[],3),
-("lit AR haifa","/literature/arabic/kanafani/returning-to-haifa/","ar",".qs-ask .btn",[],1),
-("lit AR ulloa","/literature/spanish/pardo-bazan/the-house-of-ulloa/","ar",".qs-ask .btn",[],1),
-("lit EN candide, no kilo","/literature/french/voltaire/candide/","en",".qs-ask .btn",["kilo.ai"],1),
-("lit AR crime, no kilo","/literature/russian/dostoevsky/crime-and-punishment/","ar",".qs-ask .btn",["kilo.ai"],1),
-("quran FR 18","/alhamdulillah/quran-story/#18","fr",".qs-ask .btn",[],1),
-("quran AR 12","/alhamdulillah/quran-story/#12","ar",".qs-ask .btn",[],2),
-("quran EN 105 whole","/alhamdulillah/quran-story/#105","en",".qs-ask .btn",[],1),
-("quran FR 105, no AI","/alhamdulillah/quran-story/#105","fr",".qs-ask .btn",["kilo.ai"],1),
-("tafsir FR","/alhamdulillah/tafsir/#2:255","fr","TF",[],1)]
+J=[("lit FR gatsby whole book","/literature/american/fitzgerald/the-great-gatsby/","fr",".qs-ask .btn",[],9),
+("lit AR ulloa","/literature/spanish/pardo-bazan/the-house-of-ulloa/","ar",".qs-ask .btn",[],2),
+("lit FR mist, no kilo","/literature/spanish/unamuno/mist/","fr",".qs-ask .btn",["kilo.ai"],1),
+("quran FR 112","/alhamdulillah/quran-story/#112","fr",".qs-ask .btn",[],1)]
 def run(j):
     n,u,l,sel,block,parts=j; out=[f"\n================ {n}"]
     with sync_playwright() as p:
@@ -39,13 +33,13 @@ def run(j):
             else:
                 g.wait_for_selector(sel,timeout=30000); g.locator(sel).first.click()
                 for k in range(1,parts+1):
-                    g.wait_for_function(f"document.querySelectorAll('.qs-part').length>={k}||(document.querySelector('.qs-foot .qs-go')&&1)",timeout=260000)
+                    g.wait_for_function(f"document.querySelectorAll('.qs-part').length>={k}||(document.querySelector('.qs-foot .qs-go')&&1)",timeout=200000)
                     out.append(f"  part {k} at {time.time()-t0:.0f}s")
                     g.evaluate("window.scrollTo(0,document.body.scrollHeight)")
-                out.append(g.locator(".qs-part").all_inner_texts()[0][:4500] if g.locator(".qs-part").count() else "FAILED "+g.locator(".qs-foot").inner_text())
-                if "105" in n and not block:
+                out.append(g.locator(".qs-part").all_inner_texts()[-1][:4500] if g.locator(".qs-part").count() else "FAILED "+g.locator(".qs-foot").inner_text())
+                if "whole" in n and not block:
                     g.wait_for_selector(".qs-points li",timeout=150000); out.append("POINTS "+g.locator(".qs-points").inner_text())
         except Exception as e: out.append("EXC "+repr(e)[:300])
         b.close()
     print("\n".join(out),flush=True)
-with ThreadPoolExecutor(3) as ex: list(ex.map(run,J))
+with ThreadPoolExecutor(2) as ex: list(ex.map(run,J))
