@@ -136,7 +136,7 @@
     if (plotP) return plotP;
     var had = lsGet(WK);
     if (had && had.s) return (plotP = Promise.resolve(had.s));
-    var api = 'https://en.wikipedia.org/w/api.php?format=json&origin=*&action=parse&page=' + encodeURIComponent(B.wiki);
+    var api = 'https://en.wikipedia.org/w/api.php?format=json&origin=*&action=parse&redirects=1&page=' + encodeURIComponent(B.wiki);
     plotP = fetch(api + '&prop=sections').then(function (r) { return r.json(); }).then(function (j) {
       var secs = (j.parse && j.parse.sections) || [];
       var s = secs.filter(function (x) { return x.toclevel === 1 && /plot|synopsis|summary/i.test(x.line); })[0];

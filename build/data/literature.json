@@ -1220,6 +1220,2196 @@
      ]
     }
    ]
+  },
+  {
+   "slug": "american",
+   "name": [
+    "American literature",
+    "Littérature américaine",
+    "الأدب الأمريكي"
+   ],
+   "flag": {
+    "stripes": [
+     "#b22234",
+     "#ffffff",
+     "#b22234",
+     "#ffffff",
+     "#b22234",
+     "#ffffff",
+     "#b22234",
+     "#ffffff",
+     "#b22234",
+     "#ffffff",
+     "#b22234",
+     "#ffffff",
+     "#b22234"
+    ],
+    "canton": "#3c3b6e"
+   },
+   "hint": "American word of the time (frontier, slavery, whaling, New York society)",
+   "pitch": [
+    "From the Puritans of New England to the jazz parties of Long Island: the sea, the river, slavery, the wild and the dream of a new life.",
+    "Des puritains de Nouvelle-Angleterre aux fêtes jazz de Long Island : la mer, le fleuve, l’esclavage, la nature sauvage et le rêve d’une vie nouvelle.",
+    "من متزمّتي نيو إنغلاند إلى حفلات الجاز في لونغ آيلند: البحر والنهر والعبودية والبرّية وحلم الحياة الجديدة."
+   ],
+   "authors": [
+    {
+     "slug": "hawthorne",
+     "name": [
+      "Nathaniel Hawthorne",
+      "Nathaniel Hawthorne",
+      "ناثانيال هوثورن"
+     ],
+     "life": "1804–1864",
+     "bio": [
+      "Born in Salem, where one of his ancestors had judged the witch trials. He spent his life writing about guilt and secrets.",
+      "Né à Salem, où l’un de ses ancêtres avait jugé les sorcières. Il a passé sa vie à écrire sur la faute et les secrets.",
+      "وُلد في سيلم حيث كان أحد أجداده قاضيًا في محاكمات الساحرات، وأمضى حياته يكتب عن الذنب والأسرار."
+     ]
+    },
+    {
+     "slug": "poe",
+     "name": [
+      "Edgar Allan Poe",
+      "Edgar Allan Poe",
+      "إدغار آلان بو"
+     ],
+     "life": "1809–1849",
+     "bio": [
+      "An orphan, poor all his life, he invented the detective story and still frightens everybody. Baudelaire translated him into French.",
+      "Orphelin, pauvre toute sa vie, il a inventé le récit policier et fait encore peur à tout le monde. Baudelaire l’a traduit en français.",
+      "يتيم عاش فقيرًا طوال حياته، ابتكر القصة البوليسية وما زال يخيف الجميع. ترجمه بودلير إلى الفرنسية."
+     ]
+    },
+    {
+     "slug": "stowe",
+     "name": [
+      "Harriet Beecher Stowe",
+      "Harriet Beecher Stowe",
+      "هارييت بيتشر ستو"
+     ],
+     "life": "1811–1896",
+     "bio": [
+      "A pastor’s daughter and mother of seven. Her novel against slavery sold hundreds of thousands of copies in its first year.",
+      "Fille de pasteur et mère de sept enfants. Son roman contre l’esclavage s’est vendu à des centaines de milliers d’exemplaires dès la première année.",
+      "ابنة قسّ وأم لسبعة أطفال. بيعت من روايتها ضد العبودية مئات الآلاف من النسخ في عامها الأول."
+     ]
+    },
+    {
+     "slug": "melville",
+     "name": [
+      "Herman Melville",
+      "Herman Melville",
+      "هرمان ملفيل"
+     ],
+     "life": "1819–1891",
+     "bio": [
+      "He went to sea at 19 and hunted whales in the Pacific. He died almost forgotten; his great book was understood thirty years later.",
+      "Parti en mer à 19 ans, il a chassé la baleine dans le Pacifique. Il est mort presque oublié ; son grand livre n’a été compris que trente ans plus tard.",
+      "ركب البحر في التاسعة عشرة وصاد الحيتان في المحيط الهادئ. مات شبه منسيّ، ولم يُفهم كتابه الكبير إلا بعد ثلاثين عامًا."
+     ]
+    },
+    {
+     "slug": "alcott",
+     "name": [
+      "Louisa May Alcott",
+      "Louisa May Alcott",
+      "لويزا ماي ألكوت"
+     ],
+     "life": "1832–1888",
+     "bio": [
+      "She wrote to feed her family. She drew on her own sisters for the March girls, and on herself for Jo.",
+      "Elle écrivait pour nourrir sa famille. Ses propres sœurs lui ont inspiré les filles March, et elle-même, Jo.",
+      "كتبت لتعيل أسرتها. استوحت بنات مارش من أخواتها، واستوحت جو من نفسها."
+     ]
+    },
+    {
+     "slug": "twain",
+     "name": [
+      "Mark Twain",
+      "Mark Twain",
+      "مارك توين"
+     ],
+     "life": "1835–1910",
+     "bio": [
+      "Samuel Clemens by his real name, printer, then steamboat pilot on the Mississippi. The funniest of the great American writers.",
+      "De son vrai nom Samuel Clemens, imprimeur, puis pilote de bateau à vapeur sur le Mississippi. Le plus drôle des grands écrivains américains.",
+      "اسمه الحقيقي صمويل كليمنس، عمل في الطباعة ثم قاد السفن البخارية على نهر المسيسيبي. أكثر كبار الكتّاب الأمريكيين مرحًا."
+     ]
+    },
+    {
+     "slug": "james",
+     "name": [
+      "Henry James",
+      "Henry James",
+      "هنري جيمس"
+     ],
+     "life": "1843–1916",
+     "bio": [
+      "Born in New York, he settled in England. He looks closely at what people think and don’t dare to say.",
+      "Né à New York, installé en Angleterre. Il observe de très près ce que les gens pensent et n’osent pas dire.",
+      "وُلد في نيويورك واستقر في إنجلترا. يراقب عن قرب ما يفكر فيه الناس ولا يجرؤون على قوله."
+     ]
+    },
+    {
+     "slug": "wharton",
+     "name": [
+      "Edith Wharton",
+      "Edith Wharton",
+      "إديث وارتون"
+     ],
+     "life": "1862–1937",
+     "bio": [
+      "She grew up among the rich families of New York and told their secrets. The first woman to win the Pulitzer Prize for the novel.",
+      "Elle a grandi parmi les riches familles de New York et a raconté leurs secrets. Première femme à recevoir le prix Pulitzer du roman.",
+      "نشأت بين عائلات نيويورك الثرية وروت أسرارها. أول امرأة تفوز بجائزة بوليتزر للرواية."
+     ]
+    },
+    {
+     "slug": "london",
+     "name": [
+      "Jack London",
+      "Jack London",
+      "جاك لندن"
+     ],
+     "life": "1876–1916",
+     "bio": [
+      "Sailor, tramp, gold seeker in the Klondike. He came back without gold, but with his stories.",
+      "Marin, vagabond, chercheur d’or dans le Klondike. Il en est revenu sans or, mais avec ses histoires.",
+      "بحّار ومتشرّد وباحث عن الذهب في كلوندايك. عاد بلا ذهب، لكنه عاد بحكاياته."
+     ]
+    },
+    {
+     "slug": "fitzgerald",
+     "name": [
+      "F. Scott Fitzgerald",
+      "F. Scott Fitzgerald",
+      "ف. سكوت فيتزجيرالد"
+     ],
+     "life": "1896–1940",
+     "bio": [
+      "The voice of the Roaring Twenties: parties, money and what is left the next morning. He died at 44, thinking he had failed.",
+      "La voix des Années folles : les fêtes, l’argent et ce qu’il en reste au matin. Mort à 44 ans, persuadé d’avoir échoué.",
+      "صوت العشرينيات الصاخبة: الحفلات والمال وما يبقى منهما في الصباح. مات في الرابعة والأربعين مقتنعًا بأنه فشل."
+     ]
+    },
+    {
+     "slug": "hemingway",
+     "name": [
+      "Ernest Hemingway",
+      "Ernest Hemingway",
+      "إرنست همنغواي"
+     ],
+     "life": "1899–1961",
+     "bio": [
+      "Ambulance driver in the First World War, then reporter. Short sentences, few adjectives, and the Nobel Prize in 1954.",
+      "Ambulancier pendant la Première Guerre mondiale, puis reporter. Des phrases courtes, peu d’adjectifs, et le prix Nobel en 1954.",
+      "سائق إسعاف في الحرب العالمية الأولى ثم مراسل صحفي. جمل قصيرة ونعوت قليلة، وجائزة نوبل سنة 1954."
+     ]
+    }
+   ],
+   "books": [
+    {
+     "slug": "the-scarlet-letter",
+     "title": [
+      "The Scarlet Letter",
+      "La Lettre écarlate",
+      "الحرف القرمزي"
+     ],
+     "author": [
+      "Nathaniel Hawthorne",
+      "Nathaniel Hawthorne",
+      "ناثانيال هوثورن"
+     ],
+     "author_slug": "hawthorne",
+     "year": 1850,
+     "wiki": "The_Scarlet_Letter",
+     "pitch": [
+      "In Puritan Boston, Hester must wear a red A on her chest for having a child outside marriage. She refuses to name the father.",
+      "Dans le Boston des puritains, Hester doit porter un A rouge sur la poitrine pour avoir eu un enfant hors mariage. Elle refuse de nommer le père.",
+      "في بوسطن المتزمّتة تُجبر هستر على حمل حرف أحمر على صدرها لأنها أنجبت خارج الزواج، وترفض أن تكشف اسم الأب."
+     ],
+     "parts": [
+      "C1-4",
+      "C5-8",
+      "C9-12",
+      "C13-16",
+      "C17-20",
+      "C21-24"
+     ]
+    },
+    {
+     "slug": "tales-of-mystery-and-imagination",
+     "title": [
+      "Tales of Mystery and Imagination",
+      "Histoires extraordinaires",
+      "قصص الغموض والخيال"
+     ],
+     "author": [
+      "Edgar Allan Poe",
+      "Edgar Allan Poe",
+      "إدغار آلان بو"
+     ],
+     "author_slug": "poe",
+     "year": 1845,
+     "when": [
+      "1839–1845",
+      "1839–1845",
+      "1839–1845"
+     ],
+     "wiki": "Tales_of_Mystery_&_Imagination",
+     "kind": "collection of separate tales",
+     "pitch": [
+      "A house that cracks, a heart that beats under the floor, a crime in a locked room. Eight of Poe’s best tales.",
+      "Une maison qui se fissure, un cœur qui bat sous le plancher, un crime dans une pièce fermée. Huit des meilleurs contes de Poe.",
+      "بيت يتصدّع، وقلب ينبض تحت الأرضية، وجريمة في غرفة مغلقة. ثمانٍ من أجمل قصص بو."
+     ],
+     "parts": [
+      [
+       "The Fall of the House of Usher",
+       "La Chute de la maison Usher",
+       "سقوط بيت آشر"
+      ],
+      [
+       "The Murders in the Rue Morgue",
+       "Double assassinat dans la rue Morgue",
+       "جرائم شارع مورغ"
+      ],
+      [
+       "The Masque of the Red Death",
+       "Le Masque de la mort rouge",
+       "قناع الموت الأحمر"
+      ],
+      [
+       "The Pit and the Pendulum",
+       "Le Puits et le Pendule",
+       "البئر والبندول"
+      ],
+      [
+       "The Tell-Tale Heart",
+       "Le Cœur révélateur",
+       "القلب الواشي"
+      ],
+      [
+       "The Gold-Bug",
+       "Le Scarabée d’or",
+       "الحشرة الذهبية"
+      ],
+      [
+       "The Black Cat",
+       "Le Chat noir",
+       "القط الأسود"
+      ],
+      [
+       "The Purloined Letter",
+       "La Lettre volée",
+       "الرسالة المسروقة"
+      ]
+     ]
+    },
+    {
+     "slug": "uncle-toms-cabin",
+     "title": [
+      "Uncle Tom’s Cabin",
+      "La Case de l’oncle Tom",
+      "كوخ العم توم"
+     ],
+     "author": [
+      "Harriet Beecher Stowe",
+      "Harriet Beecher Stowe",
+      "هارييت بيتشر ستو"
+     ],
+     "author_slug": "stowe",
+     "year": 1852,
+     "wiki": "Uncle_Tom's_Cabin",
+     "pitch": [
+      "A Kentucky farmer in debt sells two slaves: Tom, a good and pious man, and Eliza’s little boy. Eliza runs away that same night.",
+      "Un fermier endetté du Kentucky vend deux esclaves : Tom, un homme bon et pieux, et le petit garçon d’Eliza. Eliza s’enfuit la nuit même.",
+      "مزارع مَدين في كنتاكي يبيع اثنين من العبيد: توم الرجل الطيب المؤمن، وابن إليزا الصغير. فتهرب إليزا به في الليلة نفسها."
+     ],
+     "parts": [
+      "C1-5",
+      "C6-10",
+      "C11-15",
+      "C16-20",
+      "C21-26",
+      "C27-32",
+      "C33-39",
+      "C40-45"
+     ]
+    },
+    {
+     "slug": "moby-dick",
+     "title": [
+      "Moby-Dick",
+      "Moby Dick",
+      "موبي ديك"
+     ],
+     "author": [
+      "Herman Melville",
+      "Herman Melville",
+      "هرمان ملفيل"
+     ],
+     "author_slug": "melville",
+     "year": 1851,
+     "wiki": "Moby-Dick",
+     "pitch": [
+      "Captain Ahab has lost a leg to a white whale. He drags his whole crew across the oceans to have his revenge.",
+      "Le capitaine Achab a perdu une jambe à cause d’une baleine blanche. Il entraîne tout son équipage à travers les océans pour se venger.",
+      "فقد القبطان آخاب ساقه بسبب حوت أبيض، فيجرّ طاقمه كله عبر المحيطات لينتقم منه."
+     ],
+     "parts": [
+      "C1-9",
+      "C10-22",
+      "C23-35",
+      "C36-49",
+      "C50-66",
+      "C67-81",
+      "C82-98",
+      "C99-114",
+      "C115-132",
+      "C133-135",
+      "E"
+     ]
+    },
+    {
+     "slug": "little-women",
+     "title": [
+      "Little Women",
+      "Les Quatre Filles du docteur March",
+      "نساء صغيرات"
+     ],
+     "author": [
+      "Louisa May Alcott",
+      "Louisa May Alcott",
+      "لويزا ماي ألكوت"
+     ],
+     "author_slug": "alcott",
+     "year": 1868,
+     "when": [
+      "1868–1869",
+      "1868–1869",
+      "1868–1869"
+     ],
+     "wiki": "Little_Women",
+     "pitch": [
+      "Meg, Jo, Beth and Amy grow up with little money while their father is away at war. Four sisters, four very different dreams.",
+      "Meg, Jo, Beth et Amy grandissent avec peu d’argent pendant que leur père est à la guerre. Quatre sœurs, quatre rêves très différents.",
+      "تكبر ميغ وجو وبيث وإيمي بمال قليل بينما أبوهنّ في الحرب. أربع أخوات وأربعة أحلام مختلفة."
+     ],
+     "parts": [
+      "C1-6",
+      "C7-12",
+      "C13-18",
+      "C19-23",
+      "C24-29",
+      "C30-35",
+      "C36-41",
+      "C42-47"
+     ]
+    },
+    {
+     "slug": "the-adventures-of-tom-sawyer",
+     "title": [
+      "The Adventures of Tom Sawyer",
+      "Les Aventures de Tom Sawyer",
+      "مغامرات توم سوير"
+     ],
+     "author": [
+      "Mark Twain",
+      "Mark Twain",
+      "مارك توين"
+     ],
+     "author_slug": "twain",
+     "year": 1876,
+     "wiki": "The_Adventures_of_Tom_Sawyer",
+     "pitch": [
+      "Tom skips school, falls in love and plays pirate. Then one night, in the graveyard, he sees a murder.",
+      "Tom sèche l’école, tombe amoureux et joue au pirate. Puis une nuit, au cimetière, il voit un meurtre.",
+      "يتغيّب توم عن المدرسة ويقع في الحب ويلعب دور القرصان، ثم يشهد ذات ليلة جريمة قتل في المقبرة."
+     ],
+     "parts": [
+      "C1-6",
+      "C7-12",
+      "C13-18",
+      "C19-24",
+      "C25-30",
+      "C31-35"
+     ]
+    },
+    {
+     "slug": "adventures-of-huckleberry-finn",
+     "title": [
+      "Adventures of Huckleberry Finn",
+      "Les Aventures de Huckleberry Finn",
+      "مغامرات هكلبيري فين"
+     ],
+     "author": [
+      "Mark Twain",
+      "Mark Twain",
+      "مارك توين"
+     ],
+     "author_slug": "twain",
+     "year": 1884,
+     "wiki": "Adventures_of_Huckleberry_Finn",
+     "pitch": [
+      "A boy running from his violent father and a man running from slavery go down the Mississippi on a raft.",
+      "Un garçon qui fuit son père violent et un homme qui fuit l’esclavage descendent le Mississippi sur un radeau.",
+      "فتى هارب من أبيه العنيف ورجل هارب من العبودية ينزلان نهر المسيسيبي على طوف."
+     ],
+     "parts": [
+      "C1-7",
+      "C8-16",
+      "C17-18",
+      "C19-23",
+      "C24-30",
+      "C31-36",
+      "C37-43"
+     ]
+    },
+    {
+     "slug": "washington-square",
+     "title": [
+      "Washington Square",
+      "Washington Square",
+      "ميدان واشنطن"
+     ],
+     "author": [
+      "Henry James",
+      "Henry James",
+      "هنري جيمس"
+     ],
+     "author_slug": "james",
+     "year": 1880,
+     "wiki": "Washington_Square_(novel)",
+     "pitch": [
+      "Catherine is shy and rich. A handsome man without money courts her; her father is sure he only wants the fortune.",
+      "Catherine est timide et riche. Un bel homme sans argent lui fait la cour ; son père est sûr qu’il n’en veut qu’à sa fortune.",
+      "كاثرين خجولة وثرية. يتودّد إليها رجل وسيم بلا مال، وأبوها واثق من أنه لا يريد إلا ثروتها."
+     ],
+     "parts": [
+      "C1-6",
+      "C7-13",
+      "C14-20",
+      "C21-27",
+      "C28-35"
+     ]
+    },
+    {
+     "slug": "the-age-of-innocence",
+     "title": [
+      "The Age of Innocence",
+      "Le Temps de l’innocence",
+      "عصر البراءة"
+     ],
+     "author": [
+      "Edith Wharton",
+      "Edith Wharton",
+      "إديث وارتون"
+     ],
+     "author_slug": "wharton",
+     "year": 1920,
+     "wiki": "The_Age_of_Innocence",
+     "pitch": [
+      "New York, 1870s. Newland is about to marry the perfect girl when her cousin comes back from Europe, free and badly judged.",
+      "New York, années 1870. Newland va épouser la jeune fille parfaite quand la cousine de celle-ci revient d’Europe, libre et mal vue.",
+      "نيويورك في سبعينيات القرن التاسع عشر. يوشك نيولاند أن يتزوج الفتاة المثالية، فتعود قريبتها من أوروبا، حرّة يتهامس عليها الناس."
+     ],
+     "parts": [
+      "C1-6",
+      "C7-12",
+      "C13-18",
+      "C19-24",
+      "C25-30",
+      "C31-34"
+     ]
+    },
+    {
+     "slug": "the-call-of-the-wild",
+     "title": [
+      "The Call of the Wild",
+      "L’Appel de la forêt",
+      "نداء البرية"
+     ],
+     "author": [
+      "Jack London",
+      "Jack London",
+      "جاك لندن"
+     ],
+     "author_slug": "london",
+     "year": 1903,
+     "wiki": "The_Call_of_the_Wild",
+     "pitch": [
+      "Buck, a big house dog from California, is stolen and sold to pull sleds in the frozen North. There he hears something very old.",
+      "Buck, un gros chien de maison californien, est volé et vendu pour tirer des traîneaux dans le Grand Nord. Là-bas, il entend un appel très ancien.",
+      "باك كلب منزلي كبير من كاليفورنيا، يُسرق ويُباع ليجرّ الزلاجات في الشمال المتجمّد، وهناك يسمع نداءً قديمًا جدًا."
+     ],
+     "parts": [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6",
+      "C7"
+     ]
+    },
+    {
+     "slug": "white-fang",
+     "title": [
+      "White Fang",
+      "Croc-Blanc",
+      "الناب الأبيض"
+     ],
+     "author": [
+      "Jack London",
+      "Jack London",
+      "جاك لندن"
+     ],
+     "author_slug": "london",
+     "year": 1906,
+     "wiki": "White_Fang",
+     "pitch": [
+      "The opposite road: a cub born in the wild, part wolf, part dog, meets men, their blows, and one day their kindness.",
+      "Le chemin inverse : un petit né dans la nature, mi-loup, mi-chien, découvre les hommes, leurs coups, et un jour leur bonté.",
+      "الطريق المعاكس: جرو وُلد في البرية، نصفه ذئب ونصفه كلب، يتعرّف إلى البشر وضرباتهم، ثم إلى طيبتهم ذات يوم."
+     ],
+     "parts": [
+      "P1",
+      "P2",
+      "P3",
+      "P4",
+      "P5"
+     ]
+    },
+    {
+     "slug": "the-great-gatsby",
+     "title": [
+      "The Great Gatsby",
+      "Gatsby le Magnifique",
+      "غاتسبي العظيم"
+     ],
+     "author": [
+      "F. Scott Fitzgerald",
+      "F. Scott Fitzgerald",
+      "ف. سكوت فيتزجيرالد"
+     ],
+     "author_slug": "fitzgerald",
+     "year": 1925,
+     "wiki": "The_Great_Gatsby",
+     "pitch": [
+      "Every Saturday, Gatsby gives enormous parties to people he doesn’t know. He is waiting for one woman only.",
+      "Chaque samedi, Gatsby donne des fêtes immenses pour des gens qu’il ne connaît pas. Il n’attend qu’une seule femme.",
+      "كل سبت يقيم غاتسبي حفلات ضخمة لأناس لا يعرفهم، وهو لا ينتظر إلا امرأة واحدة."
+     ],
+     "parts": [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6",
+      "C7",
+      "C8",
+      "C9"
+     ]
+    },
+    {
+     "slug": "a-farewell-to-arms",
+     "title": [
+      "A Farewell to Arms",
+      "L’Adieu aux armes",
+      "وداعًا للسلاح"
+     ],
+     "author": [
+      "Ernest Hemingway",
+      "Ernest Hemingway",
+      "إرنست همنغواي"
+     ],
+     "author_slug": "hemingway",
+     "year": 1929,
+     "wiki": "A_Farewell_to_Arms",
+     "pitch": [
+      "Italy, First World War. An American ambulance officer falls in love with an English nurse and wants only one thing: to leave the war.",
+      "Italie, Première Guerre mondiale. Un officier ambulancier américain tombe amoureux d’une infirmière anglaise et ne veut plus qu’une chose : quitter la guerre.",
+      "إيطاليا في الحرب العالمية الأولى. ضابط إسعاف أمريكي يحب ممرضة إنجليزية ولا يريد إلا شيئًا واحدًا: أن يترك الحرب."
+     ],
+     "parts": [
+      "B1",
+      "B2",
+      "B3",
+      "B4",
+      "B5"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "french",
+   "name": [
+    "French literature",
+    "Littérature française",
+    "الأدب الفرنسي"
+   ],
+   "flag": {
+    "stripes": [
+     "#0055a4",
+     "#ffffff",
+     "#ef4135"
+    ],
+    "vertical": true
+   },
+   "hint": "French title or form of address (Monsieur, Marquis, Abbé), old money (francs, sous, écus)",
+   "pitch": [
+    "Misers, musketeers, convicts, miners and dreamers: France from Louis XIV to the eve of the First World War.",
+    "Avares, mousquetaires, bagnards, mineurs et rêveurs : la France de Louis XIV à la veille de la Première Guerre mondiale.",
+    "بخلاء وفرسان وسجناء وعمّال مناجم وحالمون: فرنسا من لويس الرابع عشر إلى عشية الحرب العالمية الأولى."
+   ],
+   "authors": [
+    {
+     "slug": "moliere",
+     "name": [
+      "Molière",
+      "Molière",
+      "موليير"
+     ],
+     "life": "1622–1673",
+     "bio": [
+      "Jean-Baptiste Poquelin, actor, director and author. He made the king laugh at his own court, and collapsed on stage a few hours before he died.",
+      "Jean-Baptiste Poquelin, comédien, chef de troupe et auteur. Il a fait rire le roi de sa propre cour et s’est effondré sur scène quelques heures avant de mourir.",
+      "جان باتيست بوكلان، ممثل ومدير فرقة ومؤلف. أضحك الملك على بلاطه نفسه، وانهار على المسرح قبل ساعات من موته."
+     ]
+    },
+    {
+     "slug": "voltaire",
+     "name": [
+      "Voltaire",
+      "Voltaire",
+      "فولتير"
+     ],
+     "life": "1694–1778",
+     "bio": [
+      "Twice locked up in the Bastille, then exiled. He fought injustice with a weapon nobody could take from him: irony.",
+      "Enfermé deux fois à la Bastille, puis exilé. Il a combattu l’injustice avec une arme que personne n’a pu lui prendre : l’ironie.",
+      "سُجن مرتين في الباستيل ثم نُفي. حارب الظلم بسلاح لم يستطع أحد أن ينتزعه منه: السخرية."
+     ]
+    },
+    {
+     "slug": "stendhal",
+     "name": [
+      "Stendhal",
+      "Stendhal",
+      "ستندال"
+     ],
+     "life": "1783–1842",
+     "bio": [
+      "Henri Beyle by his real name. He followed Napoleon as far as Russia and loved Italy. He said he would be read around 1935, and he was.",
+      "De son vrai nom Henri Beyle. Il a suivi Napoléon jusqu’en Russie et aimé l’Italie. Il disait qu’on le lirait vers 1935, et ce fut le cas.",
+      "اسمه الحقيقي هنري بيل. تبع نابليون حتى روسيا وأحبّ إيطاليا. قال إن الناس سيقرؤونه نحو سنة 1935، وهذا ما حدث."
+     ]
+    },
+    {
+     "slug": "balzac",
+     "name": [
+      "Honoré de Balzac",
+      "Honoré de Balzac",
+      "أونوريه دي بلزاك"
+     ],
+     "life": "1799–1850",
+     "bio": [
+      "Always in debt, he wrote at night on coffee. His Human Comedy gathers about ninety works and more than two thousand characters.",
+      "Toujours endetté, il écrivait la nuit, au café. Sa Comédie humaine réunit environ quatre-vingt-dix œuvres et plus de deux mille personnages.",
+      "كان غارقًا في الديون دائمًا، يكتب ليلًا على القهوة. تضم «الكوميديا الإنسانية» نحو تسعين عملًا وأكثر من ألفي شخصية."
+     ]
+    },
+    {
+     "slug": "hugo",
+     "name": [
+      "Victor Hugo",
+      "Victor Hugo",
+      "فيكتور هوغو"
+     ],
+     "life": "1802–1885",
+     "bio": [
+      "Poet, novelist, politician. He spent nearly twenty years in exile for opposing Napoleon III. Two million people followed his coffin.",
+      "Poète, romancier, homme politique. Il a passé près de vingt ans en exil pour s’être opposé à Napoléon III. Deux millions de personnes ont suivi son cercueil.",
+      "شاعر وروائي وسياسي. أمضى نحو عشرين عامًا في المنفى لمعارضته نابليون الثالث، ومشى في جنازته مليونا شخص."
+     ]
+    },
+    {
+     "slug": "dumas",
+     "name": [
+      "Alexandre Dumas",
+      "Alexandre Dumas",
+      "ألكسندر دوما"
+     ],
+     "life": "1802–1870",
+     "bio": [
+      "Grandson of an enslaved woman of Saint-Domingue and son of a general. He earned fortunes with his novels and spent them all.",
+      "Petit-fils d’une esclave de Saint-Domingue et fils de général. Il a gagné des fortunes avec ses romans et les a toutes dépensées.",
+      "حفيد امرأة مستعبَدة من سان دومينغ وابن جنرال. كسب ثروات من رواياته وأنفقها كلها."
+     ]
+    },
+    {
+     "slug": "flaubert",
+     "name": [
+      "Gustave Flaubert",
+      "Gustave Flaubert",
+      "غوستاف فلوبير"
+     ],
+     "life": "1821–1880",
+     "bio": [
+      "He could spend a week on one page, reading it out loud. He visited Tunis and Carthage in 1858 to prepare Salammbô.",
+      "Il pouvait passer une semaine sur une page, en la lisant à voix haute. Il est venu à Tunis et à Carthage en 1858 pour préparer Salammbô.",
+      "كان يقضي أسبوعًا في كتابة صفحة واحدة ويقرؤها بصوت عالٍ. زار تونس وقرطاج سنة 1858 ليُعدّ رواية «سلامبو»."
+     ]
+    },
+    {
+     "slug": "verne",
+     "name": [
+      "Jules Verne",
+      "Jules Verne",
+      "جول فيرن"
+     ],
+     "life": "1828–1905",
+     "bio": [
+      "A notary’s son from Nantes who sent his readers under the sea, to the Moon and around the world. One of the most translated writers on Earth.",
+      "Fils d’un avoué de Nantes, il a envoyé ses lecteurs sous les mers, sur la Lune et autour du monde. L’un des auteurs les plus traduits de la planète.",
+      "ابن محامٍ من نانت، أرسل قرّاءه إلى أعماق البحار وإلى القمر وحول العالم. من أكثر الكتّاب ترجمةً على وجه الأرض."
+     ]
+    },
+    {
+     "slug": "zola",
+     "name": [
+      "Émile Zola",
+      "Émile Zola",
+      "إميل زولا"
+     ],
+     "life": "1840–1902",
+     "bio": [
+      "He went to see everything himself: mines, markets, department stores. In 1898, \"J’accuse\" cost him a year of exile.",
+      "Il allait tout voir lui-même : les mines, les halles, les grands magasins. En 1898, « J’accuse » lui a valu un an d’exil.",
+      "كان يذهب ليرى كل شيء بنفسه: المناجم والأسواق والمتاجر الكبرى. وفي 1898 كلّفته رسالة «إني أتّهم» سنة في المنفى."
+     ]
+    },
+    {
+     "slug": "maupassant",
+     "name": [
+      "Guy de Maupassant",
+      "Guy de Maupassant",
+      "غي دي موباسان"
+     ],
+     "life": "1850–1893",
+     "bio": [
+      "Flaubert’s pupil, he wrote some three hundred short stories and six novels in about ten years. He also travelled in Tunisia and wrote about it.",
+      "Élève de Flaubert, il a écrit quelque trois cents nouvelles et six romans en une dizaine d’années. Il a aussi voyagé en Tunisie et l’a racontée.",
+      "تلميذ فلوبير، كتب نحو ثلاثمئة قصة قصيرة وست روايات في قرابة عشر سنوات. زار تونس أيضًا وكتب عنها."
+     ]
+    },
+    {
+     "slug": "proust",
+     "name": [
+      "Marcel Proust",
+      "Marcel Proust",
+      "مارسيل بروست"
+     ],
+     "life": "1871–1922",
+     "bio": [
+      "Asthmatic, shut in a bedroom lined with cork, he wrote seven volumes about time, jealousy and memory.",
+      "Asthmatique, enfermé dans une chambre tapissée de liège, il a écrit sept tomes sur le temps, la jalousie et la mémoire.",
+      "كان مصابًا بالربو، فاعتزل في غرفة مبطّنة بالفلّين وكتب سبعة أجزاء عن الزمن والغيرة والذاكرة."
+     ]
+    }
+   ],
+   "books": [
+    {
+     "slug": "the-miser",
+     "title": [
+      "The Miser",
+      "L’Avare",
+      "البخيل"
+     ],
+     "author": [
+      "Molière",
+      "Molière",
+      "موليير"
+     ],
+     "author_slug": "moliere",
+     "year": 1668,
+     "wiki": "The_Miser",
+     "kind": "comedy (a play)",
+     "pitch": [
+      "Harpagon loves his gold more than his children. He wants to marry the girl his own son loves, and someone has just stolen his money box.",
+      "Harpagon aime son or plus que ses enfants. Il veut épouser la jeune fille que son fils aime, et on vient de lui voler sa cassette.",
+      "هارباغون يحب ذهبه أكثر من ولديه. يريد أن يتزوج الفتاة التي يحبها ابنه، ثم يُسرق صندوق ماله."
+     ],
+     "parts": [
+      [
+       "Act 1",
+       "Acte 1",
+       "الفصل الأول"
+      ],
+      [
+       "Act 2",
+       "Acte 2",
+       "الفصل الثاني"
+      ],
+      [
+       "Act 3",
+       "Acte 3",
+       "الفصل الثالث"
+      ],
+      [
+       "Act 4",
+       "Acte 4",
+       "الفصل الرابع"
+      ],
+      [
+       "Act 5",
+       "Acte 5",
+       "الفصل الخامس"
+      ]
+     ]
+    },
+    {
+     "slug": "candide",
+     "title": [
+      "Candide",
+      "Candide",
+      "كانديد"
+     ],
+     "author": [
+      "Voltaire",
+      "Voltaire",
+      "فولتير"
+     ],
+     "author_slug": "voltaire",
+     "year": 1759,
+     "wiki": "Candide",
+     "kind": "philosophical tale",
+     "pitch": [
+      "His teacher told him that all is for the best in the best of worlds. War, earthquake and shipwreck answer him, one after the other.",
+      "Son maître lui a appris que tout va pour le mieux dans le meilleur des mondes. La guerre, le séisme et le naufrage lui répondent, l’un après l’autre.",
+      "علّمه أستاذه أن كل شيء على أحسن ما يرام في أفضل العوالم، فتجيبه الحرب والزلزال وغرق السفينة، واحدًا بعد الآخر."
+     ],
+     "parts": [
+      "C1-6",
+      "C7-12",
+      "C13-18",
+      "C19-24",
+      "C25-30"
+     ]
+    },
+    {
+     "slug": "the-red-and-the-black",
+     "title": [
+      "The Red and the Black",
+      "Le Rouge et le Noir",
+      "الأحمر والأسود"
+     ],
+     "author": [
+      "Stendhal",
+      "Stendhal",
+      "ستندال"
+     ],
+     "author_slug": "stendhal",
+     "year": 1830,
+     "wiki": "The_Red_and_the_Black",
+     "pitch": [
+      "Julien, a carpenter’s son, is clever, proud and poor. He climbs through the Church and through women, until a pistol shot.",
+      "Julien, fils de charpentier, est intelligent, fier et pauvre. Il monte grâce à l’Église et aux femmes, jusqu’à un coup de pistolet.",
+      "جوليان ابن نجّار، ذكي وفخور وفقير. يصعد بفضل الكنيسة والنساء، إلى أن تنطلق رصاصة."
+     ],
+     "parts": [
+      [
+       "Volume 1 · Chapters 1–10",
+       "Tome 1 · Chapitres 1–10",
+       "المجلد ١ · الفصول ١–١٠"
+      ],
+      [
+       "Volume 1 · Chapters 11–20",
+       "Tome 1 · Chapitres 11–20",
+       "المجلد ١ · الفصول ١١–٢٠"
+      ],
+      [
+       "Volume 1 · Chapters 21–30",
+       "Tome 1 · Chapitres 21–30",
+       "المجلد ١ · الفصول ٢١–٣٠"
+      ],
+      [
+       "Volume 2 · Chapters 1–11",
+       "Tome 2 · Chapitres 1–11",
+       "المجلد ٢ · الفصول ١–١١"
+      ],
+      [
+       "Volume 2 · Chapters 12–23",
+       "Tome 2 · Chapitres 12–23",
+       "المجلد ٢ · الفصول ١٢–٢٣"
+      ],
+      [
+       "Volume 2 · Chapters 24–35",
+       "Tome 2 · Chapitres 24–35",
+       "المجلد ٢ · الفصول ٢٤–٣٥"
+      ],
+      [
+       "Volume 2 · Chapters 36–45",
+       "Tome 2 · Chapitres 36–45",
+       "المجلد ٢ · الفصول ٣٦–٤٥"
+      ]
+     ]
+    },
+    {
+     "slug": "father-goriot",
+     "title": [
+      "Father Goriot",
+      "Le Père Goriot",
+      "الأب غوريو"
+     ],
+     "author": [
+      "Honoré de Balzac",
+      "Honoré de Balzac",
+      "أونوريه دي بلزاك"
+     ],
+     "author_slug": "balzac",
+     "year": 1835,
+     "wiki": "Le_Père_Goriot",
+     "pitch": [
+      "In a shabby boarding house, an old man ruins himself for two ungrateful daughters. A young student watches, and learns how Paris works.",
+      "Dans une pension miteuse, un vieil homme se ruine pour deux filles ingrates. Un jeune étudiant regarde, et apprend comment marche Paris.",
+      "في نُزل بائس يفلس رجل عجوز من أجل ابنتين جاحدتين، ويراقبه طالب شاب فيتعلم كيف تسير باريس."
+     ],
+     "parts": [
+      [
+       "A family boarding house",
+       "Une pension bourgeoise",
+       "نُزل بورجوازي"
+      ],
+      [
+       "First steps in society",
+       "L’entrée dans le monde",
+       "دخول المجتمع"
+      ],
+      [
+       "Trompe-la-Mort",
+       "Trompe-la-Mort",
+       "خادع الموت"
+      ],
+      [
+       "The old man’s death",
+       "La mort du père",
+       "موت الأب"
+      ]
+     ]
+    },
+    {
+     "slug": "notre-dame-de-paris",
+     "title": [
+      "The Hunchback of Notre-Dame",
+      "Notre-Dame de Paris",
+      "أحدب نوتردام"
+     ],
+     "author": [
+      "Victor Hugo",
+      "Victor Hugo",
+      "فيكتور هوغو"
+     ],
+     "author_slug": "hugo",
+     "year": 1831,
+     "wiki": "The_Hunchback_of_Notre-Dame",
+     "pitch": [
+      "Paris, 1482. A deaf bell-ringer, a priest and a captain all have their eyes on Esmeralda, who dances in front of the cathedral.",
+      "Paris, 1482. Un sonneur de cloches sourd, un prêtre et un capitaine ont tous les yeux sur Esmeralda, qui danse devant la cathédrale.",
+      "باريس سنة 1482. قارع أجراس أصمّ وكاهن وضابط، عيونهم جميعًا على إزميرالدا التي ترقص أمام الكاتدرائية."
+     ],
+     "parts": [
+      "B1",
+      "B2",
+      "B3",
+      "B4",
+      "B5",
+      "B6",
+      "B7",
+      "B8",
+      "B9",
+      "B10",
+      "B11"
+     ]
+    },
+    {
+     "slug": "les-miserables",
+     "title": [
+      "Les Misérables",
+      "Les Misérables",
+      "البؤساء"
+     ],
+     "author": [
+      "Victor Hugo",
+      "Victor Hugo",
+      "فيكتور هوغو"
+     ],
+     "author_slug": "hugo",
+     "year": 1862,
+     "wiki": "Les_Misérables",
+     "pitch": [
+      "Nineteen years of prison for a loaf of bread and his escapes. Jean Valjean wants to become a good man, but a policeman never lets him go.",
+      "Dix-neuf ans de bagne pour un pain et des évasions. Jean Valjean veut devenir un homme bon, mais un policier ne le lâche jamais.",
+      "تسعة عشر عامًا في السجن بسبب رغيف خبز ومحاولات هروب. يريد جان فالجان أن يصبح رجلًا صالحًا، لكن شرطيًا لا يتركه أبدًا."
+     ],
+     "parts": [
+      [
+       "Fantine · Books 1–4",
+       "Fantine · Livres 1–4",
+       "فانتين · الكتب ١–٤"
+      ],
+      [
+       "Fantine · Books 5–8",
+       "Fantine · Livres 5–8",
+       "فانتين · الكتب ٥–٨"
+      ],
+      [
+       "Cosette · Books 1–4",
+       "Cosette · Livres 1–4",
+       "كوزيت · الكتب ١–٤"
+      ],
+      [
+       "Cosette · Books 5–8",
+       "Cosette · Livres 5–8",
+       "كوزيت · الكتب ٥–٨"
+      ],
+      [
+       "Marius · Books 1–4",
+       "Marius · Livres 1–4",
+       "ماريوس · الكتب ١–٤"
+      ],
+      [
+       "Marius · Books 5–8",
+       "Marius · Livres 5–8",
+       "ماريوس · الكتب ٥–٨"
+      ],
+      [
+       "Saint-Denis · Books 1–7",
+       "L’Idylle rue Plumet · Livres 1–7",
+       "سان دوني · الكتب ١–٧"
+      ],
+      [
+       "Saint-Denis · Books 8–15",
+       "L’Idylle rue Plumet · Livres 8–15",
+       "سان دوني · الكتب ٨–١٥"
+      ],
+      [
+       "Jean Valjean · Books 1–4",
+       "Jean Valjean · Livres 1–4",
+       "جان فالجان · الكتب ١–٤"
+      ],
+      [
+       "Jean Valjean · Books 5–9",
+       "Jean Valjean · Livres 5–9",
+       "جان فالجان · الكتب ٥–٩"
+      ]
+     ]
+    },
+    {
+     "slug": "the-three-musketeers",
+     "title": [
+      "The Three Musketeers",
+      "Les Trois Mousquetaires",
+      "الفرسان الثلاثة"
+     ],
+     "author": [
+      "Alexandre Dumas",
+      "Alexandre Dumas",
+      "ألكسندر دوما"
+     ],
+     "author_slug": "dumas",
+     "year": 1844,
+     "wiki": "The_Three_Musketeers",
+     "pitch": [
+      "D’Artagnan arrives in Paris on a yellow horse and picks three duels on the same day. His three opponents become his friends.",
+      "D’Artagnan arrive à Paris sur un cheval jaune et s’attire trois duels le même jour. Ses trois adversaires deviennent ses amis.",
+      "يصل دارتانيان إلى باريس على حصان أصفر، ويتورّط في ثلاث مبارزات في يوم واحد، ثم يصبح خصومه الثلاثة أصدقاءه."
+     ],
+     "parts": [
+      "C1-7",
+      "C8-16",
+      "C17-26",
+      "C27-35",
+      "C36-43",
+      "C44-51",
+      "C52-58",
+      "C59-67",
+      "E"
+     ]
+    },
+    {
+     "slug": "the-count-of-monte-cristo",
+     "title": [
+      "The Count of Monte Cristo",
+      "Le Comte de Monte-Cristo",
+      "الكونت دي مونت كريستو"
+     ],
+     "author": [
+      "Alexandre Dumas",
+      "Alexandre Dumas",
+      "ألكسندر دوما"
+     ],
+     "author_slug": "dumas",
+     "year": 1846,
+     "when": [
+      "1844–1846",
+      "1844–1846",
+      "1844–1846"
+     ],
+     "wiki": "The_Count_of_Monte_Cristo",
+     "pitch": [
+      "Arrested on his engagement day, Edmond spends fourteen years in a dungeon. He comes out rich, unrecognizable, and with a list of names.",
+      "Arrêté le jour de ses fiançailles, Edmond passe quatorze ans au cachot. Il en sort riche, méconnaissable, avec une liste de noms.",
+      "يُعتقل إدمون يوم خطوبته ويقضي أربعة عشر عامًا في زنزانة، ثم يخرج ثريًا لا يعرفه أحد، ومعه قائمة أسماء."
+     ],
+     "parts": [
+      "C1-7",
+      "C8-20",
+      "C21-30",
+      "C31-39",
+      "C40-52",
+      "C53-64",
+      "C65-76",
+      "C77-89",
+      "C90-102",
+      "C103-117"
+     ]
+    },
+    {
+     "slug": "madame-bovary",
+     "title": [
+      "Madame Bovary",
+      "Madame Bovary",
+      "مدام بوفاري"
+     ],
+     "author": [
+      "Gustave Flaubert",
+      "Gustave Flaubert",
+      "غوستاف فلوبير"
+     ],
+     "author_slug": "flaubert",
+     "year": 1857,
+     "wiki": "Madame_Bovary",
+     "pitch": [
+      "Emma dreamed of a life like in novels. She married a good country doctor, and she is bored to death.",
+      "Emma rêvait d’une vie de roman. Elle a épousé un brave médecin de campagne, et elle s’ennuie à mourir.",
+      "حلمت إيما بحياة كما في الروايات، ثم تزوجت طبيبًا ريفيًا طيبًا، وها هي تموت مللًا."
+     ],
+     "parts": [
+      [
+       "Part 1 · Chapters 1–9",
+       "Partie 1 · Chapitres 1–9",
+       "الجزء ١ · الفصول ١–٩"
+      ],
+      [
+       "Part 2 · Chapters 1–8",
+       "Partie 2 · Chapitres 1–8",
+       "الجزء ٢ · الفصول ١–٨"
+      ],
+      [
+       "Part 2 · Chapters 9–15",
+       "Partie 2 · Chapitres 9–15",
+       "الجزء ٢ · الفصول ٩–١٥"
+      ],
+      [
+       "Part 3 · Chapters 1–6",
+       "Partie 3 · Chapitres 1–6",
+       "الجزء ٣ · الفصول ١–٦"
+      ],
+      [
+       "Part 3 · Chapters 7–11",
+       "Partie 3 · Chapitres 7–11",
+       "الجزء ٣ · الفصول ٧–١١"
+      ]
+     ]
+    },
+    {
+     "slug": "twenty-thousand-leagues-under-the-seas",
+     "title": [
+      "Twenty Thousand Leagues Under the Seas",
+      "Vingt mille lieues sous les mers",
+      "عشرون ألف فرسخ تحت البحار"
+     ],
+     "author": [
+      "Jules Verne",
+      "Jules Verne",
+      "جول فيرن"
+     ],
+     "author_slug": "verne",
+     "year": 1870,
+     "wiki": "Twenty_Thousand_Leagues_Under_the_Seas",
+     "pitch": [
+      "They were hunting a sea monster. It was a submarine, and its captain, Nemo, will never let them go back on land.",
+      "Ils chassaient un monstre marin. C’était un sous-marin, et son capitaine, Nemo, ne les laissera jamais retourner à terre.",
+      "كانوا يطاردون وحشًا بحريًا فإذا هو غوّاصة، وقبطانها نيمو لن يسمح لهم بالعودة إلى اليابسة أبدًا."
+     ],
+     "parts": [
+      [
+       "Part 1 · Chapters 1–8",
+       "Partie 1 · Chapitres 1–8",
+       "الجزء ١ · الفصول ١–٨"
+      ],
+      [
+       "Part 1 · Chapters 9–16",
+       "Partie 1 · Chapitres 9–16",
+       "الجزء ١ · الفصول ٩–١٦"
+      ],
+      [
+       "Part 1 · Chapters 17–24",
+       "Partie 1 · Chapitres 17–24",
+       "الجزء ١ · الفصول ١٧–٢٤"
+      ],
+      [
+       "Part 2 · Chapters 1–8",
+       "Partie 2 · Chapitres 1–8",
+       "الجزء ٢ · الفصول ١–٨"
+      ],
+      [
+       "Part 2 · Chapters 9–15",
+       "Partie 2 · Chapitres 9–15",
+       "الجزء ٢ · الفصول ٩–١٥"
+      ],
+      [
+       "Part 2 · Chapters 16–23",
+       "Partie 2 · Chapitres 16–23",
+       "الجزء ٢ · الفصول ١٦–٢٣"
+      ]
+     ]
+    },
+    {
+     "slug": "around-the-world-in-eighty-days",
+     "title": [
+      "Around the World in Eighty Days",
+      "Le Tour du monde en quatre-vingts jours",
+      "حول العالم في ثمانين يومًا"
+     ],
+     "author": [
+      "Jules Verne",
+      "Jules Verne",
+      "جول فيرن"
+     ],
+     "author_slug": "verne",
+     "year": 1872,
+     "wiki": "Around_the_World_in_Eighty_Days",
+     "pitch": [
+      "Phileas Fogg bets half his fortune that he can go round the world in eighty days. He leaves that very evening, with a detective behind him.",
+      "Phileas Fogg parie la moitié de sa fortune qu’il fera le tour du monde en quatre-vingts jours. Il part le soir même, un détective à ses trousses.",
+      "يراهن فيلياس فوغ بنصف ثروته على أن يدور حول العالم في ثمانين يومًا، وينطلق في المساء نفسه ومحقّق يلاحقه."
+     ],
+     "parts": [
+      "C1-7",
+      "C8-14",
+      "C15-22",
+      "C23-30",
+      "C31-37"
+     ]
+    },
+    {
+     "slug": "pot-bouille",
+     "title": [
+      "Pot-Bouille",
+      "Pot-Bouille",
+      "بو-بوي"
+     ],
+     "author": [
+      "Émile Zola",
+      "Émile Zola",
+      "إميل زولا"
+     ],
+     "author_slug": "zola",
+     "year": 1882,
+     "wiki": "Pot-Bouille",
+     "pitch": [
+      "A fine building in Paris, marble stairs, respectable families. Young Octave moves in and discovers what goes on behind the doors.",
+      "Un bel immeuble parisien, un escalier de marbre, des familles respectables. Le jeune Octave s’y installe et découvre ce qui se passe derrière les portes.",
+      "عمارة باريسية أنيقة بدرج من رخام وعائلات محترمة. يسكنها الشاب أوكتاف فيكتشف ما يجري خلف الأبواب."
+     ],
+     "parts": [
+      "C1-4",
+      "C5-8",
+      "C9-12",
+      "C13-15",
+      "C16-18"
+     ]
+    },
+    {
+     "slug": "germinal",
+     "title": [
+      "Germinal",
+      "Germinal",
+      "جيرمينال"
+     ],
+     "author": [
+      "Émile Zola",
+      "Émile Zola",
+      "إميل زولا"
+     ],
+     "author_slug": "zola",
+     "year": 1885,
+     "wiki": "Germinal_(novel)",
+     "pitch": [
+      "Étienne finds work in a coal mine of the North, where whole families go hungry. When wages are cut, he pushes the miners to strike.",
+      "Étienne trouve du travail dans une mine du Nord, où des familles entières ont faim. Quand on baisse les salaires, il pousse les mineurs à la grève.",
+      "يجد إتيان عملًا في منجم فحم شمال فرنسا حيث تجوع عائلات بأكملها. وحين تُخفَّض الأجور يدفع العمال إلى الإضراب."
+     ],
+     "parts": [
+      "P1",
+      "P2",
+      "P3",
+      "P4",
+      "P5",
+      "P6",
+      "P7"
+     ]
+    },
+    {
+     "slug": "bel-ami",
+     "title": [
+      "Bel-Ami",
+      "Bel-Ami",
+      "بل أمي"
+     ],
+     "author": [
+      "Guy de Maupassant",
+      "Guy de Maupassant",
+      "غي دي موباسان"
+     ],
+     "author_slug": "maupassant",
+     "year": 1885,
+     "wiki": "Bel_Ami",
+     "pitch": [
+      "Georges has a handsome face, no money and no scruples. In the Paris of newspapers, that is enough to go very far.",
+      "Georges a une belle gueule, pas d’argent et aucun scrupule. Dans le Paris des journaux, cela suffit pour aller très loin.",
+      "لدى جورج وجه وسيم، بلا مال ولا ضمير. وفي باريس الصحافة يكفي هذا ليصل بعيدًا جدًا."
+     ],
+     "parts": [
+      [
+       "Part 1 · Chapters 1–4",
+       "Partie 1 · Chapitres 1–4",
+       "الجزء ١ · الفصول ١–٤"
+      ],
+      [
+       "Part 1 · Chapters 5–8",
+       "Partie 1 · Chapitres 5–8",
+       "الجزء ١ · الفصول ٥–٨"
+      ],
+      [
+       "Part 2 · Chapters 1–5",
+       "Partie 2 · Chapitres 1–5",
+       "الجزء ٢ · الفصول ١–٥"
+      ],
+      [
+       "Part 2 · Chapters 6–10",
+       "Partie 2 · Chapitres 6–10",
+       "الجزء ٢ · الفصول ٦–١٠"
+      ]
+     ]
+    },
+    {
+     "slug": "swanns-way",
+     "title": [
+      "Swann’s Way",
+      "Du côté de chez Swann",
+      "جانب منازل سوان"
+     ],
+     "author": [
+      "Marcel Proust",
+      "Marcel Proust",
+      "مارسيل بروست"
+     ],
+     "author_slug": "proust",
+     "year": 1913,
+     "wiki": "In_Search_of_Lost_Time",
+     "kind": "novel (the first volume of In Search of Lost Time, this volume only)",
+     "pitch": [
+      "A cake dipped in tea, and a whole childhood comes back. Then the story of Swann, sick with jealousy for a woman who wasn’t his type.",
+      "Un gâteau trempé dans le thé, et toute une enfance revient. Puis l’histoire de Swann, malade de jalousie pour une femme qui n’était pas son genre.",
+      "قطعة حلوى تُغمس في الشاي فتعود طفولة كاملة، ثم حكاية سوان المريض بالغيرة على امرأة لم تكن من النوع الذي يعجبه."
+     ],
+     "parts": [
+      [
+       "Combray (1)",
+       "Combray (1)",
+       "كومبريه (١)"
+      ],
+      [
+       "Combray (2)",
+       "Combray (2)",
+       "كومبريه (٢)"
+      ],
+      [
+       "Swann in Love (1)",
+       "Un amour de Swann (1)",
+       "غرام سوان (١)"
+      ],
+      [
+       "Swann in Love (2)",
+       "Un amour de Swann (2)",
+       "غرام سوان (٢)"
+      ],
+      [
+       "Place-Names: The Name",
+       "Noms de pays : le nom",
+       "أسماء البلدان: الاسم"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "spanish",
+   "name": [
+    "Spanish literature",
+    "Littérature espagnole",
+    "الأدب الإسباني"
+   ],
+   "flag": [
+    "#aa151b",
+    "#f1bf00",
+    "#f1bf00",
+    "#aa151b"
+   ],
+   "hint": "Spanish title or name form (don, doña, hidalgo), old Spanish custom",
+   "pitch": [
+    "Rogues, knights, matchmakers and bullfighters: Spain from the Golden Age to the early 20th century.",
+    "Vauriens, chevaliers, entremetteuses et toreros : l’Espagne, du Siècle d’or au début du XXe siècle.",
+    "صعاليك وفرسان وخاطبات ومصارعو ثيران: إسبانيا من العصر الذهبي إلى مطلع القرن العشرين."
+   ],
+   "authors": [
+    {
+     "slug": "rojas",
+     "name": [
+      "Fernando de Rojas",
+      "Fernando de Rojas",
+      "فرناندو دي روخاس"
+     ],
+     "life": "d. 1541",
+     "bio": [
+      "A lawyer from a family of converted Jews. He said he had found the first act and written the rest during a holiday.",
+      "Un juriste issu d’une famille de juifs convertis. Il disait avoir trouvé le premier acte et écrit la suite pendant des vacances.",
+      "رجل قانون من عائلة يهودية اعتنقت المسيحية. قال إنه عثر على الفصل الأول وكتب الباقي في عطلة."
+     ],
+     "life_t": [
+      "d. 1541",
+      "mort en 1541",
+      "توفي سنة 1541"
+     ]
+    },
+    {
+     "slug": "anonymous",
+     "name": [
+      "Anonymous",
+      "Anonyme",
+      "مؤلف مجهول"
+     ],
+     "life": "16th c.",
+     "bio": [
+      "Nobody knows who wrote Lazarillo. The book laughed at priests and nobles, and the Inquisition banned it.",
+      "Personne ne sait qui a écrit Lazarillo. Le livre se moquait des prêtres et des nobles, et l’Inquisition l’a interdit.",
+      "لا أحد يعرف من كتب «لاثاريو». سخر الكتاب من الكهنة والنبلاء فمنعته محاكم التفتيش."
+     ],
+     "life_t": [
+      "16th c.",
+      "XVIe s.",
+      "القرن 16"
+     ]
+    },
+    {
+     "slug": "cervantes",
+     "name": [
+      "Miguel de Cervantes",
+      "Miguel de Cervantès",
+      "ميغيل دي ثيربانتس"
+     ],
+     "life": "1547–1616",
+     "bio": [
+      "Soldier wounded at Lepanto, he came to Tunis with the Spanish army in 1573, then spent five years captive in Algiers. Glory came at nearly 60.",
+      "Soldat blessé à Lépante, passé par Tunis avec l’armée espagnole en 1573, puis captif cinq ans à Alger. La gloire est venue à près de 60 ans.",
+      "جندي جُرح في معركة ليبانتو، جاء إلى تونس مع الجيش الإسباني سنة 1573، ثم أُسر خمس سنوات في الجزائر. جاءه المجد وهو يقارب الستين."
+     ]
+    },
+    {
+     "slug": "lope-de-vega",
+     "name": [
+      "Lope de Vega",
+      "Lope de Vega",
+      "لوبي دي فيغا"
+     ],
+     "life": "1562–1635",
+     "bio": [
+      "He wrote hundreds of plays, some of them, he said, in a single day. Madrid adored him.",
+      "Il a écrit des centaines de pièces, certaines, disait-il, en une seule journée. Madrid l’adorait.",
+      "كتب مئات المسرحيات، بعضها في يوم واحد كما كان يقول، وكانت مدريد تعشقه."
+     ]
+    },
+    {
+     "slug": "quevedo",
+     "name": [
+      "Francisco de Quevedo",
+      "Francisco de Quevedo",
+      "فرانثيسكو دي كيبيدو"
+     ],
+     "life": "1580–1645",
+     "bio": [
+      "Poet, courtier and the sharpest tongue of the Golden Age. He gave his name to a pair of glasses, and spent nearly four years in prison.",
+      "Poète, homme de cour et langue la plus acérée du Siècle d’or. Il a donné son nom à une paire de lunettes et passé près de quatre ans en prison.",
+      "شاعر ورجل بلاط وصاحب أحدّ لسان في العصر الذهبي. سُمّي نوع من النظارات باسمه، وقضى نحو أربع سنوات في السجن."
+     ]
+    },
+    {
+     "slug": "calderon",
+     "name": [
+      "Pedro Calderón de la Barca",
+      "Pedro Calderón de la Barca",
+      "بيدرو كالديرون دي لا باركا"
+     ],
+     "life": "1600–1681",
+     "bio": [
+      "Soldier, then playwright to the king, then priest. His theatre asks what is real and what we are free to choose.",
+      "Soldat, puis dramaturge du roi, puis prêtre. Son théâtre demande ce qui est réel et ce que nous sommes libres de choisir.",
+      "جندي ثم كاتب مسرح الملك ثم كاهن. يسأل مسرحه عمّا هو حقيقي وعمّا نملك حرية اختياره."
+     ]
+    },
+    {
+     "slug": "becquer",
+     "name": [
+      "Gustavo Adolfo Bécquer",
+      "Gustavo Adolfo Bécquer",
+      "غوستابو أدولفو بيكر"
+     ],
+     "life": "1836–1870",
+     "bio": [
+      "An orphan from Seville, poor and ill, dead at 34. His friends paid to print his poems and legends; every Spanish schoolchild knows them.",
+      "Orphelin de Séville, pauvre et malade, mort à 34 ans. Ses amis ont payé l’impression de ses poèmes et légendes ; tous les écoliers espagnols les connaissent.",
+      "يتيم من إشبيلية، فقير ومريض، مات في الرابعة والثلاثين. دفع أصدقاؤه ثمن طباعة أشعاره وأساطيره، واليوم يعرفها كل تلميذ إسباني."
+     ]
+    },
+    {
+     "slug": "galdos",
+     "name": [
+      "Benito Pérez Galdós",
+      "Benito Pérez Galdós",
+      "بينيتو بيريث غالدوس"
+     ],
+     "life": "1843–1920",
+     "bio": [
+      "Born in the Canary Islands, he became the novelist of Madrid. Spain’s Balzac: nearly eighty novels, and he knew every street.",
+      "Né aux Canaries, il est devenu le romancier de Madrid. Le Balzac espagnol : près de quatre-vingts romans, et il connaissait chaque rue.",
+      "وُلد في جزر الكناري وصار روائي مدريد. بلزاك إسبانيا: نحو ثمانين رواية، وكان يعرف كل شارع."
+     ]
+    },
+    {
+     "slug": "pardo-bazan",
+     "name": [
+      "Emilia Pardo Bazán",
+      "Emilia Pardo Bazán",
+      "إميليا باردو باثان"
+     ],
+     "life": "1851–1921",
+     "bio": [
+      "A Galician countess who brought Zola’s naturalism to Spain and fought for women’s education.",
+      "Comtesse galicienne, elle a fait entrer le naturalisme de Zola en Espagne et s’est battue pour l’instruction des femmes.",
+      "كونتيسة من غاليسيا أدخلت طبيعية زولا إلى إسبانيا وناضلت من أجل تعليم النساء."
+     ]
+    },
+    {
+     "slug": "clarin",
+     "name": [
+      "Leopoldo Alas, \"Clarín\"",
+      "Leopoldo Alas, « Clarín »",
+      "ليوبولدو ألاس «كلارين»"
+     ],
+     "life": "1852–1901",
+     "bio": [
+      "Law professor in Oviedo and a feared critic. He put his own town in a novel, under another name, and the bishop was furious.",
+      "Professeur de droit à Oviedo et critique redouté. Il a mis sa propre ville dans un roman, sous un autre nom, et l’évêque était furieux.",
+      "أستاذ قانون في أوبييدو وناقد يخشاه الجميع. وضع مدينته في رواية باسم آخر، فغضب الأسقف."
+     ]
+    },
+    {
+     "slug": "unamuno",
+     "name": [
+      "Miguel de Unamuno",
+      "Miguel de Unamuno",
+      "ميغيل دي أونامونو"
+     ],
+     "life": "1864–1936",
+     "bio": [
+      "Philosopher and rector of Salamanca, exiled by one dictatorship and dismissed by the next for speaking up.",
+      "Philosophe et recteur de Salamanque, exilé par une dictature et destitué par la suivante pour avoir parlé.",
+      "فيلسوف ورئيس جامعة سلامنكا، نفته ديكتاتورية وعزلته التي تلتها لأنه جهر برأيه."
+     ]
+    },
+    {
+     "slug": "blasco-ibanez",
+     "name": [
+      "Vicente Blasco Ibáñez",
+      "Vicente Blasco Ibáñez",
+      "بيثينتي بلاسكو إيبانييث"
+     ],
+     "life": "1867–1928",
+     "bio": [
+      "A republican from Valencia, often in prison or exile. Hollywood filmed his novels in the 1920s and made him famous everywhere.",
+      "Républicain de Valence, souvent en prison ou en exil. Hollywood a filmé ses romans dans les années 1920 et l’a rendu célèbre partout.",
+      "جمهوري من بلنسية، كثيرًا ما عرف السجن والمنفى. نقلت هوليوود رواياته إلى الشاشة في العشرينيات فاشتهر في كل مكان."
+     ]
+    }
+   ],
+   "books": [
+    {
+     "slug": "la-celestina",
+     "title": [
+      "La Celestina",
+      "La Célestine",
+      "لا ثيلستينا"
+     ],
+     "author": [
+      "Fernando de Rojas",
+      "Fernando de Rojas",
+      "فرناندو دي روخاس"
+     ],
+     "author_slug": "rojas",
+     "year": 1499,
+     "wiki": "La_Celestina",
+     "kind": "tragicomedy in dialogue (the 21-act version)",
+     "pitch": [
+      "Calisto is mad about Melibea. His servants send him to old Celestina, who arranges love affairs for gold. Everyone will pay.",
+      "Calixte est fou de Mélibée. Ses valets l’envoient chez la vieille Célestine, qui arrange les amours contre de l’or. Tout le monde paiera.",
+      "كاليستو مجنون بحب ميليبيا، فيرسله خدمه إلى العجوز ثيلستينا التي ترتّب قصص الحب مقابل الذهب. والجميع سيدفع الثمن."
+     ],
+     "parts": [
+      [
+       "Acts 1–3",
+       "Actes 1–3",
+       "الفصول ١–٣"
+      ],
+      [
+       "Acts 4–7",
+       "Actes 4–7",
+       "الفصول ٤–٧"
+      ],
+      [
+       "Acts 8–12",
+       "Actes 8–12",
+       "الفصول ٨–١٢"
+      ],
+      [
+       "Acts 13–18",
+       "Actes 13–18",
+       "الفصول ١٣–١٨"
+      ],
+      [
+       "Acts 19–21",
+       "Actes 19–21",
+       "الفصول ١٩–٢١"
+      ]
+     ]
+    },
+    {
+     "slug": "lazarillo-de-tormes",
+     "title": [
+      "Lazarillo de Tormes",
+      "Lazarillo de Tormes",
+      "لاثاريو دي تورمس"
+     ],
+     "author": [
+      "Anonymous",
+      "Anonyme",
+      "مؤلف مجهول"
+     ],
+     "author_slug": "anonymous",
+     "year": 1554,
+     "wiki": "Lazarillo_de_Tormes",
+     "kind": "short picaresque novel",
+     "pitch": [
+      "A hungry boy goes from master to master: a cruel blind man, a stingy priest, a squire too proud to admit he has nothing to eat.",
+      "Un gamin affamé passe de maître en maître : un aveugle cruel, un prêtre avare, un écuyer trop fier pour avouer qu’il n’a rien à manger.",
+      "صبي جائع ينتقل من سيّد إلى سيّد: أعمى قاسٍ، وكاهن بخيل، ونبيل فقير أشدّ كبرياءً من أن يعترف بأنه لا يجد ما يأكله."
+     ],
+     "parts": [
+      [
+       "The blind man",
+       "L’aveugle",
+       "الأعمى"
+      ],
+      [
+       "The priest",
+       "Le prêtre",
+       "الكاهن"
+      ],
+      [
+       "The squire",
+       "L’écuyer",
+       "النبيل الفقير"
+      ],
+      [
+       "The friar and the pardoner",
+       "Le moine et le vendeur d’indulgences",
+       "الراهب وبائع صكوك الغفران"
+      ],
+      [
+       "The last masters",
+       "Les derniers maîtres",
+       "آخر الأسياد"
+      ]
+     ]
+    },
+    {
+     "slug": "don-quixote",
+     "title": [
+      "Don Quixote",
+      "Don Quichotte",
+      "دون كيخوتي"
+     ],
+     "author": [
+      "Miguel de Cervantes",
+      "Miguel de Cervantès",
+      "ميغيل دي ثيربانتس"
+     ],
+     "author_slug": "cervantes",
+     "year": 1605,
+     "when": [
+      "1605–1615",
+      "1605–1615",
+      "1605–1615"
+     ],
+     "wiki": "Don_Quixote",
+     "pitch": [
+      "A gentleman has read so many novels of chivalry that he thinks he is a knight. He takes an old horse, a neighbour named Sancho, and leaves.",
+      "Un gentilhomme a lu tant de romans de chevalerie qu’il se croit chevalier. Il prend un vieux cheval, un voisin nommé Sancho, et s’en va.",
+      "قرأ رجل من روايات الفروسية ما جعله يظن نفسه فارسًا، فأخذ حصانًا هزيلًا وجارًا اسمه سانشو، وانطلق."
+     ],
+     "parts": [
+      [
+       "Part 1 · Chapters 1–8",
+       "Partie 1 · Chapitres 1–8",
+       "الجزء ١ · الفصول ١–٨"
+      ],
+      [
+       "Part 1 · Chapters 9–22",
+       "Partie 1 · Chapitres 9–22",
+       "الجزء ١ · الفصول ٩–٢٢"
+      ],
+      [
+       "Part 1 · Chapters 23–32",
+       "Partie 1 · Chapitres 23–32",
+       "الجزء ١ · الفصول ٢٣–٣٢"
+      ],
+      [
+       "Part 1 · Chapters 33–46",
+       "Partie 1 · Chapitres 33–46",
+       "الجزء ١ · الفصول ٣٣–٤٦"
+      ],
+      [
+       "Part 1 · Chapters 47–52",
+       "Partie 1 · Chapitres 47–52",
+       "الجزء ١ · الفصول ٤٧–٥٢"
+      ],
+      [
+       "Part 2 · Chapters 1–17",
+       "Partie 2 · Chapitres 1–17",
+       "الجزء ٢ · الفصول ١–١٧"
+      ],
+      [
+       "Part 2 · Chapters 18–29",
+       "Partie 2 · Chapitres 18–29",
+       "الجزء ٢ · الفصول ١٨–٢٩"
+      ],
+      [
+       "Part 2 · Chapters 30–44",
+       "Partie 2 · Chapitres 30–44",
+       "الجزء ٢ · الفصول ٣٠–٤٤"
+      ],
+      [
+       "Part 2 · Chapters 45–59",
+       "Partie 2 · Chapitres 45–59",
+       "الجزء ٢ · الفصول ٤٥–٥٩"
+      ],
+      [
+       "Part 2 · Chapters 60–74",
+       "Partie 2 · Chapitres 60–74",
+       "الجزء ٢ · الفصول ٦٠–٧٤"
+      ]
+     ]
+    },
+    {
+     "slug": "fuenteovejuna",
+     "title": [
+      "Fuenteovejuna",
+      "Fuenteovejuna",
+      "فوينتي أوبيخونا"
+     ],
+     "author": [
+      "Lope de Vega",
+      "Lope de Vega",
+      "لوبي دي فيغا"
+     ],
+     "author_slug": "lope-de-vega",
+     "year": 1619,
+     "wiki": "Fuenteovejuna",
+     "kind": "play",
+     "pitch": [
+      "A commander terrorizes a village. One day he is found dead. Who killed him? Under torture, everybody gives the same answer.",
+      "Un commandeur terrorise un village. Un jour, on le retrouve mort. Qui l’a tué ? Sous la torture, tous donnent la même réponse.",
+      "قائد عسكري يرهب قرية، ثم يُعثر عليه مقتولًا. من قتله؟ تحت التعذيب يعطي الجميع الجواب نفسه."
+     ],
+     "parts": [
+      [
+       "Act 1",
+       "Acte 1",
+       "الفصل الأول"
+      ],
+      [
+       "Act 2",
+       "Acte 2",
+       "الفصل الثاني"
+      ],
+      [
+       "Act 3",
+       "Acte 3",
+       "الفصل الثالث"
+      ]
+     ]
+    },
+    {
+     "slug": "el-buscon",
+     "title": [
+      "The Swindler",
+      "El Buscón",
+      "المحتال"
+     ],
+     "author": [
+      "Francisco de Quevedo",
+      "Francisco de Quevedo",
+      "فرانثيسكو دي كيبيدو"
+     ],
+     "author_slug": "quevedo",
+     "year": 1626,
+     "wiki": "El_Buscón",
+     "kind": "picaresque novel",
+     "pitch": [
+      "Pablos, a thief’s son, wants to become a gentleman. Hunger, tricks and beatings will teach him what Spain thinks of that.",
+      "Pablos, fils de voleur, veut devenir gentilhomme. La faim, les combines et les coups lui apprendront ce que l’Espagne en pense.",
+      "بابلوس ابن لصّ يريد أن يصبح سيّدًا نبيلًا، وسيعلّمه الجوع والحيل والضرب رأي إسبانيا في ذلك."
+     ],
+     "parts": [
+      "B1",
+      "B2",
+      "B3"
+     ]
+    },
+    {
+     "slug": "life-is-a-dream",
+     "title": [
+      "Life Is a Dream",
+      "La vie est un songe",
+      "الحياة حلم"
+     ],
+     "author": [
+      "Pedro Calderón de la Barca",
+      "Pedro Calderón de la Barca",
+      "بيدرو كالديرون دي لا باركا"
+     ],
+     "author_slug": "calderon",
+     "year": 1636,
+     "wiki": "Life_Is_a_Dream",
+     "kind": "play",
+     "pitch": [
+      "The stars said he would be a tyrant, so the king locked up his son at birth. One morning, Segismundo wakes up in a palace.",
+      "Les astres l’annonçaient tyran, alors le roi a enfermé son fils dès la naissance. Un matin, Sigismond se réveille dans un palais.",
+      "قالت النجوم إنه سيكون طاغية، فحبسه أبوه الملك منذ ولادته. وذات صباح يستيقظ سيخيسموندو في قصر."
+     ],
+     "parts": [
+      [
+       "Act 1",
+       "Acte 1",
+       "الفصل الأول"
+      ],
+      [
+       "Act 2",
+       "Acte 2",
+       "الفصل الثاني"
+      ],
+      [
+       "Act 3",
+       "Acte 3",
+       "الفصل الثالث"
+      ]
+     ]
+    },
+    {
+     "slug": "legends",
+     "title": [
+      "Legends",
+      "Légendes",
+      "أساطير"
+     ],
+     "author": [
+      "Gustavo Adolfo Bécquer",
+      "Gustavo Adolfo Bécquer",
+      "غوستابو أدولفو بيكر"
+     ],
+     "author_slug": "becquer",
+     "year": 1871,
+     "wiki": "Rimas_y_leyendas",
+     "kind": "collection of separate legends",
+     "pitch": [
+      "Souls that rise on the night of the dead, a woman with green eyes at the bottom of a spring, an organ that plays by itself.",
+      "Des âmes qui se lèvent la nuit des morts, une femme aux yeux verts au fond d’une source, un orgue qui joue tout seul.",
+      "أرواح تنهض ليلة الموتى، وامرأة خضراء العينين في قاع نبع، وأرغن يعزف وحده."
+     ],
+     "parts": [
+      [
+       "Master Pérez the organist",
+       "Maître Pérez l’organiste",
+       "المعلّم بيريث عازف الأرغن"
+      ],
+      [
+       "The green eyes",
+       "Les Yeux verts",
+       "العيون الخضراء"
+      ],
+      [
+       "The golden bracelet",
+       "Le Bracelet d’or",
+       "السوار الذهبي"
+      ],
+      [
+       "The moonbeam",
+       "Le Rayon de lune",
+       "شعاع القمر"
+      ],
+      [
+       "The mountain of souls",
+       "Le Mont des âmes",
+       "جبل الأرواح"
+      ],
+      [
+       "The Miserere",
+       "Le Miserere",
+       "الميزيريري"
+      ],
+      [
+       "The kiss",
+       "Le Baiser",
+       "القبلة"
+      ]
+     ]
+    },
+    {
+     "slug": "dona-perfecta",
+     "title": [
+      "Doña Perfecta",
+      "Doña Perfecta",
+      "دونيا بيرفكتا"
+     ],
+     "author": [
+      "Benito Pérez Galdós",
+      "Benito Pérez Galdós",
+      "بينيتو بيريث غالدوس"
+     ],
+     "author_slug": "galdos",
+     "year": 1876,
+     "wiki": "Doña_Perfecta",
+     "pitch": [
+      "Pepe, a young engineer, comes to a small town to marry his cousin. His aunt smiles, prays, and quietly prepares his ruin.",
+      "Pepe, jeune ingénieur, vient dans une petite ville épouser sa cousine. Sa tante sourit, prie, et prépare sa perte en silence.",
+      "بيبي مهندس شاب يأتي إلى بلدة صغيرة ليتزوج ابنة عمته. العمّة تبتسم وتصلّي وتُعدّ هلاكه بصمت."
+     ],
+     "parts": [
+      "C1-6",
+      "C7-13",
+      "C14-20",
+      "C21-27",
+      "C28-33"
+     ]
+    },
+    {
+     "slug": "fortunata-and-jacinta",
+     "title": [
+      "Fortunata and Jacinta",
+      "Fortunata et Jacinta",
+      "فورتوناتا وخاثينتا"
+     ],
+     "author": [
+      "Benito Pérez Galdós",
+      "Benito Pérez Galdós",
+      "بينيتو بيريث غالدوس"
+     ],
+     "author_slug": "galdos",
+     "year": 1887,
+     "wiki": "Fortunata_y_Jacinta",
+     "pitch": [
+      "Two women love the same spoiled young man in Madrid: Jacinta, his wife, who can’t have children, and Fortunata, a woman of the people.",
+      "Deux femmes aiment le même enfant gâté de Madrid : Jacinta, son épouse, qui ne peut pas avoir d’enfant, et Fortunata, une femme du peuple.",
+      "امرأتان تحبان الشاب المدلّل نفسه في مدريد: خاثينتا زوجته التي لا تنجب، وفورتوناتا ابنة الشعب."
+     ],
+     "parts": [
+      [
+       "Part 1 · Chapters 1–5",
+       "Partie 1 · Chapitres 1–5",
+       "الجزء ١ · الفصول ١–٥"
+      ],
+      [
+       "Part 1 · Chapters 6–11",
+       "Partie 1 · Chapitres 6–11",
+       "الجزء ١ · الفصول ٦–١١"
+      ],
+      [
+       "Part 2 · Chapters 1–3",
+       "Partie 2 · Chapitres 1–3",
+       "الجزء ٢ · الفصول ١–٣"
+      ],
+      [
+       "Part 2 · Chapters 4–7",
+       "Partie 2 · Chapitres 4–7",
+       "الجزء ٢ · الفصول ٤–٧"
+      ],
+      [
+       "Part 3 · Chapters 1–3",
+       "Partie 3 · Chapitres 1–3",
+       "الجزء ٣ · الفصول ١–٣"
+      ],
+      [
+       "Part 3 · Chapters 4–7",
+       "Partie 3 · Chapitres 4–7",
+       "الجزء ٣ · الفصول ٤–٧"
+      ],
+      [
+       "Part 4 · Chapters 1–3",
+       "Partie 4 · Chapitres 1–3",
+       "الجزء ٤ · الفصول ١–٣"
+      ],
+      [
+       "Part 4 · Chapters 4–6",
+       "Partie 4 · Chapitres 4–6",
+       "الجزء ٤ · الفصول ٤–٦"
+      ]
+     ]
+    },
+    {
+     "slug": "the-house-of-ulloa",
+     "title": [
+      "The House of Ulloa",
+      "Le Château d’Ulloa",
+      "قصر أويوا"
+     ],
+     "author": [
+      "Emilia Pardo Bazán",
+      "Emilia Pardo Bazán",
+      "إميليا باردو باثان"
+     ],
+     "author_slug": "pardo-bazan",
+     "year": 1886,
+     "wiki": "The_House_of_Ulloa",
+     "pitch": [
+      "A shy young priest arrives in a manor lost in the hills of Galicia. The marquis drinks and hunts, and his steward gives the orders.",
+      "Un jeune prêtre timide arrive dans un manoir perdu dans les collines de Galice. Le marquis boit et chasse, et c’est son intendant qui commande.",
+      "كاهن شاب خجول يصل إلى قصر ضائع بين تلال غاليسيا. الماركيز يشرب ويصطاد، ووكيله هو من يأمر."
+     ],
+     "parts": [
+      "C1-6",
+      "C7-12",
+      "C13-18",
+      "C19-24",
+      "C25-30"
+     ]
+    },
+    {
+     "slug": "la-regenta",
+     "title": [
+      "La Regenta",
+      "La Régente",
+      "لا ريخنتا"
+     ],
+     "author": [
+      "Leopoldo Alas, \"Clarín\"",
+      "Leopoldo Alas, « Clarín »",
+      "ليوبولدو ألاس «كلارين»"
+     ],
+     "author_slug": "clarin",
+     "year": 1885,
+     "when": [
+      "1884–1885",
+      "1884–1885",
+      "1884–1885"
+     ],
+     "wiki": "La_Regenta",
+     "pitch": [
+      "Ana is young, beautiful and married to an old judge. In a town that watches everything, a seducer and her confessor fight over her.",
+      "Ana est jeune, belle et mariée à un vieux magistrat. Dans une ville qui épie tout, un séducteur et son confesseur se la disputent.",
+      "آنا شابة جميلة متزوجة من قاضٍ مسنّ. وفي مدينة تراقب كل شيء يتنازع عليها رجل غاوٍ وكاهن اعترافها."
+     ],
+     "parts": [
+      "C1-5",
+      "C6-10",
+      "C11-15",
+      "C16-20",
+      "C21-25",
+      "C26-30"
+     ]
+    },
+    {
+     "slug": "mist",
+     "title": [
+      "Mist",
+      "Brouillard",
+      "ضباب"
+     ],
+     "author": [
+      "Miguel de Unamuno",
+      "Miguel de Unamuno",
+      "ميغيل دي أونامونو"
+     ],
+     "author_slug": "unamuno",
+     "year": 1914,
+     "wiki": "Fog_(novel)",
+     "pitch": [
+      "Augusto falls in love, is betrayed and decides to end the story. He goes to see his author, who tells him that he doesn’t exist.",
+      "Augusto tombe amoureux, est trahi et veut en finir avec l’histoire. Il va voir son auteur, qui lui apprend qu’il n’existe pas.",
+      "يقع أوغوستو في الحب ويتعرّض للخيانة، فيذهب للقاء مؤلفه الذي يخبره بأنه غير موجود."
+     ],
+     "parts": [
+      "C1-7",
+      "C8-15",
+      "C16-23",
+      "C24-30",
+      "C31-33",
+      "E"
+     ]
+    },
+    {
+     "slug": "blood-and-sand",
+     "title": [
+      "Blood and Sand",
+      "Arènes sanglantes",
+      "دم ورمال"
+     ],
+     "author": [
+      "Vicente Blasco Ibáñez",
+      "Vicente Blasco Ibáñez",
+      "بيثينتي بلاسكو إيبانييث"
+     ],
+     "author_slug": "blasco-ibanez",
+     "year": 1908,
+     "wiki": "Blood_and_Sand_(novel)",
+     "pitch": [
+      "A poor boy from Seville becomes the most famous bullfighter in Spain. Fame, a dangerous woman and the crowd all want more.",
+      "Un gamin pauvre de Séville devient le torero le plus célèbre d’Espagne. La gloire, une femme dangereuse et la foule en veulent toujours plus.",
+      "صبي فقير من إشبيلية يصبح أشهر مصارع ثيران في إسبانيا. والشهرة وامرأة خطرة والجمهور يريدون المزيد دائمًا."
+     ],
+     "parts": [
+      "C1-2",
+      "C3-4",
+      "C5-6",
+      "C7-8",
+      "C9-10"
+     ]
+    }
+   ]
   }
  ]
 }

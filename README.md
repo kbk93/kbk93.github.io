@@ -328,7 +328,7 @@ puis reconstruire (`build/build.py` ou « Reconstruire » dans Manage). L'arabe 
 ## Literature (/literature/, dans Read)
 
 `/literature/` est une bibliothèque de grands romans, rangée en trois niveaux :
-une carte par pays (petit drapeau dans le coin : Littérature russe, Littérature arabe avec le drapeau panarabe),
+une carte par pays (petit drapeau dans le coin : Littérature russe, arabe avec le drapeau panarabe, américaine, française, espagnole),
 puis `/literature/<pays>/` avec une carte par écrivain (dates, courte bio), puis
 `/literature/<pays>/<écrivain>/` avec la liste de ses œuvres. Chaque roman a sa page
 `/literature/<pays>/<écrivain>/<slug>/` (les anciennes adresses `/literature/<slug>/`
@@ -350,7 +350,7 @@ Les livres sont dans `build/data/literature.json` : une « étagère » par pays
 EN / FR / AR, année, article Wikipédia, liste des parties : `P3` partie 3, `B5`
 livre 5, `C7` chapitre 7, `C1-4` chapitres 1 à 4, `V1P2` tome 1 partie 2, `E`
 épilogue, ou un nom en trois langues). Champs facultatifs : `flag` peut être `{"stripes": [...], "triangle": "#…"}`
-(triangle côté hampe) ; `life_t` (dates en 3 langues, ex. « né en 1973 ») ; pour un
+(triangle côté hampe), `"vertical": true` (bandes côte à côte, France) ou `"canton": "#…"` (coin étoilé, États-Unis) ; `life_t` (dates en 3 langues, ex. « né en 1973 ») ; pour un
 livre `when` (date en 3 langues, ex. « vers 750 ») et `kind` (genre donné à l'IA :
 « book of fables », « collection of tales »… ; par défaut « novel ») ; pour une étagère
 `hint` (ce que l'IA doit expliquer au lecteur : formes des noms, coutumes ; par défaut

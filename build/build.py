@@ -629,7 +629,7 @@ def main():
         "videos": ("/videos/", "Videos", f"Karim's YouTube videos, made with AI. Watch them right here. {len(videos)} videos so far.", "Watch the videos"),
         "inspirations": ("/arts/inspirations/", "Inspirations", f"Not Karim's work: images found online that inspire him, in {len(INSPIRATIONS)} categories. {n_insp} images so far.", "See the inspirations"),
         "articles": ("/articles/", "Articles", f"Articles on society, history, IT, politics, money and Islam, written by AI from Karim's ideas. {n_posts} articles so far.", "Read the articles"),
-        "literature": ("/literature/", "Literature", f"Great novels told as easy, detailed stories, part after part, with a read-aloud button. {n_books} books so far, Russian and Arabic, sorted by country and writer.", "Open the library"),
+        "literature": ("/literature/", "Literature", f"Great novels told as easy, detailed stories, part after part, with a read-aloud button. {n_books} books so far, Russian, Arabic, American, French and Spanish, sorted by country and writer.", "Open the library"),
         "time-map": ("/read/time-map/", "Time map", "Civilisations and empires on one map, from 10,000 BC to 2010. Pick a year, touch a place, read its history.", "Open the map"),
         "news": ("/news/", "News", f"Live headlines on politics, tech and more, from {sum(len(f) for *_, f in NEWS)} news sites.", "Read the news"),
         "random": ("/random/", "Random", "A beautiful image or artwork, videos, a headline, an article, and something scary after dark. New picks every 5 minutes.", "Try your luck"),
@@ -1158,9 +1158,16 @@ def main():
         # (flag emojis don't show on Windows).
         # A dict adds a triangle at the hoist, e.g. the pan-Arab flag.
         tri = colors.get("triangle") if isinstance(colors, dict) else None
+        # "vertical": stripes side by side (France); "canton": blue corner with stars (United States).
+        vertical = isinstance(colors, dict) and colors.get("vertical")
+        canton = colors.get("canton") if isinstance(colors, dict) else None
         colors = colors["stripes"] if isinstance(colors, dict) else colors
-        h = 20 / len(colors)
-        rects = "".join(f'<rect y="{i * h:g}" width="30" height="{h:g}" fill="{c}"/>' for i, c in enumerate(colors))
+        h = (30 if vertical else 20) / len(colors)
+        rects = "".join(f'<rect x="{i * h:g}" width="{h:g}" height="20" fill="{c}"/>' if vertical else
+                        f'<rect y="{i * h:g}" width="30" height="{h:g}" fill="{c}"/>' for i, c in enumerate(colors))
+        if canton:
+            rects += f'<rect width="13" height="10.77" fill="{canton}"/>' + "".join(
+                f'<circle cx="{x:g}" cy="{y:g}" r=".7" fill="#fff"/>' for y in (2, 5.4, 8.8) for x in (2, 5, 8, 11))
         if tri:
             rects += f'<path d="M0 0L13 10L0 20Z" fill="{tri}"/>'
         return f'<svg class="lit-flag" viewBox="0 0 30 20" width="30" height="20" aria-hidden="true">{rects}</svg>'
@@ -1178,7 +1185,11 @@ def main():
         return '<p class="eyebrow lit-path">' + " · ".join(out) + "</p>"
 
     def n_word(n, en, fr, ar):
-        return (f"{n} {en}{'s' if n > 1 else ''}", f"{n} {fr}{'s' if n > 1 else ''}", f"{n} {ar}")
+        # Arabic: one, two, 3 to 10, then 11 and more
+        one, two, many = {"كتب": ("كتاب واحد", "كتابان", "كتابًا"), "كتّاب": ("كاتب واحد", "كاتبان", "كاتبًا"),
+                          "أقسام": ("قسم واحد", "قسمان", "قسمًا")}[ar]
+        ar_n = one if n == 1 else two if n == 2 else f"{n} {ar if n <= 10 else many}"
+        return (f"{n} {en}{'s' if n > 1 else ''}", f"{n} {fr}{'s' if n > 1 else ''}", ar_n)
 
     LIT_TAIL = "Great novels told as easy, detailed stories, part after part, with a read-aloud button."
 
@@ -1197,7 +1208,7 @@ def main():
                    "De grands romans qui se lisent comme un livre, rangés par pays, puis par écrivain. Chacun est raconté partie après partie, en détail, comme une seule histoire facile à suivre, avec un bouton pour l’écouter.",
                    "روايات عظيمة تُقرأ ككتاب، مرتّبة حسب البلد ثم حسب الكاتب. كل رواية تُروى قسمًا بعد قسم، بالتفصيل، كحكاية واحدة سهلة، مع زرّ للاستماع إليها.", dir_=True)}</p></div></header>
 <div class="themes">{countries}</div>
-</div>""", "literature", LIT_TAIL + " Sorted by country and writer: Dostoevsky, Tolstoy, Mahfouz, Kanafani, Gibran and more.", back=True)
+</div>""", "literature", LIT_TAIL + " Sorted by country and writer: Dostoevsky, Tolstoy, Mahfouz, Kanafani, Hugo, Twain, Cervantes and more.", back=True)
 
     def book_url(sh, b):
         return f'/literature/{sh["slug"]}/{b["author_slug"]}/{b["slug"]}/'
