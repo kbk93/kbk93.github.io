@@ -29,7 +29,7 @@
     desk: ['Desktop', 'Bureau', 'سطح المكتب'], home: ['Home', 'Accueil', 'الرئيسية'], deen: ['و الحمد لله', 'و الحمد لله', 'و الحمد لله'],
     back: ['Back', 'Précédent', 'السابق'], fwd: ['Forward', 'Suivant', 'التالي'], again: ['Reload', 'Actualiser', 'تحديث'],
     min: ['Minimise', 'Réduire', 'تصغير'], max: ['Maximise', 'Agrandir', 'تكبير'], close: ['Close', 'Fermer', 'إغلاق'],
-    museum: ['Museum', 'Museum', 'المتحف'], artworks: ['Artworks', 'Œuvres', 'أعمال فنية'], caricatures: ['Caricatures', 'Caricatures', 'كاريكاتير'], videos: ['Videos', 'Vidéos', 'فيديوهات'],
+    museum: ['Museum', 'Museum', 'المتحف'], artworks: ['Artworks', 'Œuvres', 'أعمال فنية'], caricatures: ['Caricatures', 'Caricatures', 'كاريكاتير'], videos: ['My videos', 'Mes vidéos', 'فيديوهاتي'],
     inspirations: ['Inspirations', 'Inspirations', 'إلهام'], articles: ['Articles', 'Articles', 'مقالات'], literature: ['Literature', 'Littérature', 'أدب'],
     news: ['News', 'Actualités', 'أخبار'], random: ['Random', 'Au hasard', 'عشوائي'], play: ['Play!', 'Jouer !', 'العب!'],
     lisicafe: ['Lisicafé', 'Lisicafé', 'Lisicafé'], 'with-them': ['With them', 'Avec eux', 'معهم'], 'press-review': ['Press review', 'Revue de presse', 'جولة الصحافة'], teaching: ['Teaching', 'Cours', 'دروس'],

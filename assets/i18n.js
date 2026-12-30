@@ -28,7 +28,7 @@
     ['Karim\'s corner', 'Le coin de Karim', 'ركن كريم'],
     // themes, sections, categories
     ['Arts', 'Arts', 'فنون'], ['Read', 'Lire', 'اقرأ'], ['Fun', 'Détente', 'ترفيه'], ['Services', 'Services', 'خدمات'], ['Home', 'Accueil', 'الرئيسية'],
-    ['Artworks', 'Œuvres', 'أعمال فنية'], ['Caricatures', 'Caricatures', 'كاريكاتير'], ['Inspirations', 'Inspirations', 'إلهام'], ['Videos', 'Vidéos', 'فيديوهات'],
+    ['Artworks', 'Œuvres', 'أعمال فنية'], ['Caricatures', 'Caricatures', 'كاريكاتير'], ['Inspirations', 'Inspirations', 'إلهام'], ['Videos', 'Vidéos', 'فيديوهات'], ['My videos', 'Mes vidéos', 'فيديوهاتي'],
     ['Articles', 'Articles', 'مقالات'], ['Literature', 'Littérature', 'أدب'], ['News', 'Actualités', 'أخبار'], ['Links', 'Liens', 'روابط'], ['Time map', 'Carte du temps', 'خريطة الزمن'],
     ['Museum', 'Museum', 'المتحف'], ['Enter the museum', 'Entrer au musée', 'ادخل المتحف'],
     ['Karim\'s artworks framed and hung in the rooms of a museum, one room per collection, and his caricatures as press clippings.', 'Les œuvres de Karim, encadrées et accrochées dans les salles d\'un musée, une salle par collection, et ses caricatures en coupures de presse.', 'أعمال كريم مؤطّرة ومعلّقة في قاعات متحف، قاعة لكل مجموعة، ورسومه الكاريكاتيرية في قصاصات صحفية.'],

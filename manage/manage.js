@@ -316,7 +316,7 @@
   function regenVideos(videos, pages) {
     var n = videos.length;
     pages['videos/index.html'] = soft(setBlock(pages['videos/index.html'], '<div class="videos">', videos.map(videoCard).join('')),
-      /<p class="eyebrow">Videos[^<]*<\/p>/, '<p class="eyebrow">Videos' + (n > 1 ? ' · ' + n + ' videos' : '') + '</p>');
+      /<p class="eyebrow">(?:My v|V)ideos[^<]*<\/p>/, '<p class="eyebrow">My videos' + (n > 1 ? ' · ' + n + ' videos' : '') + '</p>');
     pages['arts/index.html'] = soft(pages['arts/index.html'], /\d+ videos so far/, n + ' videos so far');
   }
 
