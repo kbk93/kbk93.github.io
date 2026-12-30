@@ -138,6 +138,15 @@ lues dans `structure.json` et `categories.json`, les vraies pages s'ouvrent dans
 changent pas. Aucune image ni aucun son stocké : tout est dessiné en code. Lien direct :
 `/random/back-then/#xp` (95, 98, xp, vista, 81, 10, lin, ios).
 
+## Decades (dans Random)
+
+`/random/decades/` : le site entier redessiné comme en 1920 (programme de théâtre Art déco), 1960 (affiche suisse) ou 1990
+(page perso en tableaux) (`assets/decades.js`, `decades.css`). Rien à entretenir : thèmes et phrases lus sur l'accueil,
+sections dans `structure.json`, images dans `galleries.json`, articles dans `posts.json`, le tout dans le navigateur du
+visiteur. Les sections ouvrent les vraies pages, habillées par `SKIN` ; leurs fichiers ne changent pas. Aucune image
+stockée : ornements en code, polices de Google Fonts. Lien direct : `/random/decades/#1920`, ou avec une page : `#1960/articles/`.
+Pas montrés sur ces accueils : Inspirations, Junk, Intimate et les thèmes à cadenas.
+
 ## Museum (dans Arts)
 
 `/arts/museum/` : une salle par collection d'Arts, chaque œuvre encadrée avec son cartel (titre, style, année, thème), et

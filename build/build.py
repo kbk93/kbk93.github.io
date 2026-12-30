@@ -35,6 +35,7 @@ CLOCKS_V = hashlib.md5(open(os.path.join(ROOT, "assets", "clocks.js"), "rb").rea
 WATCH_V = hashlib.md5(open(os.path.join(ROOT, "assets", "watch.js"), "rb").read()).hexdigest()[:8]
 BT_JS_V = hashlib.md5(open(os.path.join(ROOT, "assets", "backthen.js"), "rb").read()).hexdigest()[:8]
 BT_CSS_V = hashlib.md5(open(os.path.join(ROOT, "assets", "backthen.css"), "rb").read()).hexdigest()[:8]
+DK_V = {f: hashlib.md5(open(os.path.join(ROOT, "assets", f), "rb").read()).hexdigest()[:8] for f in ("decades.js", "decades.css")}
 TM_V = {f: hashlib.md5(open(os.path.join(ROOT, "assets", f), "rb").read()).hexdigest()[:8] for f in ("timemap.js", "timemap-data.js", "timemap.css")}
 PR_V = {f: hashlib.md5(open(os.path.join(ROOT, "assets", f), "rb").read()).hexdigest()[:8] for f in ("press-review.js", "press-review.css")}
 MZ_V = {f: hashlib.md5(open(os.path.join(ROOT, "assets", f), "rb").read()).hexdigest()[:8] for f in ("museum.js", "museum.css")}
@@ -176,6 +177,12 @@ BT_SYSTEMS = [("95", "Windows 95", 1995), ("98", "Windows 98", 1998), ("xp", "Wi
 BT_LEAD = ("The whole site, as it would have looked on an old computer. Pick a system and it starts.",
            "Le site entier, comme il aurait été sur un vieil ordinateur. Choisis un système et il démarre.",
            "الموقع كله كما كان سيبدو على حاسوب قديم. اختر نظامًا فيبدأ التشغيل.")
+
+# Decades, in Random (assets/decades.js, decades.css): the whole site redesigned as in another decade
+DK_NAME = ("Decades", "Décennies", "عقود")
+DK_LEAD = ("The whole site, redesigned as in the 1920s, the 1960s or the 1990s. Pick a decade.",
+           "Le site entier, redessiné comme dans les années 1920, 1960 ou 1990. Choisis une décennie.",
+           "الموقع كله بتصميم العشرينيات أو الستينيات أو التسعينيات. اختر عقدًا.")
 
 # Time map, in Read (assets/timemap.js, timemap-data.js, timemap.css)
 TM_LEAD = ("Pick a year or an era, touch a place, and read who lived there and what became of them.",
@@ -1445,6 +1452,9 @@ def main():
 <section class="rnd-then"><div><h2><a href="/random/back-then/"><span{tr("Back then", "Back then", "Back then")}</span></a></h2>
 <p{tr(*BT_LEAD, dir_=True)}</p></div>
 <a class="btn" href="/random/back-then/"><span{tr("Pick a system", "Choisir un système", "اختر نظامًا")}</span></a></section>
+<section class="rnd-then"><div><h2><a href="/random/decades/"><span{tr(*DK_NAME)}</span></a></h2>
+<p{tr(*DK_LEAD, dir_=True)}</p></div>
+<a class="btn" href="/random/decades/"><span{tr("Pick a decade", "Choisir une décennie", "اختر عقدًا")}</span></a></section>
 {you_html}
 <div class="rnd-clock" id="random" data-feeds="{e(feeds)}">
 <span>Draw <b id="rnd-draw">…</b></span>
@@ -1511,6 +1521,18 @@ def main():
 <p class="bt-note"{tr("To come back to today: Start › Shut down.", "Pour revenir à aujourd’hui : Démarrer › Arrêter.", "للعودة إلى اليوم: ابدأ ‹ إيقاف التشغيل.", dir_=True)}</p>
 </div>
 <script src="/assets/backthen.js?v={BT_JS_V}" defer></script>""", "random", BT_LEAD[0])
+
+    # Decades (in Random): three layouts filled in the visitor's browser from the site's own data.
+    page("random/decades", DK_NAME[0], f"""<link rel="stylesheet" href="/assets/decades.css?v={DK_V["decades.css"]}">
+<div class="wrap">
+<p class="eyebrow"><a href="/random/">Random</a> · <span translate="no">1920 – 1960 – 1990</span></p>
+<h1><span{tr(*DK_NAME)}</span></h1>
+<p class="lead"{tr(*DK_LEAD, dir_=True)}</p>
+<div class="dk-pick" translate="no">
+{"".join(f'<a href="#19{d}0"><span class="dk-mini d{d}0" aria-hidden="true"><i></i><i></i><i></i></span>19{d}0</a>' for d in (2, 6, 9))}
+</div>
+</div>
+<script src="/assets/decades.js?v={DK_V["decades.js"]}" defer></script>""", "random", DK_LEAD[0])
 
     # Time map (in Learn): maps and articles are read live in the visitor's browser.
     page("learn/time-map", "Time map", f"""<link rel="stylesheet" href="/assets/timemap.css?v={TM_V["timemap.css"]}">
