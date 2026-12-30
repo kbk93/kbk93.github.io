@@ -209,6 +209,7 @@
             <div class="cats">
               <label><input type="radio" name="nhub" value="arts" checked><span>Arts</span></label>
               <label><input type="radio" name="nhub" value="read"><span>Read</span></label>
+              <label><input type="radio" name="nhub" value="learn"><span>Learn</span></label>
               <label><input type="radio" name="nhub" value="fun"><span>Fun</span></label>
               <label><input type="radio" name="nhub" value="services"><span>Services</span></label>
             </div>
@@ -836,7 +837,7 @@
     $('newBtn').textContent = 'Créer ' + NWORD[k];
     $('nHint').textContent = nReturn === 'images' ? 'Ensuite tu reviens aux images, avec ' + NWORD[k] + ' déjà choisi' + (k === 'car' ? '' : 'e') + '.'
       : nReturn === 'article' ? 'Ensuite tu reviens à ton article, avec la catégorie déjà choisie.'
-      : page ? 'La page aura sa carte dans le thème ' + { arts: 'Arts', read: 'Read', fun: 'Fun', services: 'Services' }[nHub()] + ', et le thème la montre aussi sur l’accueil.'
+      : page ? 'La page aura sa carte dans le thème ' + { arts: 'Arts', read: 'Read', learn: 'Learn', fun: 'Fun', services: 'Services' }[nHub()] + ', et le thème la montre aussi sur l’accueil.'
       : 'Elle apparaît tout de suite sur le site, vide (« Coming soon »), jusqu’à ce que tu publies dedans.';
   }
   Array.prototype.forEach.call(document.querySelectorAll('input[name=nkind], input[name=nhub]'), function (r) { r.addEventListener('change', nUpdate); });
@@ -1219,9 +1220,9 @@
 })();
 </script>
 <script>try { localStorage.setItem('kbk-owner', '1'); } catch (e) {}</script>
-<script src="/manage/manage.js?v=18"></script>
+<script src="/manage/manage.js?v=19"></script>
 <script src="/manage/links.js?v=3"></script>
-<script src="/manage/studio.js?v=7"></script>
+<script src="/manage/studio.js?v=8"></script>
 <script src="/manage/app.js?v=3"></script>
 </body>
 </html>

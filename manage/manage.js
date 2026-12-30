@@ -36,7 +36,7 @@
   var BCATS = [['social', 'Social'], ['history', 'History'], ['it', 'IT'], ['politics', 'Politics'],
     ['architecture', 'Architecture'], ['financial', 'Financial'], ['islam', 'Islam'], ['misc', 'Misc']];
   var PAGES = [];   // free pages: { slug, hub, title, summary }
-  var HUBS = { arts: ['Arts', 'Arts', 'فنون'], read: ['Read', 'Lire', 'اقرأ'], fun: ['Fun', 'Détente', 'ترفيه'], services: ['Services', 'Services', 'خدمات'] };
+  var HUBS = { arts: ['Arts', 'Arts', 'فنون'], read: ['Read', 'Lire', 'اقرأ'], learn: ['Learn', 'Apprendre', 'تعلّم'], fun: ['Fun', 'Détente', 'ترفيه'], services: ['Services', 'Services', 'خدمات'] };
   var SECTIONS = { blog: { path: 'articles', img: '' }, deen: { path: 'alhamdulillah', img: '/uploads/deen/frame.jpg' } };
   var DEEN_NAME = 'و الحمد لله';
 

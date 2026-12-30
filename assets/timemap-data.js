@@ -1,4 +1,4 @@
-// Time map (/read/time-map/): the words. No border is stored here: the maps are read
+// Time map (/learn/time-map/): the words. No border is stored here: the maps are read
 // live by assets/timemap.js from the open project historical-basemaps (André Ourednik).
 window.TIMEMAP = {
 // Map years, with the story of the moment in three languages: year | EN | FR | AR

@@ -106,8 +106,8 @@
     // Karim's own visits (his browsers are marked when he opens /manage/ or /stats/#karim)
     if (OWNER) {
       var sec = location.pathname.split('/')[1] || 'home';
-      var HUB = { arts: 'arts', caricatures: 'arts', videos: 'arts', read: 'read', articles: 'read', literature: 'read', news: 'read',
-        fun: 'fun', random: 'fun', play: 'fun', lisicafe: 'fun', 'with-them': 'fun', services: 'services', teaching: 'services', 'talk-now': 'services',
+      var HUB = { arts: 'arts', caricatures: 'arts', videos: 'arts', read: 'read', articles: 'read', literature: 'read', news: 'read', learn: 'learn', teaching: 'learn',
+        fun: 'fun', random: 'fun', play: 'fun', lisicafe: 'fun', 'with-them': 'fun', services: 'services', 'talk-now': 'services',
         shopping: 'services', 'web-design': 'services', stats: 'services', alhamdulillah: 'deen', home: 'home' };
       hit('own.pv.all'); hit('own.pv.y.' + t.y); hit('own.pv.m.' + t.m); hit('own.pv.d.' + t.d); hit('own.sec.' + (HUB[sec] || 'other'));
     }

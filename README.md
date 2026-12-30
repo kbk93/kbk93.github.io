@@ -165,14 +165,19 @@ manque : l'article suivant prend la place. Source et lien sous chaque article. T
 générale et une barre par article (vrai pourcentage). Ajouter une source : une ligne dans `TOPICS`. La page vérifie seule
 qu'elle est à jour. Elle a remplacé Draw It (dessins générés, abandonné le 29 déc. 2026) ; les anciennes adresses dans Détente y renvoient.
 
-## Time map (dans Read)
+## Learn (/learn/)
 
-`/read/time-map/` : une carte du monde de 10 000 av. J.-C. à 2010 (`assets/timemap.js`, `timemap-data.js`,
+Thème créé le 30 déc. 2026 : Time map (venue de Read ; `/read/time-map/` y renvoie, année comprise) et Teaching (venue de
+Services, même adresse). Une page de plus : la déplacer dans Manage › Site › Menu et structure, ou créer une page dans Learn.
+
+## Time map (dans Learn)
+
+`/learn/time-map/` : une carte du monde de 10 000 av. J.-C. à 2010 (`assets/timemap.js`, `timemap-data.js`,
 `timemap.css`). Rien à entretenir et aucune carte stockée ici : les frontières sont lues en direct dans le projet
 libre historical-basemaps (André Ourednik, GPL-3.0), à une version figée (`SHA`), les articles sur Wikipédia dans
 la langue choisie. Le navigateur du visiteur garde les cartes déjà vues. `timemap-data.js` contient les mots :
 une petite histoire par carte, les noms en trois langues, et les erreurs de la source corrigées (`fixes`, `under`).
-Lien direct : `/read/time-map/#1200` ou `#-500`.
+Lien direct : `/learn/time-map/#1200` ou `#-500`.
 
 ## Ordre des catégories
 
@@ -226,7 +231,7 @@ reviennent à la publication avec la nouvelle catégorie déjà choisie.
 
 Une page libre a un titre, une phrase pour sa carte, une image facultative et un
 texte (même mise en forme que les articles). Elle vit à `/<thème>/<slug>/`
-(Arts, Read, Fun ou Services), avec sa carte dans la page du thème et son nom sur
+(Arts, Read, Learn, Fun ou Services), avec sa carte dans la page du thème et son nom sur
 la carte du thème à l'accueil. Texte : `build/data/pages/<slug>.html` (et `.md`).
 
 Modifier › « Catégories » supprime une catégorie vide, et modifie ou supprime
@@ -573,7 +578,7 @@ chacun.
 Visites de Karim : `manage/index.html` marque le navigateur (`kbk-owner` dans le
 localStorage) ; on peut aussi ouvrir `/stats/#karim` sur un autre appareil (`#notkarim`
 pour retirer la marque). Sur ces navigateurs, `assets/hits.js` ajoute `own.pv.*` et
-`own.sec.<partie>` (home, arts, read, fun, services, deen, other). Ses visites restent
+`own.sec.<partie>` (home, arts, read, learn, fun, services, deen, other). Ses visites restent
 aussi comptées dans les totaux publics ; la page montre sa part.
 
 ### Stockage GitHub (sur /stats/)

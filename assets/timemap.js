@@ -1,4 +1,4 @@
-// Time map (/read/time-map/, in Read): the world's borders and civilisations, year by year.
+// Time map (/learn/time-map/, in Learn): the world's borders and civilisations, year by year.
 // Nothing is stored in the repo: the maps are read live from the open project
 // historical-basemaps (one fixed version, so they cannot change or break the page), the
 // articles from Wikipedia in the chosen language. Words and corrections: timemap-data.js.

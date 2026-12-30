@@ -27,7 +27,7 @@
     ['Al Jazeera', 'Al Jazeera', 'الجزيرة'], ['Al Mayadeen', 'Al Mayadeen', 'الميادين'], ['Tunis', 'Tunis', 'تونس'], ['Tunisia', 'Tunisie', 'تونس'],
     ['Karim\'s corner', 'Le coin de Karim', 'ركن كريم'],
     // themes, sections, categories
-    ['Arts', 'Arts', 'فنون'], ['Read', 'Lire', 'اقرأ'], ['Fun', 'Détente', 'ترفيه'], ['Services', 'Services', 'خدمات'], ['Home', 'Accueil', 'الرئيسية'],
+    ['Arts', 'Arts', 'فنون'], ['Read', 'Lire', 'اقرأ'], ['Learn', 'Apprendre', 'تعلّم'], ['Fun', 'Détente', 'ترفيه'], ['Services', 'Services', 'خدمات'], ['Home', 'Accueil', 'الرئيسية'],
     ['Artworks', 'Œuvres', 'أعمال فنية'], ['Caricatures', 'Caricatures', 'كاريكاتير'], ['Inspirations', 'Inspirations', 'إلهام'], ['Videos', 'Vidéos', 'فيديوهات'], ['My videos', 'Mes vidéos', 'فيديوهاتي'],
     ['Articles', 'Articles', 'مقالات'], ['Literature', 'Littérature', 'أدب'], ['News', 'Actualités', 'أخبار'], ['Links', 'Liens', 'روابط'], ['Time map', 'Carte du temps', 'خريطة الزمن'],
     ['Museum', 'Museum', 'المتحف'], ['Enter the museum', 'Entrer au musée', 'ادخل المتحف'],
@@ -45,7 +45,7 @@
     ['Retro posters', 'Affiches rétro', 'ملصقات قديمة الطراز'], ['Classics revisited', 'Classiques revisités', 'كلاسيكيات بروح جديدة'], ['Abstract', 'Abstrait', 'تجريد'], ['Sketches', 'Croquis', 'رسوم سريعة'],
     ['Archidiary', 'Archidiary', 'يوميات معماري'], ['Cards', 'Cartes', 'بطاقات'], ['Cards.', 'Des cartes.', 'بطاقات.'], ['Collections', 'Collections', 'مجموعات'],
     // buttons
-    ['Open', 'Ouvrir', 'افتح'], ['Open Arts', 'Voir les arts', 'ادخل إلى الفنون'], ['Start reading', 'Commencer à lire', 'ابدأ القراءة'], ['Have fun', 'S\'amuser', 'استمتع'], ['See the services', 'Voir les services', 'شاهد الخدمات'],
+    ['Open', 'Ouvrir', 'افتح'], ['Open Arts', 'Voir les arts', 'ادخل إلى الفنون'], ['Start reading', 'Commencer à lire', 'ابدأ القراءة'], ['Start learning', 'Commencer à apprendre', 'ابدأ التعلّم'], ['Have fun', 'S\'amuser', 'استمتع'], ['See the services', 'Voir les services', 'شاهد الخدمات'],
     ['See the caricatures', 'Voir les caricatures', 'شاهد الكاريكاتير'], ['See the inspirations', 'Voir les inspirations', 'شاهد الإلهام'], ['See the collections', 'Voir les collections', 'شاهد المجموعات'],
     ['Watch the videos', 'Regarder les vidéos', 'شاهد الفيديوهات'], ['Open the map', 'Ouvrir la carte', 'افتح الخريطة'], ['Read the articles', 'Lire les articles', 'اقرأ المقالات'], ['Open the library', 'Ouvrir la bibliothèque', 'افتح المكتبة'],
     ['Read the news', 'Lire les actualités', 'اقرأ الأخبار'], ['Sit down', 'S\'asseoir', 'تفضّل بالجلوس'], ['Watch', 'Regarder', 'شاهد'], ['Pick a game', 'Choisir un jeu', 'اختر لعبة'], ['Try your luck', 'Tenter sa chance', 'جرّب حظك'],
@@ -69,7 +69,11 @@
     ['Articles written by AI from Karim\'s ideas, great novels told as stories, and live headlines from around the world.', 'Des articles écrits par IA à partir des idées de Karim, de grands romans racontés comme des histoires et les titres de l\'actualité mondiale en direct.', 'مقالات كتبها الذكاء الاصطناعي من أفكار كريم، وروايات عظيمة تُروى كحكايات، وعناوين مباشرة من أنحاء العالم.'],
     ['Writing about our deen, a tafsir of the Quran and the Quran told as a story, as a thank-you to Allah for His mercy.', 'Des écrits sur notre religion, un tafsir du Coran et le Coran raconté comme une histoire, en remerciement à Allah pour Sa miséricorde.', 'كتابات عن ديننا، وتفسير للقرآن، والقرآن حكاية، شكرًا لله على رحمته.'],
     ['A surprise every # minutes, games to play, the Lisicafé videos and a café table to chat at, right on the page.', 'Une surprise toutes les {0} minutes, des jeux, les vidéos de Lisicafé et une table de café pour discuter, directement sur la page.', 'مفاجأة كل {0} دقائق، وألعاب، وفيديوهات Lisicafé، وطاولة مقهى للدردشة، كل ذلك في الصفحة نفسها.'],
-    ['Online software lessons with Karim, free AI chat, a search across Tunisian online shops, websites built from scratch, and the site\'s live stats.', 'Des cours de logiciels en ligne avec Karim, une discussion gratuite avec une IA, une recherche dans les boutiques en ligne tunisiennes, des sites web créés de zéro et les statistiques du site en direct.', 'دروس برمجيات عبر الإنترنت مع كريم، ودردشة مجانية مع الذكاء الاصطناعي، وبحث في المتاجر التونسية على الإنترنت، ومواقع تُبنى من الصفر، وإحصائيات الموقع المباشرة.'],
+    ['Free AI chat, a search across Tunisian online shops, websites built from scratch, and the site\'s live stats.', 'Une discussion gratuite avec une IA, une recherche dans les boutiques en ligne tunisiennes, des sites web créés de zéro et les statistiques du site en direct.', 'دردشة مجانية مع الذكاء الاصطناعي، وبحث في المتاجر التونسية على الإنترنت، ومواقع تُبنى من الصفر، وإحصائيات الموقع المباشرة.'],
+    ['Civilisations and empires on one map, from # BC to #.', 'Les civilisations et les empires sur une seule carte, de {0} av. J.-C. à {1}.', 'الحضارات والإمبراطوريات على خريطة واحدة، من {0} ق.م إلى {1}.'],
+    ['Pick a year, touch a place, read its history.', 'Choisis une année, touche un lieu, lis son histoire.', 'اختر سنة، والمس مكانًا، واقرأ تاريخه.'],
+    ['Online lessons by video call with Karim, an architect: Revit, SketchUp, AutoCAD and Photoshop.', 'Des cours en ligne, par appel vidéo, avec Karim, architecte : Revit, SketchUp, AutoCAD et Photoshop.', 'دروس عبر الإنترنت بمكالمة فيديو مع كريم، المهندس المعماري: Revit وSketchUp وAutoCAD وPhotoshop.'],
+    ['The history of the world on one map, and online software lessons with Karim, an architect.', 'L\'histoire du monde sur une seule carte, et des cours de logiciels en ligne avec Karim, architecte.', 'تاريخ العالم على خريطة واحدة، ودروس في البرمجيات عبر الإنترنت مع كريم، المهندس المعماري.'],
     ['Content is in English; the EN / FR / عربي buttons at the top translate the page.', 'Les boutons EN / FR / عربي en haut changent la langue de la page.', 'أزرار EN / FR / عربي في الأعلى تغيّر لغة الصفحة.'],
     // games, lessons, clocks
     ['Chess', 'Échecs', 'شطرنج'], ['Tic-tac-toe', 'Morpion', 'إكس أو'], ['Pool', 'Billard', 'بلياردو'], ['Penalties', 'Tirs au but', 'ركلات الترجيح'], ['Your choice', 'À toi de choisir', 'اختيارك'],

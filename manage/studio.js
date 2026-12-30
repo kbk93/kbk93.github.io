@@ -466,7 +466,7 @@
             }
           });
           // themes left empty are not in the snapshot: bring them back, empty
-          ['arts', 'read', 'fun', 'services'].forEach(function (s) {
+          ['arts', 'read', 'learn', 'fun', 'services'].forEach(function (s) {
             if (!hubs.some(function (x) { return x.slug === s; })) hubs.push({ slug: s, name: [s.charAt(0).toUpperCase() + s.slice(1)], secs: [] });
           });
           S.site.struct = { hubs: hubs, removed: st.removed.slice(), titles: titles, dirty: false };
@@ -582,7 +582,7 @@
     return crumbs([['Design', '']]) +
       '<p class="sub">Change l’allure de tout le site. L’aperçu suit tes réglages en direct ; rien n’est en ligne avant « Enregistrer ».</p>' +
       '<div class="pframe small"><iframe id="df" title="Aperçu"></iframe></div>' +
-      '<div class="row" style="margin-top:8px"><select id="dPage">' + [['index.html', 'Accueil'], ['arts/index.html', 'Arts'], ['caricatures/index.html', 'Caricatures'], ['articles/index.html', 'Articles'], ['read/index.html', 'Read'], ['about/index.html', 'About']].map(function (o) {
+      '<div class="row" style="margin-top:8px"><select id="dPage">' + [['index.html', 'Accueil'], ['arts/index.html', 'Arts'], ['caricatures/index.html', 'Caricatures'], ['articles/index.html', 'Articles'], ['read/index.html', 'Read'], ['learn/index.html', 'Learn'], ['about/index.html', 'About']].map(function (o) {
         return '<option value="' + o[0] + '"' + (D.page === o[0] ? ' selected' : '') + '>Aperçu : ' + o[1] + '</option>';
       }).join('') + '</select></div>' +
       '<div class="box"><p class="group">Couleurs</p><div class="colors">' + VARS.map(function (v) {

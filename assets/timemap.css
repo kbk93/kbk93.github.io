@@ -1,4 +1,4 @@
-/* Time map (/read/time-map/) */
+/* Time map (/learn/time-map/) */
 .tm { margin: 26px 0 0; }
 .tm-chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 10px; scrollbar-width: none; }
 .tm-chips::-webkit-scrollbar { display: none; }

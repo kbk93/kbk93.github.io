@@ -486,7 +486,7 @@
     function go() { if (over) return; over = true; clearTimeout(tm); b.remove(); if (my === gen) done(); }
     if (os === 'lin') {
       b.className += ' log';
-      ['Starting Linux', 'Mounting /arts', 'Mounting /read', 'Mounting /fun', 'Mounting /services', 'Setting the clock: Africa/Tunis', 'Loading caricatures', 'Loading articles', 'Starting desktop'].forEach(function (s, i) {
+      ['Starting Linux', 'Mounting /arts', 'Mounting /read', 'Mounting /learn', 'Mounting /fun', 'Mounting /services', 'Setting the clock: Africa/Tunis', 'Loading caricatures', 'Loading articles', 'Starting desktop'].forEach(function (s, i) {
         setTimeout(function () { var p = el('div'); p.innerHTML = '[ <em>OK</em> ] ' + s; b.appendChild(p); }, i * 190);
       });
     } else {

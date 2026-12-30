@@ -25,10 +25,21 @@
    "secs": [
     "articles",
     "literature",
-    "time-map",
     "news",
     "press-review",
     "page:links"
+   ]
+  },
+  {
+   "slug": "learn",
+   "name": [
+    "Learn",
+    "Apprendre",
+    "تعلّم"
+   ],
+   "secs": [
+    "time-map",
+    "teaching"
    ]
   },
   {
@@ -53,7 +64,6 @@
     "خدمات"
    ],
    "secs": [
-    "teaching",
     "talk-now",
     "shopping",
     "web-design",
@@ -92,7 +102,7 @@
   "inspirations": "/arts/inspirations/",
   "articles": "/articles/",
   "literature": "/literature/",
-  "time-map": "/read/time-map/",
+  "time-map": "/learn/time-map/",
   "news": "/news/",
   "random": "/random/",
   "play": "/play/",
