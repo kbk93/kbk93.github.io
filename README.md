@@ -54,6 +54,11 @@ par demande). L'article est alors signé « AI · Ideator: Karim Ben Khalifa ».
 `posts.json` : `ai`, `me` (Karim), ou absent (signature d'avant) ; même règle dans
 `BYLINE_BY` (`build/build.py`) et `BYS` (`manage/manage.js`).
 
+## Images
+
+Toutes les images du site sont dans ce dépôt (`uploads/`, logo dans `assets/logo.jpg` et `logo-128.jpg`). Les 208 anciennes, restées
+sur benkhalifas.wordpress.com, ont été copiées ici le 30 déc. 2026 : le site ne dépend plus de WordPress.
+
 ## Publier depuis le téléphone
 
 La page privée `/manage/` (ex-`/admin/`) (non liée au menu, non indexée) permet d'ajouter des

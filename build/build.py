@@ -43,11 +43,12 @@ VISITOR_V = hashlib.md5(open(os.path.join(ROOT, "assets", "visitor.js"), "rb").r
 ONLINE_V = hashlib.md5(open(os.path.join(ROOT, "assets", "online.js"), "rb").read()).hexdigest()[:8]
 STATS_V = hashlib.md5(open(os.path.join(ROOT, "assets", "stats.js"), "rb").read()).hexdigest()[:8]
 CSS_V = hashlib.md5(open(os.path.join(ROOT, "assets", "style.css"), "rb").read()).hexdigest()[:8]
-WP = "https://benkhalifas.wordpress.com/wp-content/uploads/2026/11/"
 
 SITE = "Ben Khalifa's"
 TAGLINE = "Art, writing and web"
-LOGO = WP + "logo-ben-khalifas.jpg"
+# Logo: the big one for shared links (full address needed), the small one for the header and the tab
+LOGO = "https://benkhalifa.tn/assets/logo.jpg"
+LOGO_S = "/assets/logo-128.jpg"
 
 # Contact e-mail addresses. They never appear in clear in the pages:
 # each part is reversed and base64-encoded, and site.js rebuilds the
@@ -95,7 +96,7 @@ INSP_HOWTO = "Newest first. Tap any image to open it full screen, then swipe or 
 POLITICS = {
     "intro": ["Caricatures · Politics", "Caricatures about politics and current events."],
     "items": [{
-        "src": WP + "protesting-the-french-exception.jpg",
+        "src": "/uploads/2026/11/" + "protesting-the-french-exception.jpg",
         "alt": 'Caricature: riot police charge protesters under a banner reading "Protesting the French exception" while two international observers watch through binoculars',
         "title": "Protesting the French exception",
         "caption": "They say “democracy we are..” .. really ?",
@@ -487,7 +488,7 @@ def render(title, body, active="", description="", head=""):
 <meta property="og:title" content="{e(full_title)}">
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:image" content="{LOGO}">
-<link rel="icon" href="{LOGO}?w=64">
+<link rel="icon" href="{LOGO_S}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Amiri+Quran&family=Inter:wght@400;500;600&family=Labrada:wght@500;600&display=swap" rel="stylesheet">
@@ -496,7 +497,7 @@ def render(title, body, active="", description="", head=""):
 <body>
 {intro}<header class="site-header">
 <div class="wrap header-inner">
-<a class="brand" href="/"><i class="logo-fx"><img src="{LOGO}?w=96" alt="" width="42" height="42"></i><span>{SITE}</span></a>
+<a class="brand" href="/"><i class="logo-fx"><img src="{LOGO_S}" alt="" width="42" height="42"></i><span>{SITE}</span></a>
 <button class="menu-toggle" aria-label="Menu" aria-expanded="false"><span></span></button>
 {nav(active)}
 </div>
