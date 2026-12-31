@@ -659,6 +659,10 @@
   }
   var LNAME = { ar: 'simple, beautiful Modern Standard Arabic', en: 'English', fr: 'French' };
 
+  // Examples given to the AI, in the book's own language: with English ones it copied
+  // them as they were ("Picture une balance").
+  var TALK = { ar: '«تخيّل…»، «انظر معي…»', en: '"imagine…", "picture this…"', fr: '« imagine… », « représente-toi… »' };
+
   function ask(n, d, p, prevSt, busy) {
     var s = surahs[n - 1];
     var a0 = d.parts[p][0], a1 = d.parts[p][1];
@@ -670,8 +674,8 @@
     var words = list.length <= 3 ? '150 to 300' : '300 to 600';
     var prompt =
       'You are writing a book that tells the Quran to a 16-year-old reader as a detailed, flowing story: fun to read, lively and very easy to understand, while always respectful.\n' +
-      'Style: simple everyday words and short sentences; explain any difficult word or idea in a few simple words; make the reader see the scenes (what happens, who speaks, what they feel); you may talk to the reader directly now and then ("imagine…", "picture this…") and use a light, warm tone, but never jokes about Allah, the prophets, the angels, the Hereafter or anything sacred, no slang, no emojis.\n' +
-      'Book language: ' + LNAME[L] + ', and only that language' + (L === 'ar' ? '' : ' (always write Allah, never God or Dieu)') + '.\n' +
+      'Style: simple everyday words and short sentences; explain any difficult word or idea in a few simple words; make the reader see the scenes (what happens, who speaks, what they feel); you may talk to the reader directly now and then (' + TALK[L] + ') and use a light, warm tone, but never jokes about Allah, the prophets, the angels, the Hereafter or anything sacred, no slang, no emojis.\n' +
+      'Book language: ' + LNAME[L] + ', and only that language' + (L === 'ar' ? '' : ' (always write Allah, never God or Dieu)') + (L === 'en' ? '' : '. Not a single English word in the text') + '.\n' +
       'Surah ' + s.englishName + ' (' + s.name + ', number ' + s.number + ', ' + s.numberOfAyahs + ' ayat, ' + s.revelationType + '). ' +
       'This is part ' + (p + 1) + ' of ' + d.parts.length + ' of the surah' + (p === 0 ? ' (the beginning)' : '') + (p === d.parts.length - 1 ? ' (the end of the surah)' : '') + ': ayat ' + list[0].n + ' to ' + list[list.length - 1].n + '.\n' + before +
       'Rules:\n' +
