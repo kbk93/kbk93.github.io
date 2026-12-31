@@ -473,6 +473,11 @@ visiteur (localStorage), rien n'est stocké dans le dépôt. Adresse
 `#18` pour une sourate, `#18:30` pour commencer à la aya 30. Tout est dans
 `assets/quran-story.js`, la page est générée par `build/build.py` (`DEEN_SUBS`).
 
+Pendant l'écriture : une carte avec barre, pourcentage et temps restant (`loader()`). Les IA
+envoient leur texte d'un seul coup, sans dire où elles en sont : le pourcentage est donc estimé
+d'après la durée des passages précédents dans ce navigateur (`kbk-qs-ms`, 28 s la première
+fois) ; il ralentit vers la fin et n'affiche 100 % que quand le texte est vraiment arrivé.
+
 ## Bouton « Écouter » sur les articles
 
 Chaque article (Articles et و الحمد لله, y compris ceux publiés plus tard depuis
