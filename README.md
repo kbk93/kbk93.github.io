@@ -610,7 +610,7 @@ navigateur), le nombre d'images stockées et la place qu'il reste en images.
 ## Green watch on the home page
 
 Above the framed print: a round green watch, always there. It is drawn in code (`home_watch()` in
-`build/build.py`, no image) and `assets/watch.js` sets it on Tunis time, with the day in the chosen
+`build/build.py`, no image) and `assets/watch.js` sets it on the visitor's local time, with the day in the chosen
 language and the date on the small dial. It runs in the visitor's browser: nothing to maintain.
 
 ## The picture under the watch: two scenes

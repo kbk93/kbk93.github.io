@@ -1,5 +1,5 @@
 // Home page: the green watch above the framed print (drawn in code by home_watch() in
-// build/build.py: no image). It shows Tunis time, read from the visitor's device clock,
+// build/build.py: no image). It shows the visitor's own local time, read from their device,
 // the day in the language chosen on the site, and the date on the small dial.
 // Nothing is stored or sent, Claude is not involved.
 (function () {
@@ -11,7 +11,7 @@
     ar: ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت']
   };
   var fmt = new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Africa/Tunis', hour12: false, year: 'numeric', month: 'numeric', day: 'numeric',
+    hour12: false, calendar: 'gregory', numberingSystem: 'latn', year: 'numeric', month: 'numeric', day: 'numeric',
     hour: 'numeric', minute: 'numeric', second: 'numeric'
   });
   var day = w.querySelector('.kw-day'), num = w.querySelector('.kw-num'), small = w.querySelector('.kw-small');

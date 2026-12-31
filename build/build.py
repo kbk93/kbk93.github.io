@@ -271,7 +271,7 @@ def home_watch():
     inner = ring(60, 104, 98, lambda i: 23 <= i <= 37, "t1", 5)
     date = "".join(f'<line x1="220" y1="257" x2="220" y2="{261 if i % 3 else 264}" transform="rotate({i * 30} 220 293)" class="t2"/>' for i in range(12))
     hand = lambda c, d: f'<svg class="kw-hand {c}" viewBox="0 0 440 440" aria-hidden="true">{d}</svg>'
-    return f"""<div class="kw notranslate" id="kw" translate="no" role="img" aria-label="Watch: Tunis time">
+    return f"""<div class="kw notranslate" id="kw" translate="no" role="img" aria-label="Watch: your local time">
 <style>
 .home-side {{ min-width: 0; align-self: start; margin-top: -34px; }}
 .kw {{ position: relative; width: clamp(216px, 64vw, 264px); aspect-ratio: 1; margin: 0 auto 8px; border-radius: 50%; }}
