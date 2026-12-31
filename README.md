@@ -607,3 +607,11 @@ navigateur), le nombre d'images stockées et la place qu'il reste en images.
 Above the framed print: a round green watch, always there. It is drawn in code (`home_watch()` in
 `build/build.py`, no image) and `assets/watch.js` sets it on Tunis time, with the day in the chosen
 language and the date on the small dial. It runs in the visitor's browser: nothing to maintain.
+
+## The picture under the watch: three scenes
+
+Same frame, same ratio, in a loop (`assets/scenes.js`): the framed print (4 s), a green oil running
+through a 1970s hourglass (6 s), then trees under the current weather of Menzel Abderrahmen, in front
+of the sky of the hour (8 s), without any text. Durations: `HOLD`, at the top of the file. Drawn by the
+visitor's browser, no image. Weather: Open-Meteo, free, no key, credited on the About page (its
+licence asks for it); if it does not answer, that scene is skipped. Nothing to maintain.
