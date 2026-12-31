@@ -2,7 +2,7 @@
 // and at the same ratio:
 //   1. the framed print (the image itself), 3 s
 //   2. trees under the weather of this very moment in Menzel Abderrahmen, in front of the
-//      sky of the hour (sun, dusk, moon, stars, clouds, rain, fog, storm), 15 s. No text.
+//      sky of the hour (sun, dusk, moon, stars, clouds, rain, fog, storm), 15 s. The only text is the temperature, small, in the sky.
 // Everything is drawn by the visitor's browser: no image, no video, nothing stored on GitHub.
 // The weather comes from Open-Meteo, or from MET Norway when Open-Meteo refuses (its free limit
 // is counted per internet address, often shared on mobile networks). Both are free, no key, and
@@ -15,7 +15,7 @@
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   var LAT = 37.23, LON = 9.86, HOLD = { print: 3, sky: 15 }, SLIDE = 1.1;
-  var FRESH = 15 * 60e3, OLD = 90 * 60e3, KEY = 'kbk-sky';
+  var FRESH = 15 * 60e3, OLD = 90 * 60e3, KEY = 'kbk-sky2';
 
   function layer() {
     var c = document.createElement('canvas');
@@ -33,7 +33,7 @@
   }
 
   // ==================== Scene 2: the trees and the real sky ====================
-  var now = null;                         // the last weather received: { t, code, cloud, rain, wind, gust, dir }
+  var now = null;                         // the last weather received: { t, temp, code, cloud, rain, wind, gust, dir }
   try { now = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
   var asked = 0;
   function askWeather() {
@@ -47,10 +47,10 @@
   function json(u) { return fetch(u).then(function (r) { if (!r.ok) throw 0; return r.json(); }); }
   function openMeteo() {
     return json('https://api.open-meteo.com/v1/forecast?latitude=' + LAT + '&longitude=' + LON +
-      '&current=weather_code,cloud_cover,precipitation,wind_speed_10m,wind_gusts_10m,wind_direction_10m').then(function (j) {
+      '&current=temperature_2m,weather_code,cloud_cover,precipitation,wind_speed_10m,wind_gusts_10m,wind_direction_10m').then(function (j) {
       var c = j.current;
       if (!c || typeof c.weather_code !== 'number') throw 0;
-      return { code: c.weather_code, cloud: +c.cloud_cover || 0, rain: +c.precipitation || 0,
+      return { temp: c.temperature_2m, code: c.weather_code, cloud: +c.cloud_cover || 0, rain: +c.precipitation || 0,
         wind: +c.wind_speed_10m || 0, gust: +c.wind_gusts_10m || 0, dir: +c.wind_direction_10m || 0 };
     });
   }
@@ -66,7 +66,7 @@
       else if (/snow|sleet/.test(y)) code = [71, 73, 75][level];
       else if (/rain/.test(y)) code = [61, 63, 65][level];
       else if (/fog/.test(y)) code = 45;
-      return { code: code, cloud: +d.cloud_area_fraction || 0, rain: 0, wind: (+d.wind_speed || 0) * 3.6,
+      return { temp: d.air_temperature, code: code, cloud: +d.cloud_area_fraction || 0, rain: 0, wind: (+d.wind_speed || 0) * 3.6,
         gust: (+d.wind_speed || 0) * 3.6 * 1.5, dir: +d.wind_from_direction || 0 };
     });
   }
@@ -400,6 +400,17 @@
         var d = t - f, a = d < 0 || d > .5 ? 0 : (d < .08 ? 1 : d < .14 ? .2 : d < .2 ? .7 : (.5 - d) / .3 * .5);
         if (a) { g.fillStyle = css([232, 236, 255], a * .38); g.fillRect(0, 0, W, H); }
       });
+      // The temperature, small and light, in the free corner of the sky
+      if (typeof now.temp === 'number') {
+        var u = Math.max(H * .098, 17 * W / fig.clientWidth);
+        g.save();
+        g.font = '300 ' + u.toFixed(1) + 'px Inter, system-ui, sans-serif';
+        g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.direction = 'ltr';
+        g.shadowColor = 'rgba(10,30,45,.45)'; g.shadowBlur = u * .5;
+        g.fillStyle = 'rgba(255,255,255,.96)';
+        g.fillText(Math.round(now.temp) + '°', u * .95, u * 1.65);
+        g.restore();
+      }
     }
     return { prepare: prepare, draw: function (t) { if (size(canvas)) prepare(); draw(t); } };
   }

@@ -611,6 +611,6 @@ language and the date on the small dial. It runs in the visitor's browser: nothi
 ## The picture under the watch: two scenes
 
 Same frame, same ratio, in a loop (`assets/scenes.js`): the framed print (3 s), then trees moving under the current weather of
-Menzel Abderrahmen, in front of the sky of the hour (15 s), without any text. Durations: `HOLD`, at the top of the file. Drawn by the
+Menzel Abderrahmen, in front of the sky of the hour (15 s), with the temperature in small. Durations: `HOLD`, at the top of the file. Drawn by the
 visitor's browser, no image. Weather: Open-Meteo, then MET Norway if it refuses; both free, no key,
 credited on the About page (their licence asks for it). If neither answers, the print stays alone. Nothing to maintain.
