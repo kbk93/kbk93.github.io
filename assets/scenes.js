@@ -1,9 +1,9 @@
 // Home page: the picture under the watch becomes a loop of three scenes, in the same frame
 // and at the same ratio:
-//   1. the framed print (the image itself), 4 s
-//   2. a thick green oil running through a 1970s liquid hourglass, 6 s
+//   1. the framed print (the image itself), 3 s
+//   2. a thick green oil, seen from inside: it fills the frame and drips over itself, 10 s
 //   3. trees under the weather of this very moment in Menzel Abderrahmen, in front of the
-//      sky of the hour (sun, dusk, moon, stars, clouds, rain, fog, storm), 8 s. No text.
+//      sky of the hour (sun, dusk, moon, stars, clouds, rain, fog, storm), 15 s. No text.
 // Everything is drawn by the visitor's browser: no image, no video, nothing stored on GitHub.
 // The weather comes from Open-Meteo, or from MET Norway when Open-Meteo refuses (its free limit
 // is counted per internet address, often shared on mobile networks). Both are free, no key, and
@@ -15,7 +15,7 @@
   if (!print || !window.requestAnimationFrame) return;
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-  var LAT = 37.23, LON = 9.86, HOLD = { print: 4, oil: 6, sky: 8 }, SLIDE = 1.1;
+  var LAT = 37.23, LON = 9.86, HOLD = { print: 3, oil: 10, sky: 15 }, SLIDE = 1.1;
   var FRESH = 15 * 60e3, OLD = 90 * 60e3, KEY = 'kbk-sky';
 
   function layer() {
@@ -25,8 +25,8 @@
     return c;
   }
   function clamp(x, a, b) { return x < a ? a : x > b ? b : x; }
-  function size(c) {
-    var d = Math.min(window.devicePixelRatio || 1, 2);
+  function size(c, most) {
+    var d = Math.min(window.devicePixelRatio || 1, most || 2);
     var w = Math.max(2, Math.round(fig.clientWidth * d)), h = Math.max(2, Math.round(fig.clientHeight * d));
     if (c.width === w && c.height === h) return false;
     c.width = w; c.height = h;
@@ -39,90 +39,84 @@
     if (!gl) return null;
     var FS = [
       '#ifdef GL_FRAGMENT_PRECISION_HIGH', 'precision highp float;', '#else', 'precision mediump float;', '#endif',
-      'uniform vec2 S; uniform float T, top, bot, head, flow;',
-      'const float C=.252, L=.45;',
+      'uniform vec2 S; uniform float T;',
+      'const float EVERY=3.3, CELL=.27;',
       'float hash(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}',
       'float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);',
       ' return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}',
-      'float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*noise(p);p=p*2.03+7.1;a*=.5;}return s;}',
-      'float smax(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return max(a,b)+h*h*k*.25;}',
-      'float smin(float a,float b,float k){return -smax(-a,-b,k);}',
-      // Half-width of the glass at height y
-      'float R(float y){float v=abs(y),k=(v-C)/(L-C);return v<C?.019+.251*(.5-.5*cos(3.14159*v/C)):.27*sqrt(max(0.,1.-k*k));}',
-      'float glass(vec2 p){float r=R(p.y),e=.004,g=(R(p.y+e)-R(p.y-e))/(2.*e);',
-      ' float d=(abs(p.x)-r)/sqrt(1.+min(g*g,60.));return max(d,abs(p.y)-L);}',
-      'float egg(vec2 p,float c){return (length(vec2(p.x,p.y-c)/vec2(.262,.215))-1.)*.22;}',
-      // The oil: what is left above, the thread, the pool below, melted together
-      'float oil(vec2 p){',
-      ' float ri=max(R(p.y)-.013,.001);',
-      ' float rt=max(R(top)-.013,.001),rb=max(R(bot)-.013,.001);',
-      ' float et=.11*rt*sqrt(max(0.,1.-p.x*p.x/(rt*rt))),eb=.11*rb*sqrt(max(0.,1.-p.x*p.x/(rb*rb)));',
-      ' float dip=.045*exp(-p.x*p.x/.004)*smoothstep(.17,.03,top)*flow;',
-      ' float up=max(p.y-top-et+dip,-p.y+.0);',
-      ' float w=(.0135+.0045*sin(p.y*34.+T*9.)+.004*sin(p.y*19.+T*6.3))*flow+.0*T;',
-      ' w*=1.+.9*smoothstep(-.09,.02,p.y);',
-      ' float wob=.006*sin(p.y*13.+T*2.6)*smoothstep(0.,-.2,p.y);',
-      ' float th=max(abs(p.x-wob)-w,max(p.y-.02,head-p.y));',
-      ' if(flow<.02)th=1.;',
-      ' vec2 q=p-vec2(wob,head);q.y*=q.y>0.?.62:1.;',
-      ' float dr=length(q)-.034*smoothstep(.02,-.07,head);',
-      ' float mound=.034*exp(-p.x*p.x/.0035)*flow*step(head,bot+.03);',
-      ' float rip=.0035*sin(abs(p.x)*70.-T*9.)*exp(-abs(p.x)*9.)*flow*step(head,bot+.03);',
-      ' float lo=p.y-bot-eb-mound-rip;',
-      ' float d=smin(smin(th,dr,.03),lo,.045);',
-      ' d=smin(d,up,.02);',
-      ' return max(d,(abs(p.x)-ri)*.8);}',
-      'vec3 wall(vec2 p,float a){',
-      ' vec3 c=mix(vec3(.945,.932,.898),vec3(.80,.785,.735),smoothstep(-a*.5,a*.62,p.x+.25*p.y*-1.));',
-      ' c+=.05*exp(-6.*length((p-vec2(-a*.33,.2))*vec2(.8,1.)));',
-      ' return c+(noise(p*420.)-.5)*.016;}',
-      'void main(){',
-      ' float a=S.x/S.y; vec2 f=(gl_FragCoord.xy-.5*S)/S.y, p=f*.86; float px=1.3/S.y;',
-      ' vec3 c=wall(f,a);',
-      // Shadow on the wall, green where the light went through the oil
-      ' vec2 q=p-vec2(.17,-.055);',
-      ' float s1=egg(q,.235), s2=egg(q,-.235), sg=smin(s1,s2,.08);',
-      ' float sh=smoothstep(.075,-.10,sg), so=max(smoothstep(.065,-.09,smax(s1,q.y-top,.06)),smoothstep(.065,-.09,smax(s2,q.y-bot,.06)));',
-      ' c*=1.-.20*sh; c=mix(c,c*vec3(.42,.80,.55)+vec3(.0,.05,.015),so*.72);',
-      ' float g=glass(p);',
-      ' if(g<px*2.){',
-      '  float r=max(R(p.y),.001),nx=clamp(p.x/r,-1.,1.),nz=sqrt(max(0.,1.-nx*nx));',
-      '  float v=abs(p.y)-C; vec3 n=normalize(vec3(nx*.95,sign(p.y)*v/C*.8,nz+.12));',
-      '  vec3 in_=mix(c,vec3(.93,.95,.90),.34);',
-      '  in_=mix(in_,vec3(.62,.70,.62),pow(1.-nz,2.6)*.55);',
-      '  float d=oil(p);',
-      '  if(d<px*2.){',
-      '   vec2 e=vec2(.004,0.); vec2 gr=vec2(oil(p+e.xy)-oil(p-e.xy),oil(p+e.yx)-oil(p-e.yx))/.008;',
-      '   float edge=smoothstep(.030,.0,-d); float body=clamp(-d*9.,0.,1.);',
-      // Slow veins of light, like petrol
-      '   vec2 m=vec2(p.x*5.,p.y*3.4+T*.16); float w1=fbm(m+vec2(0.,T*.1)); float w2=fbm(m*1.4+w1*2.6-vec2(T*.12,0.));',
-      '   vec3 deep=vec3(.004,.135,.078),mid=vec3(.012,.41,.205),lit=vec3(.23,.80,.43);',
-      '   vec3 o=mix(mid,deep,smoothstep(.0,.95,body*.75+.35*nx+.1));',
-      '   o=mix(o,lit,smoothstep(.50,.78,w2)*.42);',
-      '   o+=vec3(.02,.17,.15)*smoothstep(.09,.0,abs(w2-.47))*.42;',
-      '   o+=lit*.42*exp(-9.*length((p-vec2(-.11,sign(p.y)*C-.05))*vec2(1.,1.2)));',
-      '   vec3 on=normalize(vec3(gr*edge,1.05-edge*.75));',
-      '   float sp=pow(max(dot(on,normalize(vec3(-.55,.62,.56))),0.),26.);',
-      '   o+=vec3(.78,1.,.86)*sp*.85*edge; o=mix(o,lit*1.08,edge*.28);',
-      // The two still surfaces, seen slightly from above
-      '   for(int i=0;i<2;i++){float l=i==0?top:bot,rr=max(R(l)-.013,.001);',
-      '    float el=length(vec2(p.x/rr,(p.y-l)/(.11*rr)));',
-      '    float on2=smoothstep(1.02,.94,el)*step(.05,rr)*step(i==0?.004:-1.,l);',
-      '    vec3 s=mix(vec3(.05,.52,.27),vec3(.50,.93,.62),smoothstep(.7,-.9,p.x/rr)*.75);',
-      '    s+=.12*sin(el*15.-T*7.)*flow*float(i)*exp(-el*1.6);',
-      '    o=mix(o,s,on2*.82);}',
-      '   in_=mix(in_,o,smoothstep(px,-px,d));',
-      '  }',
-      // The glass itself: rim, window reflection, small light on the right
-      '  float rim=smoothstep(.013,.0,-g); in_=mix(in_,vec3(.40,.52,.44),rim*.42);',
-      '  in_+=vec3(1.)*smoothstep(.006,.0,abs(-g-.007))*.30*smoothstep(.2,-.7,nx);',
-      '  float wn=smoothstep(.035,.0,abs(nx+.70+.05*sin(p.y*9.)))*smoothstep(.155,.09,abs(v+.0));',
-      '  float win=smoothstep(.10,.05,abs(nx+.62))*smoothstep(.115,.075,abs(p.y-sign(p.y)*C-.045));',
-      '  in_+=vec3(1.,1.,.97)*win*.40;',
-      '  in_+=vec3(1.)*smoothstep(.05,.0,abs(nx-.80))*smoothstep(.11,.02,abs(p.y-sign(p.y)*C+.05))*.22;',
-      '  c=mix(c,in_,smoothstep(px,-px,g));',
+      'float smin(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return min(a,b)-h*h*k*.25;}',
+      'float smax(float a,float b,float k){return -smin(-a,-b,k);}',
+      // One coat of oil coming down: x = its thickness, y = distance to its edge
+      // (negative inside), z = how much it hides what is under it.
+      // A wavy front, and drips running ahead of it: a thread that thins out behind a heavy drop
+      'vec3 coat(vec2 p,float id,float t){',
+      ' float s=.68-.050*t-.019*t*t;',
+      ' float d=(s+.085*sin(p.x*1.9+id*1.9)+.045*sin(p.x*4.3-id*2.7)+.02*sin(p.x*9.7+id*4.)-p.y)*.9;',
+      ' float d0=d, k=1.-clamp((-d+.012)/.12,0.,1.), h=.050*(1.-k*k), melt=1.-smoothstep(-.02,.17,-d0), bare=1.-smoothstep(.0,.15,-d0);',
+      ' float c=floor(p.x/CELL+id*.37);',
+      ' for(int j=-1;j<=1;j++){',
+      '  float n=c+float(j),h1=hash(vec2(n,id+3.1)),h2=hash(vec2(n+17.,id+9.7)),h3=hash(vec2(n+5.,id+21.3));',
+      '  if(h3<.14)continue;',
+      '  float x=(n+.5-id*.37+(h1-.5)*.8)*CELL, w=.022+.042*h2*h2;',
+      '  float u=max(0.,t-.3-1.9*h3), run=(.05+.13*h2)*u+(.012+.030*h1)*u*u, tip=s+.03-run;',
+      '  x+=.010*sin(p.y*5.+h1*40.)+.004*sin(p.y*13.+t);',
+      '  float y=max(p.y-tip,0.), low=min(p.y-tip,0.);',
+      '  float ww=w*(.62+.55*exp(-y*y/.016)+.05*sin(p.y*17.+t*2.4+h1*30.)+.75*smoothstep(.10,-.03,d0));',
+      '  vec2 q=vec2(p.x-x,low)/ww; float z=1.-dot(q,q);',
+      '  vec2 m=vec2(p.x-x,p.y-tip-.006);m.y*=m.y>0.?.45:.95; m/=w*1.5; float b=1.-dot(m,m);',
+      '  float hd=smax(ww*.80*max(z,-4.),w*1.25*max(b,-4.),.012);',
+      '  h=smax(h,hd*melt-.08*(1.-melt),.026);',
+      '  d=smin(d,min((length(q)-1.)*ww,(length(m)-1.)*w*1.5),.07);',
       ' }',
-      ' gl_FragColor=vec4(c,1.);',
+      ' return vec3(max(h,0.),d,1.-bare);}',
+      // Slow folds of the oil itself, always going down
+      'float folds(vec2 p){',
+      ' vec2 q=vec2(p.x*1.7,p.y*.62+T*.15); float a=noise(q*1.3+4.);',
+      ' q.x+=1.1*a; float b=noise(vec2(q.x*2.3,q.y*1.4+T*.08)+9.);',
+      ' return a*.6+b*.4;}',
+      'float height(vec2 p,float k0){',
+      ' float h=folds(p)*.19;',
+      ' float o=0.;',
+      // Each new coat smooths out the relief of the ones it covers
+      ' for(int i=0;i<4;i++){float k=k0-3.+float(i);vec3 c=coat(p,k,T-k*EVERY);o=o*(1.-.96*c.z)+c.x;}',
+      ' return h+o;}',
+      // What the oil reflects: a tall window, a second softer light, a dark room
+      'vec3 room(vec3 r){',
+      ' float up=smoothstep(-.35,.95,r.y);',
+      ' vec3 c=mix(vec3(.0,.035,.025),vec3(.10,.42,.27),up*up);',
+      ' float win=smoothstep(.0,.16,r.x+.74)*smoothstep(.16,.0,r.x+.34)*smoothstep(-.05,.35,r.y);',
+      ' c+=vec3(.86,1.,.91)*win*1.15;',
+      ' float band=smoothstep(.02,.13,r.x)*smoothstep(.30,.15,r.x)*smoothstep(-.55,.25,r.y);',
+      ' c+=vec3(.45,.95,.66)*band*.50;',
+      ' c+=vec3(.25,.85,.62)*smoothstep(.50,.78,r.x)*smoothstep(-.5,.4,r.y)*.42;',
+      ' return c;}',
+      'void main(){',
+      ' vec2 p=(gl_FragCoord.xy-.5*S)/S.y; float k0=floor(T/EVERY);',
+      ' vec2 e=vec2(.0035,0.); float h=height(p,k0);',
+      ' vec2 g=vec2(height(p+e.xy,k0)-h,height(p+e.yx,k0)-h)/e.x;',
+      ' vec3 n=normalize(vec3(-g*.95,1.));',
+      // Shadow of each coat on the oil under it
+      ' float sh=0.,cov=0.;',
+      ' for(int i=0;i<4;i++){float k=k0-float(i),t=T-k*EVERY;',
+      '  float d=coat(p,k,t).y,ds=coat(p+vec2(-.022,.036),k,t).y;',
+      '  float out_=smoothstep(-.004,.006,d);',
+      '  sh=max(sh,(1.-cov)*out_*smoothstep(.034,-.040,ds)); cov=max(cov,1.-out_);}',
+      ' float f=folds(p);',
+      ' vec3 deep=vec3(.002,.110,.062),mid=vec3(.008,.42,.21),lit=vec3(.14,.74,.40);',
+      ' vec3 c=mix(deep,mid,smoothstep(.18,.72,f+n.y*.35));',
+      ' c=mix(c,lit,smoothstep(.05,.75,dot(n.xy,normalize(vec2(-.5,.85))))*.55);',
+      ' c*=1.-.62*sh;',
+      ' vec3 r=reflect(vec3(p*vec2(.16,.22),-1.),n);',
+      ' float fr=.30+.70*pow(1.-clamp(n.z,0.,1.),2.2);',
+      ' c+=room(r)*fr*(1.-.55*sh);',
+      // The faint colours of petrol, on the slopes only
+      ' float film=f*7.+h*30.+T*.12;',
+      ' c+=(.5+.5*cos(film+vec3(2.4,.0,1.1)))*vec3(.04,.10,.08)*smoothstep(.04,.5,length(n.xy));',
+      ' vec3 l=normalize(vec3(-.42,.62,.66));',
+      ' c+=vec3(.85,1.,.92)*pow(max(dot(n,normalize(l+vec3(0.,0.,1.))),0.),70.)*.85*(1.-sh);',
+      ' c*=1.-.16*dot(p*vec2(.55,1.),p*vec2(.55,1.))*2.;',
+      ' c+=(hash(gl_FragCoord.xy*.37)-.5)*.010;',
+      ' gl_FragColor=vec4(pow(clamp(c,0.,1.),vec3(.94)),1.);',
       '}'].join('\n');
     function sh(type, src) {
       var s = gl.createShader(type);
@@ -142,34 +136,17 @@
     gl.enableVertexAttribArray(loc);
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
     var U = {};
-    ['S', 'T', 'top', 'bot', 'head', 'flow'].forEach(function (k) { U[k] = gl.getUniformLocation(pr, k); });
+    ['S', 'T'].forEach(function (k) { U[k] = gl.getUniformLocation(pr, k); });
 
-    // Volume of one bulb by height, so that what leaves the top is exactly what fills the bottom
-    var C = .252, L = .45, N = 400, V = [0];
-    for (var i = 1; i <= N; i++) { var y = (i - .5) / N * L, k = (y - C) / (L - C), a = y < C ? .006 + .251 * (.5 - .5 * Math.cos(Math.PI * y / C)) : .257 * Math.sqrt(Math.max(0, 1 - k * k)); V.push(V[i - 1] + a * a); }
-    function heightOf(share) {           // height reached in a bulb by this share of its volume, from the neck
-      var v = share * V[N], lo = 0;
-      while (lo < N && V[lo] < v) lo++;
-      return lo ? (lo - (V[lo] - v) / (V[lo] - V[lo - 1])) / N * L : 0;
-    }
-    var FULL = .74, lost = false;
+    var lost = false;
     canvas.addEventListener('webglcontextlost', function () { lost = true; });
     return {
       ok: function () { return !lost; },
       draw: function (t) {
-        size(canvas);
+        size(canvas, 1.5);
         gl.viewport(0, 0, canvas.width, canvas.height);
-        var START = .55, LAST = HOLD.oil + SLIDE;
-        var run = clamp((t - START) / (LAST - START), 0, 1), out = run * (1.12 - .12 * run);
-        var fall = Math.max(0, t - START), head = .02 - .16 * fall - .42 * fall * fall;
-        var top = heightOf(FULL * (1 - .97 * out)), landed = Math.max(0, out - .05);
-        var bot = -heightOf(1 - FULL * landed - .02);
         gl.uniform2f(U.S, canvas.width, canvas.height);
-        gl.uniform1f(U.T, t + 3);
-        gl.uniform1f(U.top, top);
-        gl.uniform1f(U.bot, bot);
-        gl.uniform1f(U.head, Math.max(head, bot - .05));
-        gl.uniform1f(U.flow, clamp(fall * 3, 0, 1) * clamp((1.02 - run) * 7, 0, 1));
+        gl.uniform1f(U.T, t + 11.6);            // already dripping when it comes in
         gl.drawArrays(gl.TRIANGLES, 0, 3);
       }
     };
@@ -402,8 +379,9 @@
       function wind(x, p) {
         var q = T * (1.1 + 1.5 * sc.wind) - x * 1.4 * sc.side;
         var gust = .5 + .5 * Math.sin(q) * Math.sin(q * .43 + 1.7);
-        return sc.side * (.07 * sc.wind + sc.gust * .42 * gust * gust + .15 * sc.wind * sc.wind) +
-          (.012 + .055 * sc.gust) * Math.sin(T * (2.2 + 3.2 * sc.gust) + p);
+        // Even in still air the trees breathe; the real wind adds to it
+        return sc.side * (.03 + .08 * sc.wind + (.10 + .48 * sc.gust) * gust * gust + .15 * sc.wind * sc.wind) +
+          (.045 + .075 * sc.gust) * Math.sin(T * (1.7 + 2.6 * sc.gust) + p) + .03 * Math.sin(T * 1.1 + x * 5);
       }
 
       // Far line of trees, then the ground
@@ -423,7 +401,7 @@
         if (tr.kind === 'cypress') {
           var sh = shades('#12301f', '#4f7d4c', .10); b = [[], [], [], [], []];
           tr.f.forEach(function (f) {
-            var h = f[1] * tr.h, w = wind(tr.x, f[5] * .3 + f[1] * 2), bend = w * tr.h * .55 * f[1] * f[1];
+            var h = f[1] * tr.h, w = wind(tr.x, f[5] * .3 + f[1] * 2), bend = w * tr.h * .60 * f[1] * f[1];
             var x = tr.x + f[0] + bend, y = tr.y - h, an = f[3] + w * 1.1 * f[1];
             var side = f[0] / tr.w * (sc.sunX * 2 - 1 > 0 ? 1 : -1);
             b[clamp(Math.floor(1.6 + side * 1.6 + f[4] * 1.8), 0, 4)].push(x, y, x + Math.sin(an) * f[2], y - Math.cos(an) * f[2]);
@@ -438,11 +416,11 @@
           var leaf = shades('#1f3a26', '#a3b98a', 0), bark = shades('#30281f', '#8b7a64', 0); b = [[], [], [], [], []];
           var wood = [[], [], [], [], [], [], []];
           (function walk(q, x, y, ang) {
-            var w = wind(x, q.p), an = ang + q.a + w * (.05 + .11 * q.d);
+            var w = wind(x, q.p), an = ang + q.a + w * (.10 + .15 * q.d);
             var nx = x + Math.sin(an) * q.l * tr.s, ny = y - Math.cos(an) * q.l * tr.s * (q.d ? .92 : .9);
             wood[q.d].push(x, y, nx, ny);
             q.f.forEach(function (f) {
-              var fx = x + (nx - x) * f[0], fy = y + (ny - y) * f[0], fa = an + f[1] + w * 1.3 + .10 * Math.sin(T * (3 + 6 * sc.gust) + f[4]) * (.4 + sc.gust * 2);
+              var fx = x + (nx - x) * f[0], fy = y + (ny - y) * f[0], fa = an + f[1] + w * 1.3 + .13 * Math.sin(T * (3 + 5 * sc.gust) + f[4]) * (.9 + sc.gust * 2);
               var lit = (tr.y - .30 - fy) * 3.2 + (fx - tr.x) * (sc.sunX * 2 - 1) * .9 + f[3] * 2.0;
               b[clamp(Math.floor(1.0 + lit * 1.15), 0, 4)].push(fx, fy, fx + Math.sin(fa) * f[2], fy - Math.cos(fa) * f[2]);
             });
@@ -468,7 +446,7 @@
         } else {
           var fr = shades('#17351f', '#7fa65a', 0), tk = shades('#33281d', '#8d745a', 0), w0 = wind(tr.x, 1), px = tr.x, py = tr.y, N = 26;
           for (i = 1; i <= N; i++) {                              // trunk, ring by ring
-            var v = i / N, x2 = tr.x - .05 * Math.sin(v * 2.2) + w0 * .22 * v * v, y2 = tr.y - tr.h * v;
+            var v = i / N, x2 = tr.x - .05 * Math.sin(v * 2.2) + w0 * .34 * v * v, y2 = tr.y - tr.h * v;
             g.strokeStyle = tk[i % 2 ? 1 : 2]; g.lineWidth = .034 - .012 * v; g.lineCap = 'butt';
             g.beginPath(); g.moveTo(px, py + .002); g.lineTo(x2, y2); g.stroke();
             px = x2; py = y2;
@@ -480,7 +458,7 @@
             for (j = 1; j <= S; j++) {
               an += dir * (.035 + .065 * up + .035 * j / S);
               var pull = clamp(Math.abs(w) * 1.5, 0, .85) * j / S;
-              var ux = Math.cos(an) * (1 - pull) + sc.side * pull, uy = Math.sin(an) * (1 - pull) + (blow > 0 ? -.05 : .1) * pull + .02 * Math.sin(T * 5 + f[2] + j * .5) * sc.gust * 4;
+              var ux = Math.cos(an) * (1 - pull) + sc.side * pull, uy = Math.sin(an) * (1 - pull) + (blow > 0 ? -.05 : .1) * pull + .05 * Math.sin(T * 3.4 + f[2] + j * .45) * (.8 + sc.gust * 1.8);
               var m = Math.sqrt(ux * ux + uy * uy) || 1;
               x += ux / m * len / S; y += uy / m * len / S;
               pts.push([x, y, ux / m, uy / m]);

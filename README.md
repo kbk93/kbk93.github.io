@@ -610,8 +610,8 @@ language and the date on the small dial. It runs in the visitor's browser: nothi
 
 ## The picture under the watch: three scenes
 
-Same frame, same ratio, in a loop (`assets/scenes.js`): the framed print (4 s), a green oil running
-through a 1970s hourglass (6 s), then trees under the current weather of Menzel Abderrahmen, in front
-of the sky of the hour (8 s), without any text. Durations: `HOLD`, at the top of the file. Drawn by the
+Same frame, same ratio, in a loop (`assets/scenes.js`): the framed print (3 s), a thick green oil
+filling the frame and dripping over itself (10 s), then trees moving under the current weather of
+Menzel Abderrahmen, in front of the sky of the hour (15 s), without any text. Durations: `HOLD`, at the top of the file. Drawn by the
 visitor's browser, no image. Weather: Open-Meteo, then MET Norway if it refuses; both free, no key,
 credited on the About page (their licence asks for it). If neither answers, that scene is skipped. Nothing to maintain.
