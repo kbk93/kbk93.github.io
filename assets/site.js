@@ -34,8 +34,8 @@
   var count = lb.querySelector('.count');
   var current = 0;
 
-  // Note under each caricature. By hand: data-note on the link. Otherwise written by a free AI
-  // when the caricature is posted (.github/workflows/caricature-notes.yml), read here.
+  // Note under each picture (Caricatures, Arts, Inspirations). By hand: data-note on the link. Otherwise written by a free AI
+  // when the picture is posted (.github/workflows/caricature-notes.yml), read here.
   var notes = {};
   function fillNote() {
     var a = links[current];
@@ -48,7 +48,7 @@
     noteBox.hidden = !t;
     lb.classList.toggle('has-note', !!t);
   }
-  if (/^\/caricatures\/./.test(location.pathname) && window.fetch) {
+  if (/^\/(caricatures|arts)\/./.test(location.pathname) && window.fetch) {
     fetch('https://raw.githubusercontent.com/kbk93/kbk93.github.io/caricature-notes/notes.json')
       .then(function (r) { return r.json(); })
       .then(function (n) {

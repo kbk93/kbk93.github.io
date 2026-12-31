@@ -55,7 +55,7 @@ def visit(l, base, known, old, need, missed):
             pg, t0 = ctx.new_page(), time.time()
             try:
                 pg.goto(base + path, wait_until="load", timeout=30000)
-                if path.startswith("/caricatures/") and path.count("/") == 3:
+                if re.match(r"/(caricatures|arts|arts/inspirations)/[^/]+/$", path) and path not in ("/arts/inspirations/", "/arts/museum/"):
                     try:
                         pg.wait_for_function("window.__I18N_NOTES", timeout=8000)
                     except Exception:

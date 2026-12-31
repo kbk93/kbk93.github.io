@@ -179,7 +179,7 @@
   }
 
   // ---------- the museum ----------
-  function museum(g, c, info, labels) {
+  function museum(g, c, info, labels, notes) {
     var rooms = [], seen = {}, total = 0;
     c.arts.forEach(function (x) {
       var items = ((g[x.slug] || {}).items || []).map(function (it, i) { seen[fileKey(it.src)] = 1; return { it: it, i: i }; });
@@ -223,6 +223,8 @@
       row(['Year', 'Année', 'السنة'], y ? [y.slice(0, 4), y.slice(0, 4), y.slice(0, 4)] : ['Undated', 'Non datée', 'غير مؤرخ']);
       row(['Theme', 'Thème', 'الموضوع'], label(r, it, 'theme'));
       if (full && it.caption) txt(el('p', 'mz-cap', k), it.caption);
+      var n = full ? it.note || notes[it.src] || '' : '';      // same note as in the galleries; "-" = none
+      if (n && n !== '-') txt(el('p', 'mz-note', k), n);
       return k;
     }
     function closeUp(st, x) {
@@ -447,12 +449,13 @@
 
   Promise.all([get(D + 'galleries.json', 30000), get(D + 'categories.json', 30000),
     PRESS ? get(RAW + 'caricature-notes/notes.json', 4000) : get(D + 'museum.json', 8000),
-    PRESS ? null : get(RAW + 'museum-labels/labels.json', 4000), get(RAW + 'museum-labels/titles.json', 4000)]).then(function (r) {
+    PRESS ? null : get(RAW + 'museum-labels/labels.json', 4000), get(RAW + 'museum-labels/titles.json', 4000),
+    PRESS ? null : get(RAW + 'caricature-notes/notes.json', 4000)]).then(function (r) {
     TITLES = r[4] || {};
     if (!r[0] || !r[1]) {
       tr(box.querySelector('.mz-count'), ['The museum could not open. Check the connection and reload the page.', 'Le musée n’a pas pu ouvrir. Vérifie la connexion et recharge la page.', 'تعذّر فتح المتحف. تحقّق من الاتصال وأعد تحميل الصفحة.']);
       return;
     }
-    if (PRESS) press(r[0], r[1], r[2] || {}); else museum(r[0], r[1], r[2] || {}, r[3] || {});
+    if (PRESS) press(r[0], r[1], r[2] || {}); else museum(r[0], r[1], r[2] || {}, r[3] || {}, r[5] || {});
   });
 })();

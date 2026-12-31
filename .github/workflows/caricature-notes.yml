@@ -1,4 +1,4 @@
-# Caricature notes: when a caricature is posted, a free AI writes the short note shown under it
+# Notes: when a picture is posted (Caricatures, Arts, Inspirations), a free AI writes the short note shown under it
 # (build/caricature_notes.py). Free, no key. The notes live on the branch "caricature-notes",
 # which keeps a single commit, replaced each time. The timer only catches what a run missed.
 name: Caricature notes
@@ -9,6 +9,8 @@ on:
   schedule:
     - cron: "23 */6 * * *"
   workflow_dispatch:
+    inputs:
+      try: { description: "Test: path of a picture (/uploads/...), its note is shown and not saved", required: false }
 permissions:
   contents: write
 concurrency: caricature-notes
@@ -23,3 +25,4 @@ jobs:
       - run: python3 build/caricature_notes.py
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          TRY: ${{ inputs.try }}

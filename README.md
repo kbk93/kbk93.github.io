@@ -76,17 +76,18 @@ Sketches, Miscellaneous), chacune avec sa page `/arts/<slug>/`, listées dans `A
 `/admin/`, choisir une collection ajoute l'image dans sa page et met à jour sa
 carte sur la page Arts.
 
-## Notes sous les caricatures
+## Notes sous les images (Caricatures, Arts, Inspirations)
 
-Caricature ouverte en grand : la légende de Karim, puis une petite note (500 caractères au plus) sous l'image
+Image ouverte en grand : la légende de Karim, puis une petite note (500 caractères au plus) sous l'image
 sur téléphone, à côté sur ordinateur (`.lb-note`, `assets/site.js`). Rien à faire : à chaque publication, la GitHub Action
 `.github/workflows/caricature-notes.yml` lance `build/caricature_notes.py`. Deux IA gratuites
 (OVHcloud, sans clé ni compte, comme Talk now) se relaient : l'une lit l'image, l'autre écrit la note manquante.
-Pas de note automatique dans Daft et Intimate (`NO_NOTE`). Les notes d'avant le 28 déc. 2026 sont écrites par Claude.
+Toutes les images sont concernées, Daft et Intimate compris (depuis le 31 déc. 2026), sauf un thème fermé par un mot de passe.
+La même note est dans la vue rapprochée du Museum. Les notes déjà dans `galleries.json` ont été écrites par Claude.
 Elles vont dans `notes.json`, sur la branche `caricature-notes` (un seul commit, remplacé à chaque fois : rien ne s'accumule,
 le site n'est pas reconstruit). Un passage toutes les 6 heures rattrape ce qui a manqué.
 Note corrigée dans Manage › Modifier › Images : champ `note` de `galleries.json`, prioritaire et jamais réécrit
-(vide = automatique, « - » = pas de note). Ton et règles des notes : `RULES` dans le script.
+(vide = automatique, « - » = pas de note). Ton et règles des notes : `WRITE` (caricatures) et `WRITE_ART` (Arts, Inspirations) dans le script.
 
 ## Inspirations (dans Arts)
 

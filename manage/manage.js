@@ -895,7 +895,7 @@
     }
     return '<button type="button" class="btn danger outline" data-a="ask" data-v="' + act + '">' + label + '</button>';
   }
-  // Notes under the caricatures: written by a free AI on GitHub (branch caricature-notes);
+  // Notes under the pictures: written by a free AI on GitHub (branch caricature-notes);
   // a note typed here is kept in galleries.json ("note") and wins. "-" = no note.
   var NOTES = null, NOTES_URL = 'https://raw.githubusercontent.com/kbk93/kbk93.github.io/caricature-notes/notes.json';
   function loadNote(it) {
@@ -921,7 +921,7 @@
       '<p class="group">Texte</p>' +
       '<label for="mTitle">Titre</label><input type="text" id="mTitle" dir="auto" value="' + h(it.title || '') + '">' +
       '<label for="mCap">Légende</label><textarea id="mCap" dir="auto">' + h(it.caption || '') + '</textarea>' +
-      (find(THEMES, S.gal) ? '<label for="mNote">Note sous la caricature <span id="mNoteN">' + (it.note || '').length + ' / 500</span></label>' +
+      (find(THEMES, S.gal) || find(COLLS, S.gal) || find(INSP, S.gal) ? '<label for="mNote">Note sous l’image <span id="mNoteN">' + (it.note || '').length + ' / 500</span></label>' +
         '<textarea id="mNote" dir="auto" maxlength="500" rows="6">' + h(it.note || '') + '</textarea>' +
         '<p class="small">Écrite toute seule quelques minutes après la publication. Corrige-la ici si tu veux ; vide = automatique, « - » = pas de note.</p>' : '') +
       (find(COLLS, S.gal) ? '<label for="mStyle">Style (cartel du Museum)</label><input type="text" id="mStyle" dir="auto" maxlength="40" value="' + h(it.style || '') + '">' +
