@@ -1,8 +1,8 @@
 // Home page: the picture under the watch takes turns with a second scene, in the same frame
 // and at the same ratio:
-//   1. the framed print (the image itself), 3 s
+//   1. the framed print (the image itself), 7 s
 //   2. trees under the weather of this very moment in Menzel Abderrahmen, in front of the
-//      sky of the hour (sun, dusk, moon, stars, clouds, rain, fog, storm), 15 s. The only text is the temperature, small, in the sky.
+//      sky of the hour (sun, dusk, moon, stars, clouds, rain, fog, storm), 7 s. The only text is the temperature, small, in the sky.
 // Everything is drawn by the visitor's browser: no image, no video, nothing stored on GitHub.
 // The weather comes from Open-Meteo, or from MET Norway when Open-Meteo refuses (its free limit
 // is counted per internet address, often shared on mobile networks). Both are free, no key, and
@@ -14,7 +14,7 @@
   if (!print || !window.requestAnimationFrame) return;
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-  var LAT = 37.23, LON = 9.86, HOLD = { print: 3, sky: 15 }, SLIDE = 1.1;
+  var LAT = 37.23, LON = 9.86, HOLD = { print: 7, sky: 7 }, SLIDE = 1.1;
   var FRESH = 15 * 60e3, OLD = 90 * 60e3, KEY = 'kbk-sky2';
 
   function layer() {
