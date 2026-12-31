@@ -7,17 +7,27 @@
 // - Nothing in it can be clicked. Not played when the device asks for less motion.
 // - Everything is drawn here, in the visitor's browser: no image, nothing stored
 //   but a "seen" mark for the visit (sessionStorage "kbk-intro").
-// To see it again: open /?intro
+// Three versions, chosen alone by the date in Tunis, same length:
+// - every Friday, for ever: a Tunisian mosque, the faithful walking to it (blank faces),
+//   the Friday greeting and a word for the weekend;
+// - until 15 January 2027 included, except Fridays: the new administrative year 2027;
+// - all other days: the city.
+// To see it again: open /?intro (or /?intro=friday, /?intro=newyear, /?intro=city)
 (function () {
+  var NEW_YEAR_END = '2027-01-15';
+  var asked = (/[?&]intro=(friday|newyear|city)\b/.exec(location.search) || [])[1];
+  var tunis = new Date(Date.now() + 3600000);   // Tunis is UTC+1 all year
+  var MODE = asked || (tunis.getUTCDay() === 5 ? 'friday' : tunis.toISOString().slice(0, 10) <= NEW_YEAR_END ? 'newyear' : 'city');
   var TOTAL = 4000;
   var root = document.documentElement, NS = 'http://www.w3.org/2000/svg';
   try {
     if (!Element.prototype.animate) return;
     if (!/[?&]intro\b/.test(location.search)) {
       if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      if (sessionStorage.getItem('kbk-intro')) return;
+      var seen = sessionStorage.getItem('kbk-intro');   // '1': set by other pages, no opening at all
+      if (seen === '1' || seen === MODE) return;
     }
-    sessionStorage.setItem('kbk-intro', '1');
+    sessionStorage.setItem('kbk-intro', MODE);
   } catch (e) { return; }
 
   var css = document.createElement('style');
@@ -26,6 +36,9 @@
     '#kbk-intro .sky,#kbk-intro .town{position:absolute;inset:0}' +
     '#kbk-intro .sky{background:#fff}' +
     '#kbk-intro svg{position:absolute;display:block;overflow:visible;will-change:transform}' +
+    '#kbk-intro .say{position:absolute;left:0;right:0;z-index:60;text-align:center;color:#111;font-family:Labrada,Amiri,Georgia,serif;font-weight:600;line-height:1.18;text-shadow:0 0 5px #fff,0 0 5px #fff,0 0 9px #fff}' +
+    '#kbk-intro .say svg{position:static;margin:0 auto}' +
+    '#kbk-intro .say .years{display:flex;justify-content:center;direction:ltr}#kbk-intro .say .years svg{margin:0}' +
     '.brand .logo-fx{visibility:hidden;animation:none!important}';
   document.head.appendChild(css);
   var box = document.createElement('div');
@@ -232,6 +245,145 @@
     return poly([[0, h * .45], [w, 0], [w * .52, h]], '#fff') + poly([[w * .3, h * .62], [w, 0], [w * .4, h * .95]], INK);
   }
 
+  // ---------- Friday ----------
+  function crescent(x, y, r) {
+    return '<path d="M' + n1(x + r * .5) + ' ' + n1(y - r * .85) + 'A' + n1(r) + ' ' + n1(r) + ' 0 1 0 ' + n1(x + r * .5) + ' ' + n1(y + r * .85) + 'A' + n1(r * .85) + ' ' + n1(r * .85) + ' 0 1 1 ' + n1(x + r * .5) + ' ' + n1(y - r * .85) + 'Z" fill="' + INK + '"/>';
+  }
+  // Horseshoe arch, foot at (x, y), w wide, h high
+  function arch(x, y, w, h, fill, k) {
+    var r = w * .56, t = y - h + r;
+    return el('M' + n1(x - w / 2) + ' ' + n1(y) + 'V' + n1(t + r * .45) + 'A' + n1(r) + ' ' + n1(r) + ' 0 1 1 ' + n1(x + w / 2) + ' ' + n1(t + r * .45) + 'V' + n1(y) + 'Z', fill, k);
+  }
+  function cupola(x, y, r, k) {   // foot at (x, y)
+    var o = line([[x, y - r], [x, y - r * 1.45]], .8) + el('M' + n1(x - r) + ' ' + n1(y) + 'C' + n1(x - r * 1.12) + ' ' + n1(y - r * .85) + ' ' + n1(x - r * .45) + ' ' + n1(y - r * 1.12) + ' ' + n1(x) + ' ' + n1(y - r * 1.15) + 'C' + n1(x + r * .45) + ' ' + n1(y - r * 1.12) + ' ' + n1(x + r * 1.12) + ' ' + n1(y - r * .85) + ' ' + n1(x + r) + ' ' + n1(y) + 'Z', '#fff', k);
+    [.35, .62, .84].forEach(function (u) { o += el('M' + n1(x + r * u) + ' ' + n1(y - 2) + 'Q' + n1(x + r * u * 1.08) + ' ' + n1(y - r * .7) + ' ' + n1(x + r * u * .4) + ' ' + n1(y - r * 1.08), 'none', .5); });
+    return o;
+  }
+  function merlons(x, y, w, n, a) {
+    var o = '', u = w / n;
+    for (var i = 0; i < n; i++) o += poly([[x + u * (i + .14), y + 1], [x + u * (i + .14), y - a * .55], [x + u * (i + .5), y - a], [x + u * (i + .86), y - a * .55], [x + u * (i + .86), y + 1]], '#fff', .7);
+    return o;
+  }
+  // A Tunisian mosque: square minaret, white cupolas, horseshoe arches
+  function mosque(w, h) {
+    var o = '', i, hall = h * .4, y = h - hall, k = h / 100;
+    // minaret
+    var mw = Math.min(w * .19, h * .24), mx = w * .8, a = mx - mw / 2, b = mx + mw / 2, mt = h * .27;
+    o += line([[mx, h * .12], [mx, h * .05]], .9) + crescent(mx, h * .035, h * .026);
+    o += poly([[mx - mw * .27, h * .175], [mx, h * .085], [mx + mw * .27, h * .175]], INK);
+    o += rect(mx - mw * .24, h * .175, mw * .48, mt - h * .175, '#fff') + arch(mx, mt, mw * .17, h * .065, INK, .6);
+    o += merlons(a - mw * .05, mt, mw * 1.1, 5, h * .032);
+    o += rect(a, mt, mw, h - mt, '#fff', 1.15) + rect(a - mw * .05, mt, mw * 1.1, h * .02, INK, .7);
+    [-.24, .24].forEach(function (u) { o += arch(mx + mw * u, mt + h * .135, mw * .24, h * .085, INK, .7); });
+    o += rect(a + mw * .12, mt + h * .16, mw * .76, h * .13, '#fff', .8);
+    for (i = 0; i < 3; i++) { var dx = a + mw * (.12 + .76 * (i + .5) / 3), dy = mt + h * .225, q = mw * .12; o += poly([[dx, dy - h * .05], [dx + q, dy], [dx, dy + h * .05], [dx - q, dy]], i % 2 ? '#fff' : INK, .6); }
+    for (i = 0; i < 16; i++) { var hy = mt + h * (.04 + i * .02); o += line([[b - mw * .09, hy], [b, hy + 2]], .45); }
+    // cupolas behind the hall
+    var cx = w * .4, R0 = Math.min(w * .19, h * .2);
+    o += line([[cx, y - R0 * 1.5], [cx, y - R0 * 2]], .9) + crescent(cx, y - R0 * 2.1, h * .026);
+    o += cupola(cx, y - R0 * .32, R0, 1.15) + rect(cx - R0 * 1.06, y - R0 * .34, R0 * 2.12, R0 * .5, '#fff');
+    for (i = 0; i < 5; i++) o += arch(cx + R0 * (i - 2) * .4, y - R0 * .02, R0 * .14, R0 * .24, INK, .5);
+    [.11, .665].forEach(function (u) { o += cupola(w * u, y, R0 * .42, .9); });
+    // hall
+    o += merlons(w * .02, y, w * .68, 13, h * .035) + rect(w * .02, y, w * .68, hall, '#fff', 1.2) + rect(w * .02, y, w * .68, h * .018, INK, .6);
+    [.1, .2, .6].forEach(function (u) { o += arch(w * u, h - hall * .1, w * .062, hall * .55, INK, .8); });
+    o += rect(w * .7, h - hall * .62, w * .28, hall * .62, '#fff', 1.1) + rect(w * .7, h - hall * .62, w * .28, h * .014, INK, .5);
+    [.77, .84, .91].forEach(function (u) { o += arch(w * u, h - hall * .06, w * .045, hall * .4, '#fff', .8); });
+    // porch and open door
+    var pw = w * .25;
+    o += merlons(cx - pw / 2, h - hall * 1.08, pw, 5, h * .035) + rect(cx - pw / 2, h - hall * 1.08, pw, hall * 1.08, '#fff', 1.2);
+    o += arch(cx, h, pw * .66, hall * .86, '#fff', .9) + arch(cx, h, pw * .5, hall * .74, INK, .9);
+    return o;
+  }
+  // The faithful: seen from the side of the road, faces left blank
+  function faithful(kind) {
+    return function (w, h) {
+      var c = w / 2, dark = kind === 1 || kind === 3, f = dark ? INK : '#fff', l = dark ? '#fff' : INK, r = h * .092, hy = h * .13, o = '';
+      o += oval(c - w * .13, h * .975, w * .13, h * .022, INK, .5) + oval(c + w * .15, h * .975, w * .13, h * .022, INK, .5);
+      if (kind === 2) o += line([[c + w * .42, h * .5], [c + w * .46, h * .98]], 1.1);   // walking stick
+      if (kind !== 1) o += oval(c, hy, r * .84, r, '#fff', .9);
+      o += el('M' + n1(c - w * .16) + ' ' + n1(h * .24) + 'Q' + n1(c) + ' ' + n1(h * .2) + ' ' + n1(c + w * .16) + ' ' + n1(h * .24) + 'Q' + n1(c + w * .3) + ' ' + n1(h * .6) + ' ' + n1(c + w * .34) + ' ' + n1(h * .95) + 'Q' + n1(c) + ' ' + n1(h * .99) + ' ' + n1(c - w * .34) + ' ' + n1(h * .95) + 'Q' + n1(c - w * .3) + ' ' + n1(h * .6) + ' ' + n1(c - w * .16) + ' ' + n1(h * .24) + 'Z', f, 1);
+      // sleeve, folds
+      o += '<path d="M' + n1(c - w * .06) + ' ' + n1(h * .3) + 'Q' + n1(c - w * .1) + ' ' + n1(h * .46) + ' ' + n1(c + w * .16) + ' ' + n1(h * .53) + 'M' + n1(c - w * .12) + ' ' + n1(h * .66) + 'L' + n1(c - w * .16) + ' ' + n1(h * .9) + 'M' + n1(c + w * .08) + ' ' + n1(h * .7) + 'L' + n1(c + w * .1) + ' ' + n1(h * .91) + '" fill="none" stroke="' + l + '" stroke-width="' + n1(SW * .6) + '" stroke-linecap="round"/>';
+      if (kind === 1) {   // veil around a blank face
+        o += el('M' + n1(c) + ' ' + n1(hy - r * 1.35) + 'C' + n1(c - r * 1.6) + ' ' + n1(hy - r * 1.3) + ' ' + n1(c - r * 1.3) + ' ' + n1(hy + r) + ' ' + n1(c - w * .2) + ' ' + n1(h * .34) + 'Q' + n1(c) + ' ' + n1(h * .4) + ' ' + n1(c + w * .2) + ' ' + n1(h * .34) + 'C' + n1(c + r * 1.3) + ' ' + n1(hy + r) + ' ' + n1(c + r * 1.6) + ' ' + n1(hy - r * 1.3) + ' ' + n1(c) + ' ' + n1(hy - r * 1.35) + 'Z', '#fff', .9) + oval(c + r * .12, hy, r * .62, r * .82, '#fff', .7);
+      } else if (kind === 3) {   // hood
+        o += el('M' + n1(c - r * 1.1) + ' ' + n1(h * .25) + 'Q' + n1(c - r * 1.5) + ' ' + n1(hy - r) + ' ' + n1(c - r * .1) + ' ' + n1(hy - r * 1.6) + 'Q' + n1(c + r * 1.4) + ' ' + n1(hy - r) + ' ' + n1(c + r * 1.05) + ' ' + n1(h * .25) + 'Z', INK, .8) + oval(c + r * .15, hy + r * .05, r * .62, r * .82, '#fff', .5);
+      } else {   // chechia
+        o += el('M' + n1(c - r * .82) + ' ' + n1(hy - r * .35) + 'L' + n1(c - r * .66) + ' ' + n1(hy - r * 1.3) + 'Q' + n1(c) + ' ' + n1(hy - r * 1.5) + ' ' + n1(c + r * .66) + ' ' + n1(hy - r * 1.3) + 'L' + n1(c + r * .82) + ' ' + n1(hy - r * .35) + 'Z', kind === 4 ? '#fff' : INK, .8);
+      }
+      if (kind === 0) o += rect(c + w * .1, h * .47, w * .3, h * .055, '#fff', .8) + line([[c + w * .32, h * .47], [c + w * .32, h * .525]], .6);   // rolled prayer mat
+      return '<g>' + o + '</g>';
+    };
+  }
+  function dove(w, h) {
+    return el('M0 ' + n1(h * .3) + 'Q' + n1(w * .3) + ' ' + n1(-h * .1) + ' ' + n1(w * .5) + ' ' + n1(h * .62) + 'Q' + n1(w * .7) + ' ' + n1(-h * .1) + ' ' + n1(w) + ' ' + n1(h * .3) + 'Q' + n1(w * .7) + ' ' + n1(h * .28) + ' ' + n1(w * .52) + ' ' + n1(h) + 'Q' + n1(w * .32) + ' ' + n1(h * .28) + ' 0 ' + n1(h * .3) + 'Z', '#fff', .8);
+  }
+  // ---------- New administrative year ----------
+  function firework(w, h) {
+    var o = '', n = 12, c = w / 2, d = h / 2;
+    for (var i = 0; i < n; i++) {
+      var a = i / n * Math.PI * 2 + .13, q = i % 2 ? .34 : .44, x = Math.cos(a), y = Math.sin(a);
+      o += line([[c + x * w * .12, d + y * h * .12], [c + x * w * q, d + y * h * q]], .9) + oval(c + x * w * (q + .05), d + y * h * (q + .05), w * .022, w * .022, i % 2 ? '#fff' : INK, .6);
+    }
+    return o;
+  }
+  function calendar(w, h) {   // a building of days, the first one ticked
+    var o = rect(w * .06, h * .08, w * .88, h * .92, '#fff', 1.15) + rect(w * .06, h * .08, w * .88, h * .16, INK), r, c;
+    [.28, .72].forEach(function (u) { o += rect(w * u - w * .035, 0, w * .07, h * .14, '#fff', .8); });
+    for (r = 0; r < 5; r++) for (c = 0; c < 4; c++) o += rect(w * (.15 + c * .19), h * (.31 + r * .135), w * .13, h * .085, (r + c) % 3 === 1 ? INK : '#fff', .7);
+    return o + oval(w * .215, h * .352, w * .13, h * .08, 'none', 1.3);
+  }
+  function cabinet(w, h) {   // a filing cabinet tower
+    var o = rect(w * .08, 0, w * .84, h, '#fff', 1.2), n = Math.max(3, Math.round(h / (44 * S))), u = h / n;
+    for (var i = 0; i < n; i++) { var f = i % 3 === 1; o += rect(w * .16, u * (i + .12), w * .68, u * .76, f ? INK : '#fff', .8) + rect(w * .36, u * (i + .24), w * .28, u * .18, '#fff', .6) + rect(w * .4, u * (i + .58), w * .2, u * .1, f ? '#fff' : INK, .6); }
+    return o;
+  }
+  function stamp(w, h) {   // the office rubber stamp
+    return el('M' + n1(w * .4) + ' ' + n1(h * .66) + 'Q' + n1(w * .46) + ' ' + n1(h * .5) + ' ' + n1(w * .36) + ' ' + n1(h * .3) + 'C' + n1(w * .2) + ' ' + n1(-h * .08) + ' ' + n1(w * .8) + ' ' + n1(-h * .08) + ' ' + n1(w * .64) + ' ' + n1(h * .3) + 'Q' + n1(w * .54) + ' ' + n1(h * .5) + ' ' + n1(w * .6) + ' ' + n1(h * .66) + 'Z', INK) +
+      poly([[w * .2, h * .64], [w * .8, h * .64], [w * .92, h * .86], [w * .08, h * .86]], '#fff', 1.1) + rect(w * .05, h * .86, w * .9, h * .14, INK);
+  }
+
+  // ---------- Words ----------
+  var GREEN = '#1f5c39';
+  // The Friday greeting, drawn from Amiri; the digits from Labrada (no font to wait for)
+  var JUMUA = 'M54.1 95.1Q55.8 107.7 57.4 116.3Q59 125 60.4 129.9Q63.3 139.6 68.5 143.7Q74 147.8 71.6 157.1Q70.2 162.2 68.9 164.4Q66.1 168.6 62.4 166.3Q54.8 161.3 50.7 140.6Q46.6 152.9 42.4 154.2Q38.3 155.6 30.3 154.7Q21.6 154 19.4 152Q14.5 147.2 16.2 142.1Q19.6 133.7 21.7 129Q23.8 124.3 24.5 123.5Q31.3 115.8 44.2 110.7L43.7 106Q43.2 101.9 44.2 99.9L47.6 92.2Q52.4 82 54.1 95.1ZM46.9 120.9Q33 125.2 28.3 133.5Q30.3 135.2 35.4 136Q37.9 136.4 40.7 135.9Q43.4 135.5 46.1 134.5Q49.3 133.3 48 126.4Q47.3 123 46.9 120.9ZM26.4 71.8Q27.4 70.5 29.3 71Q32.7 72.2 35.9 74Q39.1 75.9 41.9 78.3Q43.2 79.6 42.4 81.3L34.2 94.2Q32.8 96.1 31.1 94.6Q30.5 93.9 28.2 92.5Q25.9 91 22.1 88.8L16.5 98Q15.4 99.7 13.5 98.3Q12.6 97.6 9.5 95.8Q6.3 93.9 1.1 90.7Q-0.8 89.7 0.6 87.8L8.7 75.6Q9.7 74.2 11.6 74.7Q16.7 76.4 21.1 79.6ZM165 0.3Q166.7 -0.2 168.4 0.1Q172.3 1.2 171.1 6.4L169.3 14.1Q167.7 20 164.7 20.9Q89.8 44.6 66.3 58.9Q83.5 75 94.7 96.5Q109 123.8 105 144Q102.7 154.9 98.1 158.8Q81.1 172.4 65.6 167.6Q57 164.6 56.5 153.7Q56 142.7 61.9 141.6Q64.4 141.3 68.5 143.7Q78.9 149.8 94.5 137.7Q89.6 114.6 64.6 86.1Q60.7 89.5 58.2 86.4L50 77.3Q48.3 75.4 48.8 71.8Q49.2 70 49.3 67.8Q49.5 65.7 49.7 63.5Q50 59.1 51.7 55.9Q56.6 46.3 62.9 41.8Q75.3 32.8 100.9 22.5Q126.4 12.2 165 0.3ZM169.8 108.2Q170.1 106.6 171 106.3Q172.8 105.8 176.4 110.2Q179.1 113.4 181.5 118.2Q183.9 123 185.6 129.4Q193.5 157.9 175.4 181.4Q164.8 195 149.6 199.1Q143.9 200.6 140 198.7Q132.6 195.5 126.7 192.9Q120.8 190.2 116.6 188.2Q113.9 186.7 114.7 184.8Q115.7 182.7 118.5 183.4Q130 186.8 136.8 185.1Q144.1 183.3 155.5 176.5Q175.5 164.4 179.8 153Q180 152.7 180 152Q178.4 144 165.5 130.6Q164.3 129.4 164.8 127.4ZM210.7 35.1Q214.1 29.2 215 36.3Q218.5 67.9 219 94.1Q219.5 120.6 220 126.2Q220.7 139.4 236.2 140.5Q241.5 140.8 242.1 145.5Q242.3 146.4 242.2 148Q242.1 149.6 241.8 151.8Q241.1 155.9 239.9 158.5Q238.9 160.8 236.2 160.8Q212.2 160.8 210.7 137.7Q210.4 132.5 210 123.5Q209.7 114.5 209.3 101.9Q209 90.3 207.6 78.1Q206.1 65.9 203.6 52.8Q202.7 48.4 204.4 45.8ZM267.1 133.7Q272.4 140.1 277.6 140.6Q282.4 141.1 283.1 144Q283.6 146.1 283.1 151.2Q282.9 153.7 282.3 155.5Q281.7 157.3 281.2 158.5Q280.2 160.8 277.6 160.8Q268.1 160.8 259.3 150Q248.8 160.8 236.2 160.8Q232.6 160.8 231.6 156.2L230.1 149.3Q229.6 146.6 231.4 143.7Q233.3 140.6 236.2 140.5Q256.4 138.9 261 130.4Q262.5 127.9 264.2 127.9Q266.8 127.9 266.8 130.8Q266.8 132.1 266.9 132.8Q267.1 133.5 267.1 133.7ZM254 176.6Q255 175.3 256.9 175.8Q260.3 177 263.4 178.8Q266.6 180.7 269.3 183.1Q270.7 184.4 269.8 186.1L261.7 199.1Q260.5 200.8 258.6 199.4Q256.9 198 246.4 191.8Q244.5 190.6 245.7 188.9ZM317.2 101.7Q329.8 102.1 334.5 133Q335.1 135.9 333.5 137.7L325.2 148.6Q323 151.3 319.3 150.6Q305.5 147.2 296.7 138.4Q289.5 160.7 277.6 160.8Q274.2 160.8 272.7 155.9Q271.2 151 271.2 146.9Q271.2 142.8 274.7 141.1Q275.4 140.8 276.2 140.6Q277 140.5 277.6 140.5Q286.8 139.9 292.9 130.9Q293.8 129.6 296.4 125.2Q299 120.9 303.1 113.6Q309.7 101.7 317.2 101.7ZM305 120.9Q310.9 126.7 320.3 128.7Q320.4 121.4 315.3 119Q310.2 116.7 305 120.9ZM437.3 79.5Q441.2 74.4 442.1 84.1L447 124.8Q448.9 140.6 457.7 140.5Q461.8 140.5 463.3 144.2Q464.8 148.3 463 154.5Q461.1 160.8 457.7 160.8Q447.2 160.8 442.7 155.4Q438.5 150.1 436.6 136.9Q430.2 146.6 427.6 147.8Q425.3 148.9 419 148.4Q410.8 147.9 405 144.2Q401.3 141.8 401.8 136.9Q402.3 132 405.5 126Q407.2 123 408.6 120.7Q410 118.5 411 117.3Q419.1 108.7 431.5 101.7Q430.2 88.3 432.2 85.8ZM433.1 114Q420.2 118 415.4 124.8Q414.7 125.8 415.9 126.5Q424.4 130.1 434.9 127.2Q434.6 124.5 434.1 121.2Q433.6 117.9 433.1 114ZM422 52.6Q423 51.3 424.9 51.8Q428.3 53 431.5 54.8Q434.8 56.7 437.5 59.1Q438.8 60.4 438 62.1L429.8 75Q428.5 76.9 426.8 75.4Q426.1 74.7 423.8 73.3Q421.5 71.8 417.8 69.6L412.2 78.8Q411 80.5 409.1 79.1Q408.3 78.4 405.1 76.6Q402 74.7 396.7 71.5Q394.8 70.5 396.2 68.6L404.4 56.4Q405.4 55 407.2 55.5Q412.3 57.2 416.8 60.4ZM519.9 140.5Q526.3 140.5 527.3 145.7Q527.5 146.6 527.6 147.5Q527.7 148.4 527.5 149.3Q525.6 160.8 520 160.8Q502.7 160.8 488.3 143.5Q468.7 160.8 457.7 160.8Q451.6 160.8 450.1 152.3Q448.5 143.8 454 141.3Q456 140.5 457.7 140.5Q468.4 140.3 476 135.7Q472.8 133.1 461.9 131.6Q458.4 131.1 459.1 126.9Q460.4 119.9 468.7 113.3Q484.7 101 504.4 112.3Q514.3 118 512.7 124.8Q511.2 131.1 501 137.1Q503.7 138.8 508.5 139.5Q513.2 140.3 519.9 140.5ZM565.9 155.1Q558.6 154.5 551 152.1Q543.5 149.6 536 145Q528.9 160.8 519.9 160.8Q515.6 160.8 514.1 155.2Q511 143.5 516.6 141.1Q518 140.5 519.9 140.5Q527.3 140.5 531.6 136.2Q534.5 129.4 537.5 124.8Q540.6 120.2 543.7 117.9Q545.7 116.3 550.6 115.8Q561.7 114.5 568.3 123Q576.1 132.8 574.6 140.3Q573 147.2 570 151.2Q566.9 155.1 565.9 155.1ZM557.2 129.7Q547.4 123.6 543.3 129.7Q554.7 136.2 564.4 137.1Q562.8 133.3 557.2 129.7ZM566.4 85.1Q572.4 85.1 578.5 88.3Q584.3 91.4 590.5 95.8Q607.7 107.5 632.5 111.9Q634.7 112.4 635.2 114Q635.7 115.5 635.2 118.2Q634.7 120.9 630.6 127.4Q628.6 130.3 625.4 129.2Q606 123 593.1 121.8Q580.3 120.6 567.8 123.1Q561.7 124.3 556.5 124.7Q551.3 125 547.1 124.1Q544.3 123.6 542.8 121.9Q541.3 120.2 543.8 118Q553.7 110.2 575.4 109Q562.5 101 547.7 104.1Q545.7 104.6 544.7 103.2Q542.3 100.2 544.7 97.3Q554.7 85.1 566.4 85.1ZM609.4 149.3Q610.4 147.9 612.3 148.4Q615.7 149.6 618.8 151.5Q622 153.4 624.7 155.7Q626 157.1 625.2 158.8L617 171.7Q615.8 173.4 614 172Q612.3 170.7 601.7 164.4Q599.9 163.2 601.1 161.5Z';
+  var DIGITS = { 2: [168, 'M8.3 200 0 184.9Q10.6 177.7 24.9 165.5Q39.2 153.2 52.8 138.5Q67.9 121.9 78.9 106.4Q89.8 90.9 95.7 78.7Q101.5 66.4 101.5 60.8Q99.6 53.2 94.5 46.4Q89.4 39.6 84.7 35.3Q80 30.9 77.7 30.6Q69.1 31.3 60.4 34.5Q51.7 37.7 44 42.1Q36.2 46.4 30.4 50.4Q24.5 54.3 21.5 56.6H17.4L8.3 46Q13.6 40.4 20.9 32.8Q28.3 25.3 36.8 18.1Q45.3 10.9 53.6 5.8Q61.9 0.8 68.3 0Q87.5 0 104 3.6Q120.4 7.2 134 17Q135.5 18.5 138.3 25.3Q141.1 32.1 143.4 41.5Q145.7 50.9 145.7 61.1Q145.7 70.2 139.6 81.7Q133.6 93.2 123.6 105.7Q113.6 118.1 101.9 130Q90.2 141.9 79.2 151.7Q68.3 161.5 60 167.9L60.8 172.8Q69.8 172.1 80 170.2Q90.2 168.3 100.9 165.8Q111.7 163.4 122.5 160.6Q133.2 157.7 143.4 154.7L152.5 135.1Q156.2 135.5 160.6 136.6Q164.9 137.7 167.9 139.6L164.9 195.5Q142.3 195.1 118.1 194.7Q94 194.3 69.6 194Q45.3 193.6 22.6 193.6Z'], 0: [179, 'M83.8 200Q60 200 40.9 188.5Q21.9 177 10.9 155.7Q0 134.3 0 105.7Q0 83.8 5.8 64.9Q11.7 46 20 32.1Q35.8 20.4 55.5 11.5Q75.1 2.6 95.8 0Q118.9 0 137.5 10.9Q156.2 21.9 167.5 42.3Q178.9 62.6 178.9 90.6Q178.9 104.2 176 118.5Q173.2 132.8 168.3 145.8Q163.4 158.9 156.6 169.4Q142.3 180.4 123.2 188.9Q104.2 197.4 83.8 200ZM83.4 169.1Q97.4 169.1 109.8 163Q122.3 157 130 146Q137.7 135.1 137.7 121.1Q138.9 103.8 134 87.5Q129.1 71.3 121.5 58.1Q116.6 46.8 109.8 40Q103 33.2 95.1 31.3Q84.5 31.3 74.9 34.7Q65.3 38.1 57.7 44.3Q50.2 50.6 45.5 59.4Q40.8 68.3 40.4 79.6Q39.2 96.6 44.2 112.8Q49.1 129.1 57 142.3Q61.9 153.6 68.5 160.4Q75.1 167.2 83.4 169.1Z'], 7: [132, 'M49.2 200Q47 200 42.6 199.2Q38.2 198.4 32.8 197.2Q27.4 195.9 22.2 194.3Q17 192.7 13.6 191.5L11.7 185.8L102.8 34.7Q88.3 35 73.7 35.3Q59 35.6 45.6 36.3Q32.2 36.9 20.8 38.2L12.6 60.3L0 58L3.2 6L6 3.8Q20.8 3.8 37.9 3.6Q54.9 3.5 71.8 3.2Q88.6 2.8 103.5 2.1Q118.3 1.3 128.7 0L132.5 12.6Q118.3 42 106.5 66.6Q94.6 91.2 84.7 112.9Q74.8 134.7 65.9 156Q57.1 177.3 49.2 200Z'] };
+  var WORDS = {
+    friday: { en: 'Happy weekend incoming', fr: 'Bon week-end en approche', ar: 'نهاية أسبوع سعيدة في الطريق' },
+    newyear: { en: 'Happy new<br>administrative year', fr: 'Bonne nouvelle<br>année administrative', ar: 'سنة إدارية جديدة<br>سعيدة' }
+  };
+  // Writes the greeting from y down; returns where it stops
+  function say(W, H, y) {
+    var lang = 'en', u = Math.min(W / 390, H / 760), fs = Math.round(Math.max(17, Math.min(42, 29 * u)));
+    try { var v = localStorage.getItem('kbk-lang'); if (WORDS[MODE][v]) lang = v; } catch (e) {}
+    var d = document.createElement('div'), text = '<div class="t"' + (lang === 'ar' ? ' dir="rtl"' : '') + ' style="font-size:' + fs + 'px">' + WORDS[MODE][lang] + '</div>';
+    d.className = 'say';
+    d.style.top = Math.round(y) + 'px';
+    if (MODE === 'friday') {
+      var w = Math.round(Math.min(W * .8, H * .42, 460));
+      d.innerHTML = '<svg class="j" viewBox="-6 -6 647 212" width="' + w + '" height="' + Math.round(w * 212 / 647) + '"><path d="' + JUMUA + '" fill="' + GREEN + '" stroke="#fff" stroke-width="10" stroke-linejoin="round" paint-order="stroke"/></svg>' + text;
+    } else {
+      var h = Math.round(Math.min(W * .245, H * .13, 170));
+      if (W > H) d.innerHTML = text.replace('<br>', ' '); else d.innerHTML = text;
+      d.innerHTML += '<div class="years" style="gap:' + Math.round(h * .07) + 'px;margin-top:' + Math.round(h * .08) + 'px">' + [2, 0, 2, 7].map(function (n) {
+        var g = DIGITS[n];
+        return '<svg viewBox="-6 -6 ' + (g[0] + 12) + ' 212" height="' + h + '" width="' + Math.round(h * (g[0] + 12) / 212) + '"><path d="' + g[1] + '" fill="' + GREEN + '" stroke="' + INK + '" stroke-width="7" stroke-linejoin="round"/></svg>';
+      }).join('') + '</div>';
+    }
+    box.appendChild(d);
+    var j = d.querySelector('.j');
+    // written from right to left, like the hand does
+    if (j) j.animate([{ clipPath: 'inset(-10% -2% -10% 102%)' }, { clipPath: 'inset(-10% -2% -10% -2%)' }], { duration: 850, delay: 450, easing: 'ease-in-out', fill: 'backwards' });
+    d.querySelectorAll('.years svg').forEach(function (s, i) {
+      s.style.transformOrigin = '50% 100%';
+      s.animate([{ transform: 'scale(.6,0)' }, { transform: 'none' }], { duration: 430, delay: 650 + i * 120, easing: EASE_POP, fill: 'backwards' });
+    });
+    d.querySelector('.t').animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 400, delay: j ? 950 : 400, easing: 'ease-out', fill: 'backwards' });
+    d.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, delay: 3080, fill: 'forwards' });
+    return y + d.offsetHeight;
+  }
+
   // ---------- Staging ----------
   var EASE_POP = 'cubic-bezier(.3,1.5,.5,1)';
   function sprite(fn, x, foot, w, h, z) {
@@ -259,6 +411,9 @@
 
     var size = Math.min(W * .46, H * .3, 270);   // the logo
 
+    var hw = size / 2, yt = Math.max(hw * .9, H * .2);
+    var special = MODE !== 'city', low = special ? say(W, H, yt + size * .43 + 6 * S) + 10 * S : 0;   // the scene stays under the words
+
     // the street
     var st = sprite(function (w, h) {
       var o = '<rect x="-20" y="2" width="' + (w + 40) + '" height="' + (h + 20) + '" fill="' + INK + '"/>';
@@ -280,6 +435,14 @@
       }
     }
     var T = [tower], bw = 74 * S, bh = wide ? .5 : .47;
+    var room = ground - low;
+    if (MODE === 'friday') friday();
+    else if (MODE === 'newyear') {
+      row([T, [cabinet, .9], T, [pencil, .8], T, [cabinet, .8], T], bw, bw * 1.35, room * .7, room * .98, .93, 1, 1050, 1800, true);
+      row([[calendar, 1.15, 1.2], T, [stamp, .95, 1.15], [books, 1.05], [cabinet, .85], [calendar, 1.05, 1.2], T], bw * .95, bw * 1.2, room * .45, room * .68, .94, 10, 450, 1400);
+      row([[dome, 1.25, .95], [palm, .8, 1.55], [stamp, .8, 1.15], [car, 1.05, .5], [lamp, .5, 2.6], [cup, 1.05, .95], [palm, .7, 1.7], [car, .95, .5]], 62 * S, 78 * S, 0, 0, 1.06, 20, 250, 1200);
+      sides([[firework, 1.1, 1], [firework, .8, 1], [cloud, 1, .55], [firework, .9, 1]]);
+    } else {
     // back: tall towers, on the logo's way back
     row([T, T, [pencil, .8], T, [crane, 1.7], T, T], bw, bw * 1.45, H * bh * .78, H * bh * 1.22, .93, 1, 1150, 2000, true);
     // middle
@@ -294,6 +457,41 @@
       if (i % 2 === 0 && Math.abs(cx - W / 2) < size * .7) cx = W / 2 + size * .8;   // not behind the logo
       var c = sprite(k[0], Math.max(6, Math.min(W - w - 6, cx - w / 2)), cy + hh, w, hh, 0);
       comeGo(c, 500 + rnd() * 1500, OUT + rnd() * 200, true);
+    }
+    }
+
+    // sky on both sides of the logo
+    function sides(kinds) {
+      var band = Math.max(70, W / 2 - size * .5), m = Math.max(2, Math.min(5, Math.round(band / (150 * S)) + 1));
+      for (var i = 0; i < m * 2; i++) {
+        var k = kinds[i % kinds.length], q = Math.floor(i / 2), w = Math.min(band * .8, 84 * S * k[1]), hh = w * k[2];
+        var cx = m > 2 || band > 200 ? band * (q + .5) / m : band * (.42 + .16 * (q % 2)), cy = H * (.03 + (q % 2) * .14 + rnd() * .03);
+        if (i % 2) cx = W - cx;
+        comeGo(sprite(k[0], Math.max(4, Math.min(W - w - 4, cx - w / 2)), cy + hh, w, hh, 0), 450 + rnd() * 1300, OUT + rnd() * 200, true);
+      }
+    }
+
+    function friday() {
+      var mh = Math.min(room, H * .46), mw = Math.min(W * .98, mh * 1.35), mx = (W - mw) / 2;
+      if (mh > mw * 1.15) mh = mw * 1.15;
+      // a few white houses and palms around, when there is room
+      if (W > mw * 1.25) row([[dome, 1.5, .8], [palm, .9, 1.7], [dome, 1.2, .95], [palm, .75, 1.9]], mh * .28, mh * .36, 0, 0, 1.02, 1, 500, 1300, true);
+      else [[palm, -.05], [palm, .86]].forEach(function (p, i) { comeGo(sprite(p[0], W * p[1], ground + 3, W * .2, W * .36, 12), 700 + i * 150, OUT + 60); });
+      comeGo(sprite(mosque, mx, ground + 3, mw, mh, 10), 250, OUT + 120);
+      // people walk in from both sides, towards the door
+      var n = Math.max(7, Math.min(14, Math.round(W / (62 * S)))), ph = Math.max(58, mh * .27), door = mx + mw * .4, foot = ground + 9 * S;
+      for (var i = 0; i < n; i++) {
+        var left = i % 2 === 0, kid = i % 5 === 3, h = ph * (kid ? .66 : rr(.92, 1.06)), w = h * .46, q = Math.floor(i / 2) / Math.ceil(n / 2);
+        var span = Math.min(mw * .62, (left ? door : W - door) - w * .4), to = door + (left ? -1 : 1) * (mw * .1 + q * span) + shake(6);
+        var s = sprite(faithful(kid ? 4 : [0, 1, 2, 3, 1, 0][i % 6]), to - w / 2, foot + (i % 3) * 4 * S, w, h, 41 + i % 3);
+        var from = (left ? -w * 1.6 - to : W + w * 1.6 - to), t0 = 150 + q * 550, t1 = OUT + 60;
+        if (!left) s.firstChild.setAttribute('transform', 'matrix(-1 0 0 1 ' + n1(w) + ' 0)');
+        s.animate([{ transform: 'translateX(' + n1(from) + 'px)' }, { transform: 'none' }], { duration: t1 - t0, delay: t0, easing: 'cubic-bezier(.2,.6,.5,1)', fill: 'backwards' });
+        s.style.willChange = 'transform,rotate';
+        s.animate([{ rotate: '-2.2deg' }, { rotate: '2.2deg' }], { duration: 230 + rnd() * 60, iterations: Math.ceil(t1 / 230), direction: 'alternate', easing: 'ease-in-out' });
+        s.animate([{ transform: 'none', opacity: 1 }, { transform: 'translate(' + n1((door - to) * .5) + 'px,-6px) scale(.8)', opacity: 0 }], { duration: 270, delay: t1 + rnd() * 120, easing: 'ease-in', fill: 'forwards' });
+      }
+      sides([[dove, .68, .55], [cloud, 1.05, .55], [cloud, .85, .55], [dove, .58, .55]]);
     }
 
     // ---------- The logo ----------
@@ -310,8 +508,9 @@
       return 'translate(' + n1(x) + 'px,' + n1(y) + 'px) rotate(' + r + 'deg) scale(' + s + ') translate(' + n1(-size / 2) + 'px,' + n1(-size / 2) + 'px)';
     }
     // flight: in from the left, along the street, up and back over the towers
-    var hw = size / 2, x0 = -size * .7, xr = W - hw * .85, yt = Math.max(hw * .9, H * .2);
+    var x0 = -size * .7, xr = W - hw * .85;
     var pts = [[0, x0, H * .5, .7, -16], [.2, W * .24, H * .33, .8, -8], [.4, W * .58, H * .4, .85, 7], [.55, xr, H * .3, .85, -10], [.68, W * .74, yt * .82, .92, -14], [.84, W * .44, yt * 1.08, 1.05, 5], [1, W * .5, yt, 1.12, 0]];
+    if (special) pts.forEach(function (p) { p[2] = Math.min(p[2], yt * 1.08); });   // above the words
     var frames = [], N = 48;
     function cr(a, b, c, d, t) { return .5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t); }
     for (i = 0; i <= N; i++) {

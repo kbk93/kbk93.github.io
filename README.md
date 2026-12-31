@@ -509,7 +509,12 @@ blanc pousse dessous, puis disparaît, et le logo se pose à sa place dans l'en-
 (`TOTAL`), une fois par visite (`sessionStorage`, clé `kbk-intro`), rien de cliquable. C'est un
 calque posé sur la page puis retiré : adresse, titre, textes et balises ne changent pas. Tout est
 dessiné par le script, sans image. Pas joué si l'appareil demande moins d'animations.
-Pour la revoir : `/?intro`. Pour la retirer : vider `intro` dans `render`, puis reconstruire.
+Trois versions, choisies toutes seules par le script selon la date de Tunis, même durée :
+- chaque vendredi, toujours : mosquée tunisienne, fidèles sans visage, « جمعة مباركة » et le mot du week-end ;
+- jusqu'au 15 janvier 2027 inclus, sauf le vendredi (`NEW_YEAR_END`) : nouvelle année administrative 2027 ;
+- les autres jours : la ville.
+Textes en 3 langues dans `WORDS`. Rien à faire ensuite, rien de stocké.
+Pour la revoir : `/?intro` (ou `/?intro=friday`, `/?intro=newyear`, `/?intro=city`). Pour la retirer : vider `intro` dans `render`, puis reconstruire.
 
 ## Lisicafé (/lisicafe/, dans Fun)
 
