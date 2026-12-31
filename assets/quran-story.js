@@ -42,10 +42,6 @@
     },
     writing: { ar: 'حكايتك تُكتب الآن', en: 'Your story is being written', fr: 'Votre récit s’écrit…' },
     writingWhy: { ar: 'يقرأ ذكاء اصطناعي تفسير الميسّر ثم يكتب لك هذا المقطع. سيظهر النص هنا وحده.', en: 'An AI is reading Tafsir al-Muyassar, then writing this passage for you. The text will appear here by itself.', fr: 'Une IA lit le tafsir al-Muyassar, puis écrit ce passage pour vous. Le texte s’affichera ici tout seul.' },
-    left: { ar: 'بقي حوالي', en: 'About', fr: 'Encore environ' },
-    soon: { ar: 'على وشك الانتهاء…', en: 'Almost ready…', fr: 'Presque prêt…' },
-    slow: { ar: 'يستغرق الأمر وقتًا أطول قليلًا من المعتاد…', en: 'Taking a little longer than usual…', fr: 'C’est un peu plus long que d’habitude…' },
-    ready: { ar: 'جاهز', en: 'Ready', fr: 'C’est prêt' },
     failed: { ar: 'لم يُكتب هذا المقطع. أعد المحاولة بعد قليل.', en: 'This passage could not be written. Try again in a moment.', fr: 'Ce passage n’a pas pu être écrit. Réessayez dans un instant.' },
     busy: { ar: 'خدمات الذكاء الاصطناعي المجانية مشغولة الآن، نعيد المحاولة تلقائيًا…', en: 'The free AIs are all busy, trying again by itself…', fr: 'Les IA gratuites sont toutes occupées, je réessaie tout seul…' },
     instead: { ar: 'خدمات الذكاء الاصطناعي المجانية مشغولة الآن: هذا نص تفسير الميسّر لهذا المقطع.', en: 'The free AIs are busy right now: here is the meaning of this passage, as translated by Saheeh International.', fr: 'Les IA gratuites sont occupées en ce moment : voici le sens de ce passage, dans la traduction de Muhammad Hamidullah.' },
@@ -168,77 +164,11 @@
     });
   }
 
-  // ---- Waiting card: what is going on, a bar with its percentage, the time left.
-  // The free AIs send their text in one go and never say how far they are, so the bar
-  // follows the time the last passages took in this browser (28 s the first time). It
-  // slows down near the end and only says 100 % when the text is really there.
-  // Only text nodes change (no childList mutation): the read-aloud observer stays quiet.
-  var MS = 'kbk-qs-ms';
+  // ---- Waiting: the bar of the whole site (assets/progress.js), in the page's language
   function loader(title, sub, why, kind) {
-    var known = +(lsGet(MS) || {})[kind + L] || 0;
-    var est = known || (kind === 'p' ? 28000 : 15000);
-    var t0 = Date.now(), from = 0, start = t0, at = 0, note = '', over = false;
-    var node = el('div', 'qs-load');
-    dirOf(node);
-    var h = el('p', 'qs-load-title', title);
-    h.setAttribute('role', 'status');
-    node.appendChild(h);
-    if (sub) node.appendChild(el('p', 'qs-load-sub', sub));
-    var pct = el('p', 'qs-load-pct', ' ');
-    pct.setAttribute('aria-hidden', 'true');
-    node.appendChild(pct);
-    var track = el('div', 'qs-load-track');
-    track.setAttribute('role', 'progressbar');
-    track.setAttribute('aria-label', title);
-    track.setAttribute('aria-valuemin', '0');
-    track.setAttribute('aria-valuemax', '100');
-    var fill = el('i');
-    track.appendChild(fill);
-    node.appendChild(track);
-    var time = el('p', 'qs-load-time', ' ');
-    node.appendChild(time);
-    if (why) node.appendChild(el('p', 'qs-load-why', why));
-
-    function put(n, v) { if (n.firstChild.nodeValue !== v) n.firstChild.nodeValue = v; }
-    function secs(ms) {
-      var x = Math.ceil(ms / 5000) * 5;
-      return t('left') + ' ' + num(x) + ' ' + (L === 'ar' ? (x <= 10 ? 'ثوانٍ' : 'ثانية') : L === 'fr' ? 'secondes' : 'seconds left');
-    }
-    function paint(v) {
-      at = v;
-      var n = Math.floor(v);
-      put(pct, L === 'ar' ? arNum(n) + '٪' : L === 'fr' ? n + '\u00a0%' : n + '%');
-      fill.style.width = v.toFixed(1) + '%';
-      track.setAttribute('aria-valuenow', n);
-    }
-    function tick() {
-      if (over) return;
-      var gone = Date.now() - start;
-      paint(Math.max(at, from + (98 - from) * (1 - Math.exp(-1.9 * gone / est))));
-      put(time, note || (est - gone > 4000 ? secs(est - gone) : gone < est * 1.4 ? t('soon') : t('slow')));
-    }
-    tick();
-    var timer = setInterval(function () { if (node.isConnected) tick(); else clearInterval(timer); }, 200);
-    return {
-      node: node,
-      // Everybody is busy: say it, and go on from where the bar is
-      busy: function (msg) { note = msg; from = at; start = Date.now(); known = -1; tick(); },
-      // The text is there: 100 %, a short moment to see it, then go on
-      done: function (learn) {
-        over = true;
-        clearInterval(timer);
-        if (learn && known !== -1) {
-          var all = lsGet(MS) || {}, took = Math.min(90000, Math.max(4000, Date.now() - t0));
-          all[kind + L] = Math.round(known ? known * 0.5 + took * 0.5 : took);
-          lsRaw(MS, all);
-        }
-        node.classList.add('done');
-        paint(100);
-        put(time, t('ready'));
-        return new Promise(function (ok) { setTimeout(ok, 650); });
-      }
-    };
+    return KBKProgress({ id: 'quran-' + kind, title: title, sub: sub, why: why, est: kind === 'p' ? 28000 : 15000, lang: L });
   }
+  function loading() { return KBKProgress({ id: 'quran-load', title: t('loading'), est: 1500, small: true, delay: 300, lang: L }).node; }
 
   // ---- One surah: Quran text + al-Muyassar, cut into passages
   var cache = {}; // surah number -> { ayat: [{n, text, tf}], parts: [[from, to]] }
@@ -301,7 +231,7 @@
 
     var body = el('div', 'qs-body');
     box.appendChild(body);
-    body.appendChild(el('p', 'qs-muted', t('loading')));
+    body.appendChild(loading());
 
     var links = el('div', 'qs-links');
     var tf = el('a', 'btn outline', t('readAyat'));
@@ -600,7 +530,7 @@
           }
           // After a paragraph: the next one, or wait until the next part is written
           function after(p, my) {
-            function loading() { return busy || !!foot.querySelector('.qs-points .qs-load'); }
+            function loading() { return busy || !!foot.querySelector('.qs-points .kb-load'); }
             var nx = nextOf(p);
             if (nx) return say(nx);
             if (ended && !loading()) return stopAll();
@@ -727,7 +657,7 @@
 
   function load() {
     box.textContent = '';
-    box.appendChild(el('p', 'qs-muted', t('loading')));
+    box.appendChild(loading());
     getJSON(API + 'surah').then(function (j) {
       surahs = j.data;
       route();

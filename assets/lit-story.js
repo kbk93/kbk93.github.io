@@ -37,7 +37,8 @@
       en: 'The novel reads like a book: every part in order, retold in detail as one flowing, easy story. Free, no account needed.',
       fr: 'Le roman se lit comme un livre : chaque partie dans l’ordre, racontée en détail comme une histoire continue et facile à suivre. Gratuit, sans compte.'
     },
-    writing: { ar: 'نكتب هذا القسم…', en: 'Writing this part…', fr: 'Écriture de cette partie…' },
+    writingNow: { ar: 'قصتك تُكتب الآن', en: 'Your story is being written', fr: 'Votre récit s’écrit…' },
+    writingWhy: { ar: 'يكتب ذكاء اصطناعي هذا القسم لك. سيظهر النص هنا وحده.', en: 'An AI is writing this part for you. The text will appear here by itself.', fr: 'Une IA écrit cette partie pour vous. Le texte s’affichera ici tout seul.' },
     failed: { ar: 'لم يُكتب هذا القسم. أعد المحاولة بعد قليل.', en: 'This part could not be written. Try again in a moment.', fr: 'Cette partie n’a pas pu être écrite. Réessayez dans un instant.' },
     busy: { ar: 'خدمات الذكاء الاصطناعي المجانية مشغولة الآن، نعيد المحاولة تلقائيًا…', en: 'The free AIs are all busy, trying again by itself…', fr: 'Les IA gratuites sont toutes occupées, je réessaie tout seul…' },
     listen: { ar: 'استمع', en: 'Listen', fr: 'Écouter' },
@@ -288,14 +289,16 @@
         busy = true;
         stuck = false;
         foot.textContent = '';
-        var wait = el('p', 'qs-muted qs-wait', t('writing') + ' (' + partName(B.parts[p]) + ')');
-        foot.appendChild(wait);
+        var wait = KBKProgress({ id: 'book-p', title: t('writingNow'), sub: partName(B.parts[p]), why: t('writingWhy'), est: 35000, lang: L });
+        foot.appendChild(wait.node);
         var prevSt = p > 0 ? lsGet(partKey(p - 1)) : null;
         plot().then(function (sum) {
-          return ask(p, prevSt, sum, function () { wait.textContent = t('busy'); });
+          return ask(p, prevSt, sum, function () { wait.busy(t('busy')); });
+        }).then(function (st) {
+          lsSave(partKey(p), st);
+          return wait.done(true).then(function () { return st; });
         }).then(function (st) {
           busy = false;
-          lsSave(partKey(p), st);
           if (mine !== run) return;
           foot.textContent = '';
           drawPart(p, st);
@@ -337,9 +340,12 @@
           kp.appendChild(ul);
         }
         if (pts && pts.length) return show(pts);
-        kp.appendChild(el('p', 'qs-muted', t('pointsWait')));
+        var wait = KBKProgress({ id: 'book-k', title: t('pointsWait'), est: 15000, lang: L });
+        kp.appendChild(wait.node);
         plot().then(askPoints).then(function (list) {
           lsSave(pk, list);
+          return wait.done(true).then(function () { return list; });
+        }).then(function (list) {
           if (mine === run) show(list);
         }).catch(function () { kp.remove(); });
       }
@@ -448,7 +454,7 @@
           })();
         }
         function after(p, my2) {
-          function loading() { return busy || !!foot.querySelector('.qs-points .qs-muted'); }
+          function loading() { return busy || !!foot.querySelector('.qs-points .kb-load'); }
           var nx = nextOf(p);
           if (nx) return say(nx);
           if (ended && !loading()) return stopAll();

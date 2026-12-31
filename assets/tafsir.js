@@ -184,6 +184,7 @@
 
   function loadList() {
     setStatus(t('loading'));
+    KBKProgress.on(status, 'tafsir-surah', 1500, { delay: 300, lang: L });
     return getJSON(API + 'surah').then(function (j) {
       surahs = j.data;
       setStatus('');
@@ -197,6 +198,7 @@
     head.textContent = '';
     ayaSel.hidden = true;
     setStatus(t('loading'));
+    KBKProgress.on(status, 'tafsir-surah', 1500, { delay: 300, lang: L });
     getJSON(API + 'surah/' + n + '/editions/quran-uthmani,en.sahih,fr.hamidullah').then(function (j) {
       var q = j.data[0], en = j.data[1], fr = j.data[2];
       current = {
@@ -373,6 +375,7 @@
     var wait = el('p', 'tf-wait', t('loading'));
     wait.setAttribute('translate', 'no');
     body.appendChild(wait);
+    KBKProgress.on(wait, 'tafsir-text', 1200, { delay: 300, lang: L });
     var ar = !tf.qc;
     getTafsir(tf, current.n, a.n).then(function (txt) {
       body.textContent = '';
@@ -417,7 +420,9 @@
     body.appendChild(out);
     go.addEventListener('click', function () {
       go.disabled = true;
-      out.textContent = t('aiWait');
+      out.textContent = '';
+      var wait = KBKProgress({ id: 'tafsir-ai', title: t('aiWait'), est: 12000, lang: L });
+      out.appendChild(wait.node);
       var s = current.n, n = a.n, lg = L;
       Promise.all([
         getTafsir(TAFSIRS[0], s, n).catch(function () { return ''; }),
@@ -435,10 +440,13 @@
         if (!tx[0] && !tx[1]) throw new Error('tafsir');
         return KBKAI.write({ prompt: prompt, lang: lg, min: 60, sacred: true, rounds: 2 });
       }).then(function (txt) {
+        return wait.done(true).then(function () { return txt; });
+      }).then(function (txt) {
         out.textContent = '';
         txt.replace(/\*\*/g, '').split(/\n+/).forEach(function (line) { if (line.trim()) out.appendChild(el('p', '', line.trim())); });
         go.disabled = false;
       }).catch(function () {
+        wait.stop();
         out.textContent = t('aiFail');
         go.disabled = false;
       });

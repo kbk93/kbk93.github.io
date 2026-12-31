@@ -685,12 +685,19 @@
     while (b >= 1024 && i < 3) { b /= 1024; i++; }
     return nf(b < 10 && i ? Math.round(b * 10) / 10 : Math.round(b)) + ' ' + u[i];
   }
+  // Drawn again and again while it loads: the bar already there stays
+  function waiting(box, id) {
+    if (box.querySelector('.kb-load')) return;
+    box.innerHTML = '';
+    KBKProgress.on(box, id, 2500, { title: LOADING });
+  }
+  var LOADING = ['en', 'fr', 'ar'].map(function (l) { return TXT[l].loading; });
   var ghShown = false;
   function storage() {
     var box = $('st-gh');
     if (!box) return;
     var t = S.tree;
-    if (!t) { box.innerHTML = '<p class="st-empty">' + esc(L.loading) + '</p>'; return; }
+    if (!t) return waiting(box, 'stats-tree');
     var used = Math.max(t.repo || 0, t.bytes), pc = used / GH_LIMIT * 100;
     var pcTxt = nf(pc < 10 ? Math.round(pc * 10) / 10 : Math.round(pc)) + ' %';
     var avg = t.imgs ? t.g.img / t.imgs : 0;
@@ -737,7 +744,8 @@
   function innov() {
     var box = $('st-inn');
     var ic = innovCounts();
-    if (!ic) { box.innerHTML = '<p class="st-empty">' + esc(S.git === false ? L.unavailable : L.loading) + '</p>'; return; }
+    if (!ic && S.git !== false) return waiting(box, 'stats-git');
+    if (!ic) { box.innerHTML = '<p class="st-empty">' + esc(L.unavailable) + '</p>'; return; }
     var list = S.git.list, first = list.length ? list[list.length - 1][0] : Date.now(), last = list.length ? list[0][0] : null;
     var days = Math.max(1, Math.ceil((Date.now() - first) / 86400000));
     var perDay = S.content ? S.content.car.all / days : null;
@@ -814,11 +822,16 @@
     var pOwn = ['own.pv.all', 'own.pv.y.' + NOW.y, 'own.pv.m.' + NOW.m, 'own.pv.d.' + NOW.d].concat(SECS.map(function (k) { return 'own.sec.' + k; }));
     var p4 = S.candidates.map(function (c) { return pageKey(c.href); });
     if (fresh) { redraw(); return; }
+    var keys = p1.concat(pOwn, p2, p3, p4).length, read = 0;
+    var bar = KBKProgress({ id: 'stats', real: true, title: ['Counting the visits…', 'Comptage des visites…', 'جارٍ عدّ الزيارات…'],
+      why: ['The figures below fill in as they are counted.', 'Les chiffres ci-dessous se complètent au fur et à mesure.', 'تكتمل الأرقام أدناه تدريجيًا أثناء العدّ.'] });
+    app.insertBefore(bar.node, app.firstChild);
+    function one() { bar.set(++read / keys * 100); redraw(); }
     // wait a moment so this page's own visit (assets/hits.js) is counted first
     setTimeout(function () {
-      readCounters(p1, redraw).then(function () { return readCounters(pOwn.concat(p2, p3), redraw); })
-        .then(function () { saveViews(); return readCounters(p4, redraw); })
-        .then(function () { saveViews(); redraw(); });
+      readCounters(p1, one).then(function () { return readCounters(pOwn.concat(p2, p3), one); })
+        .then(function () { saveViews(); return readCounters(p4, one); })
+        .then(function () { saveViews(); redraw(); if (abacusDown) return bar.stop(); bar.done().then(function () { bar.stop(); }); });
     }, 1800);
   });
 

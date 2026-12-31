@@ -227,7 +227,10 @@
     if (!navigator.geolocation) { accEl.textContent = 'Your browser can\'t give an exact position.'; return; }
     btn.disabled = true;
     btn.textContent = 'Locating…';
+    var gps = KBKProgress({ id: 'gps', est: 5000, small: true, title: ['Finding your exact spot…', 'Recherche de votre position exacte…', 'جارٍ تحديد موقعك بدقة…'] });
+    btn.after(gps.node);
     navigator.geolocation.getCurrentPosition(function (pos) {
+      gps.learn(); gps.stop();
       var lat = pos.coords.latitude, lon = pos.coords.longitude, acc = Math.round(pos.coords.accuracy);
       btn.hidden = true;
       accEl.textContent = 'Exact position, from your device (within about ' + (acc >= 1000 ? (acc / 1000).toFixed(1) + ' km' : acc + ' m') + ').';
@@ -246,6 +249,7 @@
           if (j.display_name) set('address', 'Nearest address', j.display_name);
         }).catch(function () {});
     }, function (err) {
+      gps.stop();
       btn.disabled = false;
       btn.textContent = '📍 Show my exact spot';
       accEl.textContent = err.code === 1
@@ -275,6 +279,8 @@
   set('country', 'Country', 'Looking up…');
   set('region', 'Region / state', 'Looking up…');
   set('city', 'City / area', 'Looking up…');
+  var look = KBKProgress({ id: 'visitor', est: 1500, small: true, delay: 300, title: ['Looking up your connection…', 'Lecture de votre connexion…', 'جارٍ قراءة اتصالك…'] });
+  rows.ip.parentNode.parentNode.insertBefore(look.node, rows.ip.parentNode);
   var arr = arrival();
   set('came', 'How you came here', arr[0], arr[1]);
   set('mac', 'MAC address', 'Not visible', 'No browser ever gives it to a website: it never leaves your local network.');
@@ -292,6 +298,7 @@
   }
 
   ipPlace().then(function (p) {
+    look.learn(); look.stop();
     set('ip', 'IP address', p.ip, p.ip.indexOf(':') !== -1 ? 'IPv6' : 'IPv4');
     set('isp', 'Internet provider', p.isp || '—');
     if (!rows.address) showPlace(p, false);
@@ -300,6 +307,7 @@
       showOnMap(p.lat, p.lon, 6000, 11, (p.city || p.region || p.country || 'Around here'));
     }
   }).catch(function () {
+    look.stop();
     set('ip', 'IP address', 'Couldn\'t be read', 'An ad blocker or a VPN can hide it');
     ['isp', 'country', 'region', 'city'].forEach(function (k) { rows[k] && (rows[k].querySelector('dd').textContent = '—'); });
     if (!marker) {

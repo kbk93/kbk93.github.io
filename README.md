@@ -473,10 +473,17 @@ visiteur (localStorage), rien n'est stocké dans le dépôt. Adresse
 `#18` pour une sourate, `#18:30` pour commencer à la aya 30. Tout est dans
 `assets/quran-story.js`, la page est générée par `build/build.py` (`DEEN_SUBS`).
 
-Pendant l'écriture : une carte avec barre, pourcentage et temps restant (`loader()`). Les IA
-envoient leur texte d'un seul coup, sans dire où elles en sont : le pourcentage est donc estimé
-d'après la durée des passages précédents dans ce navigateur (`kbk-qs-ms`, 28 s la première
-fois) ; il ralentit vers la fin et n'affiche 100 % que quand le texte est vraiment arrivé.
+Pendant l'écriture : la barre d'attente du site (voir plus bas).
+
+## Barre d'attente (tout le site)
+
+Partout où le visiteur attend, une barre et son pourcentage : `assets/progress.js`, chargé dans
+le `<head>` de chaque page, mode d'emploi en haut du fichier. Carte (`KBKProgress({…})`) pour les
+longues attentes, barre fine (`KBKProgress.on(element, id, durée)`) sous un texte pour les courtes.
+**Toute nouvelle attente doit l'utiliser.** Vrai pourcentage quand on le connaît (Shopping :
+boutiques qui ont répondu ; Stats : compteurs lus). Sinon il est estimé d'après la durée
+habituelle chez ce visiteur (`kbk-wait-ms`, dans son navigateur) et ne dit jamais 100 % avant la
+fin. Vidéos YouTube et Lisicafé : `assets/vload.js`. Revue de presse : sa propre barre.
 
 ## Bouton « Écouter » sur les articles
 

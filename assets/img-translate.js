@@ -542,19 +542,20 @@
     if (!hasOcr && !opts.readIfNeeded) return Promise.resolve(false);
     if (opts.onBusy && !lsGet('kbk-img-tr-' + VERSION + ':' + tl + ':' + full)) opts.onBusy(true);
     var srcIm, stage = 'load';
+    function step(p, s) { stage = s; if (opts.onStage && img._kbkJob === stamp) opts.onStage(p); }
     function told(what) { if (opts.onResult && img._kbkJob === stamp) opts.onResult(what, stage); }
     return Promise.all([loadImg(orig), hasOcr ? null : loadImg(full)]).then(function (ims) {
       srcIm = ims[0];
-      stage = 'read';
+      step(8, 'read');
       return hasOcr || read(full, ims[1]);
     }).then(function (ocr) {
       if (!ocr.b.length) { told('none'); return null; }
-      stage = 'translate';
+      step(75, 'translate');
       // thumbnail with another shape than the big image: leave it
       if (Math.abs(srcIm.naturalWidth / srcIm.naturalHeight - ocr.w / ocr.h) > 0.03) return null;
       return translate(full, ocr, tl).then(function (list) {
         if (!list.some(Boolean)) { told('none'); return null; }
-        stage = 'draw';
+        step(92, 'draw');
         return fonts().then(function () { return draw(srcIm, ocr, list, tl); });
       });
     }).then(function (url) {
@@ -605,7 +606,7 @@
     lb.appendChild(badge);
     lb.appendChild(toggle);
     lb.appendChild(note);
-    var noteTimer = null;
+    var noteTimer = null, bar = null;
     function showNote(what, stage) {
       var t = TXT[target()] || TXT.en;
       clearTimeout(noteTimer);
@@ -636,7 +637,6 @@
     var showing = 'tr';
     function labels() {
       var t = TXT[target()] || TXT.en;
-      badge.textContent = t.busy;
       toggle.textContent = showing === 'tr' ? '🌐 ' + t.orig : '🌐 ' + t.tr;
     }
     toggle.addEventListener('click', function (e) {
@@ -660,7 +660,12 @@
       labels();
       process(lbImg, {
         readIfNeeded: true,
-        onBusy: function (on) { badge.hidden = !on; },
+        onBusy: function (on) {
+          if (bar) { if (!on) bar.learn(); bar.stop(); bar = null; }
+          badge.hidden = !on;
+          if (on) bar = KBKProgress.on(badge, 'image', 12000, { title: ['en', 'fr', 'ar'].map(function (l) { return TXT[l].busy; }) });
+        },
+        onStage: function (p) { if (bar) bar.set(p); },
         onResult: function (what, stage) { if (what !== 'ok') showNote(what, stage); }
       }).then(function (done) {
         if (done && lbImg.getAttribute('data-tr')) { toggle.hidden = false; labels(); }
@@ -670,7 +675,7 @@
     // closing the viewer empties the image
     new MutationObserver(function () {
       if (lb.classList.contains('open')) return;
-      lastSrc = null; badge.hidden = true; toggle.hidden = true; note.hidden = true;
+      lastSrc = null; if (bar) { bar.stop(); bar = null; } badge.hidden = true; toggle.hidden = true; note.hidden = true;
       // the thumbnails of images just read in the viewer can now be shown translated
       thumbs.forEach(function (im) {
         if (wanted() && im.getAttribute('data-tr') !== wanted()) process(im, { readIfNeeded: false });

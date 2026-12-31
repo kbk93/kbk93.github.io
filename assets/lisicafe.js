@@ -472,8 +472,11 @@
   function loadMore(then) {
     if (!before || loadingMore) return;
     loadingMore = true;
+    var wait = KBKProgress({ id: 'lisicafe-more', est: 2500, small: true, delay: 300, title: T.more });
+    if (strip) strip.after(wait.node);
     load('https://t.me/s/' + CHANNEL + '?before=' + before).then(function (res) {
       loadingMore = false;
+      wait.learn(); wait.stop();
       var seen = {};
       videos.forEach(function (v) { seen[v.post + ':' + v.k] = 1; });
       res.items.forEach(function (v) { if (v.src && !seen[v.post + ':' + v.k]) videos.push(v); });
@@ -485,7 +488,7 @@
       if (then) then();
       // A page with no video at all: keep going back until there is one
       else if (!res.items.length && before) loadMore();
-    }).catch(function () { loadingMore = false; });
+    }).catch(function () { loadingMore = false; wait.stop(); });
   }
 
   function begin(list, b) {

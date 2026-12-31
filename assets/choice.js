@@ -327,7 +327,7 @@
     box.appendChild(body);
 
     function up(node) { node.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
-    function wait(k) { return el('p', { class: 'yc-wait', role: 'status' }, [el('i', { 'aria-hidden': 'true' }), t(k)]); }
+    function wait(k) { return KBKProgress({ id: 'yc-' + k, title: t(k), est: k === 'think' ? 12000 : 7000, small: true, lang: lang() }).node; }
     // Questions ready to play, per language and theme, kept in the visitor's browser
     var shelf = load('kbk-yc-q2') || {};
     function tag() { return lang() + '|' + theme + '|' + own.toLowerCase(); }

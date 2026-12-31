@@ -121,6 +121,7 @@
   var inbox = {};                        // "from/kind" -> message
   var outgoing = null;                   // challenge I sent { to, g, room, t }
   var inGame = null;                     // { g, opp }
+  var BORN = Date.now();                 // the list is drawn again and again: its waiting bar goes on from here
   var table = null;                      // Ludo table I host { g, room, inv: { key: 'wait'|'ok'|'no' } }
   var joined = null;                     // table I joined, waiting for the host { from, room, g }
   var retry = {};
@@ -687,6 +688,7 @@
     if (tab === 'online') {
       onKeys.sort(function (x, y) { return (isFriend(y) - isFriend(x)) || name(x).localeCompare(name(y)); }).forEach(function (k) { list.appendChild(playerRow(k)); });
       if (!onKeys.length) list.appendChild(el('li', { class: 'ar-empty', text: connUp ? 'Nobody else is on Play! right now. Send the page to a friend: benkhalifa.tn/play' : 'Connecting…' }));
+      if (!onKeys.length && !connUp) KBKProgress.on(list.lastChild, 'arena', 3000, { since: BORN });
     } else if (tab === 'friends') {
       fr.sort(function (x, y) { return (isOnline(y) - isOnline(x)) || name(x).localeCompare(name(y)); }).forEach(function (k) {
         var r = playerRow(k);

@@ -334,9 +334,13 @@
 
     busy = true; lastSearch = Date.now(); bump("search");
     $("go").disabled = true; $("go").textContent = "Searching…";
-    $("sh-results").innerHTML = '<p class="sh-wait">Searching ' + SHOPS.length + " Tunisian shops…</p>";
+    const N = SHOPS.length, wait = KBKProgress({ id: "shops", real: true, title: ["Searching " + N + " Tunisian shops…", "Recherche dans " + N + " boutiques tunisiennes…", "البحث في " + N + " متاجر تونسية…"], why: ["The bar moves each time a shop answers.", "La barre avance à chaque boutique qui répond.", "يتقدّم الشريط كلما أجاب متجر."] });
+    $("sh-results").textContent = "";
+    $("sh-results").appendChild(wait.node);
 
-    const results = await Promise.all(SHOPS.map(s => searchShop(s, q)));
+    let answered = 0;
+    const results = await Promise.all(SHOPS.map(s => searchShop(s, q).then(r => { wait.set(++answered / N * 100); return r; })));
+    await wait.done();
     const ranked = rank(results, q, budget);
     show(ranked, results, q);
 

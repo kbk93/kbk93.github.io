@@ -25,6 +25,7 @@ CHOICE_V = hashlib.md5(open(os.path.join(ROOT, "assets", "choice.js"), "rb").rea
 PLAY_V = hashlib.md5(open(os.path.join(ROOT, "assets", "play.js"), "rb").read()).hexdigest()[:8]
 QS_V = hashlib.md5(open(os.path.join(ROOT, "assets", "quran-story.js"), "rb").read()).hexdigest()[:8]
 AI_V = hashlib.md5(open(os.path.join(ROOT, "assets", "free-ai.js"), "rb").read()).hexdigest()[:8]
+PROG_V = hashlib.md5(open(os.path.join(ROOT, "assets", "progress.js"), "rb").read()).hexdigest()[:8]
 LIT_V = hashlib.md5(open(os.path.join(ROOT, "assets", "lit-story.js"), "rb").read()).hexdigest()[:8]
 INTRO_V = hashlib.md5(open(os.path.join(ROOT, "assets", "intro.js"), "rb").read()).hexdigest()[:8]
 LATEST_V = hashlib.md5(open(os.path.join(ROOT, "assets", "latest.js"), "rb").read()).hexdigest()[:8]
@@ -494,6 +495,7 @@ def render(title, body, active="", description="", head=""):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Amiri+Quran&family=Inter:wght@400;500;600&family=Labrada:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/style.css?v={CSS_V}">
+<script src="/assets/progress.js?v={PROG_V}" defer></script>
 {custom}{head}</head>
 <body>
 {intro}<header class="site-header">

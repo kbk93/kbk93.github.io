@@ -143,7 +143,7 @@
 
   function turnOf(who, extra) {
     busy = true; $("cafe-send").disabled = $("cafe-listen").disabled = true;
-    var wait = el("div", "cf-typing", who[0].name + " is typing…"); log.appendChild(wait); log.scrollTop = log.scrollHeight;
+    var wait = el("div", "cf-typing", who[0].name + " is typing…"); log.appendChild(wait); KBKProgress.on(wait, "cafe", 5000); log.scrollTop = log.scrollHeight;
     var done = function () { wait.remove(); busy = false; $("cafe-send").disabled = $("cafe-listen").disabled = false; };
     ask(prompt(who, extra)).then(function (text) {
       var replies = split(text, who), i = 0;

@@ -303,6 +303,8 @@
   function busy(w, on) {
     w.el.classList.toggle('busy', on); w.st.setAttribute('data-k', on ? 'loading' : 'done'); w.st.textContent = t(on ? 'loading' : 'done');
     clearInterval(w.poll);
+    if (w.wait) { w.wait.learn(); w.wait.stop(); w.wait = null; }
+    if (on) { w.wait = KBKProgress({ id: 'backthen', est: 1500, small: true, delay: 250, title: t('loading') }); w.body.appendChild(w.wait.node); }
     // Dress the new page as soon as it starts to show, so its usual look never flashes
     if (on) { var n = 0; w.poll = setInterval(function () { if (dress(w) || ++n > 400) busy(w, false); }, 30); }
   }

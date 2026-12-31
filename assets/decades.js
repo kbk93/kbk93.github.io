@@ -237,7 +237,7 @@
     root.className = 'era-' + e; side();
     root.querySelectorAll('.dk-bar a').forEach(function (a) { if (a.getAttribute('data-e') === e) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
     var my = ++turn;
-    if (!S) stage.innerHTML = '<p class="dk-wait">' + tx(W.wait) + '</p>';
+    if (!S) { stage.innerHTML = '<div class="dk-wait">' + tx(W.wait) + '</div>'; KBKProgress.on(stage.firstChild, 'decades', 1500); }
     load().then(function () {
       if (my !== turn) return;
       stage.innerHTML = F[e](); stage.scrollTop = 0; side();
@@ -272,7 +272,8 @@
     shut();
     var p = page = { url: url, era: era, el: document.createElement('section'), doc: null };
     p.el.className = 'dk-page';
-    p.el.innerHTML = '<header><button type="button">' + tx(W.back) + '</button><b translate="no">Ben Khalifa’s</b></header><p class="dk-wait">' + tx(W.wait) + '</p>';
+    p.el.innerHTML = '<header><button type="button">' + tx(W.back) + '</button><b translate="no">Ben Khalifa’s</b></header><div class="dk-wait">' + tx(W.wait) + '</div>';
+    KBKProgress.on(p.el.lastChild, 'decades-page', 2000);
     p.el.querySelector('button').onclick = function () { location.hash = era; };
     var f = p.f = document.createElement('iframe');
     f.title = 'Ben Khalifa\'s'; f.allow = 'autoplay; fullscreen; microphone; geolocation; clipboard-write; encrypted-media; picture-in-picture'; f.setAttribute('allowfullscreen', '');

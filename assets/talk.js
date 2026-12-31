@@ -596,6 +596,7 @@
     const bubble = add("…", "ai"), t0 = Date.now(), why = lastWhy = [];
     const left = () => LIMITS.turnMs - (Date.now() - t0);
     const slow = setTimeout(() => { if (bubble.textContent === "…") bubble.textContent = "… one moment"; }, 7000);
+    const unwait = waitBar(bubble);
     try {
       const pics = lastHasPics();
       const sees = m => !pics || VISION.test(m.name + " " + (m.id || ""));
@@ -632,7 +633,26 @@
       }
       if (short && onlyFunds && !queue.length) outOfCredit();
       return await backupTurn(bubble, why, sees);          // everybody was busy
-    } finally { clearTimeout(slow); }
+    } finally { clearTimeout(slow); unwait(); }
+  }
+
+  // While the bubble only says "…": a bar in its place, until the first words arrive
+  function waitBar(bubble) {
+    const p = KBKProgress({ id: "talk", est: 5000, small: true, title: ["The AI is preparing its answer…", "L’IA prépare sa réponse…", "الذكاء الاصطناعي يُعدّ جوابه…"] });
+    const box = document.createElement("div");
+    box.className = "msg ai";
+    box.appendChild(p.node);
+    bubble.after(box);
+    const look = () => {
+      const w = /^…/.test(bubble.textContent) && bubble.isConnected;
+      if (!w) p.learn();
+      bubble.hidden = w; box.hidden = !w;
+    };
+    const mo = new MutationObserver(look);
+    mo.observe(bubble, { childList: true, characterData: true, subtree: true });
+    look();
+    log.scrollTop = log.scrollHeight;
+    return () => { mo.disconnect(); p.stop(); box.remove(); bubble.hidden = false; };
   }
 
   async function backupTurn(bubble, why, sees) {
@@ -656,7 +676,7 @@
   async function openChat() {
     $("gate").style.display = "none";
     $("chat").style.display = "block";
-    if (!models) { add("Getting the AIs ready…", "info"); await loadModels(); }
+    if (!models) { const n = add("Getting the AIs ready…", "info"), p = KBKProgress.on(n, "talk-models", 3000); await loadModels(); p.learn(); p.stop(); }
     newConversation();
   }
 
@@ -681,7 +701,10 @@
   // When the page loads (or comes back from the browser's cache): get the button ready.
   async function prepare() {
     setStart("Loading…", false);
+    const p = KBKProgress({ id: "talk-start", est: 2000, small: true, delay: 300 });
+    start.after(p.node);
     await puterReady();
+    p.learn(); p.stop();
     setStart("Start chatting", true);
     try { if (signedIn() && !navigator.webdriver && $("chat").style.display !== "block") openChat(); } catch (e) {}
   }

@@ -97,6 +97,8 @@
     if (why) { msg.textContent = why; return; }
 
     btn.disabled = true; btn.textContent = "Sending…";
+    const wait = KBKProgress({ id: "teaching", est: 3000, small: true, title: ["Sending your request…", "Envoi de votre demande…", "جارٍ إرسال طلبك…"] });
+    btn.after(wait.node);
     const body = {
       _subject: "Teaching · " + d.soft.join(", ") + " · " + d.first + " " + d.last,
       _cc: CC, _template: "table", _captcha: "false", _honey: "",
@@ -121,6 +123,7 @@
       msg.textContent = "The request couldn't be sent. Please try again in a few minutes.";
       newSum();
     } finally {
+      wait.learn(); wait.stop();
       btn.disabled = false; btn.textContent = "Send my request";
     }
   });

@@ -349,7 +349,7 @@
     if (!found || !found.name) { info.appendChild(el('h2', '', t(found ? 'none' : 'sea'))); if (found) info.appendChild(el('p', '', t('noneT'))); return; }
     info.appendChild(el('h2', '', label(found.name)));
     if (found.sub) info.appendChild(el('p', 'tm-under', t('under') + label(found.sub)));
-    var p = el('p', 'tm-wait', t('read')), f = found; info.appendChild(p);
+    var p = el('p', 'tm-wait', t('read')), f = found; info.appendChild(p); KBKProgress.on(p, 'timemap-read', 1500, { delay: 300, lang: lang() });
     wait = setTimeout(function () {
       article(f.name, lang()).then(function (a) {
         if (my !== req) return;
@@ -439,7 +439,7 @@
   function go(i, keep) {
     i = Math.max(0, Math.min(YEARS.length - 1, i)); if (!keep) asked = null; cur = i; head();
     try { history.replaceState(null, '', '#' + YEARS[i].y); } catch (e) {}
-    var my = ++token; clearTimeout(slow); slow = setTimeout(function () { if (my === token) say(t('load')); }, 250);
+    var my = ++token; clearTimeout(slow); slow = setTimeout(function () { if (my === token) { say(t('load')); KBKProgress.on(msg, 'timemap', 3000, { lang: lang() }); } }, 250);
     return load(i).then(function (m) {
       if (my !== token) return; clearTimeout(slow); say('');
       feats = m.f; groups = m.g; order = m.o; shown = i; allNames = false; look();
