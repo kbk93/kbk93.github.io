@@ -5,8 +5,9 @@
 //   3. trees under the weather of this very moment in Menzel Abderrahmen, in front of the
 //      sky of the hour (sun, dusk, moon, stars, clouds, rain, fog, storm), 8 s. No text.
 // Everything is drawn by the visitor's browser: no image, no video, nothing stored on GitHub.
-// The weather comes from Open-Meteo (free, no key), at most every 15 minutes. If it cannot be
-// reached, scene 3 is skipped rather than showing invented weather. The position of the sun
+// The weather comes from Open-Meteo, or from MET Norway when Open-Meteo refuses (its free limit
+// is counted per internet address, often shared on mobile networks). Both are free, no key, and
+// asked at most every 15 minutes. If neither answers, scene 3 is skipped rather than showing invented weather. The position of the sun
 // and the moon is calculated here. Claude is not involved.
 (function () {
   var fig = document.querySelector('.home-side .page-cover');
@@ -181,16 +182,36 @@
   function askWeather() {
     if (now && Date.now() - now.t < FRESH || Date.now() - asked < 60e3) return;
     asked = Date.now();
-    fetch('https://api.open-meteo.com/v1/forecast?latitude=' + LAT + '&longitude=' + LON +
-      '&current=weather_code,cloud_cover,precipitation,wind_speed_10m,wind_gusts_10m,wind_direction_10m')
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (j) {
-        var c = j && j.current;
-        if (!c || typeof c.weather_code !== 'number') return;
-        now = { t: Date.now(), code: c.weather_code, cloud: +c.cloud_cover || 0, rain: +c.precipitation || 0,
-          wind: +c.wind_speed_10m || 0, gust: +c.wind_gusts_10m || 0, dir: +c.wind_direction_10m || 0 };
-        try { localStorage.setItem(KEY, JSON.stringify(now)); } catch (e) {}
-      }).catch(function () {});
+    openMeteo().catch(metNorway).then(function (w) {
+      w.t = Date.now(); now = w;
+      try { localStorage.setItem(KEY, JSON.stringify(w)); } catch (e) {}
+    }).catch(function () {});
+  }
+  function json(u) { return fetch(u).then(function (r) { if (!r.ok) throw 0; return r.json(); }); }
+  function openMeteo() {
+    return json('https://api.open-meteo.com/v1/forecast?latitude=' + LAT + '&longitude=' + LON +
+      '&current=weather_code,cloud_cover,precipitation,wind_speed_10m,wind_gusts_10m,wind_direction_10m').then(function (j) {
+      var c = j.current;
+      if (!c || typeof c.weather_code !== 'number') throw 0;
+      return { code: c.weather_code, cloud: +c.cloud_cover || 0, rain: +c.precipitation || 0,
+        wind: +c.wind_speed_10m || 0, gust: +c.wind_gusts_10m || 0, dir: +c.wind_direction_10m || 0 };
+    });
+  }
+  // Second source: the hour we are in, its symbol turned into the same codes
+  function metNorway() {
+    return json('https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=' + LAT + '&lon=' + LON).then(function (j) {
+      var e = null, i, l = j.properties.timeseries;
+      for (i = 0; i < l.length && (!e || Date.parse(l[i].time) <= Date.now()); i++) e = l[i];
+      if (Math.abs(Date.parse(e.time) - Date.now()) > 3 * 36e5) throw 0;
+      var d = e.data.instant.details, n = e.data.next_1_hours || e.data.next_6_hours || {}, y = (n.summary || {}).symbol_code || '';
+      var level = /^light/.test(y) ? 0 : /^heavy/.test(y) ? 2 : 1, code = 0;
+      if (/thunder/.test(y)) code = 95;
+      else if (/snow|sleet/.test(y)) code = [71, 73, 75][level];
+      else if (/rain/.test(y)) code = [61, 63, 65][level];
+      else if (/fog/.test(y)) code = 45;
+      return { code: code, cloud: +d.cloud_area_fraction || 0, rain: 0, wind: (+d.wind_speed || 0) * 3.6,
+        gust: (+d.wind_speed || 0) * 3.6 * 1.5, dir: +d.wind_from_direction || 0 };
+    });
   }
   function haveWeather() { return !!now && Date.now() - now.t < OLD; }
 
