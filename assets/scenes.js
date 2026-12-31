@@ -1,9 +1,14 @@
 // Home page: the picture under the watch takes turns with a second scene, in the same frame
 // and at the same ratio:
 //   1. the framed print (the image itself), 7 s
-//   2. trees under the weather of this very moment in Menzel Abderrahmen, in front of the
-//      sky of the hour (sun, dusk, moon, stars, clouds, rain, fog, storm), 7 s. The only text is the temperature, small, in the sky.
+//   2. trees under the weather of this very moment where the visitor is, in front of the
+//      sky of the hour (sun, dusk, moon, stars, clouds, rain, fog, storm), 7 s. The only text is the temperature and
+//      the name of the town, small, in the sky. The trees are those of the region (landscape()),
+//      and the leaves follow the season.
 // Everything is drawn by the visitor's browser: no image, no video, nothing stored on GitHub.
+// The town is guessed from the visitor's internet address (geojs.io, then ipwho.is, then
+// ipapi.co: free, no key, no permission asked), so it is approximate. If none of them answers:
+// Menzel Abderrahmen. Only the visitor's own browser remembers it.
 // The weather comes from Open-Meteo, or from MET Norway when Open-Meteo refuses (its free limit
 // is counted per internet address, often shared on mobile networks). Both are free, no key, and
 // asked at most every 15 minutes. If neither answers, the print stays alone rather than showing invented weather. The position of the sun
@@ -14,8 +19,8 @@
   if (!print || !window.requestAnimationFrame) return;
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-  var LAT = 37.23, LON = 9.86, HOLD = { print: 7, sky: 7 }, SLIDE = 1.1;
-  var FRESH = 15 * 60e3, OLD = 90 * 60e3, KEY = 'kbk-sky2';
+  var HOME = { lat: 37.23, lon: 9.86, city: 'Menzel Abderrahmen' }, HOLD = { print: 7, sky: 7 }, SLIDE = 1.1;
+  var FRESH = 15 * 60e3, OLD = 90 * 60e3, KEY = 'kbk-sky3';
 
   function layer() {
     var c = document.createElement('canvas');
@@ -33,30 +38,51 @@
   }
 
   // ==================== Scene 2: the trees and the real sky ====================
-  var now = null;                         // the last weather received: { t, temp, code, cloud, rain, wind, gust, dir }
-  try { now = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+  var now = null;                         // the last weather received: { t, lat, lon, city, high, temp, code, cloud, rain, wind, gust, dir }
+  try {
+    now = JSON.parse(localStorage.getItem(KEY) || 'null');
+    ['kbk-sky', 'kbk-sky2'].forEach(function (k) { localStorage.removeItem(k); });
+  } catch (e) {}
   var asked = 0;
   function askWeather() {
     if (now && Date.now() - now.t < FRESH || Date.now() - asked < 60e3) return;
     asked = Date.now();
-    openMeteo().catch(metNorway).then(function (w) {
-      w.t = Date.now(); now = w;
+    var at;
+    whereAmI().then(function (p) { at = p; return openMeteo(p).catch(function () { return metNorway(p); }); }).then(function (w) {
+      w.t = Date.now(); w.lat = at.lat; w.lon = at.lon; w.city = at.city; now = w;
       try { localStorage.setItem(KEY, JSON.stringify(w)); } catch (e) {}
     }).catch(function () {});
   }
-  function json(u) { return fetch(u).then(function (r) { if (!r.ok) throw 0; return r.json(); }); }
-  function openMeteo() {
-    return json('https://api.open-meteo.com/v1/forecast?latitude=' + LAT + '&longitude=' + LON +
+  function json(u) {
+    var late = new Promise(function (ok, no) { setTimeout(no, 6000); });
+    return Promise.race([late, fetch(u).then(function (r) { if (!r.ok) throw 0; return r.json(); })]);
+  }
+  // The visitor's town. Rounded to about a kilometre: no need for more
+  function whereAmI() {
+    function ask(u) {
+      return json(u).then(function (j) {
+        var a = parseFloat(j.latitude), o = parseFloat(j.longitude);
+        if (!j.city || !isFinite(a) || !isFinite(o)) throw 0;
+        return { lat: Math.round(a * 100) / 100, lon: Math.round(o * 100) / 100, city: String(j.city) };
+      });
+    }
+    return ask('https://get.geojs.io/v1/ip/geo.json')
+      .catch(function () { return ask('https://ipwho.is/'); })
+      .catch(function () { return ask('https://ipapi.co/json/'); })
+      .catch(function () { return HOME; });
+  }
+  function openMeteo(at) {
+    return json('https://api.open-meteo.com/v1/forecast?latitude=' + at.lat + '&longitude=' + at.lon +
       '&current=temperature_2m,weather_code,cloud_cover,precipitation,wind_speed_10m,wind_gusts_10m,wind_direction_10m').then(function (j) {
       var c = j.current;
       if (!c || typeof c.weather_code !== 'number') throw 0;
-      return { temp: c.temperature_2m, code: c.weather_code, cloud: +c.cloud_cover || 0, rain: +c.precipitation || 0,
+      return { high: +j.elevation || 0, temp: c.temperature_2m, code: c.weather_code, cloud: +c.cloud_cover || 0, rain: +c.precipitation || 0,
         wind: +c.wind_speed_10m || 0, gust: +c.wind_gusts_10m || 0, dir: +c.wind_direction_10m || 0 };
     });
   }
   // Second source: the hour we are in, its symbol turned into the same codes
-  function metNorway() {
-    return json('https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=' + LAT + '&lon=' + LON).then(function (j) {
+  function metNorway(at) {
+    return json('https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=' + at.lat + '&lon=' + at.lon).then(function (j) {
       var e = null, i, l = j.properties.timeseries;
       for (i = 0; i < l.length && (!e || Date.parse(l[i].time) <= Date.now()); i++) e = l[i];
       if (Math.abs(Date.parse(e.time) - Date.now()) > 3 * 36e5) throw 0;
@@ -66,20 +92,20 @@
       else if (/snow|sleet/.test(y)) code = [71, 73, 75][level];
       else if (/rain/.test(y)) code = [61, 63, 65][level];
       else if (/fog/.test(y)) code = 45;
-      return { temp: d.air_temperature, code: code, cloud: +d.cloud_area_fraction || 0, rain: 0, wind: (+d.wind_speed || 0) * 3.6,
+      return { high: +((j.geometry || {}).coordinates || [])[2] || 0, temp: d.air_temperature, code: code, cloud: +d.cloud_area_fraction || 0, rain: 0, wind: (+d.wind_speed || 0) * 3.6,
         gust: (+d.wind_speed || 0) * 3.6 * 1.5, dir: +d.wind_from_direction || 0 };
     });
   }
   function haveWeather() { return !!now && Date.now() - now.t < OLD; }
 
   // Height and direction of the sun and the moon, in radians (azimuth from the south, west positive)
-  function astro(ms) {
+  function astro(ms, LAT, LON) {
     var r = Math.PI / 180, d = ms / 864e5 - 10957.5, e = r * 23.4397;
     function place(l, b) {
       var ra = Math.atan2(Math.sin(l) * Math.cos(e) - Math.tan(b) * Math.sin(e), Math.cos(l));
       var de = Math.asin(Math.sin(b) * Math.cos(e) + Math.cos(b) * Math.sin(e) * Math.sin(l));
       var h = r * (280.16 + 360.9856235 * d) + r * LON - ra, f = r * LAT;
-      return { alt: Math.asin(Math.sin(f) * Math.sin(de) + Math.cos(f) * Math.cos(de) * Math.cos(h)),
+      return { de: de, alt: Math.asin(Math.sin(f) * Math.sin(de) + Math.cos(f) * Math.cos(de) * Math.cos(h)),
         az: Math.atan2(Math.sin(h), Math.cos(h) * Math.sin(f) - Math.tan(de) * Math.cos(f)) };
     }
     var M = r * (357.5291 + .98560028 * d);
@@ -87,7 +113,37 @@
     var mm = r * (134.963 + 13.064993 * d);
     var lm = r * (218.316 + 13.176396 * d) + r * 6.289 * Math.sin(mm), bm = r * 5.128 * Math.sin(r * (93.272 + 13.22935 * d));
     var phase = ((lm - ls) / (2 * Math.PI) % 1 + 1) % 1;       // 0 new, .5 full
-    return { sun: place(ls, 0), moon: place(lm, bm), phase: phase };
+    var sun = place(ls, 0);
+    return { sun: sun, moon: place(lm, bm), phase: phase, north: r * LAT < sun.de };   // north: the midday sun is in the north
+  }
+
+  // Which landscape grows there: from the position and the altitude (metres). Broad strokes on
+  // purpose: a dozen landscapes for the whole world, the first line that fits wins.
+  function landscape(lat, lon, high) {
+    var a = Math.abs(lat);
+    function box(s, n, w, e) { return lat >= s && lat <= n && lon >= w && lon <= e; }
+    var cold = a > 23.5 ? a + high / 110 : a;                       // going up is like going towards the pole
+    if (box(-39.5, -10, 112, 154.5)) return a < 20 ? 'tropicsOz' : 'eucalyptus';
+    if (cold >= 58) return 'taiga';
+    if (a < 23.5 && high > 1700) return 'highland';
+    if (box(33.8, 37.6, -10, 12) || box(35, 43, -10, 4.5) || box(43, 44.2, 3, 7.6) || box(36, 44.6, 7.6, 20) ||
+      box(34.5, 41.3, 20, 30) || box(31, 37.6, 30, 36.8) || box(32.4, 33.8, 10, 24) ||
+      box(32, 39.5, -124.5, -117) || box(-38, -30, -74, -70) || box(-35, -32, 17, 20.5)) return lat > 39.5 ? 'medNorth' : 'med';
+    if (box(15.5, 35, -18, 60) || box(24, 34, 60, 72) || box(28, 37, -117, -103) || box(-29, -17, 11, 22) || box(-28, -5, -82, -70)) return 'desert';
+    if (box(-5, 7.5, 8, 30) || box(4, 8, -13, 8)) return 'tropics';
+    if (box(-26, 15.5, -18, 52)) return 'savanna';
+    if (a < 23.5 || box(23, 27.5, -83, -77)) return 'tropics';
+    if (a < 35) return 'subtropics';
+    return cold > 50.5 || (cold > 44 && (lon > 12 || lon < -60)) ? 'temperateCool' : 'temperate';
+  }
+  // Leaves of the trees that lose them: how many (0 to 1), and their colours
+  function season(lat, ms) {
+    var m = new Date(ms), k = (m.getUTCMonth() + (m.getUTCDate() - 1) / 30.5 + (lat < 0 ? 6 : 0)) % 12;     // 0 = 1 January in the north
+    if (k < 2.8 || k > 11) return { n: 0, c: ['#5a4630', '#9a7a4c'] };
+    if (k < 4.6) return { n: clamp((k - 2.8) / 1.6, .12, 1), c: ['#3f6a2c', '#b4d07a'] };
+    if (k < 8.9) return { n: 1, c: ['#1f4424', '#86b05a'] };
+    if (k < 10) return { n: 1, c: ['#6d5a22', '#d9a441'] };
+    return { n: clamp((11 - k) * .8, .08, .8), c: ['#6e3a1c', '#d98a3a'] };
   }
 
   function rgb(h) { return [parseInt(h.substr(1, 2), 16), parseInt(h.substr(3, 2), 16), parseInt(h.substr(5, 2), 16)]; }
@@ -114,17 +170,38 @@
     function off(w, h) { var c = document.createElement('canvas'); c.width = Math.max(1, w | 0); c.height = Math.max(1, h | 0); return c; }
 
     // ---------- The trees, in units of the height of the frame ----------
-    function olive(x, y, s) {
+    // o: trunk length, len: how branches shorten [least, spread], open: angle between branches
+    // [first ones, others], jit: irregularity, keep: how much a branch keeps the lean of its parent,
+    // flat: vertical squash, deep: levels, n: leaves on [end twigs, others], size: leaf length
+    // [least, spread], wide: leaf width, hang: 1 = leaves hang down, amount: share of leaves kept,
+    // thick: thickness of the wood, leaf and bark: colours from shade to light
+    var OLIVE = { trunk: .17, len: [.66, .24], open: [.86, .80], jit: .62, keep: .94, flat: .92, deep: 6, n: [16, 8], size: [.018, .019],
+      wide: .19, hang: 0, amount: 1, thick: 1, leaf: ['#1f3a26', '#a3b98a'], bark: ['#30281f', '#8b7a64'] };
+    function like(o) { var q = {}, k; for (k in OLIVE) q[k] = OLIVE[k]; for (k in o) q[k] = o[k]; return q; }
+    function tree(x, y, s, o) {
+      o = like(o);
       function twig(len, ang, d) {
-        var b = { l: len, a: ang, d: d, p: rnd() * 6.3, k: [], f: [] }, i;
-        if (d < 6) {
+        var b = { l: len, a: ang, d: d, p: rnd() * 6.3, k: [], f: [] }, i, end = d === o.deep;
+        if (!end) {
           var n = d === 0 ? 3 : rnd() < .25 ? 3 : 2;
-          for (i = 0; i < n; i++) b.k.push(twig(len * (.66 + rnd() * .24), (i - (n - 1) / 2) * (d < 2 ? .86 : .80) + (rnd() - .5) * .62, d + 1));
+          for (i = 0; i < n; i++) b.k.push(twig(len * (d ? 1 : (o.first || 1)) * (o.len[0] + rnd() * o.len[1]), (i - (n - 1) / 2) * (d < 2 ? o.open[0] : o.open[1]) + (rnd() - .5) * o.jit, d + 1));
         }
-        if (d > 1) for (i = 0; i < (d === 6 ? 16 : d === 2 ? 5 : 8); i++) b.f.push([rnd(), (rnd() - .5) * 4.4, .018 + rnd() * .019, rnd(), rnd() * 6.3]);
+        if (d > (o.bare || 1)) for (i = 0; i < (end ? o.n[0] : d === 2 ? Math.round(o.n[1] * .6) : o.n[1]); i++) {
+          var f = [rnd(), (rnd() - .5) * 4.4, o.size[0] + rnd() * o.size[1], rnd(), rnd() * 6.3];
+          if (o.amount >= 1 || rnd() <= o.amount) b.f.push(f);
+        }
         return b;
       }
-      return { kind: 'olive', x: x, y: y, s: s, root: twig(.17, .05, 0) };
+      return { kind: 'tree', x: x, y: y, s: s, o: o, root: twig(o.trunk, .05, 0) };
+    }
+    // A fir: branches in tiers, drooping
+    function fir(x, y, h, w) {
+      var f = [], i;
+      for (i = 0; i < 1500; i++) {
+        var v = Math.pow(rnd(), 1.15) * .93 + .07, tier = (v * 11) % 1, u = rnd() * 2 - 1, r = w * 1.12 * Math.pow(1 - v, 1.08) * (1 - .42 * tier) + .002;
+        f.push([u * r, v - Math.abs(u) * .035, (.012 + rnd() * .022) * (.45 + .75 * (1 - v)), (u < 0 ? -1 : 1) * (1.25 + rnd() * .75) * Math.min(1, Math.abs(u) * 2 + .25) * (v > .93 ? .3 : 1), rnd(), rnd() * 6.3]);
+      }
+      return { kind: 'cypress', x: x, y: y, h: h, w: w, f: f, stem: .12, leaf: ['#0f2a22', '#4a7560'] };
     }
     function cypress(x, y, h, w) {
       var f = [], i;
@@ -132,22 +209,51 @@
         var v = Math.pow(rnd(), .85), r = w * 1.35 * Math.pow(1 - v, .72) * Math.min(1, .45 + v * 3.2), u = (rnd() * 2 - 1);
         f.push([u * r, v, .016 + rnd() * .024, u * .30 + (rnd() - .5) * .5, rnd(), rnd() * 6.3]);
       }
-      return { kind: 'cypress', x: x, y: y, h: h, w: w, f: f };
+      return { kind: 'cypress', x: x, y: y, h: h, w: w, f: f, leaf: ['#12301f', '#4f7d4c'] };
     }
-    function palm(x, y, h) {
+    function palm(x, y, h, k, lean) {
       var f = [], i;
-      for (i = 0; i < 27; i++) f.push([-Math.PI * .5 + (i / 26 - .5) * 4.2 + (rnd() - .5) * .16, .25 + rnd() * .07, rnd() * 6.3, rnd()]);
+      for (i = 0; i < 27; i++) f.push([-Math.PI * .5 + (i / 26 - .5) * 4.2 + (rnd() - .5) * .16, (.25 + rnd() * .07) * (k || 1), rnd() * 6.3, rnd()]);
       f.sort(function (a, b) { return a[3] - b[3]; });
-      return { kind: 'palm', x: x, y: y, h: h, f: f };
+      return { kind: 'palm', x: x, y: y, h: h, f: f, k: k || 1, lean: lean || .05 };
+    }
+
+    // The trees of each landscape, always in the same places: a large one on the left, slim ones in
+    // the middle, a tall one on the right
+    function plant(A, land, se) {
+      var big = A > 1.7 ? 1 : .78, L = A * .225, M = A * .47, N = A * .535, R = A * .79;
+      var olive = {};
+      var oak = { trunk: .19, len: [.68, .18], open: [.80, .66], jit: .40, keep: .80, flat: 1, n: [15, 9], size: [.016, .014], wide: .34, amount: se.n, leaf: se.c, bark: ['#2c2722', '#7d7266'] };
+      var evergreen = { trunk: .18, len: [.68, .18], open: [.86, .70], jit: .40, keep: .84, flat: .95, n: [17, 11], size: [.019, .018], wide: .34, leaf: ['#123420', '#5f9a4c'], bark: ['#2c241c', '#7c6b58'] };
+      var birch = { trunk: .30, first: .60, len: [.68, .16], open: [.50, .56], jit: .36, keep: .72, flat: 1.1, deep: 5, n: [13, 6], size: [.012, .012], wide: .36, thick: .50, amount: se.n, leaf: se.c, bark: ['#8d8a84', '#eeebe4'] };
+      var acacia = { trunk: .24, first: .74, len: [.70, .16], open: [.74, .62], jit: .40, keep: .92, flat: .66, n: [15, 5], bare: 3, size: [.010, .010], wide: .30, thick: .72, leaf: ['#2f4420', '#9bab5c'], bark: ['#33291f', '#8a745a'] };
+      var gum = { trunk: .30, first: .66, len: [.70, .18], open: [.66, .62], jit: .46, keep: .78, flat: 1.05, n: [11, 5], bare: 3, size: [.022, .018], wide: .15, hang: 1, thick: .72, leaf: ['#2c4a3c', '#9db892'], bark: ['#8a7f74', '#e2d8c8'] };
+      var pine = { trunk: .42, first: .36, len: [.72, .16], open: [.84, .62], jit: .42, keep: .90, flat: .66, deep: 6, n: [22, 16], bare: 2, size: [.013, .012], wide: .20, thick: .74, leaf: ['#14341f', '#62904c'], bark: ['#3b2a20', '#96705a'] };
+      function T(x, s, o) { return tree(x, .985, s * big, o); }
+      switch (land) {
+        case 'medNorth': return [cypress(M, .985, .52, .050), cypress(N, .99, .40, .042), T(L, .90, olive), T(A * .77, 1.0, pine)];
+        case 'desert': return [palm(M, .99, .34, .62), palm(N + .03, 1, .25, .55), T(L, .82, acacia), palm(R, 1, .60)];
+        case 'savanna': return [T(A * .53, .46, acacia), T(L, .95, acacia), T(R, 1.12, acacia)];
+        case 'tropics': return [palm(A * .47, .99, .44, .74), T(L, .92, evergreen), palm(A * .60, 1, .33, .66), palm(R + .04, 1, .62, 1.05, .12)];
+        case 'tropicsOz': return [palm(A * .50, .99, .42, .72), T(L, .95, gum), palm(R + .04, 1, .62, 1.05, .12)];
+        case 'subtropics': return [T(A * .52, .72, pine), T(L, .92, evergreen), palm(R, 1, .56, .92)];
+        case 'highland': return [cypress(M, .985, .54, .056), cypress(N, .99, .42, .046), T(L, .88, evergreen), T(A * .77, .96, pine)];
+        case 'eucalyptus': return [T(A * .52, .62, gum), T(L, .92, gum), T(R, 1.08, gum)];
+        case 'taiga': return [fir(A * .10, .985, .50, .105), T(A * .46, .86, birch), fir(A * .25, .99, .70, .14), T(A * .585, .66, birch), fir(A * .72, .985, .52, .11), fir(A * .85, .99, .74, .15)];
+        case 'temperateCool': return [fir(M, .985, .56, .115), fir(N + .05, .99, .42, .09), T(L, .98, oak), T(R, 1.0, birch)];
+        case 'temperate': return [T(A * .50, .78, birch), T(L, .98, oak), T(R, .92, oak)];
+        default: return [cypress(M, .985, .52, .050), cypress(N, .99, .40, .042), T(L, .90, olive), palm(R, 1.0, .60)];
+      }
     }
 
     // ---------- What does not change during one passage ----------
     function prepare() {
       size(canvas);
       W = canvas.width; H = canvas.height;
-      var A = W / H, a = astro(Date.now()), alt = a.sun.alt * 180 / Math.PI, i, c;
+      var A = W / H, a = astro(Date.now(), now.lat, now.lon), alt = a.sun.alt * 180 / Math.PI, i, c;
       seed = 4217;
-      trees = [cypress(A * .47, .985, .52, .050), cypress(A * .535, .99, .40, .042), olive(A * .225, .985, A > 1.7 ? .90 : .70), palm(A * .79, 1.0, .60)];
+      var land = landscape(now.lat, now.lon, now.high || 0);
+      trees = plant(A, land, season(now.lat, Date.now()));
       var code = now.code, wet = 0, snow = 0;
       if (code >= 51 && code <= 57) wet = .12 + .1 * (code - 51) / 4;
       if (code >= 61 && code <= 67) wet = code >= 65 && code !== 66 ? 1 : code >= 63 && code !== 66 ? .65 : .35;
@@ -159,11 +265,12 @@
       if (wet || snow) cover = Math.max(cover, .8);
       var fog = code === 45 || code === 48 ? 1 : 0, grey = clamp((cover - .55) / .45, 0, 1) * (wet > .5 ? 1 : .82);
       if (fog) grey = Math.max(grey, .8);
-      // Seen facing south: the east is on the left. A wind from the west pushes to the left.
-      var push = Math.sin(now.dir * Math.PI / 180);
+      // Seen facing the midday sun. Towards the south, the east is on the left, so a wind from
+      // the west pushes to the left; south of the tropics it is the other way round.
+      var push = Math.sin(now.dir * Math.PI / 180) * (a.north ? -1 : 1);
       push = (push < 0 ? -1 : 1) * Math.max(.45, Math.abs(push));
       // Shown with a square root: a light breeze must be visible, a storm must not break the trees
-      sc = { alt: alt, wet: wet, snow: snow, cover: cover, fog: fog, grey: grey, storm: code >= 95, side: push,
+      sc = { land: land, alt: alt, wet: wet, snow: snow, cover: cover, fog: fog, grey: grey, storm: code >= 95, side: push,
         wind: Math.sqrt(clamp(now.wind / 75, 0, 1)), gust: Math.sqrt(clamp(Math.max(now.gust, now.wind) / 95, 0, 1)) };
       var s = skyAt(alt), day = clamp((alt + 8) / 16, 0, 1);
       var dull = mix([36, 45, 62], wet > .5 ? [128, 140, 150] : [176, 186, 194], day);
@@ -176,8 +283,9 @@
       gr.addColorStop(0, css(s[0])); gr.addColorStop(.55, css(s[1])); gr.addColorStop(1, css(s[2]));
       c.fillStyle = gr; c.fillRect(0, 0, W, H);
       function spot(o) {
-        // Azimuth on the width; what is behind us (north) is brought to the nearest edge
-        return [clamp(.5 + o.az / 3.6, .06, .94) * W, (.86 - clamp(o.alt / 1.25, -.1, 1) * .74) * H];
+        // Azimuth on the width; what is behind us is brought to the nearest edge
+        var z = a.north ? o.az + (o.az > 0 ? -Math.PI : Math.PI) : o.az;
+        return [clamp(.5 + z / 3.6, .06, .94) * W, (.86 - clamp(o.alt / 1.25, -.1, 1) * .74) * H];
       }
       function glow(p, r, col, al) {
         var q = c.createRadialGradient(p[0], p[1], 0, p[0], p[1], r);
@@ -282,13 +390,17 @@
         }
         g.lineTo(W, H); g.fill();
       }
-      ridge(.93, .10, shades('#4c6a57', '#5c7a63', .55)[2], 1);
-      ridge(.965, .07, shades('#35563f', '#48694c', .30)[2], 1.7);
+      var soil = sc.snow ? ['#cfd8de', '#dbe3e8', '#e8eef1'] : { desert: ['#b79a74', '#b8935f', '#a98049'], savanna: ['#8a8a5c', '#968a4c', '#8d7a3c'] }[sc.land] || ['#547260', '#3f6046', '#294932'];
+      ridge(.93, .10, shades(soil[0], soil[0], .55)[2], 1);
+      ridge(.965, .07, shades(soil[1], soil[1], .30)[2], 1.7);
 
       g.save(); g.scale(H, H); g.lineCap = 'round'; g.lineJoin = 'round';
       trees.forEach(function (tr) {
         if (tr.kind === 'cypress') {
-          var sh = shades('#12301f', '#4f7d4c', .10); b = [[], [], [], [], []];
+          if (tr.stem) {
+            g.strokeStyle = shades('#2a211b', '#6b5848', .06)[2]; g.lineWidth = .018; g.beginPath(); g.moveTo(tr.x, tr.y); g.lineTo(tr.x, tr.y - tr.h * .5); g.stroke();
+          }
+          var sh = shades(tr.leaf[0], tr.leaf[1], .10); b = [[], [], [], [], []];
           tr.f.forEach(function (f) {
             var h = f[1] * tr.h, w = wind(tr.x, f[5] * .12 - f[1] * .9), bend = w * tr.h * .62 * f[1] * f[1];
             var x = tr.x + f[0] + bend, y = tr.y - h, an = f[3] + w * 1.1 * f[1] + .10 * sc.gust * Math.sin(T * 4.3 + f[5] * 2);
@@ -301,33 +413,33 @@
             for (i = 0; i < l.length; i += 4) { g.moveTo(l[i], l[i + 1]); g.lineTo(l[i + 2], l[i + 3]); }
             g.stroke();
           });
-        } else if (tr.kind === 'olive') {
-          var leaf = shades('#1f3a26', '#a3b98a', 0), bark = shades('#30281f', '#8b7a64', 0); b = [[], [], [], [], []];
+        } else if (tr.kind === 'tree') {
+          var o = tr.o, ts = tr.s * o.thick, leaf = shades(o.leaf[0], o.leaf[1], 0), bark = shades(o.bark[0], o.bark[1], 0); b = [[], [], [], [], []];
           var wood = [[], [], [], [], [], [], []];
           (function walk(q, x, y, ang) {
             var w = wind(x, q.p), an = ang + q.a + w * (.05 + .13 * q.d);
-            var nx = x + Math.sin(an) * q.l * tr.s, ny = y - Math.cos(an) * q.l * tr.s * (q.d ? .92 : .9);
+            var nx = x + Math.sin(an) * q.l * tr.s, ny = y - Math.cos(an) * q.l * tr.s * (q.d ? o.flat : .9);
             wood[q.d].push(x, y, nx, ny);
             q.f.forEach(function (f) {
-              var fx = x + (nx - x) * f[0], fy = y + (ny - y) * f[0], fa = an + f[1] + w * 1.3 + .22 * Math.sin(T * 4.7 + f[4] + Math.sin(T * .9 + f[4])) * (.12 + sc.gust * (.4 + breath(x)));
+              var fx = x + (nx - x) * f[0], fy = y + (ny - y) * f[0], fa = (o.hang ? Math.PI + f[1] * .28 - w * 1.5 : an + f[1] + w * 1.3) + .22 * Math.sin(T * 4.7 + f[4] + Math.sin(T * .9 + f[4])) * (.12 + sc.gust * (.4 + breath(x)));
               var lit = (tr.y - .30 - fy) * 3.2 + (fx - tr.x) * (sc.sunX * 2 - 1) * .9 + f[3] * 2.0;
               b[clamp(Math.floor(1.0 + lit * 1.15), 0, 4)].push(fx, fy, fx + Math.sin(fa) * f[2], fy - Math.cos(fa) * f[2]);
             });
-            q.k.forEach(function (k) { walk(k, nx, ny, an * .94); });
+            q.k.forEach(function (k) { walk(k, nx, ny, an * o.keep); });
           })(tr.root, tr.x, tr.y, 0);
           g.fillStyle = bark[2]; i = wood[0];                 // trunk, wider at the foot
-          g.beginPath(); g.moveTo(i[0] - .055 * tr.s, i[1] + .02); g.quadraticCurveTo(i[0] - .018 * tr.s, i[1] - .04, i[2] - .021 * tr.s, i[3]);
-          g.lineTo(i[2] + .021 * tr.s, i[3]); g.quadraticCurveTo(i[0] + .030 * tr.s, i[1] - .05, i[0] + .060 * tr.s, i[1] + .02); g.fill();
+          g.beginPath(); g.moveTo(i[0] - .055 * ts, i[1] + .02); g.quadraticCurveTo(i[0] - .018 * ts, i[1] - .04, i[2] - .021 * ts, i[3]);
+          g.lineTo(i[2] + .021 * ts, i[3]); g.quadraticCurveTo(i[0] + .030 * ts, i[1] - .05, i[0] + .060 * ts, i[1] + .02); g.fill();
           wood.forEach(function (l, d) {
             if (!d) return;
-            g.strokeStyle = bark[d < 3 ? 2 : 1]; g.lineWidth = [.050, .031, .019, .011, .006, .0036, .0022][d] * tr.s; g.beginPath();
+            g.strokeStyle = bark[d < 3 ? 2 : 1]; g.lineWidth = [.050, .031, .019, .011, .006, .0036, .0022][d] * ts; g.beginPath();
             for (i = 0; i < l.length; i += 4) { g.moveTo(l[i], l[i + 1]); g.lineTo(l[i + 2], l[i + 3]); }
             g.stroke();
           });
           b.forEach(function (l, n) {
             g.fillStyle = leaf[n]; g.beginPath();
             for (i = 0; i < l.length; i += 4) {
-              var dx = (l[i + 2] - l[i]) * .19, dy = (l[i + 3] - l[i + 1]) * .19, mx = (l[i] + l[i + 2]) / 2, my = (l[i + 1] + l[i + 3]) / 2;
+              var dx = (l[i + 2] - l[i]) * o.wide, dy = (l[i + 3] - l[i + 1]) * o.wide, mx = (l[i] + l[i + 2]) / 2, my = (l[i + 1] + l[i + 3]) / 2;
               g.moveTo(l[i], l[i + 1]); g.quadraticCurveTo(mx - dy, my + dx, l[i + 2], l[i + 3]); g.quadraticCurveTo(mx + dy, my - dx, l[i], l[i + 1]);
             }
             g.fill();
@@ -335,8 +447,8 @@
         } else {
           var fr = shades('#17351f', '#7fa65a', 0), tk = shades('#33281d', '#8d745a', 0), w0 = wind(tr.x, 1), px = tr.x, py = tr.y, N = 26;
           for (i = 1; i <= N; i++) {                              // trunk, ring by ring
-            var v = i / N, x2 = tr.x - .05 * Math.sin(v * 2.2) + w0 * .26 * v * v, y2 = tr.y - tr.h * v;
-            g.strokeStyle = tk[i % 2 ? 1 : 2]; g.lineWidth = .034 - .012 * v; g.lineCap = 'butt';
+            var v = i / N, x2 = tr.x - tr.lean * Math.sin(v * 2.2) + w0 * .26 * v * v, y2 = tr.y - tr.h * v;
+            g.strokeStyle = tk[i % 2 ? 1 : 2]; g.lineWidth = (.034 - .012 * v) * (tr.k < 1 ? tr.k : 1); g.lineCap = 'butt';
             g.beginPath(); g.moveTo(px, py + .002); g.lineTo(x2, y2); g.stroke();
             px = x2; py = y2;
           }
@@ -358,7 +470,7 @@
             pts.forEach(function (q, n) {
               var o = pts[n - 1] || [px, py];
               for (var h = 0; h < 2; h++) {
-                var bx = o[0] + (q[0] - o[0]) * h / 2, by = o[1] + (q[1] - o[1]) * h / 2, l = .068 * Math.sin(Math.PI * clamp((n + h / 2 + 1.6) / (S + 1.5), 0, 1));
+                var bx = o[0] + (q[0] - o[0]) * h / 2, by = o[1] + (q[1] - o[1]) * h / 2, l = .068 * tr.k * Math.sin(Math.PI * clamp((n + h / 2 + 1.6) / (S + 1.5), 0, 1));
                 for (var e = -1; e <= 1; e += 2) {
                   g.moveTo(bx, by);
                   g.lineTo(bx + (q[2] * .72 - q[3] * e * .62) * l + w * .03, by + (q[3] * .72 + q[2] * e * .62) * l + .012);
@@ -370,7 +482,7 @@
         }
       });
       g.restore();
-      ridge(1.005, .045, shades('#1d3a26', '#345a38', 0)[2], .8);
+      ridge(1.005, .045, shades(soil[2], soil[2], 0)[2], .8);
 
       // Fog, rain, snow, lightning
       if (sc.fog || sc.wet > .5) {
@@ -400,7 +512,7 @@
         var d = t - f, a = d < 0 || d > .5 ? 0 : (d < .08 ? 1 : d < .14 ? .2 : d < .2 ? .7 : (.5 - d) / .3 * .5);
         if (a) { g.fillStyle = css([232, 236, 255], a * .38); g.fillRect(0, 0, W, H); }
       });
-      // The temperature, small and light, in the free corner of the sky
+      // The temperature and the town, small and light, in the free corner of the sky
       if (typeof now.temp === 'number') {
         var u = Math.max(H * .098, 17 * W / fig.clientWidth);
         g.save();
@@ -409,6 +521,13 @@
         g.shadowColor = 'rgba(10,30,45,.45)'; g.shadowBlur = u * .5;
         g.fillStyle = 'rgba(255,255,255,.96)';
         g.fillText(Math.round(now.temp) + '°', u * .95, u * 1.65);
+        var v = Math.max(H * .056, 12 * W / fig.clientWidth), name = now.city || '';
+        g.font = '400 ' + v.toFixed(1) + 'px Inter, system-ui, sans-serif';
+        if (g.measureText(name).width > W * .5) {
+          while (name.length > 3 && g.measureText(name + '…').width > W * .5) name = name.slice(0, -1);
+          name = name.trim() + '…';
+        }
+        g.fillText(name, u * .98, u * 1.65 + v * 1.45);
         g.restore();
       }
     }
@@ -434,7 +553,7 @@
     last = ms; tCur += dt;
     if (!nxt && tCur >= HOLD[cur] + (cur === 'print' ? 0 : SLIDE)) {
       nxt = after(cur);
-      if (!nxt) { tCur = 0; return; }
+      if (!nxt) { askWeather(); return; }      // the weather is still on its way
       tNxt = 0;
       if (nxt === 'sky') sky.prepare();
     } else if (nxt) tNxt += dt;
