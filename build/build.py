@@ -28,6 +28,7 @@ AI_V = hashlib.md5(open(os.path.join(ROOT, "assets", "free-ai.js"), "rb").read()
 PROG_V = hashlib.md5(open(os.path.join(ROOT, "assets", "progress.js"), "rb").read()).hexdigest()[:8]
 LIT_V = hashlib.md5(open(os.path.join(ROOT, "assets", "lit-story.js"), "rb").read()).hexdigest()[:8]
 INTRO_V = hashlib.md5(open(os.path.join(ROOT, "assets", "intro.js"), "rb").read()).hexdigest()[:8]
+INTRO_MORE_V = hashlib.md5(open(os.path.join(ROOT, "assets", "intro-more.js"), "rb").read()).hexdigest()[:8]
 LATEST_V = hashlib.md5(open(os.path.join(ROOT, "assets", "latest.js"), "rb").read()).hexdigest()[:8]
 RB_V = {f: hashlib.md5(open(os.path.join(ROOT, "assets", f), "rb").read()).hexdigest()[:8] for f in ("read-bar.js", "read-bar.css")}
 TAFSIR_V = hashlib.md5(open(os.path.join(ROOT, "assets", "tafsir.js"), "rb").read()).hexdigest()[:8]
@@ -497,7 +498,7 @@ def render(title, body, active="", description="", head=""):
     desc = description or "Karim Ben Khalifa's arts, caricatures and articles."
     year = datetime.date.today().year
     # Home only: the 4-second opening (assets/intro.js), a layer drawn on top of the page
-    intro = f'<script src="/assets/intro.js?v={INTRO_V}"></script>\n' if active == "home" else ""
+    intro = f'<script src="/assets/intro.js?v={INTRO_V}" data-more="{INTRO_MORE_V}"></script>\n' if active == "home" else ""
     custom = f'<link rel="stylesheet" href="/assets/custom.css?v={CUSTOM_V}">\n' if CUSTOM_V else ""
     doc = f"""<!DOCTYPE html>
 <html lang="en">

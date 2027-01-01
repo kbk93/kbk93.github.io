@@ -8,14 +8,23 @@
 // - Everything is drawn here, in the visitor's browser: no image, nothing stored
 //   but a "seen" mark for the visit (sessionStorage "kbk-intro").
 // Three versions, chosen alone by the date in Tunis, same length:
-// - every Friday, for ever: a Tunisian mosque, the faithful walking to it (blank faces),
-//   and the Friday greeting, always in Arabic, no other words;
+// - every Friday, for ever: a mosque, another one each week (100 in turn, the Tunisian one
+//   first), the faithful walking to it (blank faces), and the Friday greeting, always in
+//   Arabic, no other words;
 // - until 15 January 2027 included, except Fridays: "2027" alone, over an office city;
-// - all other days: the city.
-// To see it again: open /?intro (or /?intro=friday, /?intro=newyear, /?intro=city)
+// - all other days: one of 100 openings, another at each visit (the city is number 1). On one
+//   device the 100 all play, in a shuffled order, before any comes back (localStorage
+//   "kbk-intro-deck"; nothing else is kept).
+// The 99 other openings and 99 other mosques are drawn by intro-more.js, loaded only when one
+// of them is about to play. If it cannot load, the city or the first mosque plays instead.
+// To see it again: open /?intro (or /?intro=1 to /?intro=100, /?intro=friday,
+// /?intro=friday-1 to /?intro=friday-100, /?intro=newyear, /?intro=city)
 (function () {
   var NEW_YEAR_END = '2027-01-15';
-  var asked = (/[?&]intro=(friday|newyear|city)\b/.exec(location.search) || [])[1];
+  var COUNT = 100, WEEK = 604800000, FIRST_FRIDAY = Date.UTC(2027, 0, 1);
+  var num = /[?&]intro=(friday-)?(\d{1,3})\b/.exec(location.search);
+  var asked = num ? (num[1] ? 'friday' : 'city') : (/[?&]intro=(friday|newyear|city)\b/.exec(location.search) || [])[1];
+  var me = document.currentScript;
   var tunis = new Date(Date.now() + 3600000);   // Tunis is UTC+1 all year
   var MODE = asked || (tunis.getUTCDay() === 5 ? 'friday' : tunis.toISOString().slice(0, 10) <= NEW_YEAR_END ? 'newyear' : 'city');
   var TOTAL = 4000;
@@ -30,6 +39,27 @@
     sessionStorage.setItem('kbk-intro', MODE);
   } catch (e) { return; }
 
+  // Which one plays
+  var PICK = 1;
+  function deck() {   // next card of this device's shuffled deck
+    var d = [], last = 0, i, j, t;
+    try { d = JSON.parse(localStorage.getItem('kbk-intro-deck')) || []; } catch (e) { d = []; }
+    if (!Array.isArray(d)) d = [];
+    d = d.filter(function (v) { return v >= 1 && v <= COUNT; });
+    if (d.length < 2) {
+      last = d[0] || 0; d = [];
+      for (i = 1; i <= COUNT; i++) if (i !== last) d.push(i);
+      for (i = d.length - 1; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); t = d[i]; d[i] = d[j]; d[j] = t; }
+      if (last) d.push(last);
+    }
+    last = d.pop();
+    try { localStorage.setItem('kbk-intro-deck', JSON.stringify(d)); } catch (e) {}
+    return last;
+  }
+  if (num) PICK = Math.max(1, Math.min(COUNT, +num[2]));
+  else if (MODE === 'friday') PICK = ((Math.floor((tunis - FIRST_FRIDAY) / WEEK) % COUNT) + COUNT) % COUNT + 1;
+  else if (MODE === 'city' && !/[?&]intro=city\b/.test(location.search)) PICK = deck();
+
   var css = document.createElement('style');
   css.textContent =
     '#kbk-intro{position:fixed;inset:0;z-index:9999;overflow:hidden;contain:strict;touch-action:none;cursor:default;direction:ltr;-webkit-user-select:none;user-select:none}' +
@@ -39,6 +69,9 @@
     '#kbk-intro .say{position:absolute;left:0;right:0;z-index:60;text-align:center}' +
     '#kbk-intro .say svg{position:static;margin:0 auto}' +
     '#kbk-intro .say .years{display:flex;justify-content:center;direction:ltr}#kbk-intro .say .years svg{margin:0}' +
+    '#kbk-intro .kbk-draw path{stroke-dasharray:1 1.3;animation:kbk-line .95s var(--t) ease-in-out both,kbk-fill .35s calc(var(--t) + .75s) ease-in both}' +
+    '@keyframes kbk-line{from{stroke-dashoffset:1.15}to{stroke-dashoffset:0}}@keyframes kbk-fill{from{fill-opacity:0}to{fill-opacity:1}}' +
+    '@keyframes kbk-turn{to{transform:rotate(360deg)}}@keyframes kbk-rock{from{transform:rotate(calc(-1*var(--a)))}to{transform:rotate(var(--a))}}' +
     '.brand .logo-fx{visibility:hidden;animation:none!important}';
   document.head.appendChild(css);
   var box = document.createElement('div');
@@ -407,6 +440,7 @@
     var special = MODE !== 'city', low = special ? say(W, H, yt + size * .43 + 6 * S) + 10 * S : 0;   // the scene stays under the words
 
     // the street
+    function road() {
     var st = sprite(function (w, h) {
       var o = '<rect x="-20" y="2" width="' + (w + 40) + '" height="' + (h + 20) + '" fill="' + INK + '"/>';
       for (var x = 10; x < w; x += 58 * S) o += '<rect x="' + n1(x) + '" y="' + n1(h * .5) + '" width="' + n1(28 * S) + '" height="' + n1(3.5 * S) + '" fill="#fff"/>';
@@ -415,6 +449,12 @@
     st.style.transformOrigin = '0 100%';
     st.animate([{ transform: 'scaleX(0)' }, { transform: 'none' }], { duration: 900, delay: 100, easing: 'ease-out', fill: 'backwards' });
     st.animate([{ transform: 'none' }, { transform: 'translateY(110%)' }], { duration: 250, delay: OUT + 330, easing: 'ease-in', fill: 'forwards' });
+    }
+    var more = PICK > 1 && window.kbkIntroMore && window.kbkIntroMore({
+      n1: n1, rnd: rnd, rr: rr, sprite: sprite, road: road, town: town, W: W, H: H, S: S, SW: SW, OUT: OUT, ground: ground, size: size, top: yt + size * .6,
+      old: { books: books, pencil: pencil, tower: tower, tv: tv, rook: rook, dice: dice, cup: cup, dome: dome, crane: crane, palm: palm, lamp: lamp, car: car, cloud: cloud, burst: burst, balloon: balloon, plane: plane, dove: dove }
+    });
+    if (!more || MODE !== 'city') road();
 
     function row(list, wMin, wMax, hMin, hMax, gap, z, t0, t1, back) {
       var x = -wMin * rr(.15, .4), i = 0;
@@ -428,7 +468,8 @@
     }
     var T = [tower], bw = 74 * S, bh = wide ? .5 : .47;
     var room = ground - low;
-    if (MODE === 'friday') friday();
+    if (MODE === 'friday') friday(more && more.mosque(PICK));
+    else if (MODE === 'city' && more) more.scene(PICK);
     else if (MODE === 'newyear') {
       row([T, [cabinet, .9], T, [pencil, .8], T, [cabinet, .8], T], bw, bw * 1.35, room * .7, room * .98, .93, 1, 1050, 1800, true);
       row([[calendar, 1.15, 1.2], T, [stamp, .95, 1.15], [books, 1.05], [cabinet, .85], [calendar, 1.05, 1.2], T], bw * .95, bw * 1.2, room * .45, room * .68, .94, 10, 450, 1400);
@@ -463,15 +504,22 @@
       }
     }
 
-    function friday() {
+    function friday(other) {
       var mh = Math.min(room, H * .46), mw = Math.min(W * .98, mh * 1.35), mx = (W - mw) / 2;
       if (mh > mw * 1.15) mh = mw * 1.15;
+      if (other) {
+        mh = Math.min(mh, mw / 1.32);
+        if (W > mw * 1.25) row(other.around.concat(other.around[0]).map(function (k) { var a = more.pick(k); return [a.fn, a.wide * (a.ratio ? 1 : .9), a.ratio || 2.1]; }), mh * .26, mh * .36, 0, 0, 1.04, 1, 500, 1300, true);
+        else other.around.forEach(function (k, i) { var a = more.pick(k), w = W * .2 * a.wide; comeGo(sprite(a.fn, i ? W - w * .8 : -w * .2, ground + 3, w, w * (a.ratio || 2.1), 1), 700 + i * 150, OUT + 60); });
+        more.play(sprite(other.fn, mx, ground + 3, mw, mh, 10), ['pop', 'draw', 'fold', 'sea', 'zoom', 'draw'][PICK % 6], 200, OUT + 120, false, true);
+      } else {
       // a few white houses and palms around, when there is room
       if (W > mw * 1.25) row([[dome, 1.5, .8], [palm, .9, 1.7], [dome, 1.2, .95], [palm, .75, 1.9]], mh * .28, mh * .36, 0, 0, 1.02, 1, 500, 1300, true);
       else [[palm, -.05], [palm, .86]].forEach(function (p, i) { comeGo(sprite(p[0], W * p[1], ground + 3, W * .2, W * .36, 12), 700 + i * 150, OUT + 60); });
       comeGo(sprite(mosque, mx, ground + 3, mw, mh, 10), 250, OUT + 120);
+      }
       // people walk in from both sides, towards the door
-      var n = Math.max(7, Math.min(14, Math.round(W / (62 * S)))), ph = Math.max(58, mh * .27), door = mx + mw * .4, foot = ground + 9 * S;
+      var n = Math.max(7, Math.min(14, Math.round(W / (62 * S)))), ph = other ? Math.max(50, mh * .215) : Math.max(58, mh * .27), door = mx + mw * (other ? .5 : .4), foot = ground + 9 * S;
       for (var i = 0; i < n; i++) {
         var left = i % 2 === 0, kid = i % 5 === 3, h = ph * (kid ? .66 : rr(.92, 1.06)), w = h * .46, q = Math.floor(i / 2) / Math.ceil(n / 2);
         var span = Math.min(mw * .62, (left ? door : W - door) - w * .4), to = door + (left ? -1 : 1) * (mw * .1 + q * span) + shake(6);
@@ -536,13 +584,28 @@
     setTimeout(end, TOTAL);
   }
 
+  // The white page is already up; the other drawings are fetched, then it starts
+  var started = false;
   function go() {
+    if (started) return;
+    started = true;
+    seed = PICK === 1 ? 11 : 1000 + PICK * 7919;
     try { run(); } catch (e) { end(); }
   }
+  if (PICK > 1) {
+    var get = document.createElement('script');
+    get.src = '/assets/intro-more.js?v=' + ((me && me.getAttribute('data-more')) || '1');
+    get.onload = ready;
+    get.onerror = function () { PICK = 1; ready(); };
+    document.head.appendChild(get);
+    setTimeout(function () { if (!window.kbkIntroMore) PICK = 1; ready(); }, 2500);
+  } else ready();
+  function ready() {
   if (!document.hidden) go();
   else document.addEventListener('visibilitychange', function f() {
     if (document.hidden) return;
     document.removeEventListener('visibilitychange', f);
     go();
   });
+  }
 })();

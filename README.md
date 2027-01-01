@@ -54,6 +54,15 @@ par demande). L'article est alors signé « AI · Ideator: Karim Ben Khalifa ».
 `posts.json` : `ai`, `me` (Karim), ou absent (signature d'avant) ; même règle dans
 `BYLINE_BY` (`build/build.py`) et `BYS` (`manage/manage.js`).
 
+## Ouverture animée de l'accueil (4 s)
+
+`assets/intro.js` choisit et joue, sans intervention : le vendredi, une mosquée, une autre
+chaque semaine (100 en tout, cycle compté depuis le vendredi 1er janvier 2027) ; jusqu'au
+15 janvier 2027, « 2027 » ; les autres jours, une des 100 ouvertures, tirée d'un paquet mélangé
+propre à chaque appareil. Les n° 2 à 100 des deux séries sont dans `assets/intro-more.js`
+(une ligne de texte par dessin, aucune image). Revoir : `/?intro=1` à `/?intro=100`,
+`/?intro=friday-1` à `/?intro=friday-100`.
+
 ## Images
 
 Toutes les images du site sont dans ce dépôt (`uploads/`, logo dans `assets/logo.jpg` et `logo-128.jpg`). Les 208 anciennes, restées
