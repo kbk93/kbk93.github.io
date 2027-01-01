@@ -480,6 +480,12 @@ visiteur (localStorage), rien n'est stocké dans le dépôt. Adresse
 
 Pendant l'écriture : la barre d'attente du site (voir plus bas).
 
+## Barre de lecture (tafsir et Quran as story)
+
+En bas de l'écran pendant la lecture d'une sourate : sourate, aya, page, juz, puis une barre avec une étoile dorée
+qui avance et le pourcentage lu. Elle suit le défilement, ou la voix quand on écoute, et saute à chaque quart.
+`assets/read-bar.js` et `assets/read-bar.css`, chargés sur ces deux pages seulement. Rien n'est stocké.
+
 ## Barre d'attente (tout le site)
 
 Partout où le visiteur attend, une barre et son pourcentage : `assets/progress.js`, chargé dans

@@ -1,0 +1,28 @@
+/* Reading bar of the Quran pages (assets/read-bar.js) */
+.rb { --p: 0; --rb-green: #1b5751; --rb-gold: #e3b23c; position: fixed; z-index: 59; bottom: 62px; left: 50%; transform: translateX(-50%); box-sizing: border-box; width: min(350px, calc(100vw - 20px)); padding: 6px 8px 8px; background: #fff; border: 1px solid var(--rb-green); border-radius: 16px; box-shadow: 0 6px 20px rgba(0,0,0,.15); }
+.rb.with-player { bottom: 76px; }
+.rb-chips { display: flex; gap: 4px; }
+.rb-chip { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 3px 8px; border-radius: 10px; background: #eef5f4; line-height: 1.25; }
+.rb-chip small { font-size: .75rem; color: #4f5f5d; }
+.rb-chip b { max-width: 100%; font-size: 1.05rem; color: var(--rb-green); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rb-line { display: flex; align-items: center; gap: 12px; padding: 8px 4px 0 6px; }
+.rb-track { position: relative; flex: 1; height: 12px; border-radius: 99px; background: #e4ece9; }
+.rb-fill { position: absolute; inset-block: 0; inset-inline-start: 0; width: calc(12px + var(--p) * (100% - 12px)); border-radius: 99px; background: var(--rb-green); transition: width .25s ease-out, background .4s; }
+.rb-dot { position: absolute; top: 4px; inset-inline-start: calc(var(--at) * (100% - 12px) + 4px); width: 4px; height: 4px; border-radius: 50%; background: #9db5b0; }
+.rb-dot.on { background: rgba(255,255,255,.75); }
+/* The star: two squares, one turned by 45°, rolling with the reading */
+.rb-star { position: absolute; top: -5px; inset-inline-start: calc(var(--p) * (100% - 12px) - 5px); width: 22px; height: 22px; transition: inset-inline-start .25s ease-out; }
+.rb-star::before, .rb-star::after { content: ""; position: absolute; inset: 3px; border-radius: 1.5px; background: var(--rb-gold); transform: rotate(calc(var(--p) * 1440deg)); transition: transform .25s ease-out; }
+.rb-star::before { box-shadow: 0 0 0 2px #fff; }
+.rb-star::after { transform: rotate(calc(var(--p) * 1440deg + 45deg)); background: radial-gradient(circle, #fff 0 2.5px, var(--rb-gold) 3px); }
+.rb[dir="rtl"] .rb-star::before { transform: rotate(calc(var(--p) * -1440deg)); }
+.rb[dir="rtl"] .rb-star::after { transform: rotate(calc(var(--p) * -1440deg + 45deg)); }
+.rb-star.hop { animation: rb-hop .6s ease-out; }
+@keyframes rb-hop { 30% { transform: translateY(-9px) scale(1.25); } 60% { transform: translateY(0) scale(.94); } 80% { transform: translateY(-3px); } }
+.rb-pct { min-width: 2.7em; text-align: end; font: 700 1.3rem/1 var(--sans); font-variant-numeric: tabular-nums; color: var(--rb-green); }
+.rb.full .rb-fill { background: var(--rb-gold); }
+.rb.full .rb-dot { opacity: 0; }
+body.has-rb { padding-bottom: 170px; }
+@media (min-width: 620px) { .rb:not(.with-player) { bottom: 14px; } }
+@media print { .rb { display: none; } }
+@media (prefers-reduced-motion: reduce) { .rb-star.hop { animation: none; } .rb-fill, .rb-star, .rb-star::before, .rb-star::after { transition: none; } }

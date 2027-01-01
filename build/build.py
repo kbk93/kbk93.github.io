@@ -29,6 +29,7 @@ PROG_V = hashlib.md5(open(os.path.join(ROOT, "assets", "progress.js"), "rb").rea
 LIT_V = hashlib.md5(open(os.path.join(ROOT, "assets", "lit-story.js"), "rb").read()).hexdigest()[:8]
 INTRO_V = hashlib.md5(open(os.path.join(ROOT, "assets", "intro.js"), "rb").read()).hexdigest()[:8]
 LATEST_V = hashlib.md5(open(os.path.join(ROOT, "assets", "latest.js"), "rb").read()).hexdigest()[:8]
+RB_V = {f: hashlib.md5(open(os.path.join(ROOT, "assets", f), "rb").read()).hexdigest()[:8] for f in ("read-bar.js", "read-bar.css")}
 TAFSIR_V = hashlib.md5(open(os.path.join(ROOT, "assets", "tafsir.js"), "rb").read()).hexdigest()[:8]
 JS_V = hashlib.md5(open(os.path.join(ROOT, "assets", "site.js"), "rb").read()).hexdigest()[:8]
 I18N_V = hashlib.md5(open(os.path.join(ROOT, "assets", "i18n.js"), "rb").read()).hexdigest()[:8]
@@ -1157,6 +1158,8 @@ def main():
                               "Texte du Coran, sens et tafsirs : alquran.cloud et quran.com. Chargés en direct, rien n’est gardé sur ce site.",
                               "نص القرآن والمعاني والتفاسير من alquran.cloud وquran.com، تُحمَّل مباشرة ولا يُحفظ شيء في هذا الموقع."), False)}</p>
 <script src="/assets/free-ai.js?v={AI_V}" defer></script>
+<link rel="stylesheet" href="/assets/read-bar.css?v={RB_V['read-bar.css']}">
+<script src="/assets/read-bar.js?v={RB_V['read-bar.js']}" defer></script>
 <script src="/assets/tafsir.js?v={TAFSIR_V}" defer></script>""",
                   "Choose a surah and tap an aya to read its tafsir: al-Muyassar, al-Jalalayn, al-Qurtubi, Ibn Kathir and more.")
 
@@ -1167,6 +1170,8 @@ def main():
                               "Texte du Coran, liste des sourates et tafsir al-Muyassar : alquran.cloud. Explications écrites en direct par des IA gratuites, sans compte, et gardées seulement dans votre navigateur ; rien n’est stocké sur ce site.",
                               "نص القرآن وقائمة السور وتفسير الميسّر من alquran.cloud. الشروح يكتبها ذكاء اصطناعي مجاني بلا حساب وتُحفظ في متصفحك فقط، ولا يُخزَّن شيء في هذا الموقع."), False)}</p>
 <script src="/assets/free-ai.js?v={AI_V}" defer></script>
+<link rel="stylesheet" href="/assets/read-bar.css?v={RB_V['read-bar.css']}">
+<script src="/assets/read-bar.js?v={RB_V['read-bar.js']}" defer></script>
 <script src="/assets/quran-story.js?v={QS_V}" defer></script>""",
                   "Each surah of the Quran read like a book: every aya explained in order, as one story, from Tafsir al-Muyassar.")
 

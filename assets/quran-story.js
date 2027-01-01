@@ -290,6 +290,7 @@
       function reader(p0, scrollAya, clicked) {
         var mine = ++run;
         my = mine;
+        if (player) { player.close(); player = null; }
         sel.value = p0;
         book.textContent = '';
         var next = p0, busy = false, ended = false, stuck = false;
@@ -302,16 +303,20 @@
         var foot = el('div', 'qs-foot');
         book.appendChild(foot);
 
-        // Bookmark: the last aya the reader has scrolled past
-        var seen = window.IntersectionObserver ? new IntersectionObserver(function (es) {
-          if (mine !== run) return;
-          es.forEach(function (e) {
-            if (!e.isIntersecting) return;
-            var a = +e.target.getAttribute('data-aya');
-            bmSet(n, a);
-            showProgress(a);
-          });
-        }, { rootMargin: '0px 0px -70% 0px' }) : null;
+        // Reading bar at the bottom (assets/read-bar.js): place and percentage. It follows the
+        // scroll, or the voice, and keeps the bookmark (the aya being read).
+        var readBar = KBKReadBar({
+          lang: L, total: d.ayat.length, start: d.ayat[d.parts[p0][0]].n, player: true,
+          rows: function () {
+            return Array.prototype.map.call(book.querySelectorAll('.qs-x'), function (x) { return { node: x, from: x.kbFrom, to: x.kbTo }; });
+          },
+          at: function (a) {
+            var ay = d.ayat[a - 1];
+            return [[t('surahW'), plainName(s)], [t('aya'), num(a)], [t('page'), num(ay.page)], [t('juz'), num(ay.juz)]];
+          },
+          ended: function () { return ended; },
+          moved: function (a) { if (mine === run) { bmSet(n, a); showProgress(a); } }
+        });
         // Near the end of what is written: the next passage comes by itself
         var near = window.IntersectionObserver ? new IntersectionObserver(function (es) {
           if (es[0].isIntersecting) more(false);
@@ -341,10 +346,13 @@
           paras.forEach(function (line, i) {
             var para = el('p', 'qs-x', line);
             para.setAttribute('data-aya', Math.round(first + (i + 1) * (last - first) / paras.length));
+            // Share of the surah told by this paragraph, for the reading bar
+            para.kbFrom = first - 1 + i * (last - first + 1) / paras.length;
+            para.kbTo = first - 1 + (i + 1) * (last - first + 1) / paras.length;
             sec.appendChild(para);
-            if (seen) seen.observe(para);
           });
           book.insertBefore(sec, foot);
+          readBar.update();
           if (scrollAya && scrollAya >= d.ayat[d.parts[p][0]].n && scrollAya <= d.ayat[d.parts[p][1]].n) {
             var target = sec;
             scrollAya = null;
@@ -436,27 +444,11 @@
           bar.appendChild(playB);
           bar.appendChild(stopB);
           document.body.appendChild(bar);
-          // While listening: where we are (surah, aya, page, juz), above the buttons
-          var info = el('div', 'qs-pl-info');
-          dirOf(info);
-          info.setAttribute('aria-live', 'polite');
-          info.hidden = true;
-          document.body.appendChild(info);
           var on = false, cur = null, token = 0, watch = null, saidPage = 0;
           function where(p) {
             var a = p ? +p.getAttribute('data-aya') : 0;
             var ay = a ? d.ayat[Math.min(a, d.ayat.length) - 1] : null;
             return ay ? { aya: ay.n, page: ay.page, juz: ay.juz } : null;
-          }
-          function showWhere(w) {
-            info.textContent = '';
-            if (!w) return;
-            [[t('surahW'), plainName(s)], [t('aya'), num(w.aya)], [t('page'), num(w.page)], [t('juz'), num(w.juz)]].forEach(function (x) {
-              var c = el('span', 'qs-pl-chip');
-              c.appendChild(el('small', '', x[0]));
-              c.appendChild(el('b', '', x[1]));
-              info.appendChild(c);
-            });
           }
           var LC = { ar: 'ar-SA', fr: 'fr-FR', en: 'en-US' }[L];
           // Pick the voice of the main country first (France for French,
@@ -481,7 +473,6 @@
           function show() {
             playB.textContent = on ? '❚❚ ' + t('pause') : '▶ ' + t('listen');
             stopB.hidden = !on && !cur;
-            info.hidden = !(on || cur) || !info.firstChild;
           }
           show();
           function paras() { return Array.prototype.slice.call(book.querySelectorAll('.qs-x, .qs-points li')); }
@@ -508,16 +499,15 @@
             cur = p;
             mark(p);
             var my = ++token, parts = chunks(p.textContent), k = 0, v = voice();
-            // Show where we are; when the page of the Mushaf changes, the voice
+            // When the page of the Mushaf changes, the voice
             // first says only "page N"
             var w = where(p);
-            if (w) {
-              showWhere(w);
-              if (w.page !== saidPage) { saidPage = w.page; parts.unshift(t('page') + ' ' + w.page + '.'); }
-            }
+            if (w && w.page !== saidPage) { saidPage = w.page; parts.unshift(t('page') + ' ' + w.page + '.'); }
             show();
             (function one() {
               if (my !== token || !on) return;
+              // The reading bar follows the voice (the key points come after 100 %)
+              readBar.hold(p.kbTo ? p.kbFrom + (k / parts.length) * (p.kbTo - p.kbFrom) : d.ayat.length);
               if (k >= parts.length) return after(p, my);
               var u = new SpeechSynthesisUtterance(parts[k++]);
               u.lang = v ? v.lang.replace('_', '-') : LC;
@@ -545,7 +535,7 @@
           }
           function stopAll() {
             on = false; cur = null; token++; saidPage = 0;
-            info.textContent = '';
+            readBar.hold(null);
             if (watch) watch.disconnect();
             if (synth) synth.cancel();
             mark(null);
@@ -554,7 +544,7 @@
           playB.addEventListener('click', function () {
             if (!synth || !window.SpeechSynthesisUtterance) { playB.textContent = t('noVoice'); playB.disabled = true; return; }
             if (on) { // pause: stop the voice, keep the place (pause() is unreliable on phones)
-              on = false; token++; synth.cancel(); if (watch) watch.disconnect(); show(); return;
+              on = false; token++; synth.cancel(); if (watch) watch.disconnect(); readBar.hold(null); show(); return;
             }
             on = true; show();
             synth.cancel();
@@ -562,7 +552,7 @@
           });
           stopB.addEventListener('click', stopAll);
           if (synth && synth.getVoices().length === 0 && 'onvoiceschanged' in synth) synth.onvoiceschanged = function () {};
-          player = { close: function () { stopAll(); bar.remove(); info.remove(); } };
+          player = { close: function () { stopAll(); bar.remove(); readBar.close(); } };
         }
       }
     }).catch(function () {

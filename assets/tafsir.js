@@ -47,6 +47,9 @@
     close: { ar: 'إغلاق', en: 'Close', fr: 'Fermer' },
     ayaPick: { ar: 'الآية (اختياري)', en: 'Aya (optional)', fr: 'Aya (facultatif)' },
     allAyat: { ar: 'كل الآيات', en: 'All ayat', fr: 'Tous les versets' },
+    surahW: { ar: 'سورة', en: 'Surah', fr: 'Sourate' },
+    page: { ar: 'صفحة', en: 'Page', fr: 'Page' },
+    juz: { ar: 'الجزء', en: 'Juz', fr: 'Juz’' },
     ayaN: { ar: 'الآية', en: 'Aya', fr: 'Aya' },
     smaller: { ar: 'تصغير الخط', en: 'Smaller text', fr: 'Texte plus petit' },
     bigger: { ar: 'تكبير الخط', en: 'Bigger text', fr: 'Texte plus grand' }
@@ -193,7 +196,25 @@
   }
 
   // ---- Surah
+  // Reading bar at the bottom (assets/read-bar.js): surah, aya, page, juz and percentage read
+  var readBar = null;
+  function closeBar() { if (readBar) { readBar.close(); readBar = null; } }
+  function makeBar() {
+    closeBar();
+    var c = current;
+    var name = c.info.name.replace(/^سُورَةُ\s*/, '');
+    var rows = Array.prototype.map.call(list.children, function (r, i) { return { node: r, from: i, to: i + 1 }; });
+    function nb(n) { return L === 'ar' ? arNum(n) : String(n); }
+    readBar = KBKReadBar({
+      lang: L, total: c.ayat.length,
+      rows: function () { return rows; },
+      at: function (a) { var y = c.ayat[a - 1]; return [[t('surahW'), name], [t('ayaN'), nb(a)], [t('page'), nb(y.page)], [t('juz'), nb(y.juz)]]; },
+      ended: function () { return true; }
+    });
+  }
+
   function loadSurah(n, openAya) {
+    closeBar();
     list.textContent = '';
     head.textContent = '';
     ayaSel.hidden = true;
@@ -204,7 +225,7 @@
       current = {
         n: n, info: q,
         ayat: q.ayahs.map(function (a, i) {
-          return { n: a.numberInSurah, ar: a.text, en: en.ayahs[i] && en.ayahs[i].text, fr: fr.ayahs[i] && fr.ayahs[i].text };
+          return { n: a.numberInSurah, page: a.page, juz: a.juz, ar: a.text, en: en.ayahs[i] && en.ayahs[i].text, fr: fr.ayahs[i] && fr.ayahs[i].text };
         })
       };
       // The basmala opens the first aya in this text (except al-Fatiha and at-Tawba): shown on its own
@@ -280,6 +301,7 @@
       list.appendChild(row);
     });
     fillAyaSelect();
+    makeBar();
   }
 
   // ---- One aya: open / close
