@@ -39,7 +39,7 @@ SCENES_V = hashlib.md5(open(os.path.join(ROOT, "assets", "scenes.js"), "rb").rea
 BT_JS_V = hashlib.md5(open(os.path.join(ROOT, "assets", "backthen.js"), "rb").read()).hexdigest()[:8]
 BT_CSS_V = hashlib.md5(open(os.path.join(ROOT, "assets", "backthen.css"), "rb").read()).hexdigest()[:8]
 DK_V = {f: hashlib.md5(open(os.path.join(ROOT, "assets", f), "rb").read()).hexdigest()[:8] for f in ("decades.js", "decades.css")}
-PSY_V = {f: hashlib.md5(open(os.path.join(ROOT, "assets", f), "rb").read()).hexdigest()[:8] for f in ("psychology.js", "psychology-data.js", "psychology.css", "google-account.js")}
+PSY_V = {f: hashlib.md5(open(os.path.join(ROOT, "assets", f), "rb").read()).hexdigest()[:8] for f in ("psychology.js", "psychology-data.js", "psychology.css")}
 TM_V = {f: hashlib.md5(open(os.path.join(ROOT, "assets", f), "rb").read()).hexdigest()[:8] for f in ("timemap.js", "timemap-data.js", "timemap.css")}
 PR_V = {f: hashlib.md5(open(os.path.join(ROOT, "assets", f), "rb").read()).hexdigest()[:8] for f in ("press-review.js", "press-review.css")}
 MZ_V = {f: hashlib.md5(open(os.path.join(ROOT, "assets", f), "rb").read()).hexdigest()[:8] for f in ("museum.js", "museum.css")}
@@ -205,7 +205,7 @@ TM_LEAD = ("Pick a year or an era, touch a place, and read who lived there and w
            "Choisis une année ou une époque, touche un lieu, et lis qui y vivait et ce qu’ils sont devenus.",
            "اختر سنة أو عصرًا، والمس مكانًا، واقرأ من عاش فيه وما آل إليه أمره.")
 
-# Your psychology, in Learn (assets/psychology.js, psychology-data.js, psychology.css, google-account.js)
+# Your psychology, in Learn (assets/psychology.js, psychology-data.js, psychology.css)
 PSY_NAME = ("Your psychology", "Ta psychologie", "نفسيتك")
 PSY_LEAD = ("Eight questionnaires, ten questions each, one for every side of your personality. Your portrait draws itself as you go.",
             "Huit questionnaires de dix questions, un pour chaque côté de ta personnalité. Ton portrait se dessine au fur et à mesure.",
@@ -1626,16 +1626,15 @@ def main():
 </div>
 <script src="/assets/timemap-data.js?v={TM_V["timemap-data.js"]}" defer></script>
 <script src="/assets/timemap.js?v={TM_V["timemap.js"]}" defer></script>""", "learn", TM_LEAD[0])
-    # Your psychology (in Learn): answers stay in the visitor's browser (or his own Google Drive).
+    # Your psychology (in Learn): answers stay in the visitor's browser, no account.
     page("learn/your-psychology", PSY_NAME[0], f"""<link rel="stylesheet" href="/assets/psychology.css?v={PSY_V["psychology.css"]}">
 <div class="wrap">
 <p class="eyebrow"><a href="/learn/"><span{tr("Learn", "Apprendre", "تعلّم")}</span></a> · <span{tr("8 × 10 questions", "8 × 10 questions", "8 × 10 أسئلة")}</span></p>
 <h1><span{tr(*PSY_NAME)}</span></h1>
 <p class="lead"{tr(*PSY_LEAD, dir_=True)}</p>
 <div id="psy" class="psy" translate="no"></div>
-<p class="psy-note"{tr("Made to get to know yourself a little and to talk about it with others. It is not a medical test or a diagnosis. Your answers are never sent to this site. Texts: Claude · Ideator: Karim Ben Khalifa.", "Fait pour mieux se connaître et en parler avec les autres. Ce n’est ni un test médical ni un diagnostic. Tes réponses ne sont jamais envoyées à ce site. Textes : Claude · Idéateur : Karim Ben Khalifa.", "وُضع لتتعرف على نفسك أكثر وتتحدث عن ذلك مع غيرك. ليس اختبارًا طبيًا ولا تشخيصًا. لا تُرسل إجاباتك أبدًا إلى هذا الموقع. النصوص: Claude · صاحب الفكرة: كريم بن خليفة.", dir_=True)}</p>
+<p class="psy-note"{tr("Made to get to know yourself a little and to talk about it with others. It is not a medical test or a diagnosis. No account: your answers stay on your device. Texts: Claude · Ideator: Karim Ben Khalifa.", "Fait pour mieux se connaître et en parler avec les autres. Ce n’est ni un test médical ni un diagnostic. Sans compte : tes réponses restent sur ton appareil. Textes : Claude · Idéateur : Karim Ben Khalifa.", "وُضع لتتعرف على نفسك أكثر وتتحدث عن ذلك مع غيرك. ليس اختبارًا طبيًا ولا تشخيصًا. بلا حساب: إجاباتك تبقى على جهازك. النصوص: Claude · صاحب الفكرة: كريم بن خليفة.", dir_=True)}</p>
 </div>
-<script src="/assets/google-account.js?v={PSY_V["google-account.js"]}" defer></script>
 <script src="/assets/psychology-data.js?v={PSY_V["psychology-data.js"]}" defer></script>
 <script src="/assets/psychology.js?v={PSY_V["psychology.js"]}" defer></script>""", "learn", PSY_LEAD[0])
     # Its old address in Read (December 2026) sends here, with the year asked for (#1200)

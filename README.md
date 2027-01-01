@@ -199,13 +199,8 @@ Lien direct : `/learn/time-map/#1200` ou `#-500`.
 
 `/learn/your-psychology/` : 8 questionnaires de 10 questions (`assets/psychology.js`, `psychology.css`), textes en trois langues
 et résultats dans `assets/psychology-data.js`. Ajouter un questionnaire = ajouter un bloc dans ce fichier (5 questions vers chaque
-pôle) ; la page et la fleur suivent. Note de 0 à 100 entre deux pôles, calculée dans le navigateur, sans IA. Réponses gardées dans le navigateur, sous
-le compte Play! s'il existe (`kbk-arena-v1`), jamais envoyées au site. Lien direct : `/learn/your-psychology/#energy`.
-
-**Google** (`assets/google-account.js`, fait pour servir aussi à d'autres pages) : tant que `CLIENT_ID` est vide, aucun bouton Google
-n'apparaît. Une fois rempli (identifiant OAuth « Application Web » du projet Google Cloud de Karim, origine `https://benkhalifa.tn`),
-les réponses et le compte Play! se retrouvent d'un appareil à l'autre, dans un fichier caché du Google Drive du visiteur lui-même
-(`drive.appdata`). Aucun serveur, rien sur GitHub.
+pôle) ; la page et la fleur suivent. Note de 0 à 100 entre deux pôles, calculée dans le navigateur, sans IA. Ni compte ni Google (décision de Karim,
+1er janv. 2027) : les réponses restent dans le navigateur (`kbk-psy-v1`). Lien direct : `/learn/your-psychology/#energy`.
 
 ## Ordre des catégories
 
