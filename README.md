@@ -652,10 +652,15 @@ Above the framed print: a round green watch, always there. It is drawn in code (
 `build/build.py`, no image) and `assets/watch.js` sets it on the visitor's local time, with the day in the chosen
 language and the date on the small dial. It runs in the visitor's browser: nothing to maintain.
 
-## The picture under the watch: two scenes
+## The picture under the watch: three scenes
 
 Same frame, same ratio, in a loop (`assets/scenes.js`): the framed print (7 s), then trees moving under the current weather of
 the visitor's exact place (given by their device if they say yes, asked once; otherwise the weather of their internet address, with no town written and a small button to give the exact place), in front of the sky of the hour (7 s), with the temperature and the town in small. The trees are
 those of the region (`landscape()` and `plant()`: position, altitude), and the leaves follow the season. Durations: `HOLD`, at the top of the file. Drawn by the
 visitor's browser, no image. Weather: Open-Meteo, then MET Norway if it refuses; both free, no key,
 credited on the About page (their licence asks for it). If neither answers, the print stays alone. Nothing to maintain.
+
+Third scene, after the weather (`Earth()` in the same file, 16 s): the Earth from space turns, then the camera falls to the
+visitor's exact place, with a marker and the town. Drawn in WebGL from Esri World Imagery tiles (no key, credited in the corner and on
+the About page), loaded during the weather scene, nothing stored here. Without the exact place it stops high above the region, with no marker.
+If the pictures have not all arrived, WebGL is missing or the phone saves data, the scene is skipped.

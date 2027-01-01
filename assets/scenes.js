@@ -1,11 +1,13 @@
-// Home page: the picture under the watch takes turns with a second scene, in the same frame
+// Home page: the picture under the watch takes turns with two other scenes, in the same frame
 // and at the same ratio:
 //   1. the framed print (the image itself), 7 s
 //   2. trees under the weather of this very moment where the visitor is, in front of the
 //      sky of the hour (sun, dusk, moon, stars, clouds, rain, fog, storm), 7 s. The only text is the temperature and
 //      the name of the town, small, in the sky. The trees are those of the region (landscape()),
 //      and the leaves follow the season.
-// Everything is drawn by the visitor's browser: no image, no video, nothing stored on GitHub.
+//   3. the Earth seen from space, which turns, then a fall down to the visitor's place, 16 s (Earth()).
+//      If the satellite pictures have not all arrived, or the device cannot draw it, it is skipped.
+// Everything is drawn by the visitor's browser: no video, nothing stored on GitHub.
 // The place is the visitor's real one, given by their device (GPS, Wi-Fi), and their browser asks
 // them first: no website can know it otherwise. Asked once, 5 s after the page opens; its name then
 // comes from OpenStreetMap (or BigDataCloud). Without their yes, the internet address only serves to
@@ -22,8 +24,8 @@
   if (!print || !window.requestAnimationFrame) return;
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-  var HOME = { lat: 37.23, lon: 9.86, city: 'Menzel Abderrahmen' }, HOLD = { print: 7, sky: 7 }, SLIDE = 1.1;
-  var FRESH = 15 * 60e3, OLD = 90 * 60e3, KEY = 'kbk-sky4', SAID = 'kbk-where';
+  var HOME = { lat: 37.23, lon: 9.86, city: 'Menzel Abderrahmen' }, HOLD = { print: 7, sky: 7, earth: 16 }, SLIDE = 1.1;
+  var FRESH = 15 * 60e3, OLD = 90 * 60e3, KEY = 'kbk-sky5', SAID = 'kbk-where';
 
   function layer() {
     var c = document.createElement('canvas');
@@ -44,7 +46,7 @@
   var now = null;                         // the last weather received: { t, lat, lon, city, exact, high, temp, code, cloud, rain, wind, gust, dir }
   try {
     now = JSON.parse(localStorage.getItem(KEY) || 'null');
-    ['kbk-sky', 'kbk-sky2', 'kbk-sky3'].forEach(function (k) { localStorage.removeItem(k); });
+    ['kbk-sky', 'kbk-sky2', 'kbk-sky3', 'kbk-sky4'].forEach(function (k) { localStorage.removeItem(k); });
   } catch (e) {}
   var asked = 0;
   function askWeather() {
@@ -57,7 +59,7 @@
   function weatherAt(at) {
     return openMeteo(at).catch(function () { return metNorway(at); }).then(function (w) {
       if (!at.exact && now && now.exact && haveWeather()) return;   // never replace the real place by a guess
-      w.t = Date.now(); w.lat = at.lat; w.lon = at.lon; w.city = at.city; w.exact = !!at.exact; now = w;
+      w.t = Date.now(); w.lat = at.lat; w.lon = at.lon; w.city = at.city; w.exact = !!at.exact; w.spot = at.spot; now = w;
       if (cur === 'sky' && sky) sky.prepare();
       try { localStorage.setItem(KEY, JSON.stringify(w)); } catch (e) {}
     });
@@ -79,7 +81,8 @@
       var c = pos.coords;
       if (c.accuracy > 5000) throw { code: 2 };   // some computers only know the region: not a place
       return placeName(c.latitude, c.longitude).catch(function () { return ''; }).then(function (name) {
-        return { lat: Math.round(c.latitude * 100) / 100, lon: Math.round(c.longitude * 100) / 100, city: name, exact: true };
+        return { lat: Math.round(c.latitude * 100) / 100, lon: Math.round(c.longitude * 100) / 100, city: name, exact: true,
+          spot: [+c.latitude.toFixed(5), +c.longitude.toFixed(5), Math.round(c.accuracy)] };   // the real spot, for the fall from space
       });
     }, function (e) { if (e && e.code === 1) said('asked'); throw e; });
   }
@@ -580,6 +583,233 @@
     return { prepare: prepare, draw: function (t) { if (size(canvas)) prepare(); draw(t); } };
   }
 
+  // ==================== Scene 3: from space down to the visitor ====================
+  // A globe of satellite pictures, drawn by the graphics chip (WebGL): it turns until the visitor's
+  // side faces us, then the camera falls, one zoom level of pictures after the other, down to the
+  // real place. The pictures come from Esri World Imagery (free, no key, credited in the corner), at most
+  // once per visit and per place, and are loaded during the weather scene. Without the exact
+  // place, the fall stops high above the region, with no marker: an internet address is only a guess.
+  function Earth(box) {
+    var cv = document.createElement('canvas'), dot = document.createElement('i'), name = document.createElement('b'), by = document.createElement('small');
+    var ink = 'color:#fff;font-family:Inter,system-ui,sans-serif;text-shadow:0 0 6px rgba(0,15,30,.75),0 0 2px rgba(0,15,30,.6);';
+    cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block';
+    dot.style.cssText = 'position:absolute;left:50%;top:50%;width:0;height:0;opacity:0';
+    dot.innerHTML = '<i style="position:absolute;left:-22px;top:-22px;width:44px;height:44px;box-sizing:border-box;border:2px solid #fff;border-radius:50%"></i>' +
+      '<i style="position:absolute;left:-7px;top:-7px;width:14px;height:14px;box-sizing:border-box;border:2.5px solid #fff;border-radius:50%;background:#0f8a5f;box-shadow:0 1px 6px rgba(0,0,0,.5)"></i>';
+    name.style.cssText = ink + 'position:absolute;left:8%;right:8%;top:calc(50% + 22px);text-align:center;font-weight:500;line-height:1.25;opacity:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
+    by.style.cssText = ink + 'position:absolute;right:8px;bottom:5px;font-size:9px;line-height:1.2;opacity:.75;direction:ltr';
+    by.textContent = 'Powered by Esri · Vantor, Earthstar Geographics';
+    [cv, dot, name, by].forEach(function (x) { box.appendChild(x); });
+    var gl = cv.getContext('webgl', { alpha: false, antialias: false, depth: false });
+    if (!gl) return null;
+
+    var R = Math.PI / 180, TAN = Math.tan(20 * R), LAND = 12, dead = false, set = null, run = null, world = {};
+    cv.addEventListener('webglcontextlost', function () { dead = true; });
+
+    function program(vs, fs) {
+      var p = gl.createProgram();
+      [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]].forEach(function (s) {
+        var o = gl.createShader(s[0]); gl.shaderSource(o, s[1]); gl.compileShader(o);
+        if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(o);
+        gl.attachShader(p, o);
+      });
+      gl.bindAttribLocation(p, 0, 'a'); gl.bindAttribLocation(p, 1, 'b');
+      gl.linkProgram(p);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw gl.getProgramInfoLog(p);
+      var u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS), i, f;
+      for (i = 0; i < n; i++) { f = gl.getActiveUniform(p, i).name; u[f] = gl.getUniformLocation(p, f); }
+      return { p: p, u: u };
+    }
+    // Ground. Positions are counted from the visitor's place, not from the centre of the Earth:
+    // otherwise the last metres would tremble. a = position, b = place in the tile
+    var ground = program(
+      'attribute vec3 a;attribute vec2 b;uniform vec3 eye,rt,up,fw,at;uniform vec2 k;varying vec2 v;varying vec3 n,e;' +
+      'void main(){vec3 q=a-eye;v=b;n=a+at;e=q;gl_Position=vec4(dot(q,rt)*k.x,dot(q,up)*k.y,0.,dot(q,fw));}',
+      'precision highp float;varying vec2 v;varying vec3 n,e;uniform sampler2D t;uniform vec3 sun;uniform vec4 f;uniform float o,far;' +
+      'void main(){vec3 m=normalize(n);float c=dot(m,-normalize(e));float s=mix(1.,smoothstep(-.02,.13,c),far);if(s<=0.)discard;' +
+      'float d=length(v*f.w+f.xy);float w=f.z>0.?1.-smoothstep(.5,.9,d):1.;' +
+      'vec3 p=texture2D(t,v).rgb;float l=smoothstep(-.18,.3,dot(m,sun));' +
+      'p*=mix(1.,.13+.98*l,far);p=mix(p,vec3(.42,.66,1.)*(.12+.88*l),far*.75*pow(1.-clamp(c,0.,1.),2.6));' +
+      'gl_FragColor=vec4(p,w*o*s);}');
+    // The blue rim of the air, on a rectangle that covers the picture
+    var air = program('attribute vec3 a;varying vec2 v;void main(){v=a.xy;gl_Position=vec4(a.xy,0.,1.);}',
+      'precision highp float;varying vec2 v;uniform vec3 eye,rt,up,fw,sun;uniform vec2 k;uniform float far;' +
+      'void main(){vec3 r=normalize(fw+rt*v.x/k.x+up*v.y/k.y);float s=-dot(eye,r);vec3 q=eye+r*s;float b=length(q);' +
+      'float h=exp(-max(b-1.,0.)*17.)*.8*smoothstep(.93,1.,b);float l=.1+.9*smoothstep(-.35,.45,dot(q/b,sun));' +
+      'gl_FragColor=vec4(vec3(.36,.62,1.)*h*l*far,1.);}');
+    var star = program('attribute vec3 a;uniform vec3 rt,up,fw;uniform vec2 k;uniform float s;varying float l;' +
+      'void main(){float m=fract(length(a)*97.);vec3 d=normalize(a);l=.25+.75*m*m;gl_PointSize=s*(.9+1.5*m*m*m);gl_Position=vec4(dot(d,rt)*k.x,dot(d,up)*k.y,0.,dot(d,fw));}',
+      'precision mediump float;varying float l;uniform float far;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(vec3(.93,.95,1.)*l*far*(1.-smoothstep(.2,.5,d)),1.);}');
+
+    function buffer(data, kind) {
+      var b = gl.createBuffer(); gl.bindBuffer(kind || gl.ARRAY_BUFFER, b); gl.bufferData(kind || gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); return b;
+    }
+    var quad = buffer(new Float32Array([-1, -1, 0, 1, -1, 0, -1, 1, 0, 1, 1, 0])), i, j, l = [], seed = 77;
+    function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+    for (i = 0; i < 900; i++) {
+      var z0 = rnd() * 2 - 1, a0 = rnd() * 6.2832, r0 = Math.sqrt(1 - z0 * z0), m0 = 1 + rnd() * .5;
+      l.push(r0 * Math.cos(a0) * m0, r0 * Math.sin(a0) * m0, z0 * m0);
+    }
+    var sky3 = buffer(new Float32Array(l)), meshes = {};
+    function grid(n) {                                       // the triangles of a tile cut in n × n
+      if (meshes[n]) return meshes[n];
+      var l = [], x, y, w = n + 1;
+      for (y = 0; y < n; y++) for (x = 0; x < n; x++) { var p = y * w + x; l.push(p, p + w, p + 1, p + 1, p + w, p + w + 1); }
+      return (meshes[n] = { b: buffer(new Uint16Array(l), gl.ELEMENT_ARRAY_BUFFER), n: l.length });
+    }
+    function on(lat, lon) { var c = Math.cos(lat * R); return [c * Math.cos(lon * R), c * Math.sin(lon * R), Math.sin(lat * R)]; }
+    function merc(lat, lon) {                                // place on the flat map, 0 to 1
+      var s = Math.sin(clamp(lat, -85, 85) * R);
+      return [(lon + 180) / 360, .5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)];
+    }
+
+    function picture(z, x, y, done) {
+      var key = z + '/' + y + '/' + x;
+      if (world[key]) return done(world[key]);
+      var im = new Image();
+      im.crossOrigin = 'anonymous';
+      im.onload = function () {
+        if (dead) return done(null);
+        var t = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, t);
+        try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im); } catch (e) { return done(null); }
+        gl.generateMipmap(gl.TEXTURE_2D);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        if (z < 3) world[key] = t;                           // the whole globe serves every place
+        done(t);
+      };
+      im.onerror = function () { done(null); };
+      im.src = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/' + key + '?blankTile=false';
+    }
+
+    // The pictures needed for one place: the whole globe, then at each level those around the place
+    function want(w) {
+      var p = w.exact && w.spot || [w.lat, w.lon, 1e4], exact = !!(w.exact && w.spot);
+      var key = p[0].toFixed(3) + ',' + p[1].toFixed(3) + exact;
+      if (dead || set && (set.key === key || set.wait > 0)) return;
+      var deep = !exact ? 6 : p[2] < 200 ? 17 : p[2] < 800 ? 15 : 13;
+      var old = set, s = { key: key, lat: p[0], lon: p[1], exact: exact, city: exact ? w.city : '', deep: deep, tiles: [], wait: 0, lost: 0, mid: {} }, T = on(p[0], p[1]), m = merc(p[0], p[1]);
+      s.T = T; s.old = old && old !== run ? old : null; set = s;
+      for (var z = 2; z <= deep; z++) {
+        var n = 1 << z, cx = m[0] * n, cy = m[1] * n, x, y;
+        for (y = z < 3 ? 0 : Math.floor(cy) - 1; y <= (z < 3 ? n - 1 : Math.floor(cy) + 1); y++)
+          for (x = z < 3 ? 0 : Math.floor(cx) - 1; x <= (z < 3 ? n - 1 : Math.floor(cx) + 1); x++) {
+            if (y < 0 || y >= n) continue;
+            var dx = Math.max(x - cx, 0, cx - x - 1), dy = Math.max(y - cy, 0, cy - y - 1);
+            if (z > 2 && dx * dx + dy * dy > .81) continue;
+            add(s, z, x, y, n, cx, cy, T);
+          }
+      }
+      if (s.old) drop(s.old);
+      s.old = null;
+    }
+    function add(s, z, x, y, n, cx, cy, T) {
+      s.wait++;
+      picture(z, (x % n + n) % n, y, function (t) {
+        s.wait--;
+        if (!t) { s.lost++; return; }
+        var N = z < 3 ? 32 : z < 6 ? 12 : 6, l = [], i, j;
+        for (j = 0; j <= N; j++) for (i = 0; i <= N; i++) {
+          var my = (y + j / N) / n, la = Math.atan(Math.sinh(Math.PI * (1 - 2 * my))) / R;
+          if (my <= 0) la = 90; if (my >= 1) la = -90;       // the flat map stops before the poles
+          var q = on(la, (x + i / N) / n * 360 - 180);
+          l.push(q[0] - T[0], q[1] - T[1], q[2] - T[2], i / N, j / N);
+        }
+        s.tiles.push({ z: z, t: t, b: buffer(new Float32Array(l)), g: grid(N), ox: x - cx, oy: y - cy });
+        if (x === Math.floor(cx) && y === Math.floor(cy)) s.mid[z] = 1;
+        s.tiles.sort(function (a, b) { return a.z - b.z; });
+      });
+    }
+    function drop(s) { s.tiles.forEach(function (q) { gl.deleteBuffer(q.b); if (q.z > 2) gl.deleteTexture(q.t); }); s.tiles = []; }
+
+    // Everything must have arrived: no fall towards a blurred ground
+    function ready() {
+      if (dead || !set || set.wait) return false;
+      var n = 0, z;
+      set.tiles.forEach(function (q) { if (q.z === 2) n++; });
+      for (z = 2; z < set.deep && (z < 3 || set.mid[z + 1]); z++);
+      set.top = z;
+      if (n < 16 || z < 5) { if (!set.again) { set.again = Date.now() + 60e3; } else if (Date.now() > set.again) { drop(set); set = null; } return false; }
+      return true;
+    }
+
+    function fit() {
+      var d = Math.min(window.devicePixelRatio || 1, 2), w = Math.max(2, Math.round(box.clientWidth * d)), h = Math.max(2, Math.round(box.clientHeight * d));
+      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    }
+    function prepare() {
+      fit();
+      if (run && run !== set) drop(run);
+      run = set;
+      var n = new Date(), a = astro(n.getTime(), 0, 0);
+      run.sun = on(a.sun.de / R, (12 - n.getUTCHours() - n.getUTCMinutes() / 60) * 15);
+      // Seen from space the visitor's side must not be a black disc at night: the light comes a little round
+      var T = run.T, k = T[0] * run.sun[0] + T[1] * run.sun[1] + T[2] * run.sun[2], g = Math.max(0, .25 - k), s = run.sun.map(function (v, i) { return v + T[i] * g; });
+      k = Math.sqrt(s[0] * s[0] + s[1] * s[1] + s[2] * s[2]); run.sun = s.map(function (v) { return v / k; });
+      name.textContent = run.city || '';
+      name.style.fontSize = Math.max(box.clientHeight * .062, 14) + 'px';
+      dot.style.opacity = name.style.opacity = 0;
+    }
+
+    function draw(t) {
+      if (dead || !run) return;
+      fit();
+      var W = cv.width, H = cv.height, T = run.T, cl = Math.cos(run.lat * R);
+      // Height of the camera (1 = radius of the Earth): from far away down to the last level
+      var end = H * 2 * Math.PI * cl / (2 * TAN * 256 * Math.pow(2, run.top - (run.exact ? .15 : .4)));
+      var u = clamp(t / LAND, 0, 1), s = u * u * (3 - 2 * u), h = Math.exp(Math.log(6.5) + (Math.log(end) - Math.log(6.5)) * s);
+      var c = 1 - clamp(t / 6, 0, 1), turn = c * c * c * c;
+      var C = turn ? on(run.lat + (12 - run.lat) * turn, run.lon - 160 * turn) : T;
+      var lo = (turn ? run.lon - 160 * turn : run.lon) * R, la = Math.asin(C[2]), hd = -.5 * (1 - s);
+      var E = [-Math.sin(lo), Math.cos(lo), 0], N = [-Math.sin(la) * Math.cos(lo), -Math.sin(la) * Math.sin(lo), Math.cos(la)];
+      var ch = Math.cos(hd), sh = Math.sin(hd);
+      var rt = E.map(function (v, i) { return v * ch + N[i] * sh; }), up = N.map(function (v, i) { return v * ch - E[i] * sh; }), fw = C.map(function (v) { return -v; });
+      var eye = C.map(function (v, i) { return v - T[i] + v * h; }), full = C.map(function (v) { return v * (1 + h); });
+      var k = [H / W / TAN, 1 / TAN], far = clamp((Math.log(h) + 3.6) / 2.6, 0, 1);
+      // Level of detail that the eye sees now
+      var see = Math.log(H * 2 * Math.PI * cl / (2 * TAN * h * 256)) / Math.LN2;
+
+      function use(p) {
+        gl.useProgram(p.p);
+        gl.uniform3fv(p.u.rt, rt); gl.uniform3fv(p.u.up, up); gl.uniform3fv(p.u.fw, fw); gl.uniform2fv(p.u.k, k);
+        gl.uniform1f(p.u.far, far);
+      }
+      gl.viewport(0, 0, W, H);
+      gl.clearColor(.008, .016, .04, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.enable(gl.BLEND); gl.enableVertexAttribArray(0);
+      if (far > 0) {
+        gl.disableVertexAttribArray(1);
+        gl.blendFunc(gl.ONE, gl.ONE);
+        use(star); gl.uniform1f(star.u.s, Math.max(1.6, H / 230));
+        gl.bindBuffer(gl.ARRAY_BUFFER, sky3); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0); gl.drawArrays(gl.POINTS, 0, 900);
+        use(air); gl.uniform3fv(air.u.eye, full); gl.uniform3fv(air.u.sun, run.sun);
+        gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      }
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      use(ground); gl.enableVertexAttribArray(1); gl.activeTexture(gl.TEXTURE0);
+      gl.uniform1i(ground.u.t, 0); gl.uniform3fv(ground.u.eye, eye); gl.uniform3fv(ground.u.at, T); gl.uniform3fv(ground.u.sun, run.sun);
+      run.tiles.forEach(function (q) {
+        var o = q.z < 3 ? 1 : clamp((see - q.z + 1.5) / .8, 0, 1);
+        if (!o || q.z < see - 7 && q.z > 2) return;
+        gl.uniform1f(ground.u.o, o); gl.uniform4f(ground.u.f, q.ox, q.oy, q.z < 3 ? 0 : 1, 1);
+        gl.bindTexture(gl.TEXTURE_2D, q.t);
+        gl.bindBuffer(gl.ARRAY_BUFFER, q.b);
+        gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 20, 0); gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 20, 12);
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, q.g.b); gl.drawElements(gl.TRIANGLES, q.g.n, gl.UNSIGNED_SHORT, 0);
+      });
+      // Landed: the marker, its wave, and the name of the town
+      if (run.exact) {
+        var d = t - LAND + .5, a = clamp(d / .5, 0, 1), v = d > 0 ? d / 1.9 % 1 : 0;
+        dot.style.opacity = a; dot.style.transform = 'translateY(' + (-26 * Math.pow(1 - a, 2)).toFixed(1) + 'px)';
+        dot.firstChild.style.transform = 'scale(' + (.3 + .9 * v).toFixed(3) + ')'; dot.firstChild.style.opacity = (1 - v).toFixed(3);
+        name.style.opacity = clamp((d - .4) / .6, 0, 1);
+      }
+    }
+    return { want: want, ready: ready, prepare: prepare, draw: draw };
+  }
+
   // ==================== The button for the exact place ====================
   var WORDS = {
     en: ['My exact place', 'Locating…', 'Allow location in your browser', 'Place not found, try again'],
@@ -592,14 +822,14 @@
   pin.style.cssText = 'position:absolute;z-index:2;margin:0;padding:6px 11px;border:1px solid rgba(255,255,255,.6);border-radius:99px;' +
     'background:rgba(10,40,35,.42);color:#fff;font:400 13px/1.2 Inter,system-ui,sans-serif;cursor:pointer;max-width:80%';
   function showPin() {
-    var on = cur === 'sky' && !nxt && !!now && !now.exact && !!navigator.geolocation, key = on + lang() + word;
+    var on = cur !== 'print' && !nxt && !!now && !now.exact && !!navigator.geolocation, key = on + lang() + word + cur;
     if (key === shown) return;
     shown = key;
     pin.hidden = !on;
     pin.textContent = WORDS[lang()][word];
     var h = fig.clientHeight, u = Math.max(h * .098, 17), v = Math.max(h * .056, 12);
     pin.style.left = u * .85 + 'px';
-    pin.style.top = u * 1.65 + v * (now && now.city ? 2 : .8) + 'px';
+    pin.style.top = u * 1.65 + v * (now && now.city ? 2 : .8) * (cur === 'sky') - (cur === 'earth' ? u : 0) + 'px';
   }
   function find(byItself) {
     if (finding) return;
@@ -622,24 +852,34 @@
   fig.appendChild(cSky);
   fig.appendChild(pin);
   try { sky = Sky(cSky); } catch (e) { sky = null; }
-  var EL = { print: print, sky: cSky };
+  var cEarth = document.createElement('div'), earth = null;
+  cEarth.setAttribute('aria-hidden', 'true'); cEarth.setAttribute('translate', 'no');
+  cEarth.style.cssText = 'position:absolute;inset:0;overflow:hidden;background:#02040a;visibility:hidden';
+  fig.insertBefore(cEarth, pin);
+  try { if (!(navigator.connection && navigator.connection.saveData)) earth = Earth(cEarth); } catch (e) { earth = null; }
+  var EL = { print: print, sky: cSky, earth: cEarth };
   var cur = 'print', nxt = null, tCur = 0, tNxt = 0, last = 0, raf = 0, seen = true;
 
-  function ready(k) { return k === 'print' || !!sky && haveWeather(); }
-  function after(k) { var n = k === 'print' ? 'sky' : 'print'; return ready(n) ? n : null; }
+  function ready(k) { return k === 'print' || (k === 'sky' ? !!sky && haveWeather() : !!earth && earth.ready()); }
+  function after(k) {
+    if (k === 'print') return ready('sky') ? 'sky' : null;
+    return k === 'sky' && ready('earth') ? 'earth' : 'print';
+  }
   function place(k, y) { EL[k].style.transform = y ? 'translate3d(0,' + (y * 100).toFixed(3) + '%,0)' : ''; EL[k].style.visibility = 'visible'; }
-  function paint(k, t) { if (k === 'sky') sky.draw(t); }
+  function paint(k, t) { if (k === 'sky') sky.draw(t); else if (k === 'earth') earth.draw(t); }
 
   function frame(ms) {
     raf = requestAnimationFrame(frame);
     var dt = last ? Math.min((ms - last) / 1000, .1) : 0;
     last = ms; tCur += dt;
     showPin();
+    if (cur === 'sky' && earth && now) earth.want(now);      // the pictures of the next scene arrive meanwhile
     if (!nxt && tCur >= HOLD[cur] + (cur === 'print' ? 0 : SLIDE)) {
       nxt = after(cur);
       if (!nxt) { askWeather(); return; }      // the weather is still on its way
       tNxt = 0;
       if (nxt === 'sky') sky.prepare();
+      if (nxt === 'earth') earth.prepare();
     } else if (nxt) tNxt += dt;
     if (nxt) {
       var k = clamp(tNxt / SLIDE, 0, 1), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
