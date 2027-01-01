@@ -172,8 +172,9 @@ reçu le leur dans `galleries.json` le 29 déc. 2026. Lien direct : `/arts/museu
 
 ## Revue de presse (dans Read)
 
-`/read/press-review/` (`assets/press-review.js`, `press-review.css`) : 3 articles illustrés par rubrique (Tunisie, Palestine,
-tech, AI, architecture), en grand texte. Rien n'est généré, rien n'est stocké, rien à entretenir : le navigateur du visiteur
+`/read/press-review/` (`assets/press-review.js`, `press-review.css`) : 3 articles illustrés par rubrique (tech, AI,
+rigueur financière, islam, actualités, Palestine, arts graphiques, architecture ; plus de Tunisie depuis le 1er janv. 2027), puis les
+5 dernières caricatures du quotidien Al-Quds Al-Arabi (catégorie 38722, environ une par jour), entières, dessinateur cité. Grand texte. Rien n'est généré, rien n'est stocké, rien à entretenir : le navigateur du visiteur
 lit les flux publics des sites de presse (WordPress `wp-json`, ou RSS), en direct, sinon par un relais gratuit. Les images
 restent chez les sites ; wsrv.nl (gratuit) les réduit au passage, sinon elles viennent du site lui-même. Une image qui
 manque : l'article suivant prend la place. Source et lien sous chaque article. Texte d'attente tapé lettre par lettre, barre

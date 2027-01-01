@@ -685,7 +685,7 @@ def main():
         "play": ("/play/", "Play!", "Chess, tic-tac-toe, pool, penalties, UNO, Ludo or Your choice, against the computer, an AI, a friend, or other players online with your own account.", "Pick a game"),
         "lisicafe": ("/lisicafe/", "Lisicafé", "Short videos from Karim's Telegram channel, played right here: no app, no account. Swipe or use the arrows.", "Watch"),
         "with-them": ("/with-them/", "With them", "A café table with six regulars who have their own faces and tempers. Sit down and talk. They are fictional characters played by AI.", "Sit down"),
-        "press-review": ("/read/press-review/", "Press review", "The news of the day in pictures, straight from the press: Tunisia, Palestine, tech, AI and architecture.", "Read the press"),
+        "press-review": ("/read/press-review/", "Press review", "The news of the day in pictures, straight from the press: tech, AI, financial rigour, Islam, world news, Palestine, graphic arts, architecture and 5 cartoons.", "Read the press"),
         "teaching": ("/teaching/", "Teaching", "Online lessons by video call with Karim, an architect: Revit, SketchUp, AutoCAD and Photoshop.", "Ask for lessons"),
         "talk-now": ("/talk-now/", "Talk now", "Chat for free with an AI about anything, no taboo: type, speak, or talk live, and hear the answers. A different AI each time.", "Start talking"),
         "shopping": ("/shopping/", "Shopping", "Search Tunisian online shops at once and see the best platform, with prices and links.", "Find a product"),

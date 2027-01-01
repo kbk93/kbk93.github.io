@@ -23,9 +23,13 @@
 .pr-sum { margin: 10px 0 0; font-size: 1.25rem; line-height: 1.5; overflow-wrap: anywhere; }
 .pr-from { margin: 12px 0 0; font-size: 1.1rem; color: var(--muted); }
 .pr-none, .pr-note { font-size: 1.2rem; line-height: 1.55; color: var(--muted); }
+/* Cartoons: the whole drawing, never cropped */
+.pr-toons .pr-pic { aspect-ratio: auto; min-height: 120px; background: #fff; }
+.pr-toons .pr-pic img { display: block; height: auto; object-fit: contain; }
 @media (min-width: 860px) {
   .pr-grid { grid-template-columns: 1fr 1fr; }
   .pr-card:first-child { grid-column: 1 / -1; display: grid; grid-template-columns: 1.35fr 1fr; }
   .pr-card:first-child .pr-title { font-size: 1.9rem; }
+  .pr-toons .pr-card:first-child { display: block; }
 }
 @media (prefers-reduced-motion: reduce) { .pr-type i, .pr-pic img { animation: none; } }
