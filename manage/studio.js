@@ -505,7 +505,7 @@
 
   // ---------- categories: names, intros, order ----------
   var CAT_GROUPS = [['caricatures', 'Caricatures · thèmes', 'intro'], ['arts', 'Arts · collections', 'intro'],
-    ['inspirations', 'Arts · inspirations', 'intro'], ['articles', 'Articles · catégories', 'caption']];
+    ['inspirations', 'Arts · inspirations', 'intro'], ['articles', 'Articles · catégories', 'caption'], ['videos', 'My videos · thèmes', 'caption']];
   function catsView() {
     var C = S.site.cats;
     if (!C) {

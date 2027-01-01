@@ -154,6 +154,7 @@
       arts: 'Arts · new collection',
       caricatures: 'Caricatures · new theme',
       articles: 'Articles · new category',
+      videos: 'My videos · new theme',
       alhamdulillah: 'و الحمد لله · new section'
     })[dirs[0]] || 'New page';
   }
@@ -237,8 +238,9 @@
           link: (deen ? '/alhamdulillah/' : '/articles/') + p.slug + '/'
         });
       });
+      var vcats = (cats.videos || []).map(function (x) { return x.slug; });
       (r[1] || []).forEach(function (v) {
-        out.push({ t: day(v.date), kind: 'Video', title: v.title, link: '/videos/' });
+        out.push({ t: day(v.date), kind: 'Video', title: v.title, link: '/videos/' + (vcats.indexOf(v.category) >= 0 ? v.category + '/' : '') });
       });
       var g = r[2] || {};
       Object.keys(g).forEach(function (k) {

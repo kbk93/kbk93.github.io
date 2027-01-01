@@ -186,6 +186,10 @@
           <p class="small" style="margin:-8px 0 14px">Le titre de YouTube se remplit tout seul quand c’est possible. Tu peux le changer.</p>
           <label class="toggle"><input type="checkbox" id="vShort"><i></i>Vidéo verticale (Short)</label>
         </div>
+        <div class="box">
+          <div class="step"><span class="n">2</span><b>Le thème</b></div>
+          <div class="cats" id="vcats"></div>
+        </div>
         <div class="actionbar">
           <button class="btn" id="vidBtn">Publier la vidéo</button>
         </div>
@@ -202,6 +206,7 @@
             <label><input type="radio" name="nkind" value="art"><span>🎨 Collection d’Arts</span></label>
             <label><input type="radio" name="nkind" value="insp"><span>💡 Catégorie d’Inspirations</span></label>
             <label><input type="radio" name="nkind" value="blog"><span>📝 Catégorie d’Articles</span></label>
+            <label><input type="radio" name="nkind" value="vid"><span>🎬 Thème de vidéos</span></label>
             <label><input type="radio" name="nkind" value="page"><span>📄 Page</span></label>
           </div>
           <div id="nHubBox" class="hidden">
@@ -314,11 +319,12 @@
     GROUPS[1].cats = c.arts.map(function (x) { return { slug: x.slug, name: x.name }; });
     GROUPS[2].cats = c.inspirations.map(function (x) { return { slug: 'insp-' + x.slug, name: x.name }; });
     indexCats();
+    VCATS = (c.videos || []).map(function (x) { return { slug: x.slug, name: x.name }; });
     BCATS = c.articles.map(function (x) { return { slug: x.slug, name: x.name }; });
     if (window.KBKPure) window.KBKPure.setCats(c);
     if (curCat) curCat = catOf(curCat.slug);
     $('tabDaft').classList.toggle('hidden', !hasDaft());
-    renderBcats();
+    renderBcats(); renderVcats();
   }
   function catOf(slug) { return CATS.filter(function (c) { return c.slug === slug; })[0] || CATS[0]; }
   function fullName(c) { return c.group.key === 'car' ? 'Caricatures · ' + c.name : c.group.key === 'art' ? 'Arts · ' + c.name : 'Inspirations · ' + c.name; }
@@ -708,11 +714,22 @@
     return runJob({
       run: function (d) {
         if (d.videos.some(function (x) { return x.id === v.id; })) { var e = new Error('Cette vidéo est déjà sur le site.'); e.dup = true; throw e; }
-        d.videos.unshift({ id: v.id, title: v.title, short: v.short, date: v.date, at: window.KBKPure.nowStamp() });
+        d.videos.unshift({ id: v.id, title: v.title, short: v.short, date: v.date, at: window.KBKPure.nowStamp(), category: v.category });
         return { videos: true };
       },
       message: function () { return 'video – ' + v.title; }
     }, status);
+  }
+  // themes of My videos (build/data/categories.json), the last one used already chosen
+  var VCATS = [];
+  function curVcat() { var r = document.querySelector('input[name=vcat]:checked'); return r ? r.value : ''; }
+  function renderVcats(pick) {
+    var was = pick || curVcat();
+    if (!was) { try { was = localStorage.getItem('kbk-admin-vcat'); } catch (e) {} }
+    $('vcats').innerHTML = VCATS.map(function (c, i) {
+      return '<label><input type="radio" name="vcat" value="' + esc(c.slug) + '"' + (c.slug === was || (!i && !was) ? ' checked' : '') + '><span>' + esc(c.name) + '</span></label>';
+    }).join('') + '<label class="addc" id="vcatAdd"><span>＋ Nouveau thème</span></label>';
+    $('vcatAdd').addEventListener('click', function (e) { e.preventDefault(); openNew('vid', 'video'); });
   }
   var lastVid = null;
   function vidCheck() {
@@ -733,13 +750,15 @@
   $('vidBtn').addEventListener('click', function () {
     var id = ytId($('vUrl').value);
     if (!id) return msg('pubMsg', 'err', 'Ce lien YouTube n’est pas reconnu.');
-    var v = { id: id, title: $('vTitle').value.trim().replace(/\s+/g, ' '), short: $('vShort').checked, date: isoToday() };
+    var v = { id: id, title: $('vTitle').value.trim().replace(/\s+/g, ' '), short: $('vShort').checked, date: isoToday(), category: curVcat() };
     if (!v.title) return msg('pubMsg', 'err', 'Il manque le titre.');
+    if (!v.category) return msg('pubMsg', 'err', 'Choisis un thème.');
+    try { localStorage.setItem('kbk-admin-vcat', v.category); } catch (e) {}
     var btn = $('vidBtn'); btn.disabled = true; holdOn();
     publishVideo(v, function (t) { msg('pubMsg', 'info', t); }).then(function () {
       $('vUrl').value = $('vTitle').value = ''; $('vShort').checked = false; $('vCard').classList.add('hidden'); lastVid = null;
       btn.disabled = false; letGo();
-      msg('pubMsg', 'ok', 'Vidéo publiée. En ligne d’ici 1 à 2 minutes.', '/videos/');
+      msg('pubMsg', 'ok', 'Vidéo publiée. En ligne d’ici 1 à 2 minutes.', '/videos/' + v.category + '/');
     }).catch(function (e) {
       btn.disabled = false; letGo();
       msg('pubMsg', 'err', e.dup ? e.message : failText(e));
@@ -815,8 +834,8 @@
 
   // ---------- Nouveau: category or page, created before posting in it ----------
   var nCover = null, nReturn = null;
-  var NWORD = { car: 'le thème', art: 'la collection', insp: 'la catégorie', blog: 'la catégorie', page: 'la page' };
-  var NFALL = { car: 'theme', art: 'collection', insp: 'categorie', blog: 'categorie', page: 'page' };
+  var NWORD = { car: 'le thème', art: 'la collection', insp: 'la catégorie', blog: 'la catégorie', vid: 'le thème', page: 'la page' };
+  var NFALL = { car: 'theme', art: 'collection', insp: 'categorie', blog: 'categorie', vid: 'theme', page: 'page' };
   function nKind() { return document.querySelector('input[name=nkind]:checked').value; }
   function nHub() { return document.querySelector('input[name=nhub]:checked').value; }
   function openNew(kind, ret) {
@@ -831,12 +850,13 @@
     $('nPageBox').classList.toggle('hidden', !page);
     $('nStep2').textContent = page ? 'La page' : 'Le nom';
     $('nNameLbl').textContent = page ? 'Titre de la page' : 'Nom';
-    $('nIntroLbl').innerHTML = (page || k === 'blog' ? 'Phrase sous le titre de la carte' : 'Petite phrase de présentation') + ' <span class="small">(facultatif)</span>';
+    $('nIntroLbl').innerHTML = (page || k === 'blog' || k === 'vid' ? 'Phrase sous le titre de la carte' : 'Petite phrase de présentation') + ' <span class="small">(facultatif)</span>';
     var slug = slugify($('nName').value) || NFALL[k];
     $('nAddr').innerHTML = P ? 'Adresse : <b>benkhalifa.tn' + esc(P.urlOf(k, slug, nHub())) + '</b>' : '';
     $('newBtn').textContent = 'Créer ' + NWORD[k];
     $('nHint').textContent = nReturn === 'images' ? 'Ensuite tu reviens aux images, avec ' + NWORD[k] + ' déjà choisi' + (k === 'car' ? '' : 'e') + '.'
       : nReturn === 'article' ? 'Ensuite tu reviens à ton article, avec la catégorie déjà choisie.'
+      : nReturn === 'video' ? 'Ensuite tu reviens à ta vidéo, avec le thème déjà choisi.'
       : page ? 'La page aura sa carte dans le thème ' + { arts: 'Arts', read: 'Read', learn: 'Learn', fun: 'Fun', services: 'Services' }[nHub()] + ', et le thème la montre aussi sur l’accueil.'
       : 'Elle apparaît tout de suite sur le site, vide (« Coming soon »), jusqu’à ce que tu publies dedans.';
   }
@@ -895,7 +915,7 @@
         if (nCover) URL.revokeObjectURL(nCover.preview); nCover = null; nCoverShow();
         $('nPreview').classList.add('hidden'); $('nPrevBtn').textContent = 'Voir l’aperçu';
       }
-      var link = res.url, done = (k === 'page' ? 'Page « ' + name + ' » créée' : '« ' + name + ' » créé' + (k === 'car' ? '' : 'e')) + '. En ligne d’ici 1 à 2 minutes.';
+      var link = res.url, done = (k === 'page' ? 'Page « ' + name + ' » créée' : '« ' + name + ' » créé' + (k === 'car' || k === 'vid' ? '' : 'e')) + '. En ligne d’ici 1 à 2 minutes.';
       if (k === 'car' || k === 'art' || k === 'insp') {
         NEWSET[res.gal] = 1; curCat = catOf(res.gal);
         try { localStorage.setItem('kbk-admin-cat', curCat.slug); } catch (e) {}
@@ -906,6 +926,8 @@
         try { localStorage.setItem('kbk-admin-bcat', res.slug); } catch (e) {}
         var rs = document.querySelector('input[name=sec][value=blog]'); if (rs) { rs.checked = true; bcatShow(); coverNote(); }
         setMode('article'); done += ' Elle est choisie pour ton article.';
+      } else if (k === 'vid') {
+        renderVcats(res.slug); setMode('video'); done += ' Il est choisi pour ta vidéo.';
       } else { nUpdate(); }
       msg('pubMsg', 'ok', done, link);
     }).catch(function (e) {
@@ -1220,9 +1242,9 @@
 })();
 </script>
 <script>try { localStorage.setItem('kbk-owner', '1'); } catch (e) {}</script>
-<script src="/manage/manage.js?v=20"></script>
+<script src="/manage/manage.js?v=21"></script>
 <script src="/manage/links.js?v=3"></script>
-<script src="/manage/studio.js?v=8"></script>
+<script src="/manage/studio.js?v=9"></script>
 <script src="/manage/app.js?v=3"></script>
 </body>
 </html>

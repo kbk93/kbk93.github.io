@@ -394,6 +394,7 @@
     theme.forEach(function (t) { cand.push({ href: t.href, title: 'Caricatures · ' + t.name }); });
     coll.forEach(function (t) { cand.push({ href: t.href, title: 'Arts · ' + t.name }); });
     cat.forEach(function (t) { cand.push({ href: t.href, title: 'Articles · ' + t.name }); });
+    (cats.videos || []).forEach(function (c) { cand.push({ href: '/videos/' + c.slug + '/', title: 'My videos · ' + c.name }); });
     S.candidates = cand;
   }
 

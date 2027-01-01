@@ -342,6 +342,11 @@ article ol.sources li { margin-bottom: .7em; word-break: break-word; }
 .news-list .news-wait, .news-list .news-count { color: #8a867c; font-size: .9rem; text-align: center; }
 @media (max-width: 600px) { .news-list { max-height: 420px; } }
 
+/* Cover of a video theme: the picture of its latest video. YouTube puts a Short between two
+   dark bands: enlarged so that only the drawing stays in the frame. */
+.vcover { display: block; aspect-ratio: 16/9; overflow: hidden; border-radius: 12px; margin-bottom: 12px; }
+.theme .vcover img { display: block; height: 100%; margin: 0; border-radius: 0; }
+.theme .vcover.short img { transform: scale(2.4); }
 /* Videos: one card per YouTube video, plays in place */
 .videos { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 28px 20px; margin-top: 28px; align-items: start; }
 .video h3 { margin: 10px 0 2px; font-size: 1.05rem; }

@@ -35,6 +35,8 @@
   // BLOG_CATS of build.py: slug, name
   var BCATS = [['social', 'Social'], ['history', 'History'], ['it', 'IT'], ['politics', 'Politics'],
     ['architecture', 'Architecture'], ['financial', 'Financial'], ['islam', 'Islam'], ['misc', 'Misc']];
+  // VIDEO_CATS of build.py: slug, name, caption
+  var VCATS = [['misc', 'Misc', '']];
   var PAGES = [];   // free pages: { slug, hub, title, summary }
   var HUBS = { arts: ['Arts', 'Arts', 'فنون'], read: ['Read', 'Lire', 'اقرأ'], learn: ['Learn', 'Apprendre', 'تعلّم'], fun: ['Fun', 'Détente', 'ترفيه'], services: ['Services', 'Services', 'خدمات'] };
   var SECTIONS = { blog: { path: 'articles', img: '' }, deen: { path: 'alhamdulillah', img: '/uploads/deen/frame.jpg' } };
@@ -150,7 +152,7 @@
     cards.sort(function (a, b) { return a.t === b.t ? a.i - b.i : a.t < b.t ? 1 : -1; });
     return setBlock(html, open, cards.map(function (x) { return x.c; }).join(''));
   }
-  function sortHubs(pages, g, posts) {
+  function sortHubs(pages, g, posts, videos) {
     function go(p, rows) { if (pages[p]) pages[p] = sortHub(pages[p], rows); }
     if (g) {
       go('caricatures/index.html', THEMES.map(function (x) { return ['/caricatures/' + x[0] + '/', lastImg(g, x[0])]; }));
@@ -158,6 +160,7 @@
       go('arts/inspirations/index.html', INSP.map(function (x) { return ['/arts/inspirations/' + x[1] + '/', lastImg(g, x[0])]; }));
     }
     if (posts) go('articles/index.html', BCATS.map(function (x) { return ['/articles/' + x[0] + '/', lastPost(posts, x[0])]; }));
+    if (videos) go('videos/index.html', VCATS.map(function (x) { return ['/videos/' + x[0] + '/', maxOf(videosIn(videos, x[0]), postDate)]; }));
   }
   // When an article or a video was posted (post_date in build.py)
   function postDate(p) {
@@ -312,10 +315,27 @@
   }
 
   // ---------- videos ----------
-  function videoPaths() { return ['videos/index.html', 'arts/index.html']; }
+  // theme of a video: the last one of the list (Misc) when it has none, like video_cat() in build.py
+  function vidCat(v) { return find(VCATS, v.category) ? v.category : VCATS[VCATS.length - 1][0]; }
+  function videosIn(videos, s) { return videos.filter(function (v) { return vidCat(v) === s; }); }
+  function videoPaths() {
+    return ['videos/index.html', 'arts/index.html'].concat(VCATS.map(function (c) { return 'videos/' + c[0] + '/index.html'; }));
+  }
   function regenVideos(videos, pages) {
     var n = videos.length;
-    pages['videos/index.html'] = soft(setBlock(pages['videos/index.html'], '<div class="videos">', videos.map(videoCard).join('')),
+    VCATS.forEach(function (c) {
+      var s = c[0], nm = c[1], list = videosIn(videos, s), k = list.length, p = 'videos/' + s + '/index.html';
+      pages[p] = soft(setBlock(pages[p], '<div class="videos">', list.map(videoCard).join('')),
+        /<p class="eyebrow"><a href="\/videos\/">My videos<\/a> · [^<]*<\/p>/,
+        '<p class="eyebrow"><a href="/videos/">My videos</a> · ' + nm + (k > 1 ? ' · ' + k + ' videos' : '') + '</p>');
+      var cov = k ? '<span class="vcover' + (list[0].short ? ' short' : '') + '"><img src="https://i.ytimg.com/vi/' + esc(list[0].id) + '/hqdefault.jpg" alt="' + nm + ' videos" loading="lazy"></span>'
+        : '<span class="cover-empty">' + nm + '</span>';
+      pages['videos/index.html'] = rep(pages['videos/index.html'], cardRe('/videos/' + s + '/'),
+        '<a class="theme" href="/videos/' + s + '/">' + cov + '<h3>' + nm + '</h3><p class="caption">' + c[2] + '</p><small>' +
+        (k ? k + ' video' + (k > 1 ? 's' : '') : 'Coming soon') + '</small></a>', 'carte ' + nm);
+    });
+    sortHubs(pages, null, null, videos);
+    pages['videos/index.html'] = soft(pages['videos/index.html'],
       /<p class="eyebrow">(?:My v|V)ideos[^<]*<\/p>/, '<p class="eyebrow">My videos' + (n > 1 ? ' · ' + n + ' videos' : '') + '</p>');
     pages['arts/index.html'] = soft(pages['arts/index.html'], /\d+ videos so far/, n + ' videos so far');
   }
@@ -386,6 +406,7 @@
     fill(COLLS, (c.arts || []).map(function (x) { return [x.slug, esc(x.name), x.cls || '']; }));
     fill(INSP, (c.inspirations || []).map(function (x) { return ['insp-' + x.slug, x.slug, esc(x.name)]; }));
     fill(BCATS, (c.articles || []).map(function (x) { return [x.slug, esc(x.name)]; }));
+    fill(VCATS, (c.videos || []).map(function (x) { return [x.slug, esc(x.name), escText(x.caption || '')]; }));
     fill(PAGES, c.pages || []);
   }
   var KINDS = {
@@ -393,13 +414,14 @@
     art: { list: 'arts', label: 'Arts' },
     insp: { list: 'inspirations', label: 'Inspirations' },
     blog: { list: 'articles', label: 'Articles' },
+    vid: { list: 'videos', label: 'My videos' },
     page: { list: 'pages', label: 'Page' }
   };
   var CAR_HOWTO = 'Tap any caricature to open it full screen, then swipe or use the arrows.';
   // Address of a category or page, as a file of the repo
   function pathOf(kind, slug, hub) {
     return { car: 'caricatures/' + slug, art: 'arts/' + slug, insp: 'arts/inspirations/' + slug,
-      blog: 'articles/' + slug, page: hub + '/' + slug }[kind] + '/index.html';
+      blog: 'articles/' + slug, vid: 'videos/' + slug, page: hub + '/' + slug }[kind] + '/index.html';
   }
   function urlOf(kind, slug, hub) { return '/' + pathOf(kind, slug, hub).replace(/index\.html$/, ''); }
   // Slugs that would clash with something already on the site, for this kind
@@ -413,6 +435,7 @@
       cats.pages.forEach(function (x) { if (x.hub === 'arts') add(x.slug); });
     }
     if (kind === 'insp') cats.inspirations.forEach(function (x) { add(x.slug); });
+    if (kind === 'vid') cats.videos.forEach(function (x) { add(x.slug); });
     if (kind === 'blog') {
       cats.articles.forEach(function (x) { add(x.slug); });
       d.posts.forEach(function (p) { if ((p.section || 'blog') === 'blog') add(p.slug); });
@@ -452,11 +475,12 @@
     if (/@@[A-Z]+@@/.test(tpl)) throw new Error('Modèle de page incomplet');
     return tpl;
   }
+  function noPics(kind) { return kind === 'blog' || kind === 'vid'; }   // not in galleries.json
   // Cards on the parent pages, same markup as build.py
   function emptyCard(kind, s, n, caption, cls) {
     var href = urlOf(kind, s);
     return '<a class="theme" href="' + href + '"><span class="cover-empty' + (kind === 'art' ? ' ' + (cls || '') : '') + '">' + n + '</span>' +
-      '<h3>' + n + '</h3>' + (kind === 'blog' ? '<p class="caption">' + caption + '</p>' : '') + '<small>Coming soon</small></a>';
+      '<h3>' + n + '</h3>' + (noPics(kind) ? '<p class="caption">' + caption + '</p>' : '') + '<small>Coming soon</small></a>';
   }
   function secCard(href, t, txt) {
     return '<div class="card"><h3><a class="card-title" href="' + href + '">' + t + '</a></h3><p>' + txt + '</p>\n' +
@@ -468,7 +492,7 @@
       ? latest(THEMES).filter(function (t) { return t[0] !== skip; }).map(function (t) { return '<a class="btn outline" href="/caricatures/' + t[0] + '/">' + t[1] + '</a>'; }).join('')
       : latest(INSP).filter(function (x) { return x[1] !== skip; }).map(function (x) { return '<a class="btn outline" href="/arts/inspirations/' + x[1] + '/">' + x[2] + '</a>'; }).join('');
   }
-  var PARENT = { car: 'caricatures/index.html', art: 'arts/artworks/index.html', insp: 'arts/inspirations/index.html', blog: 'articles/index.html' };
+  var PARENT = { car: 'caricatures/index.html', art: 'arts/artworks/index.html', insp: 'arts/inspirations/index.html', blog: 'articles/index.html', vid: 'videos/index.html' };
   var MORE_OPEN = { car: '<div class="more"><p class="eyebrow">More caricatures</p><div class="btns">',
     insp: '<div class="more"><p class="eyebrow">More inspirations</p><div class="btns">' };
   function siblings(kind, cats) {
@@ -480,7 +504,7 @@
   function structPaths(op, cats) {
     if (op.kind === 'page') return [op.hub + '/index.html', 'index.html'].concat(ORDER_FILES, op.act === 'add' ? [] : [pathOf('page', op.slug, op.hub)]);
     var p = [PARENT[op.kind]].concat(siblings(op.kind, cats));
-    if (op.kind !== 'blog') p.push('arts/index.html');
+    if (!noPics(op.kind)) p.push('arts/index.html');
     return uniq(p);
   }
   // Recount on the parent pages (eyebrow) and on the Arts theme page
@@ -562,12 +586,12 @@
       var slug = freeSlug(op.slug, takenSlugs(kind, cats, d)), r = { slug: slug, name: op.name };
       var intro = (op.intro || '').trim();
       if (kind === 'car') r.intro = (intro ? intro + ' ' : '') + CAR_HOWTO;
-      else if (kind === 'blog') r.caption = intro || 'Articles about ' + op.name + '.';
+      else if (noPics(kind)) r.caption = intro || (kind === 'vid' ? 'Videos about ' : 'Articles about ') + op.name + '.';
       else r.intro = intro || (kind === 'insp' ? 'Images found online about ' + op.name + '.' : op.name + '.');
       insertAt(list, r);
       setCats(cats);
       gkey = kind === 'insp' ? 'insp-' + slug : slug;
-      if (kind !== 'blog') d.galleries[gkey] = d.galleries[gkey] || { intro: [], items: [] };
+      if (!noPics(kind)) d.galleries[gkey] = d.galleries[gkey] || { intro: [], items: [] };
       var n = esc(r.name), card = emptyCard(kind, slug, n, escText(r.caption || ''), '');
       // card: before the next one in the list, or at the end
       var idx = list.indexOf(r), next = list[idx + 1], h0 = pages[parent];
@@ -584,18 +608,19 @@
       var map = { NAME: n, INTRO: escText(r.intro || r.caption) };
       if (kind === 'car' || kind === 'insp') map.MORE = moreBtns(kind, slug, d.galleries);
       pages[pathOf(kind, slug)] = fill(tpl, map);
-      out.slug = slug; out.url = urlOf(kind, slug); out.gal = kind === 'blog' ? null : gkey; out.row = r;
+      out.slug = slug; out.url = urlOf(kind, slug); out.gal = noPics(kind) ? null : gkey; out.row = r;
     } else {   // del: only an empty category
       var row2 = list.filter(function (x) { return x.slug === op.slug; })[0];
       if (!row2) throw new Error('Cette catégorie n’existe plus.');
       gkey = kind === 'insp' ? 'insp-' + op.slug : op.slug;
       var k = kind === 'blog' ? d.posts.filter(function (p) { return (p.section || 'blog') === 'blog' && (p.category || 'misc') === op.slug; }).length
+        : kind === 'vid' ? videosIn(d.videos, op.slug).length
         : itemsOf(d.galleries, gkey).length;
       if (k) throw new Error('Cette catégorie n’est pas vide : déplace ou supprime d’abord ce qu’elle contient.');
       if (list.length < 2) throw new Error('Il faut garder au moins une catégorie ici.');
       list.splice(list.indexOf(row2), 1);
       setCats(cats);
-      if (kind !== 'blog') delete d.galleries[gkey];
+      if (!noPics(kind)) delete d.galleries[gkey];
       pages[parent] = rep(pages[parent], cardRe(urlOf(kind, op.slug)), '', 'carte ' + row2.name);
       out.del.push(pathOf(kind, op.slug));
       delete pages[pathOf(kind, op.slug)];
@@ -608,7 +633,7 @@
         pages[p] = setBlock(pages[p], MORE_OPEN[kind], moreBtns(kind, sl, d.galleries));
       });
     }
-    sortHubs(pages, d.galleries, d.posts);
+    sortHubs(pages, d.galleries, d.posts, d.videos);
     recount(kind, pages);
     return out;
   }
@@ -628,7 +653,7 @@
   function autoAlt(alt) { return !alt || /^AI-generated (artwork|caricature|image), idea by /.test(alt); }
 
   var pure = {
-    esc: esc, thumb: thumb, fdate: fdate, setBlock: setBlock, THEMES: THEMES, COLLS: COLLS, INSP: INSP, BCATS: BCATS, SECTIONS: SECTIONS,
+    esc: esc, thumb: thumb, fdate: fdate, setBlock: setBlock, THEMES: THEMES, COLLS: COLLS, INSP: INSP, BCATS: BCATS, VCATS: VCATS, vidCat: vidCat, SECTIONS: SECTIONS,
     insertByDate: insertByDate, sortSections: sortSections, orderPaths: orderPaths, nowStamp: nowStamp, galPaths: galPaths, regenGal: regenGal, videoPaths: videoPaths, regenVideos: regenVideos,
     postPaths: postPaths, regenPosts: regenPosts, fillShell: fillShell, used: used, cell: cell, listItem: listItem,
     setCats: setCats, structPaths: structPaths, structApply: structApply, takenSlugs: takenSlugs, pathOf: pathOf, urlOf: urlOf,
@@ -643,7 +668,7 @@
   var K = window.KBK, BRANCH = 'main';
   var RAW = 'https://raw.githubusercontent.com/kbk93/kbk93.github.io/main';
   var D = null;            // { galleries, posts, videos } as on GitHub
-  var S = { tab: 'images', gal: null, item: null, multi: false, picked: {}, list: 'blog:social', post: null, vid: null, busy: false };
+  var S = { tab: 'images', gal: null, item: null, multi: false, picked: {}, list: 'blog:social', post: null, vid: null, vlist: '', busy: false };
   var root;
 
   function $(id) { return document.getElementById(id); }
@@ -758,7 +783,7 @@
       }).then(function (t) {
         d = { galleries: JSON.parse(t[0]), posts: JSON.parse(t[1]), videos: JSON.parse(t[2]) };
         cats = JSON.parse(t[3]);
-        ['caricatures', 'arts', 'inspirations', 'articles', 'pages'].forEach(function (k) { cats[k] = cats[k] || []; });
+        ['caricatures', 'arts', 'inspirations', 'articles', 'videos', 'pages'].forEach(function (k) { cats[k] = cats[k] || []; });
         setCats(cats);
         var shells = JSON.parse(t[4]), paths = structPaths(op, cats), LK = window.KBKLinks;
         // the page Links keeps its cards (manage/links.js) when its text changes
@@ -968,7 +993,8 @@
       '<div class="box"><p class="group">Caricatures · thèmes</p>' + rows('car', c.caricatures, function (x) { return itemsOf(g, x.slug).length; }) +
       '<p class="group">Arts · collections</p>' + rows('art', c.arts, function (x) { return itemsOf(g, x.slug).length; }) +
       '<p class="group">Arts · inspirations</p>' + rows('insp', c.inspirations, function (x) { return itemsOf(g, 'insp-' + x.slug).length; }) +
-      '<p class="group">Articles · catégories</p>' + rows('blog', c.articles, nPosts) + '</div>';
+      '<p class="group">Articles · catégories</p>' + rows('blog', c.articles, nPosts) +
+      '<p class="group">My videos · thèmes</p>' + rows('vid', c.videos || [], function (x) { return videosIn(D.videos, x.slug).length; }) + '</div>';
   }
   function curPage() { return S.pg ? D.cats.pages.filter(function (x) { return x.slug === S.pg.slug && x.hub === S.pg.hub; })[0] : null; }
   function pageEdit() {
@@ -1108,24 +1134,27 @@
 
   // ----- videos -----
   function videoList() {
-    var v = D.videos;
-    return crumb([['Vidéos', '']]) + '<p class="sub">Touche une vidéo pour changer son titre, sa place, ou la supprimer.</p>' +
+    if (S.vlist && !find(VCATS, S.vlist)) S.vlist = '';
+    var v = S.vlist ? videosIn(D.videos, S.vlist) : D.videos;
+    return crumb([['Vidéos', '']]) + '<p class="sub">Touche une vidéo pour changer son titre, son thème, sa place, ou la supprimer.</p>' +
+      '<div class="box"><p class="group">Thèmes</p><div class="chips">' + chip('Toutes', D.videos.length, 'vlist', '', !S.vlist) +
+      VCATS.map(function (c) { return chip(c[1], videosIn(D.videos, c[0]).length, 'vlist', c[0], S.vlist === c[0]); }).join('') + '</div></div>' +
       (v.length ? '<div class="mlist">' + v.map(function (x) {
         return '<button type="button" class="row-item" data-a="vid" data-v="' + h(x.id) + '"><img src="https://i.ytimg.com/vi/' + h(x.id) + '/mqdefault.jpg" alt="" loading="lazy">' +
-          '<span><b dir="auto">' + h(x.title) + '</b><small>' + (x.short ? 'Short' : 'Vidéo') + ' · ' + fdate(x.date) + '</small></span></button>';
-      }).join('') + '</div>' : '<div class="box"><p class="small">Aucune vidéo.</p></div>');
+          '<span><b dir="auto">' + h(x.title) + '</b><small>' + find(VCATS, vidCat(x))[1] + ' · ' + fdate(x.date) + '</small></span></button>';
+      }).join('') + '</div>' : '<div class="box"><p class="small">Aucune vidéo ici.</p></div>');
   }
   function videoEdit() {
-    var v = D.videos, i = -1;
-    v.forEach(function (x, k) { if (x.id === S.vid) i = k; });
-    if (i < 0) { S.vid = null; return videoList(); }
-    var x = v[i];
+    var x = D.videos.filter(function (y) { return y.id === S.vid; })[0];
+    if (!x) { S.vid = null; return videoList(); }
+    var cat = vidCat(x), v = videosIn(D.videos, cat), i = v.indexOf(x);   // its place inside its theme
     return crumb([['Vidéos', 'home'], ['Modifier', '']]) +
       '<div class="box"><div class="hero"><img src="https://i.ytimg.com/vi/' + h(x.id) + '/hqdefault.jpg" alt=""></div>' +
       '<p class="group">Texte</p><label for="vEdT">Titre</label><input type="text" id="vEdT" dir="auto" value="' + h(x.title) + '">' +
       '<label><input type="checkbox" id="vEdS"' + (x.short ? ' checked' : '') + '> Vidéo verticale (Short)</label>' +
+      '<label for="vEdC">Thème</label><select id="vEdC">' + VCATS.map(function (c) { return '<option value="' + h(c[0]) + '"' + (c[0] === cat ? ' selected' : '') + '>' + c[1] + '</option>'; }).join('') + '</select>' +
       '<button type="button" class="btn" data-a="saveVid" style="margin-top:12px">Enregistrer</button></div>' +
-      '<div class="box"><p class="group">Place</p><label>Position : ' + (i + 1) + ' sur ' + v.length + '</label><div class="row">' +
+      '<div class="box"><p class="group">Place</p><label>Position dans ' + find(VCATS, cat)[1] + ' : ' + (i + 1) + ' sur ' + v.length + '</label><div class="row">' +
       '<button type="button" class="btn2" data-a="vpos" data-v="first"' + (i === 0 ? ' disabled' : '') + '>⇈ En premier</button>' +
       '<button type="button" class="btn2" data-a="vpos" data-v="up"' + (i === 0 ? ' disabled' : '') + '>↑ Avant</button>' +
       '<button type="button" class="btn2" data-a="vpos" data-v="down"' + (i === v.length - 1 ? ' disabled' : '') + '>↓ Après</button></div></div>' +
@@ -1305,16 +1334,17 @@
         });
       }
       // videos
+      case 'vlist': S.vlist = v; return render();
       case 'vid': S.vid = v; say(); window.scrollTo(0, 0); return render();
       case 'saveVid': {
-        var id = S.vid, t = $('vEdT').value.trim().replace(/\s+/g, ' '), sh = $('vEdS').checked;
+        var id = S.vid, t = $('vEdT').value.trim().replace(/\s+/g, ' '), sh = $('vEdS').checked, vc = $('vEdC').value;
         if (!t) return say('err', 'Il manque le titre.');
         return commit({
           message: 'video – edit ' + t,
           run: function (d) {
             var x = d.videos.filter(function (y) { return y.id === id; })[0];
             if (!x) throw gone('Cette vidéo');
-            x.title = t; x.short = sh; return { videos: true };
+            x.title = t; x.short = sh; x.category = vc; return { videos: true };
           },
           done: 'Vidéo enregistrée.'
         });
@@ -1324,10 +1354,13 @@
         return commit({
           message: 'video – reorder',
           run: function (d) {
-            var i = -1; d.videos.forEach(function (y, k) { if (y.id === id2) i = k; });
-            if (i < 0) throw gone('Cette vidéo');
-            var to = v === 'first' ? 0 : v === 'up' ? i - 1 : i + 1, x = d.videos.splice(i, 1)[0];
-            d.videos.splice(Math.max(0, Math.min(d.videos.length, to)), 0, x);
+            var x = d.videos.filter(function (y) { return y.id === id2; })[0];
+            if (!x) throw gone('Cette vidéo');
+            // moved among the videos of its theme
+            var same = videosIn(d.videos, vidCat(x)), i = same.indexOf(x), ref = same[v === 'first' ? 0 : v === 'up' ? i - 1 : i + 1];
+            if (!ref || ref === x) return { videos: true };
+            d.videos.splice(d.videos.indexOf(x), 1);
+            d.videos.splice(d.videos.indexOf(ref) + (v === 'down' ? 1 : 0), 0, x);
             return { videos: true };
           },
           done: 'Place changée.'

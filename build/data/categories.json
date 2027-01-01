@@ -231,6 +231,48 @@
    "caption": "Everything else, on whatever comes to mind."
   }
  ],
+ "videos": [
+  {
+   "slug": "funny",
+   "name": "Funny",
+   "caption": "Sketches and absurdities, to laugh a little."
+  },
+  {
+   "slug": "it",
+   "name": "IT",
+   "caption": "AI, software and the habits they change."
+  },
+  {
+   "slug": "architecture",
+   "name": "Architecture",
+   "caption": "Buildings, and the people who design them. Or pretend to."
+  },
+  {
+   "slug": "logics",
+   "name": "Logics",
+   "caption": "Choices, lies and other traps for the mind."
+  },
+  {
+   "slug": "history",
+   "name": "History",
+   "caption": "Old stories and clichés, told in a minute."
+  },
+  {
+   "slug": "financial",
+   "name": "Financial",
+   "caption": "Payday, cards and credit, and what they really cost."
+  },
+  {
+   "slug": "politics",
+   "name": "Politics",
+   "caption": "Palestine, power and current events."
+  },
+  {
+   "slug": "misc",
+   "name": "Misc",
+   "caption": "Everything that doesn't fit in one theme."
+  }
+ ],
  "pages": [
   {
    "slug": "links",

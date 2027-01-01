@@ -4,95 +4,109 @@
   "title": "2027 A.D..",
   "short": true,
   "date": "2026-12-31",
-  "at": "20261231180700"
+  "at": "20261231180700",
+  "category": "funny"
  },
  {
   "id": "PM9KgnGGOwA",
   "title": "Is Photoshop kinda dead ? ...",
   "short": true,
   "date": "2026-12-31",
-  "at": "20261231104514"
+  "at": "20261231104514",
+  "category": "it"
  },
  {
   "id": "o3zEvX8T1LY",
   "title": "Un dôme avec piscine, un affront..",
   "short": true,
   "date": "2026-12-30",
-  "at": "20261230140552"
+  "at": "20261230140552",
+  "category": "architecture"
  },
  {
   "id": "lKeCZ6M1Q5U",
   "title": "Tes choix, sont-ils les tiens vraiment ?",
   "short": true,
   "date": "2026-12-30",
-  "at": "20261230135858"
+  "at": "20261230135858",
+  "category": "logics"
  },
  {
   "id": "FT5dY2CGn5U",
   "title": "Le mensonge effronté",
   "short": true,
   "date": "2026-12-30",
-  "at": "20261230134039"
+  "at": "20261230134039",
+  "category": "logics"
  },
  {
   "id": "3kTO1R4q7Fs",
   "title": "Le raisin chez les Romains",
   "short": true,
   "date": "2026-12-30",
-  "at": "20261230132845"
+  "at": "20261230132845",
+  "category": "history"
  },
  {
   "id": "dvIcqyR-oMg",
   "title": "Vikings et Baghdad",
   "short": true,
   "date": "2026-12-30",
-  "at": "20261230131840"
+  "at": "20261230131840",
+  "category": "history"
  },
  {
   "id": "XmW6SB8n8FA",
   "title": "Le début de la carte de crédit, c'est haram en soi..",
   "short": true,
   "date": "2026-12-30",
-  "at": "20261230120900"
+  "at": "20261230120900",
+  "category": "financial"
  },
  {
   "id": "qwczexV53hQ",
   "title": "Mon payday",
   "short": true,
   "date": "2026-12-30",
-  "at": "20261230082145"
+  "at": "20261230082145",
+  "category": "financial"
  },
  {
   "id": "dmTPan92OdE",
   "title": "The Stamp man, with no honor..",
   "short": true,
   "date": "2026-12-29",
-  "at": "20261229235300"
+  "at": "20261229235300",
+  "category": "architecture"
  },
  {
   "id": "N613X0WDuvA",
   "title": "Et toi que préfères tu comme AI ?",
   "short": true,
   "date": "2026-12-29",
-  "at": "20261229223000"
+  "at": "20261229223000",
+  "category": "it"
  },
  {
   "id": "rgOuElL_Q_g",
   "title": "Le duel du bowling",
   "short": true,
   "date": "2026-12-29",
-  "at": "20261229222500"
+  "at": "20261229222500",
+  "category": "funny"
  },
  {
   "id": "7DcA8KGAh2I",
   "title": "شمس المعارف الكبرى",
   "short": true,
-  "date": "2026-11-29"
+  "date": "2026-11-29",
+  "category": "misc"
  },
  {
   "id": "fgk77ni4oOs",
   "title": "From the river to the sea",
   "short": true,
-  "date": "2026-11-29"
+  "date": "2026-11-29",
+  "category": "politics"
  }
 ]

@@ -331,15 +331,20 @@ La bannière de `/random/` montre seulement l'heure de Tunis (liste `CLOCKS` de 
 
 ## Vidéos (YouTube)
 
-La page `/videos/` montre une carte par vidéo YouTube (miniature, titre lien vers
-YouTube, date), de la plus récente à la plus ancienne. Toucher la miniature lance
-la vidéo sur place (lecteur youtube-nocookie, ajouté par `assets/site.js`). Les
-Shorts s'affichent en vertical.
+La page `/videos/` montre une carte par thème (image de la dernière vidéo, phrase, nombre),
+le thème à la vidéo la plus récente en premier, comme Articles. Chaque thème a sa page
+`/videos/<thème>/`, avec une carte par vidéo YouTube (miniature, titre lien vers
+YouTube, date). Toucher la miniature lance la vidéo sur place (lecteur
+youtube-nocookie, ajouté par `assets/site.js`). Les Shorts s'affichent en vertical.
 
-Les vidéos sont dans `build/data/videos.json` (`id`, `title`, `short`, `date`).
+Les thèmes sont dans `build/data/categories.json` (`videos` : `slug`, `name`, `caption`),
+les vidéos dans `build/data/videos.json` (`id`, `title`, `short`, `date`, `at`, `category`).
+Sans thème connu, une vidéo va dans le dernier de la liste (Misc).
+
 Dans `/manage/`, l'onglet « Vidéo » : coller le lien, le titre YouTube se remplit
-tout seul (via noembed.com) quand c'est possible, puis publier. L'admin ajoute la
-vidéo en tête de `videos.json` et sa carte en haut de `videos/index.html`.
+tout seul (via noembed.com) quand c'est possible, choisir le thème, puis publier.
+« + Nouveau thème » en crée un. Modifier › Vidéos change le thème d'une vidéo ;
+Site › Catégories change les noms et les phrases.
 
 ## Talk now (chat avec une IA)
 
