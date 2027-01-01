@@ -57,8 +57,7 @@ par demande). L'article est alors signé « AI · Ideator: Karim Ben Khalifa ».
 ## Ouverture animée de l'accueil (4 s)
 
 `assets/intro.js` choisit et joue, sans intervention : le vendredi, une mosquée, une autre
-chaque semaine (100 en tout, cycle compté depuis le vendredi 1er janvier 2027) ; jusqu'au
-15 janvier 2027, « 2027 » ; les autres jours, une des 100 ouvertures, tirée d'un paquet mélangé
+chaque semaine (100 en tout, cycle compté depuis le vendredi 1er janvier 2027) ; les autres jours, une des 100 ouvertures, tirée d'un paquet mélangé
 propre à chaque appareil. Les n° 2 à 100 des deux séries sont dans `assets/intro-more.js`
 (une ligne de texte par dessin, aucune image). Revoir : `/?intro=1` à `/?intro=100`,
 `/?intro=friday-1` à `/?intro=friday-100`.
@@ -550,12 +549,11 @@ blanc pousse dessous, puis disparaît, et le logo se pose à sa place dans l'en-
 (`TOTAL`), une fois par visite (`sessionStorage`, clé `kbk-intro`), rien de cliquable. C'est un
 calque posé sur la page puis retiré : adresse, titre, textes et balises ne changent pas. Tout est
 dessiné par le script, sans image. Pas joué si l'appareil demande moins d'animations.
-Trois versions, choisies toutes seules par le script selon la date de Tunis, même durée :
-- chaque vendredi, toujours : mosquée tunisienne, fidèles sans visage, et « جمعة مباركة » seul, toujours en arabe ;
-- jusqu'au 15 janvier 2027 inclus, sauf le vendredi (`NEW_YEAR_END`) : « 2027 » seul, sans phrase ;
-- les autres jours : la ville.
+Deux versions, choisies toutes seules par le script selon la date de Tunis, même durée :
+- chaque vendredi, toujours : une mosquée, différente chaque semaine, fidèles sans visage, et « جمعة مباركة » seul, toujours en arabe ;
+- les autres jours : une des 100 ouvertures (la ville est la n° 1).
 Rien à faire ensuite, rien de stocké.
-Pour la revoir : `/?intro` (ou `/?intro=friday`, `/?intro=newyear`, `/?intro=city`). Pour la retirer : vider `intro` dans `render`, puis reconstruire.
+Pour la revoir : `/?intro` (ou `/?intro=friday`, `/?intro=city`). Pour la retirer : vider `intro` dans `render`, puis reconstruire.
 
 ## Lisicafé (/lisicafe/, dans Fun)
 
