@@ -263,6 +263,11 @@
    "caption": "It's funny or kinda.."
   },
   {
+   "slug": "architecture",
+   "name": "Architecture",
+   "caption": "Videos about Architecture."
+  },
+  {
    "slug": "misc",
    "name": "Misc",
    "caption": "Everything that doesn't fit in one theme."
