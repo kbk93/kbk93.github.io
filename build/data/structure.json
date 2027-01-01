@@ -53,7 +53,9 @@
     "random",
     "play",
     "lisicafe",
-    "with-them"
+    "with-them",
+    "back-then",
+    "decades"
    ]
   },
   {
@@ -86,6 +88,8 @@
   "play": "Play!",
   "lisicafe": "Lisicafé",
   "with-them": "With them",
+  "back-then": "Back then",
+  "decades": "Decades",
   "press-review": "Press review",
   "teaching": "Teaching",
   "talk-now": "Talk now",
@@ -108,6 +112,8 @@
   "play": "/play/",
   "lisicafe": "/lisicafe/",
   "with-them": "/with-them/",
+  "back-then": "/fun/back-then/",
+  "decades": "/fun/decades/",
   "press-review": "/read/press-review/",
   "teaching": "/teaching/",
   "talk-now": "/talk-now/",

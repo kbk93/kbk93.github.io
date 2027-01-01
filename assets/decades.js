@@ -1,11 +1,11 @@
-// Decades (/random/decades/): the whole site redesigned as in the 1920s, 1960s or 1990s, picked by the visitor.
+// Decades (/fun/decades/): the whole site redesigned as in the 1920s, 1960s or 1990s, picked by the visitor.
 // - Three real layouts (F, one function per decade), filled in the visitor's browser with what is online now:
 //   themes, sentences and order read on the home page, sections in structure.json, images in galleries.json,
 //   articles in posts.json. Whatever Karim posts or moves in /manage/ follows by itself. Nothing to update here.
 // - A section opens as the real page (iframe of this same site), dressed by a sheet added on the fly (SKIN):
 //   the pages' own files don't change.
 // - Ornaments are drawn in code, fonts come from Google Fonts: no image in the repo, no server.
-// - Address: /random/decades/#1920, or with a page: #1920/articles/
+// - Address: /fun/decades/#1920, or with a page: #1920/articles/
 (function () {
   try { if (parent !== window && parent.__decades) return; } catch (e) {}
   var ERAS = ['1920', '1960', '1990'], Y = new Date().getFullYear();
@@ -288,7 +288,7 @@
     try { w = p.f.contentWindow; d = p.f.contentDocument; } catch (e) { return true; }
     if (!d || d === p.doc || w.location.href === 'about:blank' || !d.body) return false;
     p.doc = d;
-    if (w.location.pathname === '/' || w.location.pathname.indexOf('/random/decades') === 0) { setTimeout(function () { if (page === p) location.hash = era; }, 0); return true; }
+    if (w.location.pathname === '/' || w.location.pathname.indexOf('/fun/decades') === 0) { setTimeout(function () { if (page === p) location.hash = era; }, 0); return true; }
     var s = d.createElement('style'); s.textContent = SKIN[p.era]; d.body.appendChild(s); font(d, p.era);
     setTimeout(function () { p.el.classList.add('ok'); }, 60);
     d.addEventListener('click', function (e) {   // most other sites refuse to show inside a frame

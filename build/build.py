@@ -185,14 +185,14 @@ NEWS = [
          "url": "https://www.atlasobscura.com/feeds/latest"},
     ]),
 ]
-# Back then, in Random: systems offered (key in assets/backthen.js, name, year) and its sentence
+# Back then, in Fun: systems offered (key in assets/backthen.js, name, year) and its sentence
 BT_SYSTEMS = [("95", "Windows 95", 1995), ("98", "Windows 98", 1998), ("xp", "Windows XP", 2001), ("vista", "Windows Vista", 2007),
               ("81", "Windows 8.1", 2013), ("10", "Windows 10", 2015), ("lin", "Linux", 2010), ("ios", "iOS 6", 2012)]
 BT_LEAD = ("The whole site, as it would have looked on an old computer. Pick a system and it starts.",
            "Le site entier, comme il aurait été sur un vieil ordinateur. Choisis un système et il démarre.",
            "الموقع كله كما كان سيبدو على حاسوب قديم. اختر نظامًا فيبدأ التشغيل.")
 
-# Decades, in Random (assets/decades.js, decades.css): the whole site redesigned as in another decade
+# Decades, in Fun (assets/decades.js, decades.css): the whole site redesigned as in another decade
 DK_NAME = ("Decades", "Décennies", "عقود")
 DK_LEAD = ("The whole site, redesigned as in the 1920s, the 1960s or the 1990s. Pick a decade.",
            "Le site entier, redessiné comme dans les années 1920, 1960 ou 1990. Choisis une décennie.",
@@ -372,7 +372,7 @@ HUBS = {
              ("arts", "caricatures", "videos")),
     "read": (("Read", "Lire", "اقرأ"), ["articles", "literature", "news", "press-review"], ("read", "blog", "news", "literature")),
     "learn": (("Learn", "Apprendre", "تعلّم"), ["time-map", "teaching"], ("learn", "teaching")),
-    "fun": (("Fun", "Détente", "ترفيه"), ["random", "play", "lisicafe", "with-them"], ("fun", "random", "play", "lisicafe", "with-them")),
+    "fun": (("Fun", "Détente", "ترفيه"), ["random", "play", "lisicafe", "with-them", "back-then", "decades"], ("fun", "random", "play", "lisicafe", "with-them")),
     "services": (("Services", "Services", "خدمات"), ["talk-now", "shopping", "web-design", "stats"],
                  ("services", "talk-now", "shopping", "web-design", "stats")),
 }
@@ -685,12 +685,20 @@ def main():
         "play": ("/play/", "Play!", "Chess, tic-tac-toe, pool, penalties, UNO, Ludo or Your choice, against the computer, an AI, a friend, or other players online with your own account.", "Pick a game"),
         "lisicafe": ("/lisicafe/", "Lisicafé", "Short videos from Karim's Telegram channel, played right here: no app, no account. Swipe or use the arrows.", "Watch"),
         "with-them": ("/with-them/", "With them", "A café table with six regulars who have their own faces and tempers. Sit down and talk. They are fictional characters played by AI.", "Sit down"),
+        "back-then": ("/fun/back-then/", "Back then", BT_LEAD[0], "Pick a system"),
+        "decades": ("/fun/decades/", DK_NAME[0], DK_LEAD[0], "Pick a decade"),
         "press-review": ("/read/press-review/", "Press review", "The news of the day in pictures, straight from the press: tech, AI, financial rigour, Islam, world news, Palestine, graphic arts, architecture and 5 cartoons.", "Read the press"),
         "teaching": ("/teaching/", "Teaching", "Online lessons by video call with Karim, an architect: Revit, SketchUp, AutoCAD and Photoshop.", "Ask for lessons"),
         "talk-now": ("/talk-now/", "Talk now", "Chat for free with an AI about anything, no taboo: type, speak, or talk live, and hear the answers. A different AI each time.", "Start talking"),
         "shopping": ("/shopping/", "Shopping", "Search Tunisian online shops at once and see the best platform, with prices and links.", "Find a product"),
         "web-design": ("/web-design/", "Websites", "Websites built from scratch, for your project.", "Web design"),
         "stats": ("/stats/", "Stats", "The site in numbers, live: caricatures, arts and articles posted today, this month, this year and in all, views, most viewed pages and innovations.", "See the stats"),
+    }
+
+    # Cards whose texts are written by hand in the three languages: name, sentence, button
+    SEC_TR = {
+        "back-then": (("Back then",) * 3, BT_LEAD, ("Pick a system", "Choisir un système", "اختر نظامًا")),
+        "decades": (DK_NAME, DK_LEAD, ("Pick a decade", "Choisir une décennie", "اختر عقدًا")),
     }
 
     # Free pages made from /admin/ (« Nouveau » · Page): a card in their theme, page /<theme>/<slug>/
@@ -733,14 +741,18 @@ def main():
 
     def sec_card(k):
         href, t, txt, btn = SEC[k]
-        return (f'<div class="card"><h3><a class="card-title" href="{href}">{t}</a></h3><p>{txt}</p>\n'
+        p = f"<p>{txt}</p>"
+        if k in SEC_TR:
+            name, lead, b = SEC_TR[k]
+            t, p, btn = f"<span{tr(*name)}</span>", f"<p{tr(*lead, dir_=True)}</p>", f"<span{tr(*b)}</span>"
+        return (f'<div class="card"><h3><a class="card-title" href="{href}">{t}</a></h3>{p}\n'
                 f'<div class="btns"><a class="btn" href="{href}">{btn}</a></div></div>')
 
     HUB_TEXT = {
         "arts": ("Karim's creations, all generated by AI from his ideas: artworks, caricatures and videos. Plus inspirations, images by others found online.", "Open Arts"),
         "read": ("Articles written by AI from Karim's ideas, great novels told as stories, and live headlines from around the world.", "Start reading"),
         "learn": ("The history of the world on one map, and online software lessons with Karim, an architect.", "Start learning"),
-        "fun": ("A surprise every 5 minutes, games to play, the Lisicafé videos and a café table to chat at, right on the page.", "Have fun"),
+        "fun": ("A surprise every 5 minutes, games to play, the Lisicafé videos, a café table to chat at, and the whole site on an old computer or in another decade.", "Have fun"),
         "services": ("Free AI chat, a search across Tunisian online shops, websites built from scratch, and the site's live stats.", "See the services"),
     }
 
@@ -1499,13 +1511,6 @@ def main():
 <h1>Random</h1>
 <p class="lead">A beautiful image or artwork, a video on Palestine or Islam, a video on AI or the news, a headline, an article to learn something, and further down a scary picture with a scary story, picked at random and shown right here on the page. Every 5 minutes, there's a new draw.</p>
 <div class="clocks">{clocks_html}</div></header>
-<link rel="stylesheet" href="/assets/backthen.css?v={BT_CSS_V}">
-<section class="rnd-then"><div><h2><a href="/random/back-then/"><span{tr("Back then", "Back then", "Back then")}</span></a></h2>
-<p{tr(*BT_LEAD, dir_=True)}</p></div>
-<a class="btn" href="/random/back-then/"><span{tr("Pick a system", "Choisir un système", "اختر نظامًا")}</span></a></section>
-<section class="rnd-then"><div><h2><a href="/random/decades/"><span{tr(*DK_NAME)}</span></a></h2>
-<p{tr(*DK_LEAD, dir_=True)}</p></div>
-<a class="btn" href="/random/decades/"><span{tr("Pick a decade", "Choisir une décennie", "اختر عقدًا")}</span></a></section>
 {you_html}
 <div class="rnd-clock" id="random" data-feeds="{e(feeds)}">
 <span>Draw <b id="rnd-draw">…</b></span>
@@ -1561,9 +1566,9 @@ def main():
         return (f'<button type="button" class="bt-pick" data-os="{k}"><span class="bt-mini os-{k}" aria-hidden="true">{mini}</span>'
                 f'<b translate="no">{name}</b><small translate="no">{year}</small></button>')
 
-    page("random/back-then", "Back then", f"""<link rel="stylesheet" href="/assets/backthen.css?v={BT_CSS_V}">
+    page("fun/back-then", "Back then", f"""<link rel="stylesheet" href="/assets/backthen.css?v={BT_CSS_V}">
 <div class="wrap">
-<p class="eyebrow"><a href="/random/">Random</a> · <span translate="no">1995 – 2015</span></p>
+<p class="eyebrow"><a href="/fun/"><span{tr("Fun", "Détente", "ترفيه")}</span></a> · <span translate="no">1995 – 2015</span></p>
 <h1><span{tr("Back then", "Back then", "Back then")}</span></h1>
 <p class="lead"{tr(*BT_LEAD, dir_=True)}</p>
 <div class="bt-grid">
@@ -1571,19 +1576,29 @@ def main():
 </div>
 <p class="bt-note"{tr("To come back to today: Start › Shut down.", "Pour revenir à aujourd’hui : Démarrer › Arrêter.", "للعودة إلى اليوم: ابدأ ‹ إيقاف التشغيل.", dir_=True)}</p>
 </div>
-<script src="/assets/backthen.js?v={BT_JS_V}" defer></script>""", "random", BT_LEAD[0])
+<script src="/assets/backthen.js?v={BT_JS_V}" defer></script>""", "fun", BT_LEAD[0])
 
-    # Decades (in Random): three layouts filled in the visitor's browser from the site's own data.
-    page("random/decades", DK_NAME[0], f"""<link rel="stylesheet" href="/assets/decades.css?v={DK_V["decades.css"]}">
+    # Decades (in Fun): three layouts filled in the visitor's browser from the site's own data.
+    page("fun/decades", DK_NAME[0], f"""<link rel="stylesheet" href="/assets/decades.css?v={DK_V["decades.css"]}">
 <div class="wrap">
-<p class="eyebrow"><a href="/random/">Random</a> · <span translate="no">1920 – 1960 – 1990</span></p>
+<p class="eyebrow"><a href="/fun/"><span{tr("Fun", "Détente", "ترفيه")}</span></a> · <span translate="no">1920 – 1960 – 1990</span></p>
 <h1><span{tr(*DK_NAME)}</span></h1>
 <p class="lead"{tr(*DK_LEAD, dir_=True)}</p>
 <div class="dk-pick" translate="no">
 {"".join(f'<a href="#19{d}0"><span class="dk-mini d{d}0" aria-hidden="true"><i></i><i></i><i></i></span>19{d}0</a>' for d in (2, 6, 9))}
 </div>
 </div>
-<script src="/assets/decades.js?v={DK_V["decades.js"]}" defer></script>""", "random", DK_LEAD[0])
+<script src="/assets/decades.js?v={DK_V["decades.js"]}" defer></script>""", "fun", DK_LEAD[0])
+
+    # Their old addresses in Random (December 2026) send here, with the system or decade asked for (#xp, #1920)
+    for was, t in (("back-then", "Back then"), ("decades", DK_NAME[0])):
+        u = f"/fun/{was}/"
+        old = os.path.join(ROOT, "random", was, "index.html")
+        os.makedirs(os.path.dirname(old), exist_ok=True)
+        with open(old, "w", encoding="utf-8") as f:
+            f.write(f'<!DOCTYPE html><html><head><meta charset="utf-8"><title>{t}</title><meta name="robots" content="noindex">'
+                    f'<link rel="canonical" href="{u}"><script>location.replace("{u}" + location.hash)</script>'
+                    f'<meta http-equiv="refresh" content="1; url={u}"></head><body><a href="{u}">{t}</a></body></html>\n')
 
     # Time map (in Learn): maps and articles are read live in the visitor's browser.
     page("learn/time-map", "Time map", f"""<link rel="stylesheet" href="/assets/timemap.css?v={TM_V["timemap.css"]}">

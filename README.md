@@ -135,22 +135,22 @@ Ses images ne sont ni dans le défilement de l'accueil, ni dans le bandeau défi
 (`assets/latest.js`, `assets/ticker.js`). Même limite qu'Inspirations : verrou
 côté navigateur, les fichiers images restent publics pour qui connaît leur adresse.
 
-## Back then (dans Random)
+## Back then (dans Détente)
 
-`/random/back-then/` ouvre tout le site dans un ancien système, au choix : Windows 95, 98, XP, Vista,
+`/fun/back-then/` ouvre tout le site dans un ancien système, au choix : Windows 95, 98, XP, Vista,
 8.1, 10, Linux, iOS (`assets/backthen.js`, `assets/backthen.css`). Rien à entretenir : les sections sont
 lues dans `structure.json` et `categories.json`, les vraies pages s'ouvrent dans les fenêtres, habillées
 à la mode de l'époque par une feuille de style ajoutée dans le navigateur (`SKIN`) ; leurs fichiers ne
 changent pas. Aucune image ni aucun son stocké : tout est dessiné en code. Lien direct :
-`/random/back-then/#xp` (95, 98, xp, vista, 81, 10, lin, ios).
+`/fun/back-then/#xp` (95, 98, xp, vista, 81, 10, lin, ios).
 
-## Decades (dans Random)
+## Decades (dans Détente)
 
-`/random/decades/` : le site entier redessiné comme en 1920 (programme de théâtre Art déco), 1960 (affiche suisse) ou 1990
+`/fun/decades/` : le site entier redessiné comme en 1920 (programme de théâtre Art déco), 1960 (affiche suisse) ou 1990
 (page perso en tableaux) (`assets/decades.js`, `decades.css`). Rien à entretenir : thèmes et phrases lus sur l'accueil,
 sections dans `structure.json`, images dans `galleries.json`, articles dans `posts.json`, le tout dans le navigateur du
 visiteur. Les sections ouvrent les vraies pages, habillées par `SKIN` ; leurs fichiers ne changent pas. Aucune image
-stockée : ornements en code, polices de Google Fonts. Lien direct : `/random/decades/#1920`, ou avec une page : `#1960/articles/`.
+stockée : ornements en code, polices de Google Fonts. Lien direct : `/fun/decades/#1920`, ou avec une page : `#1960/articles/`.
 Pas montrés sur ces accueils : Inspirations, Junk, Intimate et les thèmes à cadenas.
 
 ## Museum (dans Arts)

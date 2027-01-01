@@ -1,4 +1,4 @@
-// Back then (/random/back-then/): the whole site inside an old system, picked by
+// Back then (/fun/back-then/): the whole site inside an old system, picked by
 // the visitor: Windows 95, 98, XP, Vista, 8.1, 10, Linux or iOS.
 // - Sections come from build/data/structure.json and categories.json, so a page added,
 //   moved or removed in /manage/ follows by itself. Nothing to update here.
@@ -6,7 +6,7 @@
 //   style of the time by a sheet added on the fly (SKIN): their files don't change.
 // - Everything is drawn here (CSS, SVG): no image or sound in the repo, no server.
 //   Only the last wallpaper picked is kept, in the visitor's browser.
-// - Address: /random/back-then/#xp opens a system directly.
+// - Address: /fun/back-then/#xp opens a system directly.
 (function () {
   // Opened inside its own window: the system in the parent page changes instead
   var up = null;
@@ -34,6 +34,7 @@
     news: ['News', 'Actualités', 'أخبار'], random: ['Random', 'Au hasard', 'عشوائي'], play: ['Play!', 'Jouer !', 'العب!'],
     lisicafe: ['Lisicafé', 'Lisicafé', 'Lisicafé'], 'with-them': ['With them', 'Avec eux', 'معهم'], 'press-review': ['Press review', 'Revue de presse', 'جولة الصحافة'], teaching: ['Teaching', 'Cours', 'دروس'],
     'talk-now': ['Talk now', 'Discuter', 'تحدث الآن'], shopping: ['Shopping', 'Shopping', 'تسوق'], 'web-design': ['Websites', 'Sites web', 'مواقع'],
+    'back-then': ['Back then', 'Back then', 'Back then'], decades: ['Decades', 'Décennies', 'عقود'],
     stats: ['Stats', 'Statistiques', 'إحصائيات'], 'page:links': ['Links', 'Liens', 'روابط']
   };
   var LANGS = ['en', 'fr', 'ar'], YEAR = new Date().getFullYear();
@@ -65,6 +66,8 @@
     lisicafe: ['#7a4a2b', '#ddc7a6', P('M5 12h18v9q0 6-6 6h-6q-6 0-6-6z', 'A') + P('M23 14q6 0 6 4t-7 4', '', 'A') + P('M10 9q-2-2 0-5M17 9q-2-2 0-5', '', 'B')],
     'with-them': ['#4a79c9', '#f0b323', P('M3 5h17v11H11l-4 4v-4H3z', 'A') + P('M12 14h17v10h-3v4l-4-4H12z', 'B')],
     'press-review': ['#e3b23c', '#1d1d1b', R(3, 4, 26, 24, 'W') + R(5, 6, 22, 9, 'A') + R(5, 17, 10, 9, 'B') + R(17, 17, 10, 9, 'A')],
+    'back-then': ['#0a7d72', '#d8d2c0', R(4, 3, 24, 19, 'B', 1) + R(7, 6, 18, 12, 'A') + R(9, 8, 8, 6, 'W') + R(9, 8, 8, 2, 'K') + R(2, 24, 28, 5, 'B') + R(20, 26, 7, 1.5, 'K')],
+    decades: ['#b8431f', '#e3b23c', C(16, 16, 13, 'K') + C(16, 16, 9, 'B') + C(16, 16, 5, 'A') + C(16, 16, 1.6, 'W')],
     teaching: ['#2c5a46', '#b98a4f', R(3, 5, 26, 18, 'B') + R(5, 7, 22, 14, 'A') + P('M9 17l5-6 3 4 5-4', '', 'W') + P('M10 24l-3 5M22 24l3 5', '', 'B')],
     'talk-now': ['#8d5cc4', '#777777', R(11, 3, 10, 16, 'A', 5) + P('M7 14q0 9 9 9t9-9M16 23v5M11 29h10', '', 'B')],
     shopping: ['#d6602b', '#8f3b15', P('M5 10h22l2 19H3z', 'A') + P('M11 14V8q0-5 5-5t5 5v6', '', 'B')],

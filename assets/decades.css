@@ -1,4 +1,4 @@
-/* Decades (/random/decades/ and its card on Random): see assets/decades.js. Everything is drawn here, no image. */
+/* Decades (/fun/decades/): see assets/decades.js. Everything is drawn here, no image. */
 .dk-pick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin: 32px 0 40px; }
 .dk-pick a { color: var(--ink); text-decoration: none; font-family: var(--serif); font-weight: 600; font-size: 1.5rem; }
 .dk-pick a:hover { color: var(--green); }

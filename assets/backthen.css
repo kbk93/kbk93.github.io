@@ -1,4 +1,4 @@
-/* Back then (/random/back-then/): the chooser cards and the eight old systems
+/* Back then (/fun/back-then/): the chooser cards and the eight old systems
    (assets/backthen.js). Everything is drawn in CSS and SVG: no image file. */
 .bt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 22px; margin: 32px 0 40px; }
 @media (max-width: 560px) { .bt-grid { grid-template-columns: 1fr 1fr; gap: 14px; } }
@@ -22,8 +22,6 @@
 .bt-mini.os-ios .m-apps { left: 38%; top: 20%; width: 24%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
 .bt-mini.os-ios .m-apps s { aspect-ratio: 1; border-radius: 3px; background: linear-gradient(#fff9,#fff0 50%), var(--c); }
 .bt-note { color: var(--muted); max-width: 720px; }
-.rnd-then { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 28px; margin: 0 0 28px; padding: 22px 26px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
-.rnd-then h2 { margin: 0 0 .35em; font-size: 1.4rem; } .rnd-then p { margin: 0; color: var(--muted); max-width: 640px; }
 
 /* ---- The look of each system ---- */
 .os-95 { --wall: #008080; --bar: #c0c0c0; --start: #dcdcdc; --title: #000080; --off: #808080; --tc: #fff; --face: #c0c0c0; --edge: #c0c0c0; --r: 0px; --ic: #ffff80; --sel: #000080; --barh: 40px; --font: "MS Sans Serif", "Microsoft Sans Serif", Tahoma, Arimo, Arial, sans-serif; }
