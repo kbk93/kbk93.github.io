@@ -641,7 +641,7 @@ language and the date on the small dial. It runs in the visitor's browser: nothi
 ## The picture under the watch: two scenes
 
 Same frame, same ratio, in a loop (`assets/scenes.js`): the framed print (7 s), then trees moving under the current weather of
-the visitor's town (guessed from the internet address, else Menzel Abderrahmen), in front of the sky of the hour (7 s), with the temperature and the town in small. The trees are
+the visitor's exact place (given by their device if they say yes, asked once; otherwise the weather of their internet address, with no town written and a small button to give the exact place), in front of the sky of the hour (7 s), with the temperature and the town in small. The trees are
 those of the region (`landscape()` and `plant()`: position, altitude), and the leaves follow the season. Durations: `HOLD`, at the top of the file. Drawn by the
 visitor's browser, no image. Weather: Open-Meteo, then MET Norway if it refuses; both free, no key,
 credited on the About page (their licence asks for it). If neither answers, the print stays alone. Nothing to maintain.

@@ -6,9 +6,12 @@
 //      the name of the town, small, in the sky. The trees are those of the region (landscape()),
 //      and the leaves follow the season.
 // Everything is drawn by the visitor's browser: no image, no video, nothing stored on GitHub.
-// The town is guessed from the visitor's internet address (geojs.io, then ipwho.is, then
-// ipapi.co: free, no key, no permission asked), so it is approximate. If none of them answers:
-// Menzel Abderrahmen. Only the visitor's own browser remembers it.
+// The place is the visitor's real one, given by their device (GPS, Wi-Fi), and their browser asks
+// them first: no website can know it otherwise. Asked once, 5 s after the page opens; its name then
+// comes from OpenStreetMap (or BigDataCloud). Without their yes, the internet address only serves to
+// pick the weather, and NO town is written: that address often gives the provider's town (Kairouan
+// for someone in Bizerte). A small button then offers the exact place.
+// Nothing is kept except in the visitor's own browser.
 // The weather comes from Open-Meteo, or from MET Norway when Open-Meteo refuses (its free limit
 // is counted per internet address, often shared on mobile networks). Both are free, no key, and
 // asked at most every 15 minutes. If neither answers, the print stays alone rather than showing invented weather. The position of the sun
@@ -20,7 +23,7 @@
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   var HOME = { lat: 37.23, lon: 9.86, city: 'Menzel Abderrahmen' }, HOLD = { print: 7, sky: 7 }, SLIDE = 1.1;
-  var FRESH = 15 * 60e3, OLD = 90 * 60e3, KEY = 'kbk-sky3';
+  var FRESH = 15 * 60e3, OLD = 90 * 60e3, KEY = 'kbk-sky4', SAID = 'kbk-where';
 
   function layer() {
     var c = document.createElement('canvas');
@@ -38,32 +41,75 @@
   }
 
   // ==================== Scene 2: the trees and the real sky ====================
-  var now = null;                         // the last weather received: { t, lat, lon, city, high, temp, code, cloud, rain, wind, gust, dir }
+  var now = null;                         // the last weather received: { t, lat, lon, city, exact, high, temp, code, cloud, rain, wind, gust, dir }
   try {
     now = JSON.parse(localStorage.getItem(KEY) || 'null');
-    ['kbk-sky', 'kbk-sky2'].forEach(function (k) { localStorage.removeItem(k); });
+    ['kbk-sky', 'kbk-sky2', 'kbk-sky3'].forEach(function (k) { localStorage.removeItem(k); });
   } catch (e) {}
   var asked = 0;
   function askWeather() {
     if (now && Date.now() - now.t < FRESH || Date.now() - asked < 60e3) return;
     asked = Date.now();
-    var at;
-    whereAmI().then(function (p) { at = p; return openMeteo(p).catch(function () { return metNorway(p); }); }).then(function (w) {
-      w.t = Date.now(); w.lat = at.lat; w.lon = at.lon; w.city = at.city; now = w;
+    if (said() === 'yes') exactPlace().then(weatherAt).catch(roughly);
+    else roughly();
+  }
+  function roughly() { whereAmI().then(weatherAt).catch(function () {}); }
+  function weatherAt(at) {
+    return openMeteo(at).catch(function () { return metNorway(at); }).then(function (w) {
+      if (!at.exact && now && now.exact && haveWeather()) return;   // never replace the real place by a guess
+      w.t = Date.now(); w.lat = at.lat; w.lon = at.lon; w.city = at.city; w.exact = !!at.exact; now = w;
+      if (cur === 'sky' && sky) sky.prepare();
       try { localStorage.setItem(KEY, JSON.stringify(w)); } catch (e) {}
-    }).catch(function () {});
+    });
+  }
+  // What the visitor answered: 'yes', 'asked' (no, or no answer), or nothing yet
+  function said(v) {
+    try { if (v) localStorage.setItem(SAID, v); return localStorage.getItem(SAID); } catch (e) { return v || 'asked'; }
+  }
+  function lang() {
+    try { var l = localStorage.getItem('kbk-lang'); if (l === 'fr' || l === 'ar') return l; } catch (e) {}
+    return 'en';
+  }
+  function exactPlace() {
+    return new Promise(function (ok, no) {
+      if (!navigator.geolocation) return no({ code: 2 });
+      navigator.geolocation.getCurrentPosition(ok, no, { enableHighAccuracy: true, timeout: 20000, maximumAge: 10 * 60e3 });
+    }).then(function (pos) {
+      said('yes');
+      var c = pos.coords;
+      if (c.accuracy > 5000) throw { code: 2 };   // some computers only know the region: not a place
+      return placeName(c.latitude, c.longitude).catch(function () { return ''; }).then(function (name) {
+        return { lat: Math.round(c.latitude * 100) / 100, lon: Math.round(c.longitude * 100) / 100, city: name, exact: true };
+      });
+    }, function (e) { if (e && e.code === 1) said('asked'); throw e; });
+  }
+  // The village or town itself; in a big city, the district. Never the governorate or the capital
+  function placeName(a, o) {
+    var l = lang(), at = '&lat=' + a.toFixed(4) + '&lon=' + o.toFixed(4);
+    return json('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=16&accept-language=' +
+      { en: 'en,fr', fr: 'fr,en', ar: 'ar,fr' }[l] + at).then(function (j) {
+      var d = j.address || {};
+      var n = d.village || d.town || d.hamlet || d.suburb || d.city_district || d.neighbourhood || d.city || d.municipality;
+      if (!n) throw 0;
+      return String(n);
+    }).catch(function () {
+      return json('https://api.bigdatacloud.net/data/reverse-geocode-client?localityLanguage=' + l +
+        '&latitude=' + a.toFixed(4) + '&longitude=' + o.toFixed(4)).then(function (j) {
+        return String(j.locality || j.city || '');
+      });
+    });
   }
   function json(u) {
     var late = new Promise(function (ok, no) { setTimeout(no, 6000); });
     return Promise.race([late, fetch(u).then(function (r) { if (!r.ok) throw 0; return r.json(); })]);
   }
-  // The visitor's town. Rounded to about a kilometre: no need for more
+  // Without the visitor's yes: roughly where their internet address is, for the weather only, no name
   function whereAmI() {
     function ask(u) {
       return json(u).then(function (j) {
         var a = parseFloat(j.latitude), o = parseFloat(j.longitude);
-        if (!j.city || !isFinite(a) || !isFinite(o)) throw 0;
-        return { lat: Math.round(a * 100) / 100, lon: Math.round(o * 100) / 100, city: String(j.city) };
+        if (!isFinite(a) || !isFinite(o)) throw 0;
+        return { lat: Math.round(a * 100) / 100, lon: Math.round(o * 100) / 100, city: '' };
       });
     }
     return ask('https://get.geojs.io/v1/ip/geo.json')
@@ -534,10 +580,47 @@
     return { prepare: prepare, draw: function (t) { if (size(canvas)) prepare(); draw(t); } };
   }
 
+  // ==================== The button for the exact place ====================
+  var WORDS = {
+    en: ['My exact place', 'Locating…', 'Allow location in your browser', 'Place not found, try again'],
+    fr: ['Ma position exacte', 'Localisation…', 'Autorisez la position dans le navigateur', 'Position introuvable, réessayez'],
+    ar: ['موقعي بالضبط', 'جارٍ تحديد الموقع…', 'اسمح بالموقع في المتصفح', 'تعذّر تحديد الموقع، أعد المحاولة']
+  };
+  var pin = document.createElement('button'), word = 0, finding = false, shown = null;
+  pin.type = 'button'; pin.hidden = true;
+  pin.setAttribute('translate', 'no');
+  pin.style.cssText = 'position:absolute;z-index:2;margin:0;padding:6px 11px;border:1px solid rgba(255,255,255,.6);border-radius:99px;' +
+    'background:rgba(10,40,35,.42);color:#fff;font:400 13px/1.2 Inter,system-ui,sans-serif;cursor:pointer;max-width:80%';
+  function showPin() {
+    var on = cur === 'sky' && !nxt && !!now && !now.exact && !!navigator.geolocation, key = on + lang() + word;
+    if (key === shown) return;
+    shown = key;
+    pin.hidden = !on;
+    pin.textContent = WORDS[lang()][word];
+    var h = fig.clientHeight, u = Math.max(h * .098, 17), v = Math.max(h * .056, 12);
+    pin.style.left = u * .85 + 'px';
+    pin.style.top = u * 1.65 + v * (now && now.city ? 2 : .8) + 'px';
+  }
+  function find(byItself) {
+    if (finding) return;
+    finding = true; word = 1;
+    if (!said()) said('asked');
+    exactPlace().then(weatherAt).then(function () { word = 0; }, function (e) { word = byItself === true ? 0 : e && e.code === 1 ? 2 : 3; })
+      .then(function () { finding = false; });
+  }
+  pin.addEventListener('click', find);
+  // Asked once by itself, after the opening of the site
+  var later = 0;
+  function askOnce() {
+    if (later || said()) return;
+    later = setTimeout(function () { later = 0; if (!document.hidden && !said()) find(true); }, 5000);
+  }
+
   // ==================== The loop ====================
   var cSky = layer(), sky = null;
   fig.style.position = 'relative';
   fig.appendChild(cSky);
+  fig.appendChild(pin);
   try { sky = Sky(cSky); } catch (e) { sky = null; }
   var EL = { print: print, sky: cSky };
   var cur = 'print', nxt = null, tCur = 0, tNxt = 0, last = 0, raf = 0, seen = true;
@@ -551,6 +634,7 @@
     raf = requestAnimationFrame(frame);
     var dt = last ? Math.min((ms - last) / 1000, .1) : 0;
     last = ms; tCur += dt;
+    showPin();
     if (!nxt && tCur >= HOLD[cur] + (cur === 'print' ? 0 : SLIDE)) {
       nxt = after(cur);
       if (!nxt) { askWeather(); return; }      // the weather is still on its way
@@ -571,7 +655,7 @@
   }
   function wake() {
     var go = seen && !document.hidden;
-    if (go && !raf) { last = 0; askWeather(); raf = requestAnimationFrame(frame); }
+    if (go && !raf) { last = 0; askWeather(); askOnce(); raf = requestAnimationFrame(frame); }
     if (!go && raf) { cancelAnimationFrame(raf); raf = 0; }
   }
   // Nothing runs while the frame is off the screen
