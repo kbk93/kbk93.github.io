@@ -29,7 +29,7 @@
     // themes, sections, categories
     ['Arts', 'Arts', 'فنون'], ['Read', 'Lire', 'اقرأ'], ['Learn', 'Apprendre', 'تعلّم'], ['Fun', 'Détente', 'ترفيه'], ['Services', 'Services', 'خدمات'], ['Home', 'Accueil', 'الرئيسية'],
     ['Artworks', 'Œuvres', 'أعمال فنية'], ['Caricatures', 'Caricatures', 'كاريكاتير'], ['Inspirations', 'Inspirations', 'إلهام'], ['Videos', 'Vidéos', 'فيديوهات'], ['My videos', 'Mes vidéos', 'فيديوهاتي'],
-    ['Articles', 'Articles', 'مقالات'], ['Literature', 'Littérature', 'أدب'], ['News', 'Actualités', 'أخبار'], ['Links', 'Liens', 'روابط'], ['Time map', 'Carte du temps', 'خريطة الزمن'],
+    ['Articles', 'Articles', 'مقالات'], ['Literature', 'Littérature', 'أدب'], ['News', 'Actualités', 'أخبار'], ['Links', 'Liens', 'روابط'], ['Time map', 'Carte du temps', 'خريطة الزمن'], ['Your psychology', 'Ta psychologie', 'نفسيتك'],
     ['Museum', 'Museum', 'المتحف'], ['Enter the museum', 'Entrer au musée', 'ادخل المتحف'],
     ['Karim\'s artworks framed and hung in the rooms of a museum, one room per collection, and his caricatures as press clippings.', 'Les œuvres de Karim, encadrées et accrochées dans les salles d\'un musée, une salle par collection, et ses caricatures en coupures de presse.', 'أعمال كريم مؤطّرة ومعلّقة في قاعات متحف، قاعة لكل مجموعة، ورسومه الكاريكاتيرية في قصاصات صحفية.'],
     ['Press review', 'Revue de presse', 'جولة الصحافة'], ['Read the press', 'Lire la presse', 'اقرأ الصحافة'],
@@ -83,7 +83,7 @@
     ['Civilisations and empires on one map, from # BC to #.', 'Les civilisations et les empires sur une seule carte, de {0} av. J.-C. à {1}.', 'الحضارات والإمبراطوريات على خريطة واحدة، من {0} ق.م إلى {1}.'],
     ['Pick a year, touch a place, read its history.', 'Choisis une année, touche un lieu, lis son histoire.', 'اختر سنة، والمس مكانًا، واقرأ تاريخه.'],
     ['Online lessons by video call with Karim, an architect: Revit, SketchUp, AutoCAD and Photoshop.', 'Des cours en ligne, par appel vidéo, avec Karim, architecte : Revit, SketchUp, AutoCAD et Photoshop.', 'دروس عبر الإنترنت بمكالمة فيديو مع كريم، المهندس المعماري: Revit وSketchUp وAutoCAD وPhotoshop.'],
-    ['The history of the world on one map, and online software lessons with Karim, an architect.', 'L\'histoire du monde sur une seule carte, et des cours de logiciels en ligne avec Karim, architecte.', 'تاريخ العالم على خريطة واحدة، ودروس في البرمجيات عبر الإنترنت مع كريم، المهندس المعماري.'],
+    ['The history of the world on one map, questionnaires to know yourself better, and online software lessons with Karim, an architect.', 'L\'histoire du monde sur une seule carte, des questionnaires pour mieux se connaître, et des cours de logiciels en ligne avec Karim, architecte.', 'تاريخ العالم على خريطة واحدة، واستبيانات لتعرف نفسك أكثر، ودروس في البرمجيات عبر الإنترنت مع كريم، المهندس المعماري.'],
     ['Content is in English; the EN / FR / عربي buttons at the top translate the page.', 'Les boutons EN / FR / عربي en haut changent la langue de la page.', 'أزرار EN / FR / عربي في الأعلى تغيّر لغة الصفحة.'],
     // games, lessons, clocks
     ['Chess', 'Échecs', 'شطرنج'], ['Tic-tac-toe', 'Morpion', 'إكس أو'], ['Pool', 'Billard', 'بلياردو'], ['Penalties', 'Tirs au but', 'ركلات الترجيح'], ['Your choice', 'À toi de choisir', 'اختيارك'],

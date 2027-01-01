@@ -39,6 +39,7 @@
    ],
    "secs": [
     "time-map",
+    "your-psychology",
     "teaching"
    ]
   },
@@ -83,6 +84,7 @@
   "articles": "Articles",
   "literature": "Literature",
   "time-map": "Time map",
+  "your-psychology": "Your psychology",
   "news": "News",
   "random": "Random",
   "play": "Play!",
@@ -107,6 +109,7 @@
   "articles": "/articles/",
   "literature": "/literature/",
   "time-map": "/learn/time-map/",
+  "your-psychology": "/learn/your-psychology/",
   "news": "/news/",
   "random": "/random/",
   "play": "/play/",
