@@ -57,11 +57,8 @@
     ['Sign in and start', 'Se connecter et commencer', 'سجّل الدخول وابدأ'], ['Send my request', 'Envoyer ma demande', 'أرسل طلبي'], ['Let them talk', 'Les laisser parler', 'دعهم يتحدثون'], ['New table', 'Nouvelle table', 'طاولة جديدة'],
     ['I\'m # or over, let me in', 'J\'ai {0} ans ou plus, j\'entre', 'عمري {0} سنة أو أكثر، دعني أدخل'], ['Menu', 'Menu', 'القائمة'], ['Close', 'Fermer', 'إغلاق'], ['Previous', 'Précédent', 'السابق'], ['Next', 'Suivant', 'التالي'],
     // video themes
-    ['Sketches and absurdities, to laugh a little.', 'Des sketchs et des absurdités, pour rire un peu.', 'مشاهد ساخرة وعبث، لنضحك قليلًا.'],
+    ['Sketches, odd ideas and absurdities.', 'Des sketchs, des idées bizarres et des absurdités.', 'مشاهد ساخرة وأفكار غريبة وعبث.'],
     ['AI, software and the habits they change.', 'AI, logiciels, et les habitudes qu\'ils changent.', 'الذكاء الاصطناعي والبرامج والعادات التي تغيّرها.'],
-    ['Buildings, and the people who design them.', 'Des bâtiments, et ceux qui les dessinent.', 'المباني ومن يصمّمونها.'],
-    ['Or pretend to.', 'Ou font semblant.', 'أو يتظاهرون بذلك.'],
-    ['Choices, lies and other traps for the mind.', 'Les choix, les mensonges et autres pièges de l\'esprit.', 'الاختيارات والأكاذيب وفخاخ أخرى للعقل.'],
     ['Old stories and clichés, told in a minute.', 'De vieilles histoires et des clichés, racontés en une minute.', 'حكايات قديمة وأفكار شائعة، تُروى في دقيقة.'],
     ['Payday, cards and credit, and what they really cost.', 'Le jour de paie, les cartes et le crédit, et ce qu\'ils coûtent vraiment.', 'يوم الراتب والبطاقات والقروض، وكلفتها الحقيقية.'],
     ['Palestine, power and current events.', 'La Palestine, le pouvoir et l\'actualité.', 'فلسطين والسلطة وأحداث الساعة.'],
