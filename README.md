@@ -138,11 +138,11 @@ côté navigateur, les fichiers images restent publics pour qui connaît leur ad
 ## Back then (dans Détente)
 
 `/fun/back-then/` ouvre tout le site dans un ancien système, au choix : Windows 95, 98, XP, Vista,
-8.1, 10, Linux, iOS (`assets/backthen.js`, `assets/backthen.css`). Rien à entretenir : les sections sont
+8.1, 10, Linux, iOS 6, iOS 27, iPadOS 27 (`assets/backthen.js`, `assets/backthen.css`). Rien à entretenir : les sections sont
 lues dans `structure.json` et `categories.json`, les vraies pages s'ouvrent dans les fenêtres, habillées
 à la mode de l'époque par une feuille de style ajoutée dans le navigateur (`SKIN`) ; leurs fichiers ne
 changent pas. Aucune image ni aucun son stocké : tout est dessiné en code. Lien direct :
-`/fun/back-then/#xp` (95, 98, xp, vista, 81, 10, lin, ios).
+`/fun/back-then/#xp` (95, 98, xp, vista, 81, 10, lin, ios, ios27, ipad).
 
 ## Decades (dans Détente)
 

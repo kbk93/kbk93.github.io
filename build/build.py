@@ -187,10 +187,11 @@ NEWS = [
 ]
 # Back then, in Fun: systems offered (key in assets/backthen.js, name, year) and its sentence
 BT_SYSTEMS = [("95", "Windows 95", 1995), ("98", "Windows 98", 1998), ("xp", "Windows XP", 2001), ("vista", "Windows Vista", 2007),
-              ("81", "Windows 8.1", 2013), ("10", "Windows 10", 2015), ("lin", "Linux", 2010), ("ios", "iOS 6", 2012)]
-BT_LEAD = ("The whole site, as it would have looked on an old computer. Pick a system and it starts.",
-           "Le site entier, comme il aurait été sur un vieil ordinateur. Choisis un système et il démarre.",
-           "الموقع كله كما كان سيبدو على حاسوب قديم. اختر نظامًا فيبدأ التشغيل.")
+              ("81", "Windows 8.1", 2013), ("10", "Windows 10", 2015), ("lin", "Linux", 2010), ("ios", "iOS 6", 2012),
+              ("ios27", "iOS 27", 2026), ("ipad", "iPadOS 27", 2026)]
+BT_LEAD = ("The whole site inside another system, from Windows 95 to today's iPhone and iPad. Pick one and it starts.",
+           "Le site entier dans un autre système, de Windows 95 aux iPhone et iPad d’aujourd’hui. Choisis-en un et il démarre.",
+           "الموقع كله داخل نظام آخر، من ويندوز 95 إلى آيفون وآيباد اليوم. اختر نظامًا فيبدأ التشغيل.")
 
 # Decades, in Fun (assets/decades.js, decades.css): the whole site redesigned as in another decade
 DK_NAME = ("Decades", "Décennies", "عقود")
@@ -1558,6 +1559,10 @@ def main():
         if k == "ios":
             mini = '<i class="m-phone"></i><i class="m-apps">' + "".join(
                 f'<s style="--c:{c}"></s>' for c in ("#c93636", "#2b6cc4", "#2f8a3c", "#c27a10", "#7c3aa8", "#0a7d72", "#37618a", "#a61f53", "#b8431f")) + "</i>"
+        elif k in ("ios27", "ipad"):
+            cs = ("#c93636", "#2b6cc4", "#2f8a3c", "#c27a10", "#7c3aa8", "#0a7d72", "#37618a", "#a61f53", "#b8431f", "#2b6cc4", "#c27a10", "#0a7d72")
+            mini = ('<i class="m-pane"></i>' + ('<i class="m-isle"></i>' if k == "ios27" else "") + '<i class="m-gapps">'
+                    + "".join(f'<s style="--c:{c}"></s>' for c in (cs[:9] if k == "ios27" else cs)) + '</i><i class="m-gdock"></i>')
         elif k == "81":
             mini = '<i class="m-tiles">' + "".join(
                 f'<s style="--tile:{c}"></s>' for c in ("#0a7d72", "#b8431f", "#2b6cc4", "#c27a10", "#a61f53", "#2f8a3c", "#37618a", "#7a3fc0")) + '</i><i class="m-bar"></i><i class="m-start"></i>'
@@ -1568,13 +1573,13 @@ def main():
 
     page("fun/back-then", "Back then", f"""<link rel="stylesheet" href="/assets/backthen.css?v={BT_CSS_V}">
 <div class="wrap">
-<p class="eyebrow"><a href="/fun/"><span{tr("Fun", "Détente", "ترفيه")}</span></a> · <span translate="no">1995 – 2015</span></p>
+<p class="eyebrow"><a href="/fun/"><span{tr("Fun", "Détente", "ترفيه")}</span></a> · <span translate="no">1995 – 2026</span></p>
 <h1><span{tr("Back then", "Back then", "Back then")}</span></h1>
 <p class="lead"{tr(*BT_LEAD, dir_=True)}</p>
 <div class="bt-grid">
 {"".join(bt_pick(*x) for x in BT_SYSTEMS)}
 </div>
-<p class="bt-note"{tr("To come back to today: Start › Shut down.", "Pour revenir à aujourd’hui : Démarrer › Arrêter.", "للعودة إلى اليوم: ابدأ ‹ إيقاف التشغيل.", dir_=True)}</p>
+<p class="bt-note"{tr("To come back to today: Start › Shut down. On iPhone and iPad: the Shut down icon.", "Pour revenir à aujourd’hui : Démarrer › Arrêter. Sur iPhone et iPad : l’icône Arrêter.", "للعودة إلى اليوم: ابدأ ‹ إيقاف التشغيل. على آيفون وآيباد: أيقونة إيقاف التشغيل.", dir_=True)}</p>
 </div>
 <script src="/assets/backthen.js?v={BT_JS_V}" defer></script>""", "fun", BT_LEAD[0])
 
