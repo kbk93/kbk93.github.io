@@ -57,9 +57,11 @@ par demande). L'article est alors signé « AI · Ideator: Karim Ben Khalifa ».
 ## Ouverture animée de l'accueil (4 s)
 
 `assets/intro.js` choisit et joue, sans intervention : le vendredi, une mosquée, une autre
-chaque semaine (100 en tout, cycle compté depuis le vendredi 1er janvier 2027) ; les autres jours, une des 100 ouvertures, tirée d'un paquet mélangé
-propre à chaque appareil. Les n° 2 à 100 des deux séries sont dans `assets/intro-more.js`
-(une ligne de texte par dessin, aucune image). Revoir : `/?intro=1` à `/?intro=100`,
+chaque semaine (100 en tout, cycle compté depuis le vendredi 1er janvier 2027) ; les autres
+jours, une des 100 ouvertures, tirée d'un paquet mélangé propre à chaque appareil. Tout est
+gravé au trait par `assets/intro-more.js` (canvas, aucune image) : 1-18 Piranèse, 19-35 cartes
+anciennes, 36-52 Art nouveau, 53-69 Art déco, 70-85 contemporain, 86-100 foules vues d'en haut.
+Revoir : `/?intro=1` à `/?intro=100`,
 `/?intro=friday-1` à `/?intro=friday-100`.
 
 ## Images
@@ -544,14 +546,14 @@ publiées depuis `/manage/` y apparaissent toutes seules. Rien n'est stocké en 
 ## Ouverture de l'accueil (4 secondes)
 
 `assets/intro.js`, chargé juste après `<body>` sur l'accueil seulement (`intro` dans `render`,
-`build/build.py`) : le logo K en couleurs survole une page blanche, une ville de BD en noir et
-blanc pousse dessous, puis disparaît, et le logo se pose à sa place dans l'en-tête. 4 secondes
+`build/build.py`) : le logo K en couleurs survole une page blanche, une grande gravure en noir et
+blanc se découvre dessous, puis s'efface, et le logo se pose à sa place dans l'en-tête. 4 secondes
 (`TOTAL`), une fois par visite (`sessionStorage`, clé `kbk-intro`), rien de cliquable. C'est un
 calque posé sur la page puis retiré : adresse, titre, textes et balises ne changent pas. Tout est
 dessiné par le script, sans image. Pas joué si l'appareil demande moins d'animations.
 Deux versions, choisies toutes seules par le script selon la date de Tunis, même durée :
 - chaque vendredi, toujours : une mosquée, différente chaque semaine, fidèles sans visage, et « جمعة مباركة » seul, toujours en arabe ;
-- les autres jours : une des 100 ouvertures (la ville est la n° 1).
+- les autres jours : une des 100 ouvertures gravées.
 Rien à faire ensuite, rien de stocké.
 Pour la revoir : `/?intro` (ou `/?intro=friday`, `/?intro=city`). Pour la retirer : vider `intro` dans `render`, puis reconstruire.
 
