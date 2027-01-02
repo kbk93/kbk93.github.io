@@ -409,7 +409,7 @@ Ne pas remettre Puter sur ces pages.
 ## Literature (/literature/, dans Read)
 
 `/literature/` est une bibliothèque de grands romans, rangée en trois niveaux :
-une carte par pays (petit drapeau dans le coin : Littérature russe, arabe avec le drapeau panarabe, américaine, française, espagnole),
+une carte par pays (petit drapeau dans le coin : Littérature russe, arabe avec le drapeau panarabe, américaine, française, espagnole, italienne),
 puis `/literature/<pays>/` avec une carte par écrivain (dates, courte bio), puis
 `/literature/<pays>/<écrivain>/` avec la liste de ses œuvres. Chaque roman a sa page
 `/literature/<pays>/<écrivain>/<slug>/` (les anciennes adresses `/literature/<slug>/`
@@ -435,7 +435,9 @@ livre 5, `C7` chapitre 7, `C1-4` chapitres 1 à 4, `V1P2` tome 1 partie 2, `E`
 livre `when` (date en 3 langues, ex. « vers 750 ») et `kind` (genre donné à l'IA :
 « book of fables », « collection of tales »… ; par défaut « novel ») ; pour une étagère
 `hint` (ce que l'IA doit expliquer au lecteur : formes des noms, coutumes ; par défaut
-les noms russes). Pour ajouter un livre, un écrivain ou un pays :
+les noms russes). `essay: true` pour un livre d'idées (*Le Prince*) : l'IA explique les idées et les exemples de l'auteur
+au lieu de raconter une intrigue ; `source` (`site`, et `pages` : une liste de pages par partie) pour un livre du domaine public
+sur Wikisource : le vrai texte de la partie est lu en direct et donné à l'IA. Pour ajouter un livre, un écrivain ou un pays :
 modifier ce fichier puis relancer `python3 build/build.py`. Le lecteur est
 `assets/lit-story.js`.
 

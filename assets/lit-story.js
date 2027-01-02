@@ -57,6 +57,18 @@
       en: 'A simplified retelling written by an AI. It is not the novel itself and does not replace it, and it can get details wrong: read the real book if you can.',
       fr: 'Un récit simplifié écrit par une IA. Ce n’est pas le roman lui-même et il ne le remplace pas, et il peut se tromper sur des détails : lisez le vrai livre si vous le pouvez.'
     },
+    // Books of ideas ("essay": true), e.g. The Prince
+    tellNoteE: {
+      ar: 'يُقرأ الكتاب قسمًا بعد قسم: كل فكرة مشروحة بالتفصيل وبكلمات سهلة، مع أمثلتها الحقيقية. مجانًا وبلا حساب.',
+      en: 'Read the book part after part: every idea explained in detail and in easy words, with its real examples. Free, no account needed.',
+      fr: 'Le livre se lit partie après partie : chaque idée expliquée en détail et avec des mots simples, avec ses vrais exemples. Gratuit, sans compte.'
+    },
+    endE: { ar: 'نهاية الكتاب', en: 'The end', fr: 'Fin du livre' },
+    noteE: {
+      ar: 'شرح مبسّط كتبه ذكاء اصطناعي. ليس الكتاب نفسه ولا يُغني عنه، وقد يخطئ في بعض التفاصيل: اقرأ الكتاب الأصلي إن استطعت.',
+      en: 'A simplified version written by an AI. It is not the book itself and does not replace it, and it can get details wrong: read the real book if you can.',
+      fr: 'Une version simplifiée écrite par une IA. Ce n’est pas le livre lui-même et elle ne le remplace pas, et elle peut se tromper sur des détails : lisez le vrai livre si vous le pouvez.'
+    },
     prev: { ar: 'الرواية السابقة', en: 'Previous book', fr: 'Livre précédent' },
     next: { ar: 'الرواية التالية', en: 'Next book', fr: 'Livre suivant' },
     // Names of the parts of a novel
@@ -78,6 +90,7 @@
   var L = lang();
   var LI = { en: 0, fr: 1, ar: 2 };
   function t(k) { return T[k][L]; }
+  function te(k) { return t(B.essay ? k + 'E' : k); }
   function tx(arr) { return arr[LI[L]] || arr[0]; } // [en, fr, ar]
 
   // "P3" Part 3 · "B5" Book 5 · "C7" Chapter 7 · "C1-4" Chapters 1–4 ·
@@ -159,6 +172,24 @@
     return plotP;
   }
 
+  // ---- The real text of a part, when the book is in the public domain on Wikisource
+  // ("source" in literature.json). Read live, kept for this visit only.
+  var srcP = {};
+  function source(p) {
+    if (!B.source) return Promise.resolve('');
+    if (srcP[p]) return srcP[p];
+    var api = 'https://' + B.source.site + '/w/api.php?format=json&origin=*&action=parse&redirects=1&prop=text&page=';
+    return (srcP[p] = Promise.all(B.source.pages[p].map(function (pg) {
+      return fetch(api + encodeURIComponent(pg)).then(function (r) { return r.json(); }).then(function (j) {
+        var doc = new DOMParser().parseFromString(j.parse.text['*'], 'text/html');
+        doc.querySelectorAll('.ws-noexport, .ws-header, style, sup, .reference, .references, .wst-center').forEach(function (x) { x.remove(); });
+        var out = [];
+        doc.querySelectorAll('p').forEach(function (x) { var l = x.textContent.replace(/\s+/g, ' ').trim(); if (l) out.push(l); });
+        return '## ' + pg.split('/').pop() + '\n' + out.join('\n');
+      });
+    })).then(function (a) { return a.join('\n').slice(0, 26000); }).catch(function () { delete srcP[p]; return ''; }));
+  }
+
   // ---- The book
   function draw(startPart) {
     var my = ++run;
@@ -217,7 +248,7 @@
       book.appendChild(w);
     } else {
       var w2 = el('div', 'qs-ask');
-      w2.appendChild(el('p', 'qs-muted', t('tellNote')));
+      w2.appendChild(el('p', 'qs-muted', te('tellNote')));
       var go = el('button', 'btn qs-go', t('start'));
       go.type = 'button';
       go.addEventListener('click', function () { reader(0, true); });
@@ -292,8 +323,8 @@
         var wait = KBKProgress({ id: 'book-p', title: t('writingNow'), sub: partName(B.parts[p]), why: t('writingWhy'), est: 35000, lang: L });
         foot.appendChild(wait.node);
         var prevSt = p > 0 ? lsGet(partKey(p - 1)) : null;
-        plot().then(function (sum) {
-          return ask(p, prevSt, sum, function () { wait.busy(t('busy')); });
+        Promise.all([plot(), source(p)]).then(function (r) {
+          return (B.essay ? askEssay : ask)(p, prevSt, r[0], function () { wait.busy(t('busy')); }, r[1]);
         }).then(function (st) {
           lsSave(partKey(p), st);
           return wait.done(true).then(function () { return st; });
@@ -324,11 +355,11 @@
         bmSet(N);
         showProgress(N);
         foot.textContent = '';
-        foot.appendChild(el('p', 'qs-end', '❦ ' + t('end') + ' ❦'));
+        foot.appendChild(el('p', 'qs-end', '❦ ' + te('end') + ' ❦'));
         var kp = el('div', 'qs-points');
         dirOf(kp);
         foot.appendChild(kp);
-        foot.appendChild(el('p', 'qs-note', t('note')));
+        foot.appendChild(el('p', 'qs-note', te('note')));
         foot.appendChild(nav);
         var pk = KEY + ':' + L + ':' + B.slug + ':points';
         var pts = lsGet(pk);
@@ -527,6 +558,9 @@
       var body = summary.replace(/^## .*$/gm, '').replace(/\s+/g, ' ').trim(), from = Math.floor(Math.max(0, body.length - room) * p / Math.max(1, N - 1));
       short += ' Real plot around here: ' + body.slice(from, from + room);
     }
+    return write(prompt, short, busy);
+  }
+  function write(prompt, short, busy) {
     return KBKAI.write({ prompt: prompt, short: short, lang: L, min: 700, rounds: 4, busy: busy }).then(function (r) {
       var txt = r
         .split('\n').filter(function (l) { return !/^\s*(#|TITLE\s*[:：])/i.test(l); })
@@ -535,10 +569,35 @@
     });
   }
 
+  // A book of ideas: each part is explained with its own examples, not told like a plot
+  function askEssay(p, prevSt, summary, busy, text) {
+    var name = partName(B.parts[p], 'en'), kind = B.kind || 'essay';
+    var prompt =
+      'You are writing a book that explains the classic ' + kind + ' ' + bookLine() + ' to a 16-year-old reader, in detail: lively, flowing and very easy to understand.\n' +
+      'Style: simple everyday words and short sentences; explain in a few simple words any difficult word, ' + (B.hint || 'old custom') + ', or bit of history the reader needs; tell the real examples of the author as little stories (who, where, what happened, what it proves); you may talk to the reader directly now and then. Warm and clear, no slang, no emojis.\n' +
+      'Book language: ' + LNAME[L] + '. Write only in that language, never a word of another one; names of people and places in the usual way for that language.\n' +
+      'The book is cut into ' + N + ' parts: ' + B.parts.map(function (c, i) { return (i + 1) + '. ' + partName(c, 'en'); }).join(' | ') + '.\n' +
+      'Now write part ' + (p + 1) + ' of ' + N + ' only: "' + name + '"' + (p === 0 ? ' (the beginning: say in a few sentences who the author is, when and why he writes, then start)' : '') + (p === N - 1 ? ' (the very end of the book)' : '') + '.\n' +
+      (prevSt && prevSt.s ? 'The previous part ended with: "' + prevSt.s.slice(-600) + '"\nContinue naturally from there, without summing up what came before.\n' : '') +
+      'Rules:\n' +
+      '- Follow the author step by step through this part, in order: every important idea, his reasons, and his examples from history, woven together in one flowing text, never a list.\n' +
+      '- Make clear that these are the ideas of the author ("for him…", "he answers…"). Stay faithful: invent no example, no date and no quotation, do not soften or exaggerate what he says, do not give lessons and do not judge the book. Nothing from later parts.\n' +
+      '- 700 to 1000 words: at least 8 full paragraphs of 4 to 6 sentences, each paragraph on its own line. No titles, no headings, no part names, no lists, no markdown, no introduction like "Here is", no conclusion like "In this part".\n' +
+      '- If you quote the book, only a few words.\n' +
+      (text ? '\nThe real text of this part, in an old public-domain translation (your only source for facts and ideas; retell it in your own simple words, do not copy its sentences):\n' + text
+        : summary ? '\nReminder of the whole book, from Wikipedia (use only what belongs to this part):\n' + summary : '') +
+      '\n\nWrite the part now, in ' + LNAME[L] + ' only.';
+    var short = 'Explain part ' + (p + 1) + ' of ' + N + ', "' + name + '", of the ' + kind.slice(0, 40) + ' ' + bookLine() + ' to a 16-year-old, in ' + LNAME[L] + ' only. ' +
+      'Faithful: the author\'s ideas in this part, in order, with his own historical examples; invent nothing. Simple words, short sentences. 600 to 900 words, paragraphs only, no title, no list, no markdown.';
+    var room = 960 - short.length;
+    if (text && room > 120) short += ' His text begins: ' + text.replace(/^## .*$/gm, '').replace(/\s+/g, ' ').trim().slice(0, room);
+    return write(prompt, short, busy);
+  }
+
   // Key ideas of the whole novel
   function askPoints(summary) {
-    var prompt = 'Write 5 to 8 key ideas of the novel ' + bookLine() + ' for a 16-year-old who has just read it: what the novel shows about people and life, and what to keep from it, one short, simple and lively sentence each, in ' + LNAME[L] + '. ' +
-      'Stay faithful to the novel. Answer only with the ideas, one per line, each starting with "- ".' +
+    var prompt = 'Write 5 to 8 key ideas of the ' + (B.essay ? B.kind : 'novel') + ' ' + bookLine() + ' for a 16-year-old who has just read it: ' + (B.essay ? 'what the author says about his subject, as his own ideas,' : 'what the novel shows about people and life, and what to keep from it,') + ' one short, simple and lively sentence each, in ' + LNAME[L] + '. ' +
+      'Stay faithful to the book. Answer only with the ideas, one per line, each starting with "- ".' +
       (summary ? '\n\nPlot, from Wikipedia:\n' + summary : '');
     var short = 'Write 5 to 8 key ideas of the ' + (B.kind || 'novel').slice(0, 40) + ' ' + bookLine() + ' for a 16-year-old who has just read it: what it shows about people and life, one short, simple, lively sentence each, in ' + LNAME[L] + ' only. Stay faithful to the book. Answer only with the ideas, one per line, each starting with "- ".';
     return KBKAI.write({ prompt: prompt, short: short, lang: L, min: 150, rounds: 2 }).then(function (r) {

@@ -3410,6 +3410,220 @@
      ]
     }
    ]
+  },
+  {
+   "slug": "italian",
+   "name": [
+    "Italian literature",
+    "Littérature italienne",
+    "الأدب الإيطالي"
+   ],
+   "flag": {
+    "stripes": [
+     "#009246",
+     "#ffffff",
+     "#ce2b37"
+    ],
+    "vertical": true
+   },
+   "hint": "Italian family or city of the Renaissance, ancient Roman or Greek name",
+   "pitch": [
+    "Renaissance Italy: rival cities, popes at war, and a dismissed official who wrote down how power really works.",
+    "L’Italie de la Renaissance : des villes rivales, des papes en guerre, et un fonctionnaire renvoyé qui a écrit comment marche vraiment le pouvoir.",
+    "إيطاليا في عصر النهضة: مدن متنافسة وباباوات يخوضون الحروب، وموظف معزول كتب كيف تعمل السلطة حقًا."
+   ],
+   "authors": [
+    {
+     "slug": "machiavelli",
+     "name": [
+      "Niccolò Machiavelli",
+      "Nicolas Machiavel",
+      "نيكولو مكيافيلي"
+     ],
+     "life": "1469–1527",
+     "bio": [
+      "A diplomat from Florence. When the Medici came back to power he lost his post, was jailed and tortured, then wrote The Prince on his small farm.",
+      "Un diplomate de Florence. Au retour des Médicis, il perd son poste, il est emprisonné et torturé, puis il écrit Le Prince dans sa petite ferme.",
+      "دبلوماسي من فلورنسا. لما عاد آل ميديشي إلى الحكم فقد منصبه وسُجن وعُذّب، ثم كتب «الأمير» في مزرعته الصغيرة."
+     ]
+    }
+   ],
+   "books": [
+    {
+     "slug": "the-prince",
+     "title": [
+      "The Prince",
+      "Le Prince",
+      "الأمير"
+     ],
+     "author": [
+      "Niccolò Machiavelli",
+      "Nicolas Machiavel",
+      "نيكولو مكيافيلي"
+     ],
+     "author_slug": "machiavelli",
+     "year": 1532,
+     "when": [
+      "written 1513, printed 1532",
+      "écrit en 1513, imprimé en 1532",
+      "كُتب سنة 1513 وطُبع سنة 1532"
+     ],
+     "wiki": "The_Prince",
+     "kind": "political treatise",
+     "essay": true,
+     "pitch": [
+      "How do you take power, and how do you keep it? Machiavelli answers without politeness, with real kings, popes and generals as examples.",
+      "Comment prend-on le pouvoir, et comment le garde-t-on ? Machiavel répond sans politesse, avec de vrais rois, papes et généraux pour exemples.",
+      "كيف تصل إلى الحكم وكيف تحافظ عليه؟ يجيب مكيافيلي بلا مجاملة، وأمثلته ملوك وباباوات وقادة حقيقيون."
+     ],
+     "parts": [
+      [
+       "To Lorenzo de’ Medici: what a prince is",
+       "À Laurent de Médicis : ce qu’est un prince",
+       "إلى لورينزو دي ميديشي: ما هو الأمير"
+      ],
+      [
+       "Keeping a land you have just conquered",
+       "Garder un pays qu’on vient de conquérir",
+       "كيف تحتفظ ببلد فتحته للتو"
+      ],
+      [
+       "Alexander’s heirs and the free cities",
+       "Les héritiers d’Alexandre et les villes libres",
+       "خلفاء الإسكندر والمدن الحرة"
+      ],
+      [
+       "Rising by your own strength",
+       "S’élever par ses propres forces",
+       "الصعود بقوتك الذاتية"
+      ],
+      [
+       "Cesare Borgia, lifted by luck",
+       "César Borgia, porté par la chance",
+       "تشيزاري بورجا الذي رفعه الحظ"
+      ],
+      [
+       "Taking power through crime",
+       "Prendre le pouvoir par le crime",
+       "الوصول إلى الحكم بالجريمة"
+      ],
+      [
+       "The people, the nobles and the Church",
+       "Le peuple, les grands et l’Église",
+       "الشعب والنبلاء والكنيسة"
+      ],
+      [
+       "Mercenaries and real armies",
+       "Mercenaires et vraies armées",
+       "المرتزقة والجيوش الحقيقية"
+      ],
+      [
+       "Praise, blame and money",
+       "La louange, le blâme et l’argent",
+       "المدح والذم والمال"
+      ],
+      [
+       "Is it better to be loved or feared?",
+       "Vaut-il mieux être aimé ou craint ?",
+       "أيهما أفضل: أن تُحَبّ أم أن تُخاف؟"
+      ],
+      [
+       "The lion and the fox",
+       "Le lion et le renard",
+       "الأسد والثعلب"
+      ],
+      [
+       "Never be hated or despised",
+       "N’être ni haï ni méprisé",
+       "لا تكن مكروهًا ولا محتقرًا"
+      ],
+      [
+       "Fortresses and great deeds",
+       "Forteresses et grandes entreprises",
+       "الحصون والأعمال العظيمة"
+      ],
+      [
+       "Ministers and flatterers",
+       "Ministres et flatteurs",
+       "الوزراء والمتملقون"
+      ],
+      [
+       "Luck is a river in flood",
+       "La fortune est un fleuve en crue",
+       "الحظ نهر فائض"
+      ],
+      [
+       "Free Italy!",
+       "Libérer l’Italie !",
+       "حرّروا إيطاليا!"
+      ]
+     ],
+     "source": {
+      "site": "en.wikisource.org",
+      "pages": [
+       [
+        "The Prince (Marriott)/Dedication",
+        "The Prince (Marriott)/Chapter 1",
+        "The Prince (Marriott)/Chapter 2"
+       ],
+       [
+        "The Prince (Marriott)/Chapter 3"
+       ],
+       [
+        "The Prince (Marriott)/Chapter 4",
+        "The Prince (Marriott)/Chapter 5"
+       ],
+       [
+        "The Prince (Marriott)/Chapter 6"
+       ],
+       [
+        "The Prince (Marriott)/Chapter 7"
+       ],
+       [
+        "The Prince (Marriott)/Chapter 8"
+       ],
+       [
+        "The Prince (Marriott)/Chapter 9",
+        "The Prince (Marriott)/Chapter 10",
+        "The Prince (Marriott)/Chapter 11"
+       ],
+       [
+        "The Prince (Marriott)/Chapter 12",
+        "The Prince (Marriott)/Chapter 13",
+        "The Prince (Marriott)/Chapter 14"
+       ],
+       [
+        "The Prince (Marriott)/Chapter 15",
+        "The Prince (Marriott)/Chapter 16"
+       ],
+       [
+        "The Prince (Marriott)/Chapter 17"
+       ],
+       [
+        "The Prince (Marriott)/Chapter 18"
+       ],
+       [
+        "The Prince (Marriott)/Chapter 19"
+       ],
+       [
+        "The Prince (Marriott)/Chapter 20",
+        "The Prince (Marriott)/Chapter 21"
+       ],
+       [
+        "The Prince (Marriott)/Chapter 22",
+        "The Prince (Marriott)/Chapter 23"
+       ],
+       [
+        "The Prince (Marriott)/Chapter 24",
+        "The Prince (Marriott)/Chapter 25"
+       ],
+       [
+        "The Prince (Marriott)/Chapter 26"
+       ]
+      ]
+     }
+    }
+   ]
   }
  ]
 }

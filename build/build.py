@@ -687,7 +687,7 @@ def main():
         "videos": ("/videos/", "My videos", f"Karim's YouTube videos, made with AI. Watch them right here. {len(videos)} videos so far.", "Watch the videos"),
         "inspirations": ("/arts/inspirations/", "Inspirations", f"Not Karim's work: images found online that inspire him, in {len(INSPIRATIONS)} categories. {n_insp} images so far.", "See the inspirations"),
         "articles": ("/articles/", "Articles", f"Articles on society, history, IT, politics, money and Islam, written by AI from Karim's ideas. {n_posts} articles so far.", "Read the articles"),
-        "literature": ("/literature/", "Literature", f"Great novels told as easy, detailed stories, part after part, with a read-aloud button. {n_books} books so far, Russian, Arabic, American, French and Spanish, sorted by country and writer.", "Open the library"),
+        "literature": ("/literature/", "Literature", f"Great novels told as easy, detailed stories, part after part, with a read-aloud button. {n_books} books so far, Russian, Arabic, American, French, Spanish and Italian, sorted by country and writer.", "Open the library"),
         "time-map": ("/learn/time-map/", "Time map", "Civilisations and empires on one map, from 10,000 BC to 2010. Pick a year, touch a place, read its history.", "Open the map"),
         "your-psychology": ("/learn/your-psychology/", PSY_NAME[0], PSY_LEAD[0], "Start"),
         "news": ("/news/", "News", f"Live headlines on politics, tech and more, from {sum(len(f) for *_, f in NEWS)} news sites.", "Read the news"),
@@ -1407,7 +1407,7 @@ def main():
         for i, (a, b) in enumerate(order):
             def mini(x):
                 return {"slug": x[1]["slug"], "title": x[1]["title"], "url": book_url(sh, x[1])} if x else None
-            info = {k: b[k] for k in ("slug", "title", "author", "year", "wiki", "parts", "when", "kind", "hint") if k in b}
+            info = {k: b[k] for k in ("slug", "title", "author", "year", "wiki", "parts", "when", "kind", "hint", "essay", "source") if k in b}
             if sh.get("hint") and "hint" not in info:
                 info["hint"] = sh["hint"]
             data = json.dumps({"book": info,
@@ -1415,19 +1415,22 @@ def main():
                                "next": mini(order[i + 1] if i + 1 < len(order) else None)},
                               ensure_ascii=False).replace("</", "<\\/")
             aurl = f"{here}{a['slug']}/"
+            credits = tr("Original text: Wikisource (English translation by W. K. Marriott, 1908, public domain), and Wikipedia. The retelling is written live by free AIs, without account, and kept only in your browser; nothing is stored on this site.",
+                              "Texte d’origine : Wikisource (traduction anglaise de W. K. Marriott, 1908, domaine public), et Wikipédia. Le récit est écrit en direct par des IA gratuites, sans compte, et gardé seulement dans votre navigateur ; rien n’est stocké sur ce site.",
+                              "النص الأصلي: ويكي مصدر (ترجمة إنجليزية لـ W. K. Marriott، 1908، ملكية عامة)، وويكيبيديا. الحكاية يكتبها ذكاء اصطناعي مجاني بلا حساب وتُحفظ في متصفحك فقط، ولا يُخزَّن شيء في هذا الموقع.", dir_=True) if b.get("source") else tr("Plot reminder: Wikipedia. The story is written live by free AIs, without account, and kept only in your browser; nothing is stored on this site.",
+                          "Rappel de l’intrigue : Wikipédia. Le récit est écrit en direct par des IA gratuites, sans compte, et gardé seulement dans votre navigateur ; rien n’est stocké sur ce site.",
+                          "ملخّص الأحداث للتذكير: ويكيبيديا. الحكاية يكتبها ذكاء اصطناعي مجاني بلا حساب وتُحفظ في متصفحك فقط، ولا يُخزَّن شيء في هذا الموقع.", dir_=True)
             page(book_url(sh, b).strip("/"), f"{b['title'][0]} – Literature", f"""<div class="wrap narrow lit">
 {lit_crumbs((here, sh["name"]), (aurl, a["name"]))}
 <h1><span{tr(*b["title"])}</span></h1>
 <p class="lead"{tr(*b["pitch"], dir_=True)}</p>
 <div id="lit-app" class="quran-story lit-story"><p class="qs-muted"{tr("Loading…", "Chargement…", "جارٍ التحميل…")}</p></div>
 <script type="application/json" id="lit-data">{data}</script>
-<p class="tf-credits"{tr("Plot reminder: Wikipedia. The story is written live by free AIs, without account, and kept only in your browser; nothing is stored on this site.",
-                          "Rappel de l’intrigue : Wikipédia. Le récit est écrit en direct par des IA gratuites, sans compte, et gardé seulement dans votre navigateur ; rien n’est stocké sur ce site.",
-                          "ملخّص الأحداث للتذكير: ويكيبيديا. الحكاية يكتبها ذكاء اصطناعي مجاني بلا حساب وتُحفظ في متصفحك فقط، ولا يُخزَّن شيء في هذا الموقع.", dir_=True)}</p>
+<p class="tf-credits"{credits}</p>
 <script src="/assets/free-ai.js?v={AI_V}" defer></script>
 <script src="/assets/lit-story.js?v={LIT_V}" defer></script>
 <div class="more"><a class="btn outline" href="{aurl}"><span{tr("← " + a["name"][0], "← " + a["name"][1], "→ " + a["name"][2])}</span></a></div>
-</div>""", "literature", f"{b['title'][0]} by {b['author'][0]} ({b['year']}), told part after part as an easy, detailed story you can read or listen to.", back=True)
+</div>""", "literature", f"{b['title'][0]} by {b['author'][0]} ({b['year']}), {'explained' if b.get('essay') else 'told'} part after part as an easy, detailed story you can read or listen to.", back=True)
 
             # Old address /literature/<book>/ sends to the new one (links and bookmarks keep working).
             # Only the first books (Russian) ever had such an address.
