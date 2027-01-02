@@ -26,6 +26,18 @@
     ['Atlas Obscura'], ['BBC News'], ['UNO'], ['Ludo'], ['Revit'], ['SketchUp'], ['AutoCAD'], ['Photoshop'], ['Marin'], ['Cedar'], ['Coral'], ['Onyx'],
     ['Al Jazeera', 'Al Jazeera', 'الجزيرة'], ['Al Mayadeen', 'Al Mayadeen', 'الميادين'], ['Tunis', 'Tunis', 'تونس'], ['Tunisia', 'Tunisie', 'تونس'],
     ['Karim\'s corner', 'Le coin de Karim', 'ركن كريم'],
+    // the tarot series in Cubism (2 January 2027): names of the cards, captions
+    ['The Magician', 'Le Bateleur', 'الساحر'], ['Tarot I, The Magician. Every card is up in the air, and so is the answer.', 'Tarot I, Le Bateleur. Toutes les cartes sont en l\'air, la réponse aussi.', 'تاروت 1، الساحر. كل الأوراق في الهواء، والجواب معها.'],
+    ['The High Priestess', 'La Papesse', 'الكاهنة'], ['Tarot II, The High Priestess. She knows, and she\'ll let you wonder.', 'Tarot II, La Papesse. Elle sait, et elle te laisse chercher.', 'تاروت 2، الكاهنة. هي تعرف، وستتركك تتساءل.'],
+    ['The Star', 'L\'Étoile', 'النجمة'], ['Tarot XVII, The Star. Hope, with candles.', 'Tarot XVII, L\'Étoile. L\'espoir, avec des bougies.', 'تاروت 17، النجمة. الأمل، ومعه شموع.'],
+    ['The Moon', 'La Lune', 'القمر'], ['Tarot XVIII, The Moon. Nothing is clear, but it\'s nicely lit.', 'Tarot XVIII, La Lune. Rien n\'est clair, mais c\'est bien éclairé.', 'تاروت 18، القمر. لا شيء واضح، لكن الإضاءة جميلة.'],
+    ['Wheel of Fortune', 'La Roue de Fortune', 'عجلة الحظ'], ['Tarot X, Wheel of Fortune. It turns, even from the sofa.', 'Tarot X, La Roue de Fortune. Elle tourne, même depuis le canapé.', 'تاروت 10، عجلة الحظ. تدور حتى من فوق الأريكة.'],
+    ['The Tower', 'La Maison Dieu', 'البرج'], ['Tarot XVI, The Tower. Lightning expected, high five included.', 'Tarot XVI, La Maison Dieu. Orage prévu, tope-là compris.', 'تاروت 16، البرج. صواعق متوقعة، مع ضربة كف.'],
+    ['Judgement', 'Le Jugement', 'الحساب'], ['Tarot XX, Judgement. One card, two critics.', 'Tarot XX, Le Jugement. Une carte, deux critiques.', 'تاروت 20، الحساب. ورقة واحدة وناقدان.'],
+    ['The Hanged Man', 'Le Pendu', 'المعلَّق'], ['Tarot XII, The Hanged Man. Same world, other way up.', 'Tarot XII, Le Pendu. Le même monde, à l\'envers.', 'تاروت 12، المعلَّق. العالم نفسه، لكن بالمقلوب.'],
+    ['The Lovers', 'L\'Amoureux', 'العاشقان'], ['Tarot VI, The Lovers. Two coffees, one bad card.', 'Tarot VI, L\'Amoureux. Deux cafés, une mauvaise carte.', 'تاروت 6، العاشقان. قهوتان وورقة سيئة.'],
+    ['The Devil', 'Le Diable', 'الشيطان'], ['Tarot XV, The Devil. Always happy to shake on it.', 'Tarot XV, Le Diable. Toujours prêt à toper.', 'تاروت 15، الشيطان. جاهز دائمًا لعقد الصفقة.'],
+    ['The Fool', 'Le Mat', 'المجنون'], ['Tarot 0, The Fool. The cards are blank. Jump anyway.', 'Tarot 0, Le Mat. Les cartes sont vierges. Saute quand même.', 'تاروت 0، المجنون. الأوراق بيضاء. اقفز على أي حال.'],
     // themes, sections, categories
     ['Arts', 'Arts', 'فنون'], ['Read', 'Lire', 'اقرأ'], ['Learn', 'Apprendre', 'تعلّم'], ['Fun', 'Détente', 'ترفيه'], ['Services', 'Services', 'خدمات'], ['Home', 'Accueil', 'الرئيسية'],
     ['Artworks', 'Œuvres', 'أعمال فنية'], ['Caricatures', 'Caricatures', 'كاريكاتير'], ['Inspirations', 'Inspirations', 'إلهام'], ['Videos', 'Vidéos', 'فيديوهات'], ['My videos', 'Mes vidéos', 'فيديوهاتي'],
